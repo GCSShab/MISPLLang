@@ -1,0 +1,12 @@
+/* ID: 17093 | Context: Request | Name: TEST ADD_REQUEST */
+STRING sList;
+
+sList := .Order.Attribute("PropertyList");
+
+
+/*IF .Order.Object.Person().FirstName = "Guillaume" AND .Order.Object.Person().LastName = "Test" AND .Order.Department.Mnemonic = "D_VALENCIENNES" AND LOOKUP("MG_MIL_URI_CR",.Order.Attribute("PropertyList"),",")>0 THEN
+.Order.AddRequest("MG_URI_ACC", ?, ?);
+RETURN YES ;
+ELSE;
+RETURN NO;
+ENDIF;*/

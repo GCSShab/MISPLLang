@@ -1,0 +1,39 @@
+/* ID: 1262 | Context: ResultOutput | Name: DECl_AJOUT_HEMOC_PED_GRAM1 */
+/* Ajout du gram et des géloses lorsque résultat =positif */
+String sSignal,sDi;
+ORDER cOrd;
+SPECIMEN cSpe,cSpe2;
+RESULT rRes;
+
+cOrd  := .Action.Order();
+cSpe  :=.Action.SpecimenInput().Specimen;
+cSpe2 :=.Result.Specimen;
+rRes  := .Result;
+sSignal     := cSpe2.Result("MG_HEMOC_PED_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sDi := cOrd.Department.Mnemonic;
+
+IF sSignal = "Positif" THEN
+	IF sDi= "D_CAMBRAI" THEN
+		cSpe.AddRequest("MG_HEMOC_PED_GRAM_CONFIRM", ?, ?);
+		cSpe2.AddCarriers("HEMOCPED", "G_GS_O2_2", yes, yes, yes, ?);
+ 		ELSE
+		
+	IF sDi <> "D_CAMBRAI" THEN
+		cSpe.AddRequest("MG_HEMOC_PED_GRAM1_QL", ?, ?);
+		/*cSpe2.AddCarriers("HEMOCPED", "G_GS_CO2_1", yes, yes, yes, "");*/
+		cSpe2.AddCarriers("HEMOCPED", "G_URI_O2_1", yes, yes, yes, "");
+		cSpe2.AddCarriers("HEMOCPED", "G_GS_CO2_2H30", yes, yes, yes, "");
+ 	ENDIF;
+ENDIF;
+
+ENDIF ;
+
+IF sDi= "D_CAMBRAI" THEN
+	IF sSignal = "Négatif" THEN
+		rRes.RelatedResult("MG_HEMOC_PED_DEBINC_QL").Cancel("Discontinue", "Négatif");
+		rRes.RelatedResult("MG_HEMOC_PED_FININC_QL").Cancel("Discontinue", "Négatif");
+		rRes.RelatedResult("MG_HEMOC_PED_ENS").Action().MicrobiologyAction().SetStatus("Closed", "Valider");
+	ENDIF;
+ENDIF;
+
+RETURN Yes;

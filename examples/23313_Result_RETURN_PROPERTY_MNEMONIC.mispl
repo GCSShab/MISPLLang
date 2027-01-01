@@ -1,0 +1,5 @@
+/* ID: 23313 | Context: Result | Name: RETURN_PROPERTY_MNEMONIC */
+/*Affichage mnémonique analyse*/
+
+
+RETURN .Property.Mnemonic ;

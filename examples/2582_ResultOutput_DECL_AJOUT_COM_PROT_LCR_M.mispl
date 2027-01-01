@@ -1,0 +1,12 @@
+/* ID: 2582 | Context: ResultOutput | Name: DECL_AJOUT_COM_PROT_LCR_M */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE" THEN
+
+.Result.AddExternalComment("Valeur de référence pour les prématurés : 0.15-1.3 g/L ", ?);
+
+
+ENDIF;
+RETURN yes ;

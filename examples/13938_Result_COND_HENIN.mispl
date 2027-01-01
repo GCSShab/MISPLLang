@@ -1,0 +1,9 @@
+/* ID: 13938 | Context: Result | Name: COND_HENIN */
+IF .Order.Department.Mnemonic ="D_HENIN_BEAUMONT"
+THEN
+RETURN YES;
+ELSE
+RETURN NO;
+
+ENDIF;
+

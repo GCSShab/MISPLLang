@@ -1,0 +1,8 @@
+/* ID: 20212 | Context: Order | Name: FILTRE_UNK */
+string sNAME;
+
+sNAME:=.Object.Person().LastName;
+
+IF Substr(sNAME,1,3) = "Unk" then
+RETURN YES ;
+endif;

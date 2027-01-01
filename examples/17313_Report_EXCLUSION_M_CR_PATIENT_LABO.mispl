@@ -1,0 +1,14 @@
+/* ID: 17313 | Context: Report | Name: EXCLUSION_M_CR_PATIENT_LABO */
+/*Edition CR portail Laboratoire*/
+String sResDiff,sResCRP;
+
+sResDiff	:= IfKnownString(.Order.Result("1_CR_DIFFUSION", ?, ?).Attribute("Value"));
+sResCRP		:= IfKnownString(.Order.Result("1_CR_PORTAIL_PATIENT", ?, ?).Attribute("Value"));
+
+IF  sResDiff = "NON" OR sResCRP = "INTERNET" OR sResCRP = "COURRIER" THEN
+RETURN NO;
+ELSE
+	IF sResCRP = "LABORATOIRE" THEN
+RETURN YES;
+	ENDIF;
+ENDIF;

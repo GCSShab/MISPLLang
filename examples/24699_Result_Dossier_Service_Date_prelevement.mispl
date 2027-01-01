@@ -1,0 +1,18 @@
+/* ID: 24699 | Context: Result | Name: Dossier|Service|Date prélèvement */
+STRING sUF, sDossier, sDatePvt;
+CORRESPONDENT cIssuer;
+
+cIssuer	:=.Action().Order().Issuer;
+
+sDossier :=.Action().Order().InternalId;
+sUF	:=IfKnownString(cIssuer.Ward().Name);
+sDatePvt := IfKnownString(datetimetostring(.Order.LowestObjectTime, "%d/%m/%Y %H:%M"));
+
+
+RETURN sDossier + "|" + sUF + "|" + sDatePvt ;
+
+
+
+
+
+

@@ -1,0 +1,34 @@
+/* ID: 3702 | Context: Order | Name: TEST LISTE */
+STRING sliste,sListeProv,sListeFinale,sListeIndex;
+Integer i;
+
+
+sListe := "RANG1_Germe1_Valide1|RANG2_Germe2_Valide2|RANG3_Germe3_Valide3|RANG1_Germe1_Valide1|RANG1_Germe1_Valide1|RANG5_Germe5_Valide5";
+i := 1;
+slisteProv   :="";
+slisteFinale :="";
+
+
+sListeProv := Entry(i,sListe,"|");
+
+
+While sListeProv <>  ? DO
+
+  IF INDEX(sListeFinale,sListeProv) > 0 THEN
+  
+     sListeFinale := sListeFinale;
+  ELSE
+   
+     sListeFinale := sListeFinale  +  sListeprov;
+ ENDIF;
+/*message(slistefinale);*/
+
+i := i + 1;
+
+sListeProv := Entry(i,sListe,"|");
+
+DONE; 
+
+
+slisteFinale := Replace(Replace(sListeFinale,"Rang",""),"_"," " );
+RETURN sListeFinale ;

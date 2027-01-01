@@ -1,0 +1,15 @@
+/* ID: 28374 | Context: Request | Name: ELIG_COQUELUCHE_MDX */
+/*Planification sur MDX si pas de sonde BH dans le dossier*/
+
+String     sListeAna;
+sListeAna := .Order.Attribute("Propertylist");
+
+
+IF LookUp ("MG_ECBC_PCR_BORD_RECA_QL",sListeAna,"," ) > 0  or LookUp ("MG_ECBC_PCR_BORD_IS481_QL",sListeAna,"," ) > 0 or LookUp ("MG_ECBC_PCR_BORD_IS1001_QL",sListeAna,"," ) > 0 or LookUp ("MG_ECBC_PCR_BORD_PTXA_QL",sListeAna,"," ) > 0 THEN
+
+RETURN NO;
+ELSE
+RETURN YES;
+
+Endif;
+

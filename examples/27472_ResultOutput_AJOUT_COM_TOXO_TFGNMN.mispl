@@ -1,0 +1,15 @@
+/* ID: 27472 | Context: ResultOutput | Name: AJOUT_COM_TOXO_TFGNMN */
+IF .Result.RawValue = "TFGNMN" THEN
+.Result.AddExternalComment(" "+CHR(10)+"Les mesures prophylactiques conseillées chez les femmes enceintes et les personnes immunodéprimées « séronégatives » pour la toxoplasmose sont les suivantes :"+CHR(10)+"   - Bien cuire tout type de viande à coeur. Eviter la consommation de viande grillée, marinée ou fumée"+CHR(10)+"   - Se laver les mains, surtout après avoir manipulé de la viande crue, des crudités souillées par de la terre ou après avoir jardiné ; avant chaque repas ; après contact avec les chats"+CHR(10)+"   -  Porter des gants pour jardiner ou pour tout contact avec de la terre."+CHR(10)+"   - Lors de la préparation des repas, laver à grande eau les légumes et les plantes aromatiques, surtout s'ils sont terreux et consommés crus. Laver à grande eau les ustensiles de cuisine ainsi que les plans de travail"+CHR(10)+"   - Faire laver la litière des chats par une tierce personne ou porter des gants", yes);
+ENDIF;
+
+
+RETURN yes;
+
+
+
+
+
+
+
+

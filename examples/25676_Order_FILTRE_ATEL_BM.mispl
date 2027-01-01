@@ -1,0 +1,44 @@
+/* ID: 25676 | Context: Order | Name: FILTRE_ATEL_BM */
+String sSex,sListeAna,sRPR,sBRUCE,sPVHEANT,sSRP,sSRPANT,sACMDA5,sACMDA5ANT,sLC1,sLC1ANT,sLKM1,sLKM1ANT,sSLA,sSLAANT,sACTIN,sACTINANT,sAPLA,sListRes;
+Fractional fVHA,fAGHBS,fAGHBSANT,fAge,fVHC,fVHCANT,fVHE,fHIV,fHIVANT,fCMV,fCMVANT,fPB19,fPB19ANT,fHTLV,fTOXO,fTOXOANT,fBDGLU,fBDGLUANT,fSY,fMYP,fMYPANT,fSYTT,fSYTTANT,fPVIH,fPVIHANT,fPVHB,fPVHBANT,fPVHC,fPVHCANT,fPVHE,fPVHEANT,fLHSV1,fLHSV2,fLVZV,fLCMV,fECHSV1,fECHSV2,fECVZV,fMPO,fMPOANT,fMPOALL,fMPOALLANT,fPR3,fPR3ANT,fPR3ALL,fPR3ALLANT,fGBM,fGBMANT,fAPLA2R,fAPLA2RANT;
+Logical lRep ;
+
+sListeAna:= .Attribute("Propertylist");
+sListRes := "Recherche positive,Positif faible,Résultat douteux. A contrôler sur un nouveau prélèvement.,Résultat douteux,POS+,POS++,POS+++";
+sSex:= .Object.GetData("Sex");
+fAge:= .Object.AgeInYears(Today());
+fPVIH:= .Result("MV_EDTA_QHIVS2_QT", ?, ?).NumericValue();
+fPVIHANT:= .Result("MV_EDTA_QHIVS2_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPVHB:= .Result("MV_EDTA_PCRVHB_QT", ?, ?).NumericValue();
+fPVHBANT:= .Result("MV_EDTA_PCRVHB_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPVHC:= .Result("MV_EDTA_GVHCR2_QT", ?, ?).NumericValue();
+fPVHCANT:= .Result("MV_EDTA_GVHCR2_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPVHE:= .Result("MV_EDTA_PCRVHEUI_QT", ?, ?).NumericValue();
+fPVHEANT:= .Result("MV_EDTA_PCRVHEUI_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+sPVHEANT:= .Result("MV_EDTA_PCRVHEUI_QT", ?, ?).Attribute("Value");
+fLHSV1:= .Result("MV_LCR_PCRHSV1_QT", ?, ?).NumericValue();
+fLHSV2:= .Result("MV_LCR_PCRHSV2_QT", ?, ?).NumericValue();
+fLVZV:= .Result("MV_LCR_PCRVZV_QT", ?, ?).NumericValue();
+fLCMV:= .Result("MV_LCR_PCRCMV_QT", ?, ?).NumericValue();
+fECHSV1:= .Result("MV_ECOUV_PCRHSV1_QT", ?, ?).NumericValue();
+fECHSV2:= .Result("MV_ECOUV_PCRHSV2_QT", ?, ?).NumericValue();
+fECVZV:= .Result("MV_ECOUV_PCRVZV_QT", ?, ?).NumericValue();
+
+
+lRep:= No;
+
+
+IF (fPVIH >= 40 AND (fPVIHANT = ? OR fPVIHANT = 39.95001)) OR (fPVHB >=10 AND (fPVHBANT = ? OR fPVHBANT = 9.99)) OR (fPVHC >=10 AND (fPVHCANT = ? OR fPVHCANT = 9.99)) OR (fPVHE >=1 AND (fPVHEANT = ? OR sPVHEANT = "Charge virale négative ou indétectable")) THEN
+lRep:= yes;
+ENDIF;
+
+IF fLHSV1 >= 1 OR fLHSV2 >= 1 OR fLVZV >= 1 OR fLCMV >= 1 THEN
+lRep:= yes;
+ENDIF;
+
+IF fECHSV1 >=1 OR fECHSV2 >=1 OR fECVZV >=1 THEN
+lRep:= yes;
+ENDIF;
+
+
+RETURN lRep;

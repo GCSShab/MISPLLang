@@ -1,0 +1,6 @@
+/* ID: 28554 | Context: Order | Name: Z_V_GROUPE_REA_ICCA */
+IF .Issuer.IsGroupMember("V_REA_ICCA") THEN
+  RETURN yes;
+ELSE
+  RETURN no;
+ENDIF;

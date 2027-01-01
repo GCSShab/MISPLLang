@@ -1,0 +1,11 @@
+/* ID: 11915 | Context: Order | Name: FILTRE_VALIDATION_SousTraités_CHM */
+/*Filtre/classification d'analyse*/
+
+IF .PropertyList(?, ?, ?, "V_XX_PDF", YES) <> "" or
+.PropertyList(?, ?, ?, "V_XX_ENVOI_AVEC_PDF", YES) <> "" or
+ .PropertyList(?, ?, ?, "V_CLASSIFICATION_ENVOI", YES) <> "" THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

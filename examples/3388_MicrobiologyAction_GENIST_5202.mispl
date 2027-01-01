@@ -1,0 +1,12 @@
+/* ID: 3388 | Context: MicrobiologyAction | Name: GENIST_5202 */
+/*GENIST = 5202 si Femme*/
+STRING sR1;
+
+sR1	:=EnumeratedToString("sex", .Order.Object.Person().Sex);
+
+IF sR1 = "Female" THEN
+
+RETURN 1;
+ELSE
+RETURN 0;
+ENDIF;

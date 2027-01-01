@@ -1,0 +1,2 @@
+/* ID: 20035 | Context: AntibioticResult | Name: ID_ValidationTime */
+RETURN IfKnownString(DateTimeToString(.Isolation.Test("IDENT_MALDI").ValidationTime,"%d/%m/%Y * %H:%M"));

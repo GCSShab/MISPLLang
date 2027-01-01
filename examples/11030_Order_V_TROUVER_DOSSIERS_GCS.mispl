@@ -1,0 +1,8 @@
+/* ID: 11030 | Context: Order | Name: V_TROUVER_DOSSIERS_GCS */
+RETURN .Encounter.Institution.Mnemonic = "I_GCS" ;
+
+ 
+
+
+
+

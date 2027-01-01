@@ -1,0 +1,60 @@
+/* ID: 17032 | Context: IsolationTest | Name: DECL_AJOUT_COMM_INDUCTION */
+/* Ajout du commentaire PINDUC ou AINDUC en fonction du résiltat ICR*/
+
+STRING sCom, sComPos, sComNeg, sValPos, sValNeg, sPar, sIso, sATBRes;
+
+ISOLATIOn cIsol;
+MICROORGANISM cMicOrg;
+
+cIsol 	:=.Isolation;
+cMicOrg	:=cIsol.MicroOrganism;
+
+
+sValPos := "{<PINDUC}";
+sValNeg	:= "{<AINDUC}";
+
+sCom 	:= cIsol.ExternalComment;
+
+sComPos := sCom + "  " + sValPos;
+sComNeg := sCom + "  " + sValNeg;
+
+sPar 	:= cMicOrg.Parent.Parent.Mnemonic;
+sIso 	:= cMicOrg.Mnemonic;
+
+IF sPar = "STASPE" THEN
+
+	IF cIsol.AntibioticResult("XICR").RISRawValue = 1 THEN
+
+		IF sCom = ? THEN
+		
+			cIsol.SetExternalComment("{<PINDUC}");
+
+		ELSE IF sCom <> sValPos THEN
+	
+			cIsol.SetExternalComment(sComPos);
+
+			ENDIF;
+
+		ENDIF;
+	
+	ENDIF;
+
+	IF cIsol.AntibioticResult("XICR").RISRawValue = 3 THEN
+
+		IF sCom = ? THEN
+		
+			cIsol.SetExternalComment("{<AINDUC}");
+
+		ELSE IF sCom <> sValNeg THEN
+	
+			cIsol.SetExternalComment(sComNeg);
+
+			ENDIF;
+
+		ENDIF;
+	
+	ENDIF;
+	
+ENDIF;
+
+RETURN yes;

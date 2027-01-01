@@ -1,0 +1,22 @@
+/* ID: 9403 | Context: Specimen | Name: MG_ELIG_ACTINO_ANA_DATE_V */
+/* Ajout de la date pour l'ouverture du Thiol*/
+
+STRING sVariable,sMat,sDisc;
+LOGICAL lReponse;
+ 
+sMat := .Material.Mnemonic;
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDisc := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+	IF .CarrierCount("B_ANA_ANA_21", ?) = 0 THEN 
+	.AddCarriers("ACTINO_ECBC", "B_ANA_ANA_21", no, no, no, "A ouvrir le"+" "+DateToString(Today()+21,"%d/%m/%y"));
+	.AddCarriers("ACTINO_LIQPON", "B_ANA_ANA_21", no, no, no, "A ouvrir le"+" "+DateToString(Today()+21,"%d/%m/%y"));
+	.AddCarriers("ACTINO_IOA", "B_ANA_ANA_21", no, no, no, "A ouvrir le"+" "+DateToString(Today()+21,"%d/%m/%y"));
+	.AddCarriers("ACTINO_MAT", "B_ANA_ANA_21", no, no, no, "A ouvrir le"+" "+DateToString(Today()+21,"%d/%m/%y"));
+	.AddCarriers("ACTINO_PUPROF", "B_ANA_ANA_21", no, no, no, "A ouvrir le"+" "+DateToString(Today()+21,"%d/%m/%y"));
+	ELSE
+	lReponse := yes;
+	ENDIF;
+
+RETURN lReponse ;

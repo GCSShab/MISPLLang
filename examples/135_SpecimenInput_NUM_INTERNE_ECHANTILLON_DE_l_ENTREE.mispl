@@ -1,0 +1,20 @@
+/* ID: 135 | Context: SpecimenInput | Name: NUM.INTERNE ECHANTILLON DE l'ENTREE */
+/***********************************************************************************
+Ce numéro est classiquement généré par le serveur de prescription, il ne contient 
+alors pas de notion de date et heure.
+Ce numéro contient 10 digits
+***********************************************************************************/
+String Demande;
+STRING SpecimenInternalId ;
+
+Demande := .Specimen.Attribute("Order");
+
+If Demande = ? then
+     Return Demande;
+endif;
+
+IF currentuser() <> "presco" THEN
+      RETURN .Specimen.InternalId;
+ELSE
+      RETURN .Specimen.ExternalId;
+ENDIF;

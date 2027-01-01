@@ -1,0 +1,26 @@
+/* ID: 3218 | Context: Request | Name: TEST */
+FRACTIONAL fRes;
+DATE dPrelJour, dPrelAnt;
+
+
+fRes      :=  StringToFractional(.Order.Result("ANALYSE A ", ?, ?).GetPriorResult(1, ?).Attribute("value"));  /* recupération de la valeur antérieure 1 pour la dernière, 2 avant dernière etc ...*/
+dPrelJour :=  DateTimeToDate(.Order.LowestObjectTime);   /*date du jour */ 
+dPrelAnt  :=  DatetimeToDate(.Order.Result("ANALYSE A", ?, ?).GetPriorResult(1, ?).Order.LowestObjectTime); /* date du jour du résultat précédent*/
+
+/* un an ou 365 jours  = 1  donc 15 jours = 0.0411 et 1 mois = 0.08219 */ 
+
+IF DateDiffInYears(dPrelJour,dPrelAnt) > 0.0411 AND DateDiffInYears(dPrelJour,dPrelAnt) < 0.08219 THEN
+  IF fRes  > 3 THEN
+  
+  Return 1;
+  
+  ELSE 
+  
+  Return 0;
+ ENDIF;
+ ENDIF;
+
+
+
+
+

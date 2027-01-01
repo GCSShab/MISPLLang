@@ -1,0 +1,16 @@
+/* ID: 16992 | Context: ResultOutput | Name: DECL_SUPP_ANALYSE_DENOMB100TOT */
+/*Discontinue l'analyse EN_ENDO_DENOMB100TOT_QT si panel endoscope par cannaux demandé*/
+
+STRING sListCode;
+ORDER cOrd;
+RESULT cRes;
+
+cOrd	:=.Action.Order();
+cRes	:=.Result;
+sListCode	:=cOrd.Attribute("RequestList");
+
+IF Lookup("ENDO_CANAUX_V",sListCode,",") > 0 THEN
+	cRes.RelatedResult("EN_ENDO_DENOMB100TOT_QT").Cancel("Discontinue", "Pas de dénombrement total dans ce cas");
+ENDIF;
+
+RETURN yes;

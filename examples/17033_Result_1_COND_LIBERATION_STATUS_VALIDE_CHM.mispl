@@ -1,0 +1,23 @@
+/* ID: 17033 | Context: Result | Name: 1_COND_LIBERATION_STATUS_VALIDE_CHM */
+LOGICAL lRep;
+String sDep;
+
+lRep := NO;
+
+sDep := .Order.Department.Mnemonic;
+
+IF .Status < 3 THEN
+	lRep := YES;
+ENDIF;
+
+IF .Order.Department.Mnemonic = "D_MAUBEUGE"
+ then lRep := YES;
+Endif;
+
+IF .Status > 4 THEN
+	lRep := YES;
+ENDIF;
+
+
+
+RETURN lRep;

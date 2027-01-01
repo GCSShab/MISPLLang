@@ -1,0 +1,15 @@
+/* ID: 19882 | Context: ResultOutput | Name: DECL_AJOUT_BK_CCL_PCR_NEG */
+/* Déclenchement conclusion BK pour PCR négative*/
+
+STRING sRes;
+
+sRes := .Result.Attribute("Value");
+
+
+IF sRes = "Not Detected" OR sRes =  "Non détecté"  OR sRes = "GXPNDECT" OR  sRes = "NDECT" OR sRes = "NoDetect" OR sRes ="NotDetec" THEN
+.CascadeRequest("MG_BK_PCRCCL_QL");
+ELSE
+.CascadeRequest("MG_BK_PCRRIF_QL");
+ENDIF;
+
+RETURN Yes;

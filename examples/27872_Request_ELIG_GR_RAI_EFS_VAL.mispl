@@ -1,0 +1,20 @@
+/* ID: 27872 | Context: Request | Name: ELIG_GR_RAI_EFS_VAL */
+STRING sCodePanel,sSAISIE;
+
+sCodePanel := .Order.Attribute("RequestList");
+sSAISIE :=  .Order.Department.Mnemonic;
+
+
+IF sSAISIE = "D_MAUBEUGE" and
+lookup("HI_EDTA_ABO_TK1_QL", .Order.Attribute("PropertyList"),",") = 0 and
+LOOKUP ("HX_GRH_EFS",.Order.Attribute("RequestList"),",") >0 or 
+LOOKUP ("HX_RAI_EFS",.Order.Attribute("RequestList"),",") >0 or 
+LOOKUP ("HX_TDA_EFS",.Order.Attribute("RequestList"),",") >0 then
+
+
+RETURN YES;
+ELSE
+RETURN NO;
+
+ENDIF;
+

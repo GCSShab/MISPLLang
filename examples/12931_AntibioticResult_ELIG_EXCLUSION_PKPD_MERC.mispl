@@ -1,0 +1,47 @@
+/* ID: 12931 | Context: AntibioticResult | Name: ELIG_EXCLUSION_PKPD_MERC */
+/*Exclure les bactéries possédant un Cutt-Off pour le Méropénème : Entérobactéries - Pseudomonas spp - Acinetobacter spp - Burkholderia pseudomallei - Burkholderia cepacia  - Achromobacter xylosoxydans - Streptococcus pneumoniae - Streptocoques A,B,C,G - Autres streptocoques - Listeria monocytogenes - Bacillus spp - Aerococcus spp - Haemophilus spp - Neisseria meningitidis - Moraxella catarrhalis - Kingella spp - Anaérobies - Corynébactérium diphteriae complex*/
+/*CASFM - 2023*/
+
+STRING sSpecies,sParent1,sParent2,sParent3;
+LOGICAL lRep;
+MICROORGANISM cMicOrg;
+
+cMicOrg :=.Isolation.MicroOrganism;
+
+sSpecies	:=cMicOrg.Mnemonic;
+sParent1	:=cMicOrg.Parent.Mnemonic;
+sParent2	:=cMicOrg.Parent.Parent.Mnemonic;
+sParent3	:=cMicOrg.Parent.Parent.Parent.Mnemonic;
+
+lRep	:=yes;
+
+IF sParent1 ="ENTEROB" OR sParent2 ="ENTEROB" OR sParent3 ="ENTEROB" OR
+sParent1 ="PSESPE" OR
+sParent1 ="ACISPE" OR sParent2 ="ACISPE" OR
+sParent1 ="BURPSE" OR
+sSpecies ="BURCEP" OR sSpecies ="BURCEG" OR sparent1 ="BURCEG" OR
+sSpecies ="ACHXYL" OR
+sSpecies ="STRPNE" OR
+sSpecies ="STRGPA" OR sSpecies ="STRGPB" OR sSpecies ="STRGPC" OR sSpecies ="STRGPG" OR sSpecies ="STRAGA" OR sSpecies ="STRCAN" OR sSpecies ="STRDYS" OR sSpecies ="STREQU" OR sSpecies ="STRPYO" OR
+sParent1 ="STRBOG" OR sSpecies ="STRBOG" OR
+sParent1 ="STRMIG" OR sSpecies ="STRMIG" OR
+sParent1 ="STRMLL" OR sSpecies ="STRMLL" OR
+sParent1 ="STRMUG" OR sSpecies ="STRMUG" OR
+sParent1 ="STRSAG" OR sSpecies ="STRSAG" OR
+sParent1 ="STRGSG" OR sSpecies ="STRGSG" OR
+sSpecies ="LISMON" OR
+sParent1 ="AECSPE" OR
+sParent1 ="HAESPE" OR
+sSpecies ="NEIMEN" OR
+sSpecies ="MOXCAT" OR
+sParent1 ="KINSPE" OR
+sSpecies ="CORDCX" OR sParent1 ="CORDCX" OR
+sParent1 ="ANAER" OR sParent2 ="ANAER" OR sParent3 ="ANAER" THEN
+lRep :=no;
+ENDIF;
+
+		IF sParent1 ="BACSPE" AND sSpecies <>"BACANT" THEN
+			lRep:=no;
+		ENDIF;
+
+RETURN lRep;

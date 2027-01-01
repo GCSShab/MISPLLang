@@ -1,0 +1,2 @@
+/* ID: 2793 | Context: Order | Name: TEST USER */
+RETURN .CreationUser.LoginName ="batch";

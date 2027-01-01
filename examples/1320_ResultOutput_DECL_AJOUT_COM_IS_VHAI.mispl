@@ -1,0 +1,34 @@
+/* ID: 1320 | Context: ResultOutput | Name: DECL_AJOUT_COM_IS_VHAI */
+String sDi, sListeAna;
+Fractional fR1;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+fR1 := .Result.NumericValue();
+sListeAna:= .Action.Order().Attribute("Propertylist");
+
+
+
+IF sDi = "D_VALENCIENNES"  THEN
+.Result.AddExternalComment("Interprétation: Négatif <= 0,4 - Equivoque entre 0,4 et 0,5 - Positif >= 0,5", yes);
+ENDIF;
+
+/*Ajout analyse 1_ATEL_IS*/
+IF .Action.Order().Object.Person().LastName = "JBTEST" THEN
+
+	IF .Result.NumericValue() >= 0.4 and
+		LookUp ("1_ATEL_IS",sListeAna,"," ) = 0 THEN
+	.Action.Order().AddRequest("1_ATEL_IS", ?, ?);
+	ENDIF;
+
+	IF .Result.NumericValue() >= 0.4 and
+	LookUp ("1_ATEL_IS",sListeAna,"," ) > 0 AND .Action.Order().Result("1_ATEL_IS", ?, ?).Attribute("Value") <> ? THEN
+	.Action.Order().Result("1_ATEL_IS", ?, ?).Cancel("Repeat", "Repeat");
+	ENDIF;
+ENDIF;
+
+
+
+
+
+RETURN yes ;

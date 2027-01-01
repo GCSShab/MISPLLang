@@ -1,0 +1,12 @@
+/* ID: 16054 | Context: Order | Name: TEST_ELIG_CR_PORTAIL_PATIENT */
+string sGroup,sUF;
+integer iGroup;
+
+
+sGroup := .Issuer.GroupMembership("V_CRPAPIER_PATIENT", "").Group.Name;
+sUF    := .Issuer.Ward().Mnemonic;
+
+MESSAGE(sUF);
+MESSAGE(sGroup);
+
+RETURN INDEX(sGroup,sUF);

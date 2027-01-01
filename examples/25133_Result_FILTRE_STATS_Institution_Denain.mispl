@@ -1,0 +1,13 @@
+/* ID: 25133 | Context: Result | Name: FILTRE_STATS_Institution_Denain */
+/*Filtre pour ne sélectionner que les analyses faites pour des patients de Denain*/
+STRING sInstitution;
+LOGICAL lRep;
+
+sInstitution	:=.Action().Order().Encounter.Institution.Mnemonic;
+
+IF sInstitution = "I_DENAIN" THEN
+	lRep :=yes;
+	ELSE lRep :=no;
+ENDIF;
+
+RETURN lRep;

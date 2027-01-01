@@ -1,0 +1,2 @@
+/* ID: 15432 | Context: Order | Name: ENREGISTREUR_CD | ENR_NOM */
+RETURN .CreationUser.LoginName + "|" + .CreationUser.LastName  + " " + .CreationUser.FirstName;

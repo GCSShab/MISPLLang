@@ -1,0 +1,2 @@
+/* ID: 13823 | Context: Result | Name: TEST ATCD Attribute value */
+RETURN.GetPriorResult(1, ?).Attribute("Value");

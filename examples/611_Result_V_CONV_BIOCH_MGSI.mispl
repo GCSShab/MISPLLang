@@ -1,0 +1,15 @@
+/* ID: 611 | Context: Result | Name: V_CONV_BIOCH_MGSI */
+/* Conversion pour édition */
+FRACTIONAL fValeur;
+STRING sValeur;
+
+/* attribution des valeurs aux variables */
+sValeur :=.RawValue;
+fValeur := StringToFractional(sValeur);
+
+IF fValeur < 0.21 THEN
+	sValeur := "<0.21";
+
+ENDIF;
+
+RETURN sValeur;

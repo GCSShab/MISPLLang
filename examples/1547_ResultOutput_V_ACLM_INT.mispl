@@ -1,0 +1,4 @@
+/* ID: 1547 | Context: ResultOutput | Name: V_ACLM_INT */
+.Result.AddExternalComment("Négatif : < 10 UMPL/ml; Equivoque : 10 - 40 UMPL/ml; Positif : > 40 UMPL/ml." + CHR ( 10 ) + "Sur une population de sujets sains (donneurs de sang) les 95ème et 99ème percentiles sont respectivement de 11.7 et 29.9 UMPL/ml.",?);
+
+RETURN YES;

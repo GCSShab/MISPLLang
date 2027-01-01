@@ -1,0 +1,35 @@
+/* ID: 1989 | Context: ResultOutput | Name: DECL_AJOUT_LIQPON_PED_BOITE_SUPLL */
+/*Ajout Géloses selon le gram*/
+STRING sDiscipline;
+RESULT cRes;
+SPECIMEN cSPE;
+CHOICE cCHOI;
+
+sDiscipline :=.Action.Order().Department.Mnemonic;
+cRes :=.Result;
+cSPE := cRes.Specimen;
+cCHOI := cRes.Choice;
+
+IF sDiscipline = "D_CAMBRAI" THEN
+
+	IF cCHOI.Mnemonic = "BGN" THEN
+	cSPE.AddCarriers("LIQPON_PED", "G_BCP_O2_2", Yes, yes, yes, "vu BGN à Gram");
+	ENDIF;
+	
+	IF cCHOI.Mnemonic = "LEV" THEN
+	cSPE.AddCarriers("LIQPON_PED", "G_SAB_O2_2", Yes, yes, yes, "vu levures à Gram");
+	ENDIF;
+	
+	IF cCHOI.Mnemonic = "CGN" THEN
+	cSPE.AddCarriers("LIQPON_PED", "G_CHOC_CO2_2", Yes, yes, yes, "vu CGN à Gram");
+	ENDIF;
+	
+	cRes.RelatedResult("MG_LIQPON_PED_MIC").Action().MicrobiologyAction().SetStatus("Readconfirmed", "Examen direct confirmé");
+		
+ENDIF;
+
+RETURN Yes;
+
+
+
+

@@ -1,0 +1,27 @@
+/* ID: 2339 | Context: ResultOutput | Name: V_MV_PCRVZVS_LOG */
+/*Déclenchement Log PCRVZVS 19/06/2020*/
+
+Fractional fR;
+STRING sRES, sV1, sAtt;
+sRES := .Result.RawValue ;
+fR := .Result.NumericValue();  
+sAtt:= IfKnownString(GetSiteAttribute("Result",.Result.Id, "Valeur_Brute"));
+
+
+.Result.AddExternalComment("Limite de détection : 89 copies/mL"+CHR(10)+"Limite de quantification: 89 à 25 000 000 copies/mL", ?);
+.Result.AddInternalComment("Valeur brute=" + sAtt + " copies/mL", no);
+
+
+if sRES = "?" or sRES = "" or sRES = "Charge virale négative ou indétectable" or  sRES = "< 250 copies/mL , détectable mais non quantifiable" or sRES = "Positif +++" or sRes ="<89 copies/mL. Résultat très faiblement positive. A contrôler sur un nouveau prélèvement si besoin." or sRes =">25 000 000 copies/mL" then
+  sV1 := "V";
+endif;
+
+If sV1 <> "V"  then
+
+    .Action.Order().AddRequests("MV_EDTA_PCRVZV_QTLOG",?);
+	else
+	  if sV1 = "V" then
+	   .Action.Order().CancelRequests("MV_EDTA_PCRVZV_QTLOG", "PCRVZV NEG") ;	            
+	  endif;
+endif ;
+RETURN yes ;

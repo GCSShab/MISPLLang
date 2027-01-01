@@ -1,0 +1,17 @@
+/* ID: 1163 | Context: Specimen | Name: MG_ELIG_DEPIST_BLSE */
+/* Création de la gélose BLSE pour les dépistages comportant la demande "BLSE"*/
+
+STRING sVariable,sDiscipline,sAnalyse;
+LOGICAL lReponse; 
+
+sVariable    := .Variable("Type de dépistage").Choice.Mnemonic;
+sDiscipline  := .LastRequest(?).Order.Department.Mnemonic;
+sAnalyse     := .Attribute("PropertyList");
+sAnalyse     := Substr(sAnalyse, Index(sAnalyse, ":")+1, -1);
+lReponse     :=  no;
+
+IF /*sVariable <> "PHAR" AND*/ Lookup("MG_DEPIST_BLSE_QL",sAnalyse,",") >0 THEN 
+	lReponse := yes;
+ENDIF;
+
+Return lReponse ;

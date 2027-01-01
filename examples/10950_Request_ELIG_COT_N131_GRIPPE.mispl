@@ -1,0 +1,15 @@
+/* ID: 10950 | Context: Request | Name: ELIG_COT_N131_GRIPPE */
+/*Ajout de la cotation N131 sur une PCR grippe si pas de COVID demandé et si VRS demandé simultanément*/
+STRING sAna;
+
+sAna :=.Order.Attribute("PropertyList");
+
+IF Lookup("MV_RESPI_COV2R_RC",sAna,",") = 0 THEN
+  IF Lookup("MV_RESPI_MPLX_VRS_QL",sAna,",") > 0 THEN
+    RETURN 1;
+  ELSE
+    RETURN 0;
+  ENDIF;
+ELSE
+  RETURN 0;
+ENDIF;

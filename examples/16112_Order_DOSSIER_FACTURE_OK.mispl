@@ -1,0 +1,6 @@
+/* ID: 16112 | Context: Order | Name: DOSSIER_FACTURE_OK */
+if (.TariffingStatus=3) then
+	return YES;
+endif;
+
+return NO;

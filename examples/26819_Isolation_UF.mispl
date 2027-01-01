@@ -1,0 +1,2 @@
+/* ID: 26819 | Context: Isolation | Name: UF */
+RETURN .Action.Order.Issuer.Ward().Mnemonic;

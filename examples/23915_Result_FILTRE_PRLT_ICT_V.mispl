@@ -1,0 +1,20 @@
+/* ID: 23915 | Context: Result | Name: FILTRE_PRLT_ICT_V */
+/*Filtre pour ne sélectionner que les analyses faites pour des patients de Valenciennes*/
+STRING sInstitution,sUF,sRes;
+LOGICAL lRep;
+
+sInstitution	:=.Action().Order().Encounter.Institution.Mnemonic;
+sUF 			:=.Order.Issuer.Ward().Mnemonic;
+sRes := .Attribute("Value");
+
+lRep :=no;
+
+IF sInstitution <> "I_VALENCIENNES" THEN
+	lRep :=no;
+	ELSE 
+	IF sInstitution = "I_VALENCIENNES" AND (sRes ="{<PICT}" OR sRes ="{<ICT}" OR sRes ="{<PRLVI}")  THEN
+	lRep :=yes;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

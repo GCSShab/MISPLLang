@@ -1,0 +1,51 @@
+/* ID: 22472 | Context: ResultOutput | Name: DECL_AJOUT_COM_MULTIPLEX_SELLES_BACTE */
+/*String sRes;
+RESULT cRes;
+ORDER cOrd;
+
+cRes	:=.Result;
+cOrd	:=.Action.Order();
+sRes 	:=cRes.Choice.Mnemonic;
+
+IF /*lookup("YERENT",cRes.Attribute("Value"),"") > 0*/ Index (cRes.Attribute("Value"), "YERENT") > 0 THEN
+
+	cRes.Specimen.AddRequests("MG_COMM_SELLES_PCR", cOrd);
+	
+ENDIF;
+
+
+RETURN yes;*/
+
+STRING sRes,sAna1, sAna2, sAna3, sAna4, sAna5, sAna6, sAna7;
+ORDER cOrd;
+
+cOrd := .Action.Order();
+sRes := .Result.Attribute("Value");
+sAna1 := .Result.Specimen.Result("MG_SELLES_PCR_SHEI_QL", ?, ?, cOrd).Attribute("Value");
+sAna2 := .Result.Specimen.Result("MG_SELLES_PCR_CAM_QL", ?, ?, cOrd).Attribute("Value");
+sAna3 := .Result.Specimen.Result("MG_SELLES_PCR_YER_QL", ?, ?, cOrd).Attribute("Value");
+sAna4 := .Result.Specimen.Result("MG_SELLES_PCR_VIB_QL", ?, ?, cOrd).Attribute("Value");
+sAna5 := .Result.Specimen.Result("MG_SELLES_PCR_CDB_QL", ?, ?, cOrd).Attribute("Value");
+sAna6 := .Result.Specimen.Result("MG_SELLES_PCR_AER_QL", ?, ?, cOrd).Attribute("Value");
+sAna7 := .Result.Specimen.Result("MG_SELLES_PCR_SAL_QL", ?, ?, cOrd).Attribute("Value");
+
+
+IF (sRes ="{<N}" AND (sAna1 = "Ininterprétable" OR sAna2 = "Ininterprétable" OR sAna3 = "Ininterprétable" OR sAna4 = "Ininterprétable" OR sAna5 = "Ininterprétable" OR sAna6 = "Ininterprétable" OR sAna7 = "Ininterprétable")) OR (sAna1 ="Positif" OR sAna2 ="Positif" OR sAna3 ="Positif" OR sAna4 ="Positif" OR sAna7 ="Positif") THEN
+.CascadeRequest("MG_MIL_SELLES_CR");
+.Action.Order().Result("MG_SELLES_PCR_COPRO_RC_QL", ?, ?).Specimen.AddRequests("MG_WASP_RENS_SELLES,MG_SELLES-SELLES,MG_SELLES_ACC,MG_SELLES_ASP_QL,MG_SELLES_SALMO_QL,MG_SELLES_SHIGE_QL,MG_SELLES_CAMPY_QL,MG_SELLES_YERS_QL", cOrd);
+ENDIF;
+
+/*IF .Action.Order().CreationUser.LoginName <> "VRENGUI" THEN*/
+/*IF (sRes <> ? AND sRes <> "{<N}") OR (sRes ="{<N}" AND (sAna1 = "Ininterprétable" OR sAna2 = "Ininterprétable" OR sAna3 = "Ininterprétable" OR sAna4 = "Ininterprétable" OR sAna5 = "Ininterprétable" OR sAna6 = "Ininterprétable" OR sAna7 = "Ininterprétable")) THEN*/
+/*.CascadeRequest("SELLES_SELLES_V");*/
+/*.CascadeRequest("MG_MIL_SELLES_CR");
+.Action.Order().Result("MG_SELLES_PCR_COPRO_RC_QL", ?, ?).Specimen.AddRequests("MG_WASP_RENS_SELLES,MG_SELLES-SELLES,MG_SELLES_ACC,MG_SELLES_ASP_QL,MG_SELLES_SALMO_QL,MG_SELLES_SHIGE_QL,MG_SELLES_CAMPY_QL,MG_SELLES_YERS_QL", cOrd);
+ENDIF;*/
+
+
+/*IF lookup("YERENT",cRes.Attribute("Value"),"") > 0 Index (.Result.Attribute("Value"), "YERENT") > 0 THEN
+.Result.Specimen.AddRequests("MG_COMM_SELLES_PCR", cOrd);
+ENDIF;*/
+/*ENDIF;*/
+
+Return yes;

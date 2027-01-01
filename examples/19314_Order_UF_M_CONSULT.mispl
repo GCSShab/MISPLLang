@@ -1,0 +1,12 @@
+/* ID: 19314 | Context: Order | Name: UF_M_CONSULT */
+/*Filtre sur groupe UF */
+
+STRING sUF;
+
+sUF := .Issuer.GroupMembership("M_CONSULT", ?).Group.Name;
+
+If sUF = "M_CONSULT" THEN
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;

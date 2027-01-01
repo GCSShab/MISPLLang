@@ -1,0 +1,10 @@
+/* ID: 21559 | Context: Report | Name: EXCLUSION_MED_UNIT_ET_DIFF_CR_CONS */
+String sResConsDiff;
+
+sResConsDiff := IfKnownString(.Order.Result("1_CR_DIFF_CONSULT", ?, ?).Attribute("Value"));
+
+IF .Order.Agent.Name = "MEDECIN UNITE" OR sResConsDiff = "NON" THEN
+RETURN NO;
+ELSE
+RETURN YES;
+ENDIF;

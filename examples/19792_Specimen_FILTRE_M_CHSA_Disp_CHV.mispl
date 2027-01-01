@@ -1,0 +1,18 @@
+/* ID: 19792 | Context: Specimen | Name: FILTRE_M_CHSA_Disp_CHV */
+ /*Institution CHSA_CHV_exécutrice */
+STRING sInst,sDi; 
+
+sDi :=.Attribute("DepartmentMnemonicList");
+sInst := .Object.Person().Correspondent.Institution().Mnemonic ;
+
+If sInst = "I_MAUBEUGE" or
+ sInst = "I_JEUMONT" or
+ sInst = "I_HAUTMONT" and
+Index (sDi,"VAL")>0 /*or Index (sDi,"MAU")>0*/
+
+THEN
+RETURN yes;
+
+ELSE
+RETURN no;
+ENDIF;

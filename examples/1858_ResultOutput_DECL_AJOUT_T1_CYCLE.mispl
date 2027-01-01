@@ -1,0 +1,13 @@
+/* ID: 1858 | Context: ResultOutput | Name: DECL_AJOUT_T1_CYCLE */
+/*Déclenchement ajout analyse Temps1 cycle*/
+
+String sresult,sDiscipline;
+
+sresult     := .Result.Attribute("value");
+sDiscipline := .Action.Order().Department.Mnemonic;
+
+IF sresult = "?" AND sDiscipline = "D_VALENCIENNES" THEN
+   .Action.Order().AddRequests("CONS_CYCLE_T1", ?);
+ENDIF;
+
+RETURN YES;

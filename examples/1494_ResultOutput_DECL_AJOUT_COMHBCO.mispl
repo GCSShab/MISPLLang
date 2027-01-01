@@ -1,0 +1,24 @@
+/* ID: 1494 | Context: ResultOutput | Name: DECL_AJOUT_COMHBCO */
+/* 04/03/2024 -> ajout sComMPL */
+
+String sDi,sComMPL;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+sComMPL := .Result.ExternalComment;
+
+IF sDi = "D_VALENC" or sDi = "D_MAUBEU" THEN
+	IF sComMPL <> ? THEN
+	.Result.AddExternalComment(sComMPL+chr(10)+"Non fumeurs : < 2.2 %"+CHR (10)+"Fumeurs : < 10.5 %", ?);
+	ELSE
+	.Result.AddExternalComment("Non fumeurs : < 2.2 %"+CHR (10)+"Fumeurs : < 10.5 %", ?);
+	ENDIF;
+ENDIF;
+
+IF sDi = "D_HENIN_" OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+.Result.AddExternalComment("Sujet non fumeur : < 2.2 %"+CHR(10)+"Sujet fumeur : < 10.5 %", ?);
+
+ENDIF;
+
+
+RETURN yes ;

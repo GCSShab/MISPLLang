@@ -1,0 +1,20 @@
+/* ID: 20757 | Context: Result | Name: FILTRE_M_NO_BACTERIO */
+/* filtre les procédures de microbiologie */
+
+STRING sProcedure;
+
+sProcedure := .Property.Mnemonic;
+
+IF INDEX(sProcedure,"MG_") > 0 OR
+INDEX (sProcedure,"EN_") >0 OR
+INDEX (sProcedure,"MV_") >0 or
+
+INDEX (sProcedure,"ATB") >0
+ THEN
+
+
+
+RETURN NO;
+ELSE
+RETURN yes;
+ENDIF;

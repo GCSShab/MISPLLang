@@ -1,0 +1,42 @@
+/* ID: 2593 | Context: ResultOutput | Name: V_MV_PCRHSV2L_LOG */
+/*Déclenchement Log PCRHSVL 29/07/2020*/
+
+Fractional fR, fR1;
+STRING sRES, sV1, sV2;
+sRES := .Result.RawValue ;
+fR := .Result.NumericValue();  
+fR1 := .Action.Order().Result("MV_LCR_PCRHSV1_QT", ?, ?).NumericValue();
+
+
+
+if fR >=119 AND fR <25000000 then
+  sV1 := "V";
+endif;
+
+if fR1 >250 AND fR <25000000 then
+  sV2 := "B";
+endif;
+
+
+
+If sV1 = "V" then
+
+    .Action.Order().AddRequests("MV_LCR_PCRHSV2_QTLOG",?);
+	 else
+	  if sV1 <> "V" then
+	  .Action.Order().CancelRequests("MV_LCR_PCRHSV2_QTLOG", "PCRHSV log pas besoin") ;	  
+	  endif;
+
+endif ;
+
+/*If sV1 = "V" AND sV2 = "B" then
+
+    .Action.Order().AddRequests("MV_LCR_PCRHSV_CLS",?);
+	 else
+	  if sV1 <> "V" AND sV2 <> "B" then
+	  .Action.Order().CancelRequests("MV_LCR_PCRHSV_CLS", "PCRHSV CLS pas besoin") ;	  
+	  endif;
+
+endif ;*/
+
+Return Yes;

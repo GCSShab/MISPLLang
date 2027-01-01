@@ -1,0 +1,23 @@
+/* ID: 23713 | Context: ResultOutput | Name: DECL_AJOUT_CULT_EPC */
+/* Déclenchement d'une culture EPC pour une PCR EPC positive */
+
+String sRes,sEPCSPC,sIMP,sVIM,sNDM,sKPC,sOXA;
+ORDER cOrd;
+
+cOrd := .Action.Order();
+sEPCSPC := .Action.Order().Result("MG_DEPIST_PCR_EPCSPC_QL", ?, ?).Attribute("Value");
+sIMP := .Action.Order().Result("MG_DEPIST_PCR_IMP_QL", ?, ?).Attribute("Value");
+sVIM := .Action.Order().Result("MG_DEPIST_PCR_VIM_QL", ?, ?).Attribute("Value");
+sNDM := .Action.Order().Result("MG_DEPIST_PCR_NDM_QL", ?, ?).Attribute("Value");
+sKPC := .Action.Order().Result("MG_DEPIST_PCR_KPC_QL", ?, ?).Attribute("Value");
+sOXA := .Action.Order().Result("MG_DEPIST_PCR_OXA48_QL", ?, ?).Attribute("Value");
+
+
+IF sEPCSPC <> ? AND sIMP <> ? AND sVIM <> ? AND sNDM <> ? AND sKPC <> ? AND sOXA <> ? THEN
+	IF (sEPCSPC = "PASS" OR sEPCSPC = "Réussite" OR sEPCSPC = "NA") AND (sIMP = "Positive" OR sVIM = "Positive" OR sNDM = "Positive" OR sKPC = "Positive" OR sOXA = "Positive") THEN
+	.CascadeRequest("MG_DEPIST_EPCRECT_CR_V");
+	.Action.Order().Result("MG_DEPIST_PCR_EPCSPC_QL", ?, ?).Specimen.AddRequests("MG_DEPIST-DEPIST,MG_DEPIST_EPC_QL", cOrd);
+	ENDIF;
+ENDIF;
+
+Return Yes;

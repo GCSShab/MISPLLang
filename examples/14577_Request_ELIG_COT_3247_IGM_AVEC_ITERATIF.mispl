@@ -1,0 +1,14 @@
+/* ID: 14577 | Context: Request | Name: ELIG_COT_3247_IGM_AVEC_ITERATIF */
+/* Cotation si IgM avec dosage itératif  */ 
+
+STRING sL;
+
+sL := .Order.Attribute("propertylist"); 
+
+IF LookUp ("IS_ROUGE_MYPM_QT",sL,"," ) > 0 and LookUp ("IS_ROUGE_CMYPM_QT",sL,"," ) > 0 then
+
+ RETURN 1;
+ else
+ RETURN 0;
+endif;
+

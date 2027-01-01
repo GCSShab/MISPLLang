@@ -1,0 +1,18 @@
+/* ID: 22032 | Context: Order | Name: D_Institution_Denain_sauf_probiocal */
+/*Filtre Institution Denain*/
+
+STRING sIns, sUF;
+
+
+sIns := .Issuer.Ward().Institution.Mnemonic;
+sUF:= .Issuer.Ward().Mnemonic;
+
+If sIns = "I_DENAIN" THEN
+  RETURN yes;
+ELSE
+if sUF = "PROBIO" THEN
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;
+ENDIF;

@@ -1,0 +1,124 @@
+/* ID: 1308 | Context: ResultOutput | Name: DECL_AJOUT_COMDIGO */
+String sDi, sCom, sCom2, sCom4,sCom5,sCom6,sCom7, sVal, sVal5, sVal6, sVal7, sFil,sListeAuto, sAuto;
+Fractional fAge;
+
+
+fAge := .Action.Order().Object.AgeInYears(Today());
+
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sVal := "Valeurs préconisées:"+CHR(10)+" Nourrissons de moins de 2 ans: voie orale 2 à 3 ng/ml."+CHR(10)+" Enfants de plus de 2 ans: voie orale 1 à 2 ng/ml."+CHR(10)+" Adultes: voie orale 0.5 à 1.2 ng/ml  voie veineuse 0.8 à 1.5 ng/ml";
+sVal5 := "Valeurs de référence pour traitement per os."+CHR(10)+CHR(10)+"En cas de traitement par biotine (dose supérieure à 5 mg/j), le résultat du dosage de la digoxine peut être faussement augmenté."+CHR(10)+"Il est donc recommandé d'effectuer le prélèvement au moins 8 heures après la dernière prise de biotine.";
+
+sVal6 := "Valeurs de référence pour traitement per os = 0,5 - 1,2 ng/mL."+CHR(10)+"Valeurs de référence pour traitement par voie veineuse = 0,8 - 1,5 ng/mL"+CHR(10)+CHR(10)+"En cas de traitement par biotine (dose supérieure à 5 mg/j), le résultat du dosage de la digoxine peut être faussement augmenté."+CHR(10)+"Il est donc recommandé d'effectuer le prélèvement au moins 8 heures après la dernière prise de biotine." ;
+
+sFil := "Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Valeurs de référence pour une prise per os chez un patient non insuffisant rénal"+CHR(10)+"En cas d'insuffisance rénale : 0,5 - 1,5 ng/mL"+CHR(10)+"Digoxine injectable : 0,8 -1,5 ng/mL";
+
+sVal7 := "Valeurs de référence pour une prise per os chez un patient non insuffisant rénal"+CHR(10)+"En cas d'insuffisance rénale : 0,5 - 1,5 ng/mL"+CHR(10)+"Digoxine injectable : 0,8 -1,5 ng/mL";
+
+sCom := .Result.ExternalComment;
+sCom2 := sCom +CHR(10)+CHR(10)+ sVal;
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+sCom5 := sCom +CHR(10)+CHR(10)+ sVal5;
+sCom6 := sCom +CHR(10)+CHR(10)+ sVal6;
+sCom7 := sCom +CHR(10)+CHR(10)+ sVal7;
+
+
+IF sDi = "D_VALENC"  OR  sDi = "D_MAUBEU" OR sDi = "D_DENAIN" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Valeurs de référence pour une prise per os chez un patient non insuffisant rénal"+CHR(10)+"En cas d'insuffisance rénale : 0,5 - 1,5 ng/mL"+CHR(10)+"Digoxine injectable : 0,8 -1,5 ng/mL", ?);
+
+  ELSE IF sCom <> sVal7 THEN
+
+.Result.AddExternalComment(sCom7, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Valeurs de référence pour une prise per os chez un patient non insuffisant rénal"+CHR(10)+"En cas d'insuffisance rénale : 0,5 - 1,5 ng/mL"+CHR(10)+"Digoxine injectable : 0,8 -1,5 ng/mL",?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+/*IF LookUp(sAuto,sListeAuto,",") = 0 THEN
+IF sDi = "D_VALENC"  THEN
+IF sCom = ? THEN
+
+.Result.AddExternalComment("Valeurs préconisées:"+CHR(10)+" Nourrissons de moins de 2 ans: voie orale 2 à 3 ng/ml."+CHR(10)+" Enfants de plus de 2 ans: voie orale 1 à 2 ng/ml."+CHR(10)+" Adultes: voie orale 0.5 à 1.2 ng/ml  voie veineuse 0.8 à 1.5 ng/ml", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom2, ?);
+
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;*/
+
+/*IF sDi = "D_VALENC"  THEN*/
+/*IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+IF fAge<=15 then
+
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Valeurs de référence pour traitement per os."+CHR(10)+CHR(10)+"En cas de traitement par biotine (dose supérieure à 5 mg/j), le résultat du dosage de la digoxine peut être faussement augmenté."+CHR(10)+"Il est donc recommandé d'effectuer le prélèvement au moins 8 heures après la dernière prise de biotine." , ?);
+
+  ELSE IF sCom <> sVal5 THEN
+
+.Result.AddExternalComment(sCom5, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+ENDIF;
+
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+IF fAge > 15 then
+
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Valeurs de référence pour traitement per os = 0,5 - 1,2 ng/mL."+CHR(10)+"Valeurs de référence pour traitement par voie veineuse = 0,8 - 1,5 ng/mL"+CHR(10)+CHR(10)+"En cas de traitement par biotine (dose supérieure à 5 mg/j), le résultat du dosage de la digoxine peut être faussement augmenté."+CHR(10)+"Il est donc recommandé d'effectuer le prélèvement au moins 8 heures après la dernière prise de biotine." , ?);
+
+  ELSE IF sCom <> sVal6 THEN
+
+.Result.AddExternalComment(sCom6, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+ENDIF;*/
+
+RETURN yes ;
+
+
+
+
+
+
+
+
+
+
+
+
+

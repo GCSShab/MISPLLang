@@ -1,0 +1,23 @@
+/* ID: 24737 | Context: Request | Name: ELIG_COT_NFS_1106 */
+STRING sCot, sL;
+Integer  fres;
+
+sCot := IfKnownString(.Order.Result("1_RENS_COT_NFS", ?, ?).RawValue);
+sL := .Order.Attribute("Propertylist");
+
+
+If LookUp ("1_RENS_COT_NFS",sL,"," ) > 0 THEN
+	IF sCot = "1106" THEN
+    	fres := 1;
+	else
+		fres := 0;
+	Endif;
+Endif;	
+	
+If LookUp ("1_RENS_COT_NFS",sL,"," ) = 0 THEN
+	fres := 0;
+Endif;
+	
+
+RETURN fres;
+

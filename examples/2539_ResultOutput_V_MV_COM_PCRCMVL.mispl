@@ -1,0 +1,13 @@
+/* ID: 2539 | Context: ResultOutput | Name: V_MV_COM_PCRCMVL */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+
+/*.Result.AddExternalComment("Limite de détection = 58 UI/mL"+CHR(10)+"Limite de quantification: 178 à 100 000 000 UI/mL", ?);*/
+
+.Result.AddExternalComment("Limite de détection = 58 UI/mL"+CHR(10)+"Limite de quantification: 58 à 100 000 000 UI/mL", ?);
+
+ENDIF;
+RETURN yes ;

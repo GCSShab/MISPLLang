@@ -1,0 +1,18 @@
+/* ID: 244 | Context: Result | Name: V_CONV_GAZO_HB */
+/* Conversion pour édition */
+FRACTIONAL fValeur;
+STRING sValeur;
+
+/* attribution des valeurs aux variables */
+sValeur :=.RawValue;
+fValeur := StringToFractional(sValeur);
+
+IF fValeur < 0 THEN
+	sValeur := "<0";
+ELSE
+	IF fValeur > 27.7 THEN
+		sValeur := ">27.7";
+	ENDIF;
+ENDIF;
+
+RETURN sValeur;

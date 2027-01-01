@@ -1,0 +1,39 @@
+/* ID: 9378 | Context: ResultOutput | Name: DECL_COMACCOV_CCL_F */
+String sDi, sCom, sCom4, sFil;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sFil := "Interprétation (recommandations HAS 16 avril 2020):"+CHR(10)+"-Les anticorps peuvent etre détectés sous 2 à 3 semaines après le début des symptômes."+CHR(10)+"-La seule technique recommandée à ce jour de diagnostic biologique de la phase aigue de l'infection est le test moléculaire par RT-PCR."+CHR(10)+"Les données vous concernant collectées dans le cadre du présent examen biologique, en lien avec l'épidémie du Covid 19, sont enregistrées dans le système d'information national dénommé SI-DEP, mis en oeuvre par la Direction générale de la santé du ministère chargé des solidarités et de la santé, conformément aux dispositions de l'article 11 de la loi du 11 mai 2020 prorogeant l'état d'urgence sanitaire et de son décret d'application."+CHR(10)+"Ce traitement d'intéret public a pour finalité de centraliser les résultats des examens de dépistage Covid-19 en vue de leur réutilisation à des fins d'enquete sanitaire, de surveillance épidémiologique et de recherche via la plateforme des données de santé."+CHR(10)+"Pour plus d'information sur ce traitement et vos droits : consultez le site du ministère des solidarités et de la santé (https://solidarites-sante.gouv.fr/ministere/article/donnees-personnelles-et-cookies).Pour exercer vos droits accès, rectification, limitation, voire opposition, nous vous invitons à contacter l'adresse postale Référent en protection des données - Direction Générale de la Santé (DGS) - Ministère des solidarités et de la santé - 14 avenue Duquesne - 75350 PARIS 07 SP' ou l'adresse électronique sidep rgpdàsante.gouv.fr";
+
+sCom := .Result.ExternalComment;
+
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+/*IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+.Result.AddExternalComment("Interprétation (recommandations HAS 16 avril 2020):"+CHR(10)+"-Les anticorps peuvent etre détectés sous 2 à 3 semaines après le début des symptômes."+CHR(10)+"-La seule technique recommandée à ce jour de diagnostic biologique de la phase aigue de l'infection est le test moléculaire par RT-PCR."+CHR(10)+"Les données vous concernant collectées dans le cadre du présent examen biologique, en lien avec l'épidémie du Covid 19, sont enregistrées dans le système d'information national dénommé SI-DEP, mis en oeuvre par la Direction générale de la santé du ministère chargé des solidarités et de la santé, conformément aux dispositions de l'article 11 de la loi du 11 mai 2020 prorogeant l'état d'urgence sanitaire et de son décret d'application."+CHR(10)+"Ce traitement d'intéret public a pour finalité de centraliser les résultats des examens de dépistage Covid-19 en vue de leur réutilisation à des fins d'enquete sanitaire, de surveillance épidémiologique et de recherche via la plateforme des données de santé."+CHR(10)+"Pour plus d'information sur ce traitement et vos droits : consultez le site du ministère des solidarités et de la santé (https://solidarites-sante.gouv.fr/ministere/article/donnees-personnelles-et-cookies).Pour exercer vos droits accès, rectification, limitation, voire opposition, nous vous invitons à contacter l'adresse postale Référent en protection des données - Direction Générale de la Santé (DGS) - Ministère des solidarités et de la santé - 14 avenue Duquesne - 75350 PARIS 07 SP' ou l'adresse électronique sidep rgpdàsante.gouv.fr", ?);
+
+ENDIF;*/
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Interprétation (recommandations HAS 16 avril 2020):"+CHR(10)+"-Les anticorps peuvent etre détectés sous 2 à 3 semaines après le début des symptômes."+CHR(10)+"-La seule technique recommandée à ce jour de diagnostic biologique de la phase aigue de l'infection est le test moléculaire par RT-PCR."+CHR(10)+"Les données vous concernant collectées dans le cadre du présent examen biologique, en lien avec l'épidémie du Covid 19, sont enregistrées dans le système d'information national dénommé SI-DEP, mis en oeuvre par la Direction générale de la santé du ministère chargé des solidarités et de la santé, conformément aux dispositions de l'article 11 de la loi du 11 mai 2020 prorogeant l'état d'urgence sanitaire et de son décret d'application."+CHR(10)+"Ce traitement d'intéret public a pour finalité de centraliser les résultats des examens de dépistage Covid-19 en vue de leur réutilisation à des fins d'enquete sanitaire, de surveillance épidémiologique et de recherche via la plateforme des données de santé."+CHR(10)+"Pour plus d'information sur ce traitement et vos droits : consultez le site du ministère des solidarités et de la santé (https://solidarites-sante.gouv.fr/ministere/article/donnees-personnelles-et-cookies).Pour exercer vos droits accès, rectification, limitation, voire opposition, nous vous invitons à contacter l'adresse postale Référent en protection des données - Direction Générale de la Santé (DGS) - Ministère des solidarités et de la santé - 14 avenue Duquesne - 75350 PARIS 07 SP' ou l'adresse électronique sidep rgpdàsante.gouv.fr", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+
+RETURN yes ;
+
+  
+  
+  

@@ -1,0 +1,33 @@
+/* ID: 27637 | Context: Result | Name: VERIF_MAIL_SECURISE */
+String sRes;
+
+sRes := .RawValue;
+
+IF (index(sRes,"mssante")>0 or
+	index(sRes,"apicrypt")>0 or
+	index(sRes,"medimail") >0 or
+ 	index(sRes,"lifen") >0 )  then
+Return sRes;
+Else
+Message ("Veuillez saisir une adresse mail sécurisée");
+sRes:= AskString("Veuillez saisir une adresse mail sécurisée","mail",Yes,"");
+
+	IF (index(sRes,"mssante") >0 or
+ 		index(sRes,"apicrypt") >0 or
+		index(sRes,"medimail") >0 or
+ 		index(sRes,"lifen") >0)  then
+		Return sRes;
+	Else
+		Message ("Veuillez saisir une adresse mail sécurisée");
+		sRes:= AskString("Veuillez saisir une adresse mail sécurisée","mail",Yes,"");
+		
+			IF (index(sRes,"mssante") >0 or
+ 				index(sRes,"apicrypt") >0 or
+				index(sRes,"medimail") >0 or
+ 				index(sRes,"lifen") >0)  then
+				Return sRes;
+			Else
+				Message("Erreur adresse messagerie");
+			ENDIF;
+		ENDIF;	
+ENDIF;

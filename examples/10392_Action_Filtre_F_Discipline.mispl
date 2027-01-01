@@ -1,0 +1,10 @@
+/* ID: 10392 | Context: Action | Name: Filtre_F_Discipline */
+ If  .Order().Department.Mnemonic = "D_HENIN_BEAUMONT" or
+.Order().Department.Mnemonic = "D_LIEVIN" or
+.Order().Department.Mnemonic = "D_DIVION"
+ 
+ THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

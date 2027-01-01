@@ -1,0 +1,17 @@
+/* ID: 522 | Context: ResultOutput | Name: V_II_DECL_CRYOGD_1 */
+/*Declenchement CRYOGD et CCL si recherche positive*/
+
+STRING sRES;
+sRES :=  .Result.RawValue;
+
+If sRES  = "POS" then
+ .CascadeRequest("II_ROUGE_CRYOGCL_QL,II_ROUGE_CRYOGCR_QL,II_ROUGE_CRYOGDS_QL,II_ROUGE_CRYOGD_CALC,II_ROUGE_CRYOGDC4_QL,II_ROUGE_CRYOGCC_QL,II_ROUGE_CRYOGMC_QL,II_ROUGE_CRYOG_CCL1,II_ROUGE_CRYOGD_QT,II_ROUGE_CRYOGD_EVOL_QT");
+
+
+endif ;
+
+/*if sRES ="Température d'acheminement en dehors des bornes requises. Examen non réalisable" THEN
+.Action.Order().Result("II_ROUGE_CRYOGR_QL", ?, ?).validate();
+ENDIF;*/
+
+RETURN yes ;

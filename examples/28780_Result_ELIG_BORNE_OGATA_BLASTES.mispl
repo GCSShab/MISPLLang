@@ -1,0 +1,13 @@
+/* ID: 28780 | Context: Result | Name: ELIG_BORNE_OGATA_BLASTES */
+Fractional fCD7, fCD56;
+
+fCD7:= .Action().Order().Result("HF_EDTA_OGCD7_QT", ?, ?).NumericValue();
+fCD56:= .Action().Order().Result("HF_EDTA_OGCD56_QT", ?, ?).NumericValue();
+
+IF fCD7 > 30 OR  fCD56 > 30 then
+Return YES;
+else
+Return NO;
+Endif;
+
+

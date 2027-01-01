@@ -1,0 +1,2 @@
+/* ID: 26813 | Context: Order | Name: Matériel|Variable */
+RETURN .GetSpecimen(?, ?).Material.Description()+ "|" +.GetSpecimen(?, ?).Variable(?).Choice.Value();

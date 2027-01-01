@@ -1,0 +1,23 @@
+/* ID: 2044 | Context: ResultOutput | Name: DECL_AJOUT_COM_FIB */
+/*Ajout commentaires FIB en fonction du traitement*/
+
+fractional fResult;
+string sDi, sTT;
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sTT := .Result.RelatedResult("HC_CIT_TTTHC_RC").RawValue;
+
+IF sDi = "D_VALENC"  OR sDi = "D_DENAIN" or sDi = "D_MAUBEU" OR sDI = "D_HENIN_" OR sDI = "D_LIEVIN"  OR sDI = "D_DIVION" THEN
+
+  IF (sTT = "PRA") THEN 
+      .Result.AddExternalComment("{<HC_FIB_EXT1}", yes);   
+ 
+  ENDIF;
+ENDIF;
+
+.Result.MarkAsSolicited();
+
+RETURN yes;

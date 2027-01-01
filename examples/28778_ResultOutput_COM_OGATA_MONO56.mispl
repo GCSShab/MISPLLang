@@ -1,0 +1,14 @@
+/* ID: 28778 | Context: ResultOutput | Name: COM_OGATA_MONO56 */
+Fractional fRes;
+
+fRes:= .Result.NumericValue();
+
+IF fRes < 30  then
+.Result.AddExternalComment("(N < 30)  Score = 0", ?);
+else
+.Result.AddExternalComment("(N < 30)  Score = 1", ?);
+Endif;
+
+
+
+RETURN yes;

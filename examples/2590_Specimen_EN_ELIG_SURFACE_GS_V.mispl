@@ -1,0 +1,23 @@
+/* ID: 2590 | Context: Specimen | Name: EN_ELIG_SURFACE_GS_V */
+/*Générer une GS pour les variables de l'UCPS => Seq N°6xx HORS Surfaces Denain*/
+INTEGER iVar;
+STRING sVar, sVarMnemonic;
+LOGICAL lRep;
+
+
+
+iVar 			:=.Variable("1").Choice.SeqNo;
+sVar	 		:=IntegerToString(iVar,"%d");
+sVarMnemonic	:=.Variable("1").Choice.Mnemonic;
+
+
+IF (Substr(sVar,1,1) = "6" AND sVarMnemonic <> "Dessus_couverture") OR sVarMnemonic = "Entonnoir" THEN
+	IF Index(sVarMnemonic,"_chimio_denain") = 0   THEN
+	lRep := yes;
+
+ELSE lRep :=no;
+
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

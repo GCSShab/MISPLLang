@@ -1,0 +1,25 @@
+/* ID: 16155 | Context: Report | Name: EXCLUSION_Y_VAL_ET_DIFF_CR_PATIENT_LABO */
+Logical lReturn;
+String sResDiff,sResCRP;
+Order oOrder;
+
+lReturn := NO;
+
+oOrder	:= .Order;
+sResDiff	:= IfKnownString(oOrder.Result("1_CR_DIFFUSION", ?, ?).Attribute("Value"));
+sResCRP		:= IfKnownString(oOrder.Result("1_CR_PORTAIL_PATIENT", ?, ?).Attribute("Value"));
+
+
+IF (.Encounter.Institution.Mnemonic <> "Y_VALENCIENNES" AND sResDiff <> "NON" AND sResCRP = "LABORATOIRE" AND oOrder.Issuer.IsGroupMember("G_UF_CR_PATIENT_NON") = NO) THEN
+	lReturn := YES;
+ENDIF;
+
+/*IF .Encounter.Institution.Mnemonic = "Y_VALENCIENNES" OR sResDiff = "NON" OR sResCRP = "INTERNET" OR sResCRP = "COURRIER" OR .Order.Issuer.IsGroupMember("G_UF_CR_PATIENT_NON") THEN
+	lReturn := NO;
+ELSE
+	IF sResCRP = "LABORATOIRE" THEN
+		lReturn := YES;
+	ENDIF;
+ENDIF;*/
+
+RETURN lReturn;

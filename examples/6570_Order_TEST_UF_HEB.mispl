@@ -1,0 +1,2 @@
+/* ID: 6570 | Context: Order | Name: TEST UF HEB */
+RETURN .Encounter.FindStay(.LowestObjectTime).Ward.Mnemonic;

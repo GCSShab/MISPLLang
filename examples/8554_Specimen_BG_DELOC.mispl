@@ -1,0 +1,2 @@
+/* ID: 8554 | Context: Specimen | Name: BG_DELOC */
+RETURN Lookup(.Attribute("DepartmentMnemonicList"),"D_DENAIN,D_VALENCIENNES",",") >0;

@@ -1,0 +1,11 @@
+/* ID: 28452 | Context: Result | Name: Normes */
+/*Affichage normales*/
+STRING sNorm;
+
+sNorm := .Norm;
+ 
+
+RETURN sNorm;
+
+
+

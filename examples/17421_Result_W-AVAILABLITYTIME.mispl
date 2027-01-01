@@ -1,0 +1,2 @@
+/* ID: 17421 | Context: Result | Name: W-AVAILABLITYTIME */
+RETURN IfKnownString(datetimetostring(.AvailabilityTime, "%x %X"));

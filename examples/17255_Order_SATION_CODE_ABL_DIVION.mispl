@@ -1,0 +1,10 @@
+/* ID: 17255 | Context: Order | Name: SATION_CODE_ABL_DIVION */
+String sAuto;
+
+sAuto := .Attribute("stationcodelist");
+
+IF lookup ("ABLURGLI",sAuto,"") >0 THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

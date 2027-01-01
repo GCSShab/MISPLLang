@@ -1,0 +1,6 @@
+/* ID: 8815 | Context: Result | Name: V_STAT2_BECKMAN_BIOCHIMIE */
+String sL;
+
+sL := ifKnownString(.Action().PropertyList(3, 4, "V_BECKMAN_BIOCHIMIE", NO));
+
+RETURN sL ;

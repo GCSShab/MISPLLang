@@ -1,0 +1,2 @@
+/* ID: 29836 | Context: Result | Name: Agent */
+RETURN .Action().CreationUser.LoginName;

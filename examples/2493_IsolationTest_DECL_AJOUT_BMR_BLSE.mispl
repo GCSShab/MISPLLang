@@ -1,0 +1,15 @@
+/* ID: 2493 | Context: IsolationTest | Name: DECL_AJOUT_BMR_BLSE */
+/*Si réponse BLSE au test CLOXA, alors déclenche test sur isolement BMR_BLSE si isolat = Entérobactérie*/
+STRING sRes, sMicOrg1, sMicOrg2, sMicOrg3, sMicOrg4;
+
+sRes 		:=.Choice.Mnemonic;
+sMicOrg1	:=.Isolation.MicroOrganism.Parent.Mnemonic;
+sMicOrg2	:=.Isolation.MicroOrganism.Parent.Parent.Mnemonic;
+sMicOrg3	:=.Isolation.MicroOrganism.Parent.Parent.Parent.Mnemonic;
+sMicOrg4	:=.Isolation.MicroOrganism.Parent.Parent.Parent.Parent.Mnemonic;
+
+IF sRes = "BLSE" AND (sMicOrg1 = "ENTEROB" OR sMicOrg2 = "ENTEROB" OR sMicOrg3 = "ENTEROB" OR sMicOrg4 = "ENTEROB") THEN
+	.AddSubtest("BMR_BLSE");
+ENDIF;
+
+RETURN yes;

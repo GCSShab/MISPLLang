@@ -1,0 +1,10 @@
+/* ID: 26755 | Context: ResultOutput | Name: DECL_AJOUT_TABLEAU_PRS100 */
+String sRes;
+
+sRes := .Result.Attribute("Value");
+
+IF sRes <> ? THEN
+.CascadeRequest("BG_ROUGE_PRS100_VN");
+ENDIF;
+
+Return yes;

@@ -1,0 +1,54 @@
+/* ID: 1828 | Context: ResultOutput | Name: DECL_AJOUT_SELLES_GRAM_PNN_ASPECT */
+/* Ajout du Gram et des PNN lorsque aspect selles = Liquides ou Glaireuses ou Afécales pour Valenciennes + Annulation GDH et ou Copro si selles moulées */
+String sRep,sDiscipline,sInstitution,Serv;
+ORDER cOrd;
+SPECIMEN cSpe,cSpe2;
+RESULT cRes;
+FRACTIONAL fAge;
+ACTION cAct;
+
+cAct			:=.Action;
+cOrd			:= cAct.Order();
+cSpe 			:=cAct.SpecimenInput().Specimen;
+cSpe2 			:=.Result.Specimen;
+cRes 			:=.Result;
+sRep 			:= .Result.Specimen.Result("MG_SELLES_ASP_QL", ?, ?, cOrd).Attribute("Value");
+sDiscipline		:= cOrd.Department.Mnemonic;
+sInstitution 	:=cOrd.Encounter.Institution.Mnemonic;
+fAge			:=cAct.Object.AgeInYears(Today());
+Serv 			:= .Action.Order().Issuer.InternalId;
+
+/*IF sDiscipline <> "D_CAMBRAI" THEN
+	IF sInstitution <> "I_AHNAC" THEN
+		IF sInstitution <> "I_FILIERIS" THEN
+			IF sInstitution <> "I_GCS" THEN
+				IF sRep = "Liquides" OR sRep = "Glaireuses" OR sRep = "Afécales" OR sRep = "Diarrhéiques" THEN
+					IF fAge >15 THEN
+						cSpe.AddRequest("MG_SELLES_ED_GDH_V",?,?);
+					ELSE IF fAge <15 THEN
+						cSpe.AddRequest("MG_SELLES_ED_V",?,?);
+				
+					 	ENDIF;
+					ENDIF;
+				ENDIF;
+			ENDIF;
+		ENDIF;
+	ENDIF;
+	
+	IF sRep = "Moulées" THEN	
+		cRes.AddExternalComment("Selles moulées: Recherche de Clostridium difficile non réalisée (source : REMIC).", ?);
+		cRes.RelatedResult("MG_SELLES_GDH_QL").Cancel("Discontinue", "Selles moulées");
+	ENDIF;
+ENDIF;*/
+
+IF sInstitution = "I_AHNAC" OR sInstitution = "I_FILIERIS" OR sInstitution = "I_GCS" THEN
+	/*IF .Action.RequestedCode.Requestable.Mnemonic = "SELLES_SELLES_V" THEN*/
+	IF sRep = "Liquides" OR sRep = "Glaireuses" OR sRep = "Afécales" OR sRep = "Diarrhéiques" THEN
+		/*IF lookup("MG_SELLES_CULT",sListeAna,",") > 0 THEN*/
+			cSpe.AddRequest("MG_SELLES_ED_V",?,?);
+		/*ENDIF;*/
+	ENDIF;
+ENDIF;
+
+
+RETURN yes ;

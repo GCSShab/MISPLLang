@@ -1,0 +1,38 @@
+/* ID: 18572 | Context: AntibioticResult | Name: Nature|Microorganisme|10p */
+/*Affichage statistiques requête CHM */
+
+STRING sMat,sVar,sIsol,sRang,sP; 
+ 
+ISOLATION cIsol; 
+MICROBIOLOGYACTION cMba; 
+ORDER cOrd; 
+SPECIMEN cSpec;
+MATERIAL cMat;
+ 
+cIsol	:= .Isolation;
+cMba	:= cIsol.Action;
+cOrd	:= cMba.Order; 
+cSpec	:= cIsol.Specimen; 
+cMat	:= cSpec.Material; 
+
+sMat	:=IfKnownString(cMat.ShortName);
+sIsol	:=IfKnownString(cIsol.MicroOrganism.Name);
+sP		:=IfKnownString(cIsol.Appraisal.Mnemonic);
+
+sRang	:=IfKnownString(IntegerToString(cIsol.InternalSequencer,"%d"));
+
+
+ 
+IF sMat = ? or sMat = "" THEN
+sMat := " - " ;
+ENDIF; 
+
+	IF sIsol = ? or sIsol = "" THEN
+	sIsol := " - ";
+	ENDIF; 
+		
+		IF sP = ? or sP = "" THEN
+		sP := " - ";
+		ENDIF; 
+ 
+RETURN sMat + "|" + sIsol + "|" + sP; 

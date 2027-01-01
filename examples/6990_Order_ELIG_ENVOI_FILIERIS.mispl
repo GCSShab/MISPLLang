@@ -1,0 +1,2 @@
+/* ID: 6990 | Context: Order | Name: ELIG_ENVOI_FILIERIS */
+RETURN .Encounter.Institution.Mnemonic = "I_FILIERIS";

@@ -1,0 +1,37 @@
+/* ID: 9313 | Context: AntibioticResult | Name: FILTRE_STATS_SPARES_INSTITUTION_AHNAC */
+/*Filtre pour sélectionner les UFs de l'AHNAC + EHPAD*/
+STRING sIns, sUF, sMat;
+ORDER cOrd;
+CORRESPONDENT cCor;
+LOGICAL lRep;
+
+cOrd 	:=.Isolation.Action.Order;
+cCor	:=cOrd.Issuer;
+sIns	:=cOrd.Issuer.Ward().Institution.Mnemonic;
+sMat	:=.Isolation.Specimen.Material.Mnemonic;
+sUF		:=cOrd.Issuer.Ward().Mnemonic;
+lRep :=no;
+
+IF sIns = "I_AHNAC" THEN
+	/*IF sMat <> "MG_DEPIST" THEN*/
+lRep :=yes;
+	/*ENDIF;*/
+ENDIF;
+		
+IF sIns = "I_FILIERIS" THEN
+	/*IF sMat <> "MG_DEPIST" THEN*/
+		IF CCor.IsGroupMember("V_STATS_AHNAC_EHPAD") THEN
+			lRep:=yes;
+		ENDIF;
+	/*ENDIF;*/
+ENDIF;
+
+IF sIns = "I_GCS" THEN
+	/*IF sMat <> "MG_DEPIST" THEN*/
+		IF CCor.IsGroupMember("V_STATS_AHNAC_EHPAD") THEN
+			lRep:=yes;
+		ENDIF;
+	/*ENDIF;*/
+ENDIF;
+
+RETURN lRep;

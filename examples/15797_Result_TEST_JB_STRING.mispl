@@ -1,0 +1,23 @@
+/* ID: 15797 | Context: Result | Name: TEST_JB_STRING */
+/*RETURN .Action().Order().Result("IS_ROUGE_AHBCT_INT", ?, ?).GetPriorResult(1, ?).RawValue;*/
+/*RETURN .Order.Object.PersonData("LastName");*/
+/*RETURN .Action().Order().Issuer.Ward().Mnemonic;*/
+/*RETURN .Order.ReportCopyReceiver.Type;*/
+/*RETURN .Order.Encounter.Institution.Mnemonic;*/
+/*RETURN .Order.ReportCopyReceiver.Name;*/
+/*RETURN .Order.Encounter.Institution.Mnemonic;*/
+/*RETURN ToString(.CreationTime,"%m");*/
+/*RETURN .Specimen.Variable(?).Choice.Mnemonic;*/
+/*RETURN .Order.CreationUser.LoginName;*/
+/*RETURN .Choice.Mnemonic;*/
+/*RETURN .LastRequest(?).DefaultTariff("NABM", ?).NomenclatureCode;*/
+
+/*RETURN .Action().Order().Result("MV_EDTA_QHIVS2_QT", ?, ?).Attribute("ExpandedValue");*/
+/*return .Action().Procedure.Code;*/
+return Substr(.Specimen.InternalId,1,2);
+
+
+
+
+
+

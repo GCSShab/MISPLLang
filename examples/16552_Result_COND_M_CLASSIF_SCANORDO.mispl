@@ -1,0 +1,13 @@
+/* ID: 16552 | Context: Result | Name: COND_M_CLASSIF_SCANORDO */
+/*Tri selon classif*/
+String sClassif;
+
+sClassif := .Property.Class.Mnemonic;
+
+If sClassif = "M_SCANORDO" 
+
+THEN
+ RETURN YES;
+  ELSE 
+ RETURN NO;
+ENDIF ;

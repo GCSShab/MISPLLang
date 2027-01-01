@@ -1,0 +1,18 @@
+/* ID: 23194 | Context: Result | Name: Dossier|Date de prvt|Nom|Prénom|DDN|Médecin|Numéro */
+STRING sDatePvt,sDossier,sNom, Sprenom, sDDN ,sMedNom, sMedPrenom, sNum;
+ORDER cOrd;
+PERSON cPerson;
+
+cPerson	:=.Action().Object.Person();
+cOrd	:=.Action().Order();
+sDatePvt:=IfKnownString(datetimetostring(cOrd.LowestObjectTime, "%d/%m/%Y %H:%M"));
+sDossier:=cOrd.InternalId;
+sNom	:=cPerson.LastName;
+sPrenom	:=cPerson.FirstName;
+sDDN	:=ToString(cPerson.BirthDate,"%d/%m/%Y");
+sMedNom := .Order.Agent.HCProvider().LastName;
+sMedPrenom := .Order.Agent.HCProvider().FirstName;
+sNum := IfKnownString(.Order.Agent.HCProvider().Correspondent.MobilePhone);
+
+
+RETURN sDossier + "|" + sDatePvt + "|" + sNom + "|" + sPrenom + "|" + sDDN + "|" + sMedNom+" "+sMedPrenom+ "|" +sNum;

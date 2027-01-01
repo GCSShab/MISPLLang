@@ -1,0 +1,14 @@
+/* ID: 1635 | Context: Specimen | Name: MG_ELIG_MAT_BH_5_VAR */
+/*Générer un Bouillon BH 5 jours pour le matériel MAT et variable PAMAK ou PAC (en pratique ces 2 variables = non utilisées par Cambrai)*/
+STRING sVariable;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+lReponse    :=  no;
+
+	IF (sVariable = "PAMAK" OR sVariable = "PAC" OR sVariable = "STER") AND .CarrierCount("B_BH_O2_5", ?) = 0 THEN 
+		/*lReponse := yes;*/
+		.AddCarriers("MAT", "B_BH_O2_5", no, no, no, "A ouvrir le"+" "+DateToString(Today()+5,"%d/%m/%y"));
+	ENDIF;
+
+RETURN lReponse ;

@@ -1,0 +1,38 @@
+/* ID: 20598 | Context: ResultOutput | Name: DECL_AJOUT_IST_TRAITEMENT_COM2_ACCCOFRAC */
+STRING sRes;
+STRING sAna, sListAna;
+DATE dateRes, dateAcc;
+RESULT cRes;
+ORDER cOrd;
+
+cRes:=.Result;
+
+/**********************************************************/
+
+sRes := cRes.Attribute("Value");
+
+IF sRes = "Présence d'ADN de Chlamydia trachomatis" THEN
+	.CascadeRequest("MG_COMM_GENIST_IST_TRAITEMENT_2");
+	.CascadeRequest("MG_COMM_GENIST_IST_TRAITEMENT_5");
+ENDIF;
+
+/**********************************************************/
+/* gestion du flag accrédité (COFRAC) sur le résultat et stockage de l¿analyse sur l¿attribut « ListAcc » de Order */
+
+cOrd := cRes.Order;
+sAna := cRes.Property.Mnemonic + ",";
+sListAna := IfKnownString(GetSiteAttribute("Order", cOrd.Id, "ListAcc"));
+dateRes := DateTimeToDate(cRes.AvailabilityTime);
+dateAcc := StringToDate(GetSiteAttribute("AssessmentMethod",.PropertyOutput.AssessmentMethod.Id, "DateAcc"));
+IF dateRes >= dateAcc THEN
+	SetSiteAttribute("Result", cRes.Id, "FlagAcc", "yes");
+	sListAna := sListAna + sAna;
+	SetSiteAttribute("Order", cOrd.Id, "ListAcc", sListAna);
+ELSE
+	SetSiteAttribute("Result", cRes.Id, "FlagAcc", "no");
+ENDIF;
+
+/* sortie */
+/**********************************************************/
+
+RETURN yes;

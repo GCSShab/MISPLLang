@@ -1,0 +1,23 @@
+/* ID: 17973 | Context: Result | Name: COND_HOSPIT_K_REINSOK */
+String sDi;
+Fractional fU, fCR;
+sDi := .Order.Department.Mnemonic;
+
+fU := .Order.Result("BG_HEPA_UREESI_QT", ?, ?).NumericValue();
+fCR := .Order.Result("BG_HEPA_CREATSI_QT", ?, ?).NumericValue();
+
+
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+
+    RETURN NO;
+ELSE 
+IF fCR < 104 THEN
+    RETURN YES;
+ELSE
+    RETURN NO;
+ENDIF ;
+ENDIF ;
+
+
+
+

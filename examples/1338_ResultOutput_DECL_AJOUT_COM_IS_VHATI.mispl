@@ -1,0 +1,20 @@
+/* ID: 1338 | Context: ResultOutput | Name: DECL_AJOUT_COM_IS_VHATI */
+/*DECL_AJOUT_COM_IS_VHATI*/
+
+String sDi;
+Fractional fR1;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+fR1 := .Result.NumericValue();
+
+
+
+
+
+IF sDi = "D_VALENCIENNES"  THEN
+
+.Result.AddExternalComment("Interprétation: Négatif < 15 - Equivoque entre 15 et 20 - Positif >= 20", ?);
+
+ENDIF;
+RETURN yes ;

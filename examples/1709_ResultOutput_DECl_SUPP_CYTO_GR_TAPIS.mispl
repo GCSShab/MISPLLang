@@ -1,0 +1,33 @@
+/* ID: 1709 | Context: ResultOutput | Name: DECl_SUPP_CYTO_GR_TAPIS */
+/*TAPIS GB ou levures pour Valenciennes discontinue le reste de la cytologie*/
+String sDi,sRes,sAna,sValue;
+RESULT cRes;
+FRACTIONAL fR;
+
+cRes := .Result;
+sDi :=.Action.Order().Department.Mnemonic;
+sRes :=cRes.RawValue;
+sAna := .Action.Order().Attribute("PropertyList");
+sValue :=.Result.Attribute("Value");
+fR := StringToFractional(sValue);
+
+
+IF sDi = "D_CAMBRAI" THEN
+IF sRes = "{<TAPIS_GR}" THEN
+cRes.RelatedResult("MG_URI_GBML_QT").Cancel("Discontinue", "Tapis d'hématies: cytologie non réalisable");
+cRes.RelatedResult("MG_URI_CRX1_QL").Cancel("Discontinue", "Tapis d'hématiess: cytologie non réalisable");
+cRes.RelatedResult("MG_URI_CELLEPIT_QL").Cancel("Discontinue", "Tapis d'hématies: cytologie non réalisable");
+cRes.RelatedResult("MG_URI_CYL1_QL").Cancel("Discontinue", "Tapis d'hématies: cytologie non réalisable");
+ENDIF;
+ENDIF;
+
+IF sDi <> "D_CAMBRAI" THEN
+	IF fR < 10000 AND LOOKUP("MG_URI_GRNORM_QT",sAna,",")> 0 THEN
+	.Action.Order().Result("MG_URI_GRNORM_QT", ?, ?).Cancel("Discontinue", "Non réalisable, trop peu d'éléments");
+	.Action.Order().Result("MG_URI_GRALTER_QT", ?, ?).Cancel("Discontinue", "Non réalisable, trop peu d'éléments");
+	.Action.Order().Result("MG_URI_GRFANTOM_QT", ?, ?).Cancel("Discontinue", "Non réalisable, trop peu d'éléments");
+	.Action.Order().AddRequests("MG_URI_MORPH_ANNULE_QL", ?);
+	ENDIF;
+ENDIF;
+
+RETURN yes;

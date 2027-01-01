@@ -1,0 +1,7 @@
+/* ID: 26212 | Context: Specimen | Name: BACTERIO SEULE */
+IF .LastRequest(?).Order.PropertyList(1, 6, "shortname", "V_MG_MICROBIOLOGIE", YES) = "" THEN
+
+RETURN No;
+ELSE
+RETURN yes;
+ENDIF;

@@ -1,0 +1,8 @@
+/* ID: 23932 | Context: Report | Name: FILTRE_PDF_CYB_0_4 */
+IF lookup(Substr(.Order.InternalId,10,1),"0,1,2,3,4",",")>0 THEN
+	IF .Usage = 2 AND .Order.Status < 5 THEN
+	RETURN YES;
+	ELSE
+	RETURN NO;
+	ENDIF;
+ENDIF;

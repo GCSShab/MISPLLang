@@ -1,0 +1,22 @@
+/* ID: 19223 | Context: Request | Name: DECL_AJOUT_PDF_EFS_VAL_V */
+String sDi,sListeAna, sName;
+
+sListeAna := .Order.Attribute("Propertylist");
+sName := .Order.Object.Person().LastName;
+sDi := .Order.Department.Mnemonic;
+
+
+
+IF sDi <> "D_VALENCIENNES" and  sDi  <> "D_DENAIN" and  sDi  <> "D_MAUBEUGE" THEN
+RETURN NO;
+ENDIF;
+/*IF sDi = "D_DIVION" OR sDi = "D_LIEVIN" OR sDi = "D_HENIN_BEAUMONT"  THEN*/
+	IF LookUp ("XX_PDF_VALENCIENNES_EFS_1",sListeAna,",") = 0 THEN
+	.Order.AddRequests("XX_PDF_VALENCIENNES_EFS_1", ?);
+	RETURN YES;
+	ELSE
+	RETURN YES;
+	/*ENDIF;*/
+ENDIF;
+
+/*ENDIF;*/

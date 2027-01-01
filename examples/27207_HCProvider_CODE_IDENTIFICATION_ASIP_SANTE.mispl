@@ -1,0 +1,2 @@
+/* ID: 27207 | Context: HCProvider | Name: CODE_IDENTIFICATION_ASIP_SANTE */
+RETURN .Correspondent.Identification("ASIP-SANTE");

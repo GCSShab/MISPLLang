@@ -1,0 +1,19 @@
+/* ID: 17253 | Context: Order | Name: Filtre_M_Portail_LABO */
+/*Filtre Portail patient Laboratoire*/
+
+STRING sPort, sGroupe; 
+
+
+sGroupe := .Issuer.GroupMembership("M_EDIT_PATIENT", "M_EDIT_PAT").Group.Code ;
+
+sPort := .Result("1_CR_PORTAIL_PATIENT", ?, ?).RawValue;
+
+/*IF sGroupe = "M_EDIT_PAT" and*/
+  IF sPort = "LABORATOIRE" then
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;
+
+ 
+ 

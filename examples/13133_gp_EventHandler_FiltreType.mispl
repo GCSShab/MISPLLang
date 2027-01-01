@@ -1,0 +1,2 @@
+/* ID: 13133 | Context: gp_EventHandler | Name: FiltreType */
+RETURN Entry(2, .EventType, "-") = "3232587";

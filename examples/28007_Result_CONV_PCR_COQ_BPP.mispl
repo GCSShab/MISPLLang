@@ -1,0 +1,25 @@
+/* ID: 28007 | Context: Result | Name: CONV_PCR_COQ_BPP */
+STRING sResB, sResC;
+
+/*Convertir résultats bruts*/
+
+sResB:=.RawValue;
+
+
+IF sResB= "DNA detected" or sResB= "ADN détecté" THEN
+sResC:="ADNPOS";
+ELSE
+IF sResB= "DNA not detected or below LoD" or sResB= "ADN non détecté ou inférieur à LoD" THEN
+sResC:="ADNNEG";
+ELSE
+IF sResB= "typing not feasible" or sResB= "Typage non exécutable" THEN
+sResC:="IMP";
+ELSE
+sResC:= sResB;
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+
+RETURN sResC;

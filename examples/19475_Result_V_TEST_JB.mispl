@@ -1,0 +1,27 @@
+/* ID: 19475 | Context: Result | Name: V_TEST_JB */
+String sUF, sNAME, sTT, sDi;
+
+sUF:= .Order.Issuer.Ward().Mnemonic;
+sNAME:= .Object.Person().LastName;
+sTT:= .Order.Result("II_ROUGE_MITOTI_QL", ?, ?).Attribute("Value");
+sDi := .Order.Department.Mnemonic;
+
+
+IF sDi = "D_VALENCIENNES" 
+AND
+
+ sTT="A" 
+ THEN
+
+
+   RETURN YES ;
+
+ELSE
+
+RETURN NO;
+
+ENDIF;
+
+
+
+

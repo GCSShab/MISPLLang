@@ -1,0 +1,21 @@
+/* ID: 24315 | Context: Result | Name: ELIG_NC_PREANA_V */
+String sDi,sRes,sInstitution,sUF;
+
+sRes := .Attribute("Value");
+sDi := .Department.Mnemonic;
+sInstitution := .Order.Encounter.Institution.Mnemonic;
+sUF := .Order.Issuer.Ward().Mnemonic;
+
+
+IF sDi <> "D_VALENCIENNES"/*sInstitution <> "I_VALENCIENNES" OR sUF <> "GCHV001"*/ THEN
+Return no;
+ELSE
+if sRes = "{<QI}" OR sRes = "{<PHEM}" OR sRes = "{<HEM}" OR sRes = "{<PRLVH}" OR sRes = "{<PICT}" OR sRes = "{<ICT}" OR sRes = "{<PRLVI}" OR sRes = "{<PLAC}" OR sRes = "{<LIP}" OR sRes = "{<PRLVL}" OR sRes = "{<ANPCT}" OR sRes = "{<COAG}" OR sRes = "{<COAGTEL}" OR sRes = "{<MELANGE}" OR sRes = "{<MR}" OR sRes = "{<PERF}" OR sRes = "{<QIT}" THEN
+Return Yes;
+Else
+Return No;
+ENDIF;
+ENDIF;
+
+
+RETURN no;

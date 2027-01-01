@@ -1,0 +1,11 @@
+/* ID: 24354 | Context: Request | Name: ELIG_GROUPE_AUTO_VAL_DE */
+
+IF lookup("HI_EDTA_ABO_TK1_QL", .Order.Attribute("PropertyList"),",") = 0 
+and  .Order.Department.Mnemonic = "D_DENAIN"  or  .Order.Department.Mnemonic = "D_VALENCIENNES" then
+
+
+RETURN YES;
+ELSE
+RETURN NO;
+
+ENDIF;

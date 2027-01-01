@@ -1,0 +1,9 @@
+/* ID: 4269 | Context: ResultOutput | Name: DECL_AJOUT_ATHYGSEUIL_CAM */
+/*si Cambrai ajout seuil en commentaire externe */
+string sDi;
+sDi := .Action.Procedure.Department.Mnemonic;
+
+IF sDI = "D_CAMBRAI" THEN .Result.AddExternalComment("Négatif <40, Equivoque : 40-60, Positif >60", ?);
+ENDIF;
+
+RETURN YES;

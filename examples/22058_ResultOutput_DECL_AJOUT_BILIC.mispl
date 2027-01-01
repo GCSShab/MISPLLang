@@ -1,0 +1,16 @@
+/* ID: 22058 | Context: ResultOutput | Name: DECL_AJOUT_BILIC */
+STRING sDi,sListeAna;
+
+sDi		:= .Action.Order().Department.Mnemonic;
+sListeAna	:= .Action.Order().Attribute("Propertylist");
+
+.Result.MarkAsSolicited();
+
+IF sDi = "D_VALENCIENNES"  OR  sDi = "D_DENAIN" THEN
+	IF LookUp ("BG_HEPA_BILIC_QT",sListeAna,"," ) = 0 THEN
+	.CascadeRequest("BG_HEPA_BILIC_QT");
+	
+ 	ENDIF;
+ENDIF;
+
+RETURN yes ;

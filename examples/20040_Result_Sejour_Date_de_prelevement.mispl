@@ -1,0 +1,11 @@
+/* ID: 20040 | Context: Result | Name: Sejour|Date de prélèvement */
+/*Affichage Séjour + Date de prélèvement*/
+STRING sSejour, sDate;
+ORDER cOrd;
+
+cOrd	:=.Order;
+
+sSejour :=IfKnownString(cOrd.Encounter.ExternalId);
+sDate	:=IfKnownString(ToString(cOrd.LowestObjectTime,"%d/%m/%Y "));
+
+RETURN sSejour + "|" + sDate;

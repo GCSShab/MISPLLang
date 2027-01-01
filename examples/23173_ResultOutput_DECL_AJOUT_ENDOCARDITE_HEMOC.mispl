@@ -1,0 +1,30 @@
+/* ID: 23173 | Context: ResultOutput | Name: DECL_AJOUT_ENDOCARDITE_HEMOC */
+STRING sRes,sProc,sList;
+ORDER cOrd;
+
+cOrd := .Action.Order();
+
+sRes := .Result.Specimen.Result("MG_RENS_HEMOC_ENDOC_RC", ?, ?, cOrd).Attribute("Value");
+sProc := .Result.MicrobiologyAction().Procedure.Mnemonic;
+sList := .Action.Order().Attribute("PropertyList");
+
+
+IF LOOKUP("MG_RENS_HEMOC_ENDOC_RC",sList,",")>0 THEN
+	IF sProc = "HEMOCAERO" THEN
+	.CascadeRequest("MG_HEMOC_AE_PROLO_QL");
+	ELSE
+		IF sProc = "HEMOCANA" THEN
+		.CascadeRequest("MG_HEMOC_ANA_PROLO_QL");
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+/*IF .Action.Order().CreationUser.LoginName = "vpresco" AND LOOKUP("MG_HEMOC_AE_ACC",sList,",") > 0 THEN
+.Action.Order().Result("MG_HEMOC_AE_ACC", ?, ?).Specimen.AddRequests("MG_HEMOC-HEMOCAERO,MG_HEMOC_AE_SIGNAL_QL", .Action.Order());
+ENDIF;
+
+IF .Action.Order().CreationUser.LoginName = "vpresco" AND LOOKUP("MG_HEMOC_ANA_ACC",sList,",") > 0 THEN
+.Action.Order().Result("MG_HEMOC_ANA_ACC", ?, ?).Specimen.AddRequests("MG_HEMOC-HEMOCANA,MG_HEMOC_ANA_SIGNAL_QL", .Action.Order());
+ENDIF;*/
+
+Return Yes;

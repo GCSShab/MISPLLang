@@ -1,0 +1,25 @@
+/* ID: 2740 | Context: Result | Name: C_COPRO_ECBU */
+/*Filtre en fonction des procédures SELLES et ECBU */
+
+
+IF
+lookup("SELLES",.Order.Attribute("MicrobiologyProcedureCodeList"),",")>0
+OR
+lookup("ECBU",.Order.Attribute("MicrobiologyProcedureCodeList"),",")>0
+OR
+lookup("HEMOCAERO",.Order.Attribute("MicrobiologyProcedureCodeList"),",")>0
+OR
+lookup("HEMOCANA",.Order.Attribute("MicrobiologyProcedureCodeList"),",")>0
+OR
+lookup("HEMOCPED",.Order.Attribute("MicrobiologyProcedureCodeList"),",")>0
+
+
+
+THEN
+RETURN YES;
+ELSE RETURN NO;
+ENDIF;
+
+
+
+

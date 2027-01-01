@@ -1,0 +1,13 @@
+/* ID: 16083 | Context: Isolation | Name: DECL_MESSAGE_DECLARATION_OBLIGATOIRE_MENINGO */
+/*Déclenchement d'un message si maladie à déclaration obligatoire*/
+STRING sMat;
+
+sMat	:=.Specimen.Material.Mnemonic;
+
+IF sMat <> "MG_ECBC" THEN
+
+message("MALADIE A DECLARATION OBLIGATOIRE - MERCI D'INFORMER LE SERVICE - INFORMER IMPERATIVEMENT L'EOH");
+
+ENDIF;
+
+RETURN yes;

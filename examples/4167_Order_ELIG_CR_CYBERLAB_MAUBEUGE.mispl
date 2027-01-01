@@ -1,0 +1,41 @@
+/* ID: 4167 | Context: Order | Name: ELIG_CR_CYBERLAB_MAUBEUGE */
+/* les dossiers suivants ne doivent pas être transférés vers Cyberlab*/
+
+/* Consult Mineur externe (via une analyse) personnel hospitalie medecine du travailr*/ 
+
+STRING sUF;
+LOGICAL lRep;
+
+sUF := .Issuer.Ward().Mnemonic;
+
+IF .Encounter.Institution.Mnemonic = "I_MAUBEUGE" THEN
+lRep :=yes;
+
+	IF 
+	/*médecine du travail*/
+	sUF = "M9032" or
+	
+	
+	/*orthogénie Modification par KH selon ticket demande M Paluch du 08/04/2024
+	sUF = "M4675" or
+	sUF = "M1540" or*/
+
+	
+	/*UF test+labo*/
+	sUF = "MTEST" or
+	sUF = "M6000" or
+	sUF = "9999" or	
+	
+	/*labo externes*/
+	sUF = "MVDS" or
+	sUF = "MLABEXT" or	
+	sUF = "MLBFF" or
+	sUF = "MCDP"
+	
+	THEN 
+	lRep :=no;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;
+

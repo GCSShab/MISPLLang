@@ -1,0 +1,6 @@
+/* ID: 18473 | Context: Result | Name: MATERIEL_HIMG */
+IF .Specimen.Material.Mnemonic = "XX_HIMG" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

@@ -1,0 +1,26 @@
+/* ID: 1241 | Context: ResultOutput | Name: DECL_AJOUT_PCR_OU_CULTURE_CLOSTRI */
+/*Déclenchement PCR Clostridium si GDH Positive à Valenciennes*/
+STRING sResult, sDi, sTox;
+
+sResult :=.Result.Attribute("VALUE");
+sTox :=.Result.RelatedResult("MG_SELLES_TOXCLOSSELLES_QL").Attribute("Value");
+sDi:=.Action.Procedure.Department.Mnemonic;
+
+/*IF (sDi <> "D_CAMBRAI") AND sResult = "Positive" THEN
+	.CascadeRequest("PCR_CLOSTRIDIUM_V");
+ENDIF;*/
+
+IF (sDi = "D_VALENCIENNES" OR sDi = "D_MAUBEUGE" OR sDi = "D_DENAIN") AND sResult = "Positive" THEN
+	.CascadeRequest("PCR_CLOSTRIDIUM_V");
+ENDIF;
+
+IF sDi ="D_CAMBRAI" AND sResult = "Positive" THEN
+	.CascadeRequest("PCR_CLOSTRIDIUM_C");
+	.Result.AddExternalComment("Un résultat positif traduit la présence de C.difficile (toxinogène ou non) dans les selles : Interpréter alors avec les résultats de la recherche de Toxines.", yes);
+ENDIF;
+
+IF sResult = "Négative" THEN
+	.Result.AddExternalComment("Absence d'infection à Clostridium difficile", yes);
+ENDIF;
+
+RETURN yes;

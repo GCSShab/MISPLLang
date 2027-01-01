@@ -1,0 +1,2 @@
+/* ID: 10813 | Context: Order | Name: DOSSIERS_SANS_PATIENT */
+RETURN .Object.Person().Id = ?;

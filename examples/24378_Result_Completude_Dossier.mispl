@@ -1,0 +1,13 @@
+/* ID: 24378 | Context: Result | Name: Completude Dossier */
+Datetime dComplet;
+String sComplet;
+
+dComplet:= .LastRequest(?).Order.CompletionTime;
+
+
+sComplet:=IfKnownString(datetimetostring(dComplet, "%d/%m/%y - %Hh%M"));
+
+
+
+
+RETURN sComplet ;

@@ -1,0 +1,2 @@
+/* ID: 18195 | Context: Isolation | Name: Heure d'ensemencement */
+RETURN IfKnownString(ToString(.Carrier.GraftingTime, "%d/%m/%Y %H:%M"));

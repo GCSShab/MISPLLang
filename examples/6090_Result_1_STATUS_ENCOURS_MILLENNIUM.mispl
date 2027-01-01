@@ -1,0 +1,11 @@
+/* ID: 6090 | Context: Result | Name: 1_STATUS_ENCOURS_MILLENNIUM */
+STRING sResultat,sResultatFinal;
+
+sResultat := .Attribute("value");
+
+IF .Status < 5 THEN  /*status inférieur à validé 5 */
+    sResultat := "En cours";
+
+ENDIF;
+
+RETURN sResultatFinal ;

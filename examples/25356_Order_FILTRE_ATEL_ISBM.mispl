@@ -1,0 +1,191 @@
+/* ID: 25356 | Context: Order | Name: FILTRE_ATEL_ISBM */
+/*FILTRE_ATEL_ISBM*/
+
+String sSex,sListeAna,sRPR,sBRUCE,sPVHEANT,sSRP,sSRPANT,sACMDA5,sACMDA5ANT,sLC1,sLC1ANT,sLKM1,sLKM1ANT,sSLA,sSLAANT,sACTIN,sACTINANT,sAPLA,sListRes;
+Fractional fVHA,fAGHBS,fAGHBSANT,fAge,fVHC,fVHCANT,fVHE,fHIV,fHIVANT,fCMV,fCMVANT,fPB19,fPB19ANT,fHTLV,fTOXO,fTOXOANT,fBDGLU,fBDGLUANT,fSY,fMYP,fMYPANT,fSYTT,fSYTTANT,fPVIH,fPVIHANT,fPVHB,fPVHBANT,fPVHC,fPVHCANT,fPVHE,fPVHEANT,fLHSV1,fLHSV2,fLVZV,fLCMV,fECHSV1,fECHSV2,fECVZV,fMPO,fMPOANT,fMPOALL,fMPOALLANT,fPR3,fPR3ANT,fPR3ALL,fPR3ALLANT,fGBM,fGBMANT,fAPLA2R,fAPLA2RANT;
+Logical lRep ;
+
+sListeAna:= .Attribute("Propertylist");
+sListRes := "Recherche positive,Positif faible,Résultat douteux. A contrôler sur un nouveau prélèvement.,Résultat douteux,POS+,POS++,POS+++";
+sSex:= .Object.GetData("Sex");
+sRPR:= .Result("IS_ROUGE_SYPHTNT_QT", ?, ?).Attribute("Value");
+sBRUCE:= .Result("IS_ROUGE_BRUCEROSE_QL", ?, ?).Attribute("Value");
+fAge:= .Object.AgeInYears(Today());
+fVHA := .Result("IS_ROUGE_VHAMI_QT", ?, ?).NumericValue();
+fAGHBS := .Result("IS_ROUGE_AGHBS_QT", ?, ?).NumericValue();
+fAGHBSANT := .Result("IS_ROUGE_AGHBS_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fVHC:= .Result("IS_ROUGE_VHC_QT", ?, ?).NumericValue();
+fVHCANT:= .Result("IS_ROUGE_VHC_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fVHE:= .Result("IS_ROUGE_VHEM_QT", ?, ?).NumericValue();
+fHIV:= .Result("IS_ROUGE_HIVDI_QT", ?, ?).NumericValue();
+fHIVANT:= .Result("IS_ROUGE_HIVDI_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fCMV:= .Result("IS_JAUNE_CMVM_QT", ?, ?).NumericValue();
+fCMVANT:= .Result("IS_JAUNE_CMVM_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPB19:= .Result("IS_ROUGE_PARV19M2_QT", ?, ?).NumericValue();
+fPB19ANT:= .Result("IS_ROUGE_PARV19M2_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fHTLV:= .Result("IS_ROUGE_HTLV_QT", ?, ?).NumericValue();
+fTOXO:= .Result("IS_ROUGE_TOXOM_XL_QT", ?, ?).NumericValue();
+fTOXOANT:= .Result("IS_ROUGE_TOXOM_XL_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fBDGLU:= .Result("IS_ROUGE_BDGLU_QT", ?, ?).NumericValue();
+fBDGLUANT:= .Result("IS_ROUGE_BDGLU_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fSY:= .Result("IS_ROUGE_SYPHTT_QT", ?, ?).NumericValue();
+fMYP:= .Result("IS_ROUGE_MYPM_QT", ?, ?).NumericValue();
+fMYPANT:= .Result("IS_ROUGE_MYPM_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fSYTT:= .Result("IS_ROUGE_SYPHTT_QT", ?, ?).NumericValue();
+fSYTTANT:= .Result("IS_ROUGE_SYPHTT_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPVIH:= .Result("MV_EDTA_QHIVS2_QT", ?, ?).NumericValue();
+fPVIHANT:= .Result("MV_EDTA_QHIVS2_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPVHB:= .Result("MV_EDTA_PCRVHB_QT", ?, ?).NumericValue();
+fPVHBANT:= .Result("MV_EDTA_PCRVHB_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPVHC:= .Result("MV_EDTA_GVHCR2_QT", ?, ?).NumericValue();
+fPVHCANT:= .Result("MV_EDTA_GVHCR2_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPVHE:= .Result("MV_EDTA_PCRVHEUI_QT", ?, ?).NumericValue();
+fPVHEANT:= .Result("MV_EDTA_PCRVHEUI_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+sPVHEANT:= .Result("MV_EDTA_PCRVHEUI_QT", ?, ?).Attribute("Value");
+fLHSV1:= .Result("MV_LCR_PCRHSV1_QT", ?, ?).NumericValue();
+fLHSV2:= .Result("MV_LCR_PCRHSV2_QT", ?, ?).NumericValue();
+fLVZV:= .Result("MV_LCR_PCRVZV_QT", ?, ?).NumericValue();
+fLCMV:= .Result("MV_LCR_PCRCMV_QT", ?, ?).NumericValue();
+fECHSV1:= .Result("MV_ECOUV_PCRHSV1_QT", ?, ?).NumericValue();
+fECHSV2:= .Result("MV_ECOUV_PCRHSV2_QT", ?, ?).NumericValue();
+fECVZV:= .Result("MV_ECOUV_PCRVZV_QT", ?, ?).NumericValue();
+fMPO:= .Result("II_ROUGE_ACMPO_QT", ?, ?).NumericValue();
+fMPOANT:= .Result("II_ROUGE_ACMPO_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fMPOALL:= .Result("II_ROUGE_MPOANCA_ALL_QT", ?, ?).NumericValue();
+fMPOALLANT:= .Result("II_ROUGE_MPOANCA_ALL_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPR3:= .Result("II_ROUGE_PR3ANCA_QT", ?, ?).NumericValue();
+fPR3ANT:= .Result("II_ROUGE_PR3ANCA_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPR3ALL:= .Result("II_ROUGE_PR3ANCA_ALL_QT", ?, ?).NumericValue();
+fPR3ALLANT:= .Result("II_ROUGE_PR3ANCA_ALL_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fGBM:= .Result("II_ROUGE_AGBM_QT", ?, ?).NumericValue();
+fGBMANT:= .Result("II_ROUGE_AGBM_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+sSRP:= .Result("II_ROUGE_SRP_QL", ?, ?).Attribute("Value");
+sSRPANT:= .Result("II_ROUGE_SRP_QL", ?, ?).GetPriorResult(1, ?).Attribute("Value");
+sACMDA5:= .Result("II_ROUGE_ACMDA5_QL", ?, ?).Attribute("Value");
+sACMDA5ANT:= .Result("II_ROUGE_ACMDA5_QL", ?, ?).GetPriorResult(1, ?).Attribute("Value");
+sLC1:= .Result("II_ROUGE_LC1_QL", ?, ?).Attribute("Value");
+sLC1ANT:= .Result("II_ROUGE_LC1_QL", ?, ?).GetPriorResult(1, ?).Attribute("Value");
+sLKM1:= .Result("II_ROUGE_LKM1_QL", ?, ?).Attribute("Value");
+sLKM1ANT:= .Result("II_ROUGE_LKM1_QL", ?, ?).GetPriorResult(1, ?).Attribute("Value");
+sSLA:= .Result("II_ROUGE_SLA_QL", ?, ?).Attribute("Value");
+sSLAANT:= .Result("II_ROUGE_SLA_QL", ?, ?).GetPriorResult(1, ?).Attribute("Value");
+sACTIN:= .Result("II_ROUGE_ACTIN_QL", ?, ?).Attribute("Value");
+sACTINANT:= .Result("II_ROUGE_ACTIN_QL", ?, ?).GetPriorResult(1, ?).Attribute("Value");
+sAPLA:= .Result("II_ROUGE_APLA2RIF_QL", ?, ?).Attribute("Value");
+fAPLA2R:= .Result("II_ROUGE_APLA2R_QT", ?, ?).NumericValue();
+fAPLA2RANT:= .Result("II_ROUGE_APLA2R_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+
+
+
+lRep:= No;
+
+IF fVHA >= 0.4 THEN
+lRep:= yes;
+ENDIF;
+
+IF fAGHBS >= 0.9 and 
+((fAGHBSANT<0.9) or (fAGHBSANT=?)) and 
+((sSex = "F" and fAge >=16 and fAge <=50) or LookUp ("IS_ROUGE_AEVS",sListeAna,"," ) > 0) THEN
+lRep:= yes;
+ENDIF;
+
+IF fVHC >=0.9 and
+LookUp ("IS_ROUGE_AEVS",sListeAna,"," ) > 0 and
+((fVHCANT<0.9) or (fVHCANT=?)) THEN
+lRep:= yes;
+ENDIF;
+
+IF fVHE >= 1 THEN
+lRep:= yes;
+ENDIF;
+
+IF fHIV >=0.9 and 
+((fHIVANT<0.9) or (fHIVANT=?)) THEN
+lRep:= yes;
+ENDIF;
+
+IF fCMV >=18 and
+((fCMVANT<6) or (fCMVANT=?)) and
+(sSex = "F" and fAge >=16 and fAge <=50) THEN
+lRep:= yes;
+ENDIF;
+
+IF fCMV >=18 AND (fAge >=0 and fAge <=3) THEN
+lRep:= Yes;
+ENDIF;
+
+IF fPB19 >=0.9 and
+((fPB19ANT<0.9) or (fPB19ANT=?)) and
+(sSex = "F" and fAge >=16 and fAge <=50) THEN
+lRep:= yes;
+ENDIF;
+
+IF fHTLV >=0.9 THEN
+lRep:= yes;
+ENDIF;
+
+IF fTOXO >= 6 and
+((fTOXOANT<0.9) or (fTOXOANT=?)) and
+(sSex = "F" and fAge >=16 and fAge <=50) THEN
+lRep:= yes;
+ENDIF;
+
+IF fBDGLU >=6 and 
+((fBDGLUANT<6) or (fBDGLUANT=?)) THEN
+lRep:= yes;
+ENDIF;
+
+IF fSY >=0.9 and
+sRPR <> "Négatif au pur" and
+sRPR <> ? THEN
+lRep:= yes;
+ENDIF;
+
+IF fMYP >=10 and 
+((fMYPANT<10) or (fMYPANT=?)) THEN
+lRep:= yes;
+ENDIF;
+
+IF ((sBRUCE = "Positif") or
+	(sBRUCE = "Positif faible") or
+	(sBRUCE = "Recherche positive faible.") or
+	(sBRUCE = "Recherche positive.") or
+	(sBRUCE = "Très positif")) THEN
+lRep:= yes;
+ENDIF;
+
+IF fSYTT >= 0.9 and
+((fSYTTANT <0.9) or (fSYTTANT=?)) and
+(sSex = "F" and fAge >=15 and fAge <=50) THEN
+lRep:= yes;
+ENDIF;
+
+IF (fPVIH >= 40 AND (fPVIHANT = ? OR fPVIHANT = 39.95001)) OR (fPVHB >=10 AND (fPVHBANT = ? OR fPVHBANT = 9.99)) OR (fPVHC >=10 AND (fPVHCANT = ? OR fPVHCANT = 9.99)) OR (fPVHE >=1 AND (fPVHEANT = ? OR sPVHEANT = "Charge virale négative ou indétectable")) THEN
+lRep:= yes;
+ENDIF;
+
+IF fLHSV1 >= 1 OR fLHSV2 >= 1 OR fLVZV >= 1 OR fLCMV >= 1 THEN
+lRep:= yes;
+ENDIF;
+
+IF fECHSV1 >=1 OR fECHSV2 >=1 OR fECVZV >=1 THEN
+lRep:= yes;
+ENDIF;
+
+IF (fMPO >= 3.5 AND (fMPOANT = ? OR fMPOANT < 3.5)) OR (fMPOALL >= 5 AND (fMPOALLANT = ? OR fMPOALLANT < 5)) OR (fPR3 > 2 AND (fPR3ANT = ? OR fPR3ANT < 5)) OR (fPR3ALL > 5 AND (fPR3ALLANT = ? OR fPR3ALLANT < 5)) OR (fGBM >= 20 AND (fGBMANT = ? OR fGBMANT < 20)) THEN
+lRep:= yes;
+ENDIF;
+
+IF (Lookup(sSRP,sListRes,",")>0 AND (sSRPANT = ? OR Lookup(sSRPANT,sListRes,",")=0)) OR (Lookup(sACMDA5,sListRes,",")>0 AND (sACMDA5ANT = ? OR Lookup(sACMDA5ANT,sListRes,",")=0)) OR (Lookup(sLC1,sListRes,",")>0 AND (sLC1ANT = ? OR Lookup(sLC1ANT,sListRes,",")=0)) OR (Lookup(sLKM1,sListRes,",")>0 AND (sLKM1ANT = ? OR Lookup(sLKM1ANT,sListRes,",")=0)) OR (Lookup(sSLA,sListRes,",")>0 AND (sSLAANT = ? OR Lookup(sSLAANT,sListRes,",")=0)) OR (Lookup(sACTIN,sListRes,",")>0 AND (sACTINANT = ? OR Lookup(sACTINANT,sListRes,",")=0)) THEN
+lRep:= yes;
+ENDIF;
+
+IF (sAPLA = "10" OR sAPLA = "Positif > ou = au 1/10ème") THEN
+lRep:= yes;
+ENDIF;
+
+IF (fAPLA2R >= 14 AND (fAPLA2RANT = ? OR fAPLA2RANT < 14)) THEN
+lRep:= yes;
+ENDIF;
+
+RETURN lRep;

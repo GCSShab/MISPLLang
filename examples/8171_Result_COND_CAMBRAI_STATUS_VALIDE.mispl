@@ -1,0 +1,11 @@
+/* ID: 8171 | Context: Result | Name: COND_CAMBRAI_STATUS_VALIDE */
+IF .Order.Department.Mnemonic = "D_CAMBRAI" THEN
+
+    IF .Status < 3 OR .Status > 4 THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+
+     ENDIF;
+ENDIF;

@@ -1,0 +1,15 @@
+/* ID: 7930 | Context: Specimen | Name: MG_ELIG_SELLES_SAUF_NEONAT_V */
+/*Générer gélose si code de demande Coproculture (SELLES_NEONAT_V)*/
+STRING sDiscipline, sCode;
+LOGICAL lReponse; 
+
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+sCode		:=.LastRequest(?).RequestedCode.Code;	
+lReponse    :=  no;
+  
+   
+IF sCode <> "SELLES_NEONAT_V" THEN
+          lReponse := yes;
+ENDIF;
+
+Return lReponse ;

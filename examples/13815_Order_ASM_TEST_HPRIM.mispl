@@ -1,0 +1,14 @@
+/* ID: 13815 | Context: Order | Name: ASM_TEST_HPRIM */
+/*If Len(.Object.Person().DisplayLastName) > 0 THEN
+  RETURN .Object.Person().DisplayLastName;
+ELSE
+  RETURN .Object.Person().LastName;
+ENDIF;*/
+STRING sDi;
+
+IF sDi = "D_VALENCIENNES" OR sDi = "D_DENAIN" OR sDi = "D_MAUBEUGE" THEN
+	IF  .PropertyList(1, 2, "shortname", "V_MG_MICROBIOLOGIE", YES) <> "" THEN
+		Return "TROUVE";
+	ENDIF;
+ENDIF;
+RETURN "NON";

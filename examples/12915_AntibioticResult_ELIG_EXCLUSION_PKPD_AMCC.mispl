@@ -1,0 +1,29 @@
+/* ID: 12915 | Context: AntibioticResult | Name: ELIG_EXCLUSION_PKPD_AMCC */
+/*Exclure les bactéries possédant un Cutt-Off pour l'Amoxicilline/Ac. clavulanique : Anaérobies - Entérobactéries - Burkholderia pseudomallei - Moraxella catarrhalis - Pasteurella spp - Campylobacter spp*/
+/*CASFM - 2023*/
+
+STRING sSpecies,sParent1,sParent2,sParent3;
+LOGICAL lRep;
+MICROORGANISM cMicOrg;
+
+cMicOrg :=.Isolation.MicroOrganism;
+
+sSpecies	:=cMicOrg.Mnemonic;
+sParent1	:=cMicOrg.Parent.Mnemonic;
+sParent2	:=cMicOrg.Parent.Parent.Mnemonic;
+sParent3	:=cMicOrg.Parent.Parent.Parent.Mnemonic;
+
+lRep	:=yes;
+
+IF sParent1 ="ENTEROB" OR sParent2 ="ENTEROB" OR sParent3 ="ENTEROB" OR
+sSpecies ="BURPSE" OR
+sSpecies ="HAESPE" OR
+sParent1 ="HAESPE" OR
+sSpecies ="MOXCAT" OR
+sParent1 ="PASSPE" OR
+sParent1 ="CAMSPE" OR
+sParent1 ="ANAER" OR sParent2 ="ANAER" OR sParent3 ="ANAER" THEN
+lRep :=no;
+ENDIF;
+
+RETURN lRep;

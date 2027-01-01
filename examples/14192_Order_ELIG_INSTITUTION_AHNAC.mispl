@@ -1,0 +1,2 @@
+/* ID: 14192 | Context: Order | Name: ELIG_INSTITUTION_AHNAC */
+RETURN .Encounter.Institution.Mnemonic = "I_AHNAC";

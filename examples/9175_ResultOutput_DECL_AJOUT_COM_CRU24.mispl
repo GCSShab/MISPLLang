@@ -1,0 +1,27 @@
+/* ID: 9175 | Context: ResultOutput | Name: DECL_AJOUT_COM_CRU24 */
+/*DECL_AJOUT_COM_CRU24*/
+
+String sDi, Sex;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+Sex := .Action.Object.GetData("Sex");
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_DENAIN" or sDi = "D_MAUBEUGE" THEN
+  IF Sex= "M" then
+
+       .Result.AddExternalComment("Valeurs de référence: 9 à 19 mmol/24h (0,98 à 2,2 g/24h)", yes);
+
+Else
+
+  IF Sex= "F" then
+
+       .Result.AddExternalComment("Valeurs de référence: 6 à 13 mmol/24h (0,72 à 1,51 g/24h)", yes);
+
+
+
+ENDIF;
+ENDIF;
+ENDIF;
+RETURN yes ;
+

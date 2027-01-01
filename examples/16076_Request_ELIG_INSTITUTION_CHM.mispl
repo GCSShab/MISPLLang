@@ -1,0 +1,10 @@
+/* ID: 16076 | Context: Request | Name: ELIG_INSTITUTION_CHM */
+STRING sInstitution;
+
+sInstitution := .Order.Issuer.Ward().Institution.Mnemonic;
+
+If sInstitution = "I_MAUBEUGE" or sInstitution = "I_JEUMONT" or sInstitution = "I_HAUTMONT" THEN
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;

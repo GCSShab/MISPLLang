@@ -1,0 +1,3 @@
+/* ID: 15316 | Context: AntibioticResult | Name: TEST_TRISTAN_Integer */
+/*RETURN .RISReportValue;*/
+RETURN .RISRawValue;

@@ -1,0 +1,9 @@
+/* ID: 2702 | Context: Request | Name: ELIG_SI_SAISIE_VAL_OU_MAUB */
+STRING sSAISIE, sID;
+sSAISIE:= .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+IF (sSAISIE = "D_VALENCIENNES" AND StringToInteger(Substr(sID, 7, 2)) < 95) OR sSAISIE = "D_MAUBEUGE"  THEN
+  RETURN YES;
+ELSE
+  RETURN NO;
+ENDIF;

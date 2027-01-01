@@ -1,0 +1,16 @@
+/* ID: 25315 | Context: Order | Name: USERNAME */
+String sNom, sPrenom;
+
+
+sNom:= Ifknownstring(.CreationUser.LastName);
+sPrenom:= Ifknownstring(.CreationUser.FirstName);
+
+
+
+
+
+/*RETURN .CreationUser.LoginName + "|" + .CreationUser.LastName  + " " + .CreationUser.FirstName;*/
+
+RETURN sNom + "|" + sPrenom;
+
+

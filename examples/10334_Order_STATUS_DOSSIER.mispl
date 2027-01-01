@@ -1,0 +1,2 @@
+/* ID: 10334 | Context: Order | Name: STATUS_DOSSIER */
+RETURN .Status;

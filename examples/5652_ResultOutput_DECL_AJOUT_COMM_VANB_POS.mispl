@@ -1,0 +1,15 @@
+/* ID: 5652 | Context: ResultOutput | Name: DECL_AJOUT_COMM_VANB_POS */
+/* ajout d'un commentaire si VanB positif pour expliquer la mise en culture du prélèvement à la recherche d'enterocoque*/
+
+STRING sRes;
+RESULT cRes;
+
+cRes	:=.Result;
+
+sRes	:=cRes.Choice.Mnemonic;
+ 
+IF sRes = "POSITIF" THEN
+	cRes.AddExternalComment("Présence de gène VanB au sein de la flore fécale. Le prélèvement est mis en culture afin de confirmer la présence d'ERG. Dans l'attente de cette confirmation, des précautions complémentaires doivent être mises en place.", yes);
+ENDIF;
+
+RETURN yes;

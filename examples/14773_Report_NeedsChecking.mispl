@@ -1,0 +1,6 @@
+/* ID: 14773 | Context: Report | Name: NeedsChecking */
+IF .NeedsChecking = yes THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

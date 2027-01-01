@@ -1,0 +1,16 @@
+/* ID: 15492 | Context: Order | Name: ELIG_CR_ERA_GCS */
+/* les dossiers suivants ne doivent pas être transférés */
+
+/*STRING sUF;*/
+STRING sInstitution;
+LOGICAL lRep;
+
+/*sUF := .Issuer.Ward().Mnemonic;*/
+sInstitution := .Issuer.Ward().Institution.Mnemonic;
+lRep :=no; /*valeur par defaut*/
+
+IF sInstitution = "I_MAUBEUGE" or sInstitution = "I_JEUMONT" or sInstitution = "I_HAUTMONT" or sInstitution = "I_GCS" or sInstitution = "I_AHNAC" or sInstitution = "I_DENAIN" or sInstitution = "I_FOURMIES" or sInstitution = "I_FELLERIES" or sInstitution = "I_VALENCIENNES" THEN
+	lRep :=yes;
+ENDIF;
+
+RETURN lRep;

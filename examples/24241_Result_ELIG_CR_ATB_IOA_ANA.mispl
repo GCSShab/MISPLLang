@@ -1,0 +1,17 @@
+/* ID: 24241 | Context: Result | Name: ELIG_CR_ATB_IOA ANA */
+/*Affichage de l'antibiogramme si Procédure = TT IOA ANA*/
+STRING sProc;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd :=.Action().Order();
+
+sProc :=.Specimen.Attribute("ProcedureCodeList");
+
+lRep :=no;
+
+IF Lookup("TT IOA ANA",sProc,",") > 0 THEN
+ lRep :=yes;
+ENDIF;
+
+RETURN lRep;

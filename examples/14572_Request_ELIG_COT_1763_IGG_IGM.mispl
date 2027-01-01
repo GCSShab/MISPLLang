@@ -1,0 +1,16 @@
+/* ID: 14572 | Context: Request | Name: ELIG_COT_1763_IGG_IGM */
+/* Cotation si IgG+IgM  */ 
+
+STRING sL;
+
+sL := .Order.Attribute("propertylist"); 
+
+IF LookUp ("IS_ROUGE_PARV19G_QT",sL,"," ) > 0 and LookUp ("IS_ROUGE_PARV19M_QT",sL,"," ) > 0 then
+
+ RETURN 1;
+ else
+ RETURN 0;
+endif;
+
+
+

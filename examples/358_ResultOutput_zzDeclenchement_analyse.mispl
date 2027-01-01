@@ -1,0 +1,13 @@
+/* ID: 358 | Context: ResultOutput | Name: zzDéclenchement analyse */
+/*Declenchement analyse si CHOL > 2*/
+
+/*StringToFractionnal (BG_MIX_CHOLTOTQT_QT*/
+Fractional fVALEUR;
+fVALEUR := .Result.NumericValue();
+
+If fVALEUR  > 2 then
+.Action.Order().AddRequests(" BG_MIX_LDL_QT ", ?);
+
+endif ;
+
+RETURN yes ;

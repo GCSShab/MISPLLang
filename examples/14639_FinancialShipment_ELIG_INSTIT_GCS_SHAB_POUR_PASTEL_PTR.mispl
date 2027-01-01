@@ -1,0 +1,15 @@
+/* ID: 14639 | Context: FinancialShipment | Name: ELIG_INSTIT_GCS_SHAB_POUR_PASTEL_PTR */
+STRING sListeInstitution, sListeUFUrg;
+
+/*sListeInstitution := "I_VALENCIENNES, I_DENAIN,I_GCS,I_MAUBEUGE";*/
+sListeInstitution := "I_VALENCIENNES,I_MAUBEUGE,I_GCS,I_DENAIN";
+
+sListeUFUrg := "V0991,V0998,V3102,V3113,V3114,M5300,M5310,DE4400,DE6030";
+
+IF (Lookup(.FinancialTransaction(1, TransactionType["Invoice summary"]).InvoiceSummary().FirstInvoice().Order.Encounter.Institution.Mnemonic, sListeInstitution, ",") > 0) THEN
+  IF (Lookup(.FinancialTransaction(1, TransactionType["Invoice summary"]).InvoiceSummary().FirstInvoice().Order.Issuer.Ward().Mnemonic, sListeUFUrg, ",") = 0) THEN
+RETURN .FinancialTransaction(1, TransactionType["Invoice summary"]).InvoiceSummary().FirstInvoice().Order.Encounter.ExternalId ;
+    /*RETURN .FinancialTransaction(1, TransactionType["Invoice summary"]).InvoiceSummary().FirstInvoice().Order.Encounter.Type.ResidenceType = 2 and .FinancialTransaction(1, TransactionType["Invoice summary"]).InvoiceSummary().FirstInvoice().Order.Encounter.ExternalId <> ?;*/
+  ENDIF;
+ENDIF;
+RETURN "NO";

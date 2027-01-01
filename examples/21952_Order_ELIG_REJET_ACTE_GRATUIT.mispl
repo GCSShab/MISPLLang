@@ -1,0 +1,13 @@
+/* ID: 21952 | Context: Order | Name: ELIG_REJET_ACTE_GRATUIT */
+STRING sListeAna;
+STRING sNomAna;
+
+sListeAna	:= .Attribute("propertylist");
+sNomAna :="1_ACTE_GRATUIT";
+
+IF LOOKUP(sNomAna,sListeAna,",") > 0 THEN 
+RETURN NO;
+ENDIF;
+
+/* par defaut*/
+RETURN YES;

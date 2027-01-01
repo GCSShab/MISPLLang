@@ -1,0 +1,25 @@
+/* ID: 23652 | Context: Result | Name: Echantillon|Date de prélèvement|Date de réception */
+/*Affichage échantillon, date et heure de prélèvement/réception sur statistiques*/
+STRING sDatePvt,sDateRecep,sEch;
+ORDER cOrd;
+SPECIMEN cSpe;
+
+cOrd				:=.Action().Order();
+cSpe				:=.Specimen;
+sDatePvt 			:=IfKnownString(datetimetostring(cOrd.LowestObjectTime, "%d/%m/%Y %H:%M"));
+sDateRecep 			:=IfKnownString(datetimetostring(cOrd.CreationTime, "%d/%m/%Y %H:%M"));
+sEch				:=cSpe.InternalId;
+
+IF sEch = ? or sEch = "" THEN 
+	sEch :=" - ";
+ENDIF;
+
+	IF sDatePvt = ? or sDatePvt = "" THEN 
+		sDatePvt :=" - ";
+	ENDIF;
+
+		IF sDateRecep = ? or sDateRecep = "" THEN 
+			sDateRecep :=" - ";
+		ENDIF;
+
+RETURN sEch + "|" + sDatePvt + "|" + sDateRecep;

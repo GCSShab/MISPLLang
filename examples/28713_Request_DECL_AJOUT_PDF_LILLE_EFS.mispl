@@ -1,0 +1,15 @@
+/* ID: 28713 | Context: Request | Name: DECL_AJOUT_PDF_LILLE_EFS */
+String sDi,sListeAna, sName;
+
+sListeAna := .Order.Attribute("Propertylist");
+sName := .Order.Object.Person().LastName;
+
+
+IF LookUp ("XX_PDF_LILLE_EFS",sListeAna,",") = 0 THEN
+.Order.AddRequests("XX_PDF_LILLE_EFS", ?);
+RETURN YES;
+ELSE
+RETURN YES;
+ENDIF;
+
+

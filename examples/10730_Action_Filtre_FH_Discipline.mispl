@@ -1,0 +1,8 @@
+/* ID: 10730 | Context: Action | Name: Filtre_FH_Discipline */
+ If  .Order().Department.Mnemonic = "D_HENIN_BEAUMONT" 
+
+ THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

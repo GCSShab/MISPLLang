@@ -1,0 +1,29 @@
+/* ID: 17453 | Context: ResultOutput | Name: DECL_AJOUT_AUTOMATIQUE_ANALYSE_SCHIZO */
+/* si SCHIZO comptés ajout Schizo édités  */ 
+
+fractional fResult;
+String sListeAna,sDI ;
+
+sDi := .Action.Procedure.Department.Mnemonic;
+sListeAna      := .Action.Order().Attribute("Propertylist");
+fResult := StringToFractional(.Result.Attribute("Value"));
+
+IF sDI = "D_MAUBEUGE" then
+
+	IF fResult > 0 AND LookUp ("HH_EDTA_SCHIZR_QT",sListeAna,"," ) = 0 THEN 
+		.Result.Order.AddRequests("HH_EDTA_SCHIZR_QT", ?);
+	ENDIF;	
+	
+	IF fResult > 0 AND LookUp ("HH_EDTA_SCHIZ_QT",sListeAna,"," ) = 0 THEN 
+		.Result.Order.AddRequests("HH_EDTA_SCHIZ_QT", ?);
+	ENDIF;
+ENDIF;
+
+
+/*DECL_AJOUT_AUTOMATIQUE_ANALYSE*/	
+
+.Result.MarkAsSolicited();
+
+
+
+RETURN YES;

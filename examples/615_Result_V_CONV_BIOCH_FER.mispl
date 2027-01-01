@@ -1,0 +1,15 @@
+/* ID: 615 | Context: Result | Name: V_CONV_BIOCH_FER */
+/* Conversion pour édition */
+FRACTIONAL fValeur;
+STRING sValeur;
+
+/* attribution des valeurs aux variables */
+sValeur :=.RawValue;
+fValeur := StringToFractional(sValeur);
+
+IF fValeur < 10 THEN
+	sValeur := "<10";
+
+ENDIF;
+
+RETURN sValeur;

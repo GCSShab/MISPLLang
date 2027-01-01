@@ -1,0 +1,12 @@
+/* ID: 18372 | Context: Request | Name: COND_HOSPIT */
+IF .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+
+Return 0;
+
+Else
+
+Return 1;
+
+endif;
+
+

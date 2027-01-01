@@ -1,0 +1,11 @@
+/* ID: 9617 | Context: ResultOutput | Name: DECL_AJOUT_COMHGPO */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE" THEN
+
+.Result.AddExternalComment("Diabète gestationnel entre 24 et 28 SA si :"+CHR(10)+"- Glycémie à jeun supérieure ou égal à 5,1 mmol/L ou supérieure ou égal à 0,92 g/L"+CHR(10)+"- Et/ou Glycémie T60 minutes supérieure ou égal à 10 mmol/L ou supérieure ou égal 1,80 g/L "+CHR(10)+" - Et/ou Glycémie T120 minutes supérieure ou égal à 8,5 mmol/L ou supérieure ou égal à 1,53 g/L"+CHR(10)+"Source : Le diabète gestationnel, Texte de Recommandations, Journal de Gynécologie Obstétrique et Biologie de la Reproduction (2010)"+CHR(10)+"Diabète de type II si glycémie supérieure ou égal à 11,1 mmol/L ou supérieure ou égal à 2 g/L à T120 minutes après ingestion de 75 g de glucose.", ?);
+
+ENDIF;
+RETURN yes ;

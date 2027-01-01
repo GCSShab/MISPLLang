@@ -1,0 +1,17 @@
+/* ID: 9691 | Context: Order | Name: ELIG_CR_CYBERCOVID_MAU */
+LOGICAL lRep;
+String sInst, sDi;
+
+lRep := NO;
+
+sInst := .Encounter.Institution.Mnemonic;
+
+IF 	sInst = "I_MAUBEUGE" or
+	sInst = "I_JEUMONT" or
+	sInst = "I_HAUTMONT" 
+
+THEN
+	lRep := YES;
+ENDIF;
+
+RETURN lRep;

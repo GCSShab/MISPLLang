@@ -1,0 +1,16 @@
+/* ID: 1800 | Context: Specimen | Name: MP_SELLES_PCOP_BAERMANN */
+/*Générer ce milieux si recherche d'anguillule*/
+
+STRING sListeAna;
+LOGICAL lRep;
+ORDER cORD;
+
+lRep := no;
+cORD := .LastRequest(?).Order;
+sListeAna := cORD.Attribute("PropertyList");
+
+	IF Lookup("MP_SELLES_PCOP_ANGUIL_QL",sListeAna,",") > 0 THEN
+		lRep := yes;
+	ENDIF;
+
+RETURN lRep;

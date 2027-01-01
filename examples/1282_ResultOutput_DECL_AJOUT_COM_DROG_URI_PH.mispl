@@ -1,0 +1,14 @@
+/* ID: 1282 | Context: ResultOutput | Name: DECL_AJOUT_COM_DROG_URI_PH */
+/*Ajout analyse comm drogue urinaire si pH<3 ou >11*/
+string fResult ;
+fResult:=.Result.Attribute("Value") ;
+
+IF fResult= "<3" or fResult= ">11"
+then
+.Result.Order.AddRequests("BT_URIECH_COMM_QT", ?);
+
+
+endif;
+
+
+RETURN yes;

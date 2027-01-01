@@ -1,0 +1,4 @@
+/* ID: 12773 | Context: Result | Name: TEST_ASM */
+/* Déclenchement analyse selon diurèse si Vol et Tps de recueil renseignés */
+
+RETURN " " + IfKnownString(.Specimen.Variable("1").Choice.Value()) + IfKnownString(" - " + .Specimen.Variable("1").ExtraInfo);

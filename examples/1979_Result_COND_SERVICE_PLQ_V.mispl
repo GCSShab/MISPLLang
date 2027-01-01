@@ -1,0 +1,8 @@
+/* ID: 1979 | Context: Result | Name: COND_SERVICE_PLQ_V */
+IF .Order.Department.Mnemonic = "D_VALENCIENNES"  AND .Order.Issuer.Ward().Mnemonic = "V3551,V3552,V3553,V3554,V3101,3105,V3109" THEN
+
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

@@ -1,0 +1,3 @@
+/* ID: 22173 | Context: ResultOutput | Name: CANCEL_PANEL_EPS_PGP */
+/*.Action.Order().AddRequest("BG_ELECTROSG_V2", ?, ?);*/
+RETURN YES;

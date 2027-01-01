@@ -1,0 +1,15 @@
+/* ID: 5650 | Context: ResultOutput | Name: DECL_AJOUT_COMM_VIM_NDM_IMP_POS */
+/* ajout d'un commentaire si VIM/NDM/IMP positif pour expliquer la mise en culture du prélèvement à la recherche d'entérobactérie*/
+
+STRING sRes;
+RESULT cRes;
+
+cRes	:=.Result;
+
+sRes	:=cRes.Choice.Mnemonic;
+ 
+IF sRes = "POSITIF" THEN
+	cRes.AddExternalComment("Le prélèvement est mis en culture pour confirmer la présence d'une BHRe. Dans l'attente de cette confirmation, des précautions complémentaires doivent être mises en place.", yes);
+ENDIF;
+
+RETURN yes;

@@ -1,0 +1,17 @@
+/* ID: 25552 | Context: Result | Name: uun */
+/* 2 antérieurs*/
+String sANT, sD1, sD2;
+Date dANT, dANT2;
+
+sANT := .GetPriorResult(1, ?).Attribute("Value"); 
+dANT :=  DateTimeToDate(.GetPriorResult(1, ?).CreationTime);
+dANT2 :=  DateTimeToDate(.GetPriorResult(2, ?).CreationTime);
+sD1 := DateToString(dANT,"%d/%m/%Y");
+sD2 := DateToString(dANT2,"%d/%m/%Y");
+
+IF sANT <> "?" THEN
+  message ( "Ante 1:  " + sD1 + "  Ante 2:  " + sD2 + "  AnteValue:  " + sANT);
+ELSE
+  message ( "Pas antérieur");
+endif;
+RETURN sD1 ;

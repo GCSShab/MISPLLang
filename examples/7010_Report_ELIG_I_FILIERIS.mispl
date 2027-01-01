@@ -1,0 +1,6 @@
+/* ID: 7010 | Context: Report | Name: ELIG_I_FILIERIS */
+IF .Encounter.Institution.Mnemonic = "I_FILIERIS" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

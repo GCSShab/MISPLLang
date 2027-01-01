@@ -1,0 +1,16 @@
+/* ID: 18172 | Context: Specimen | Name: FILTRE_M_MAT_XX */
+/*Filtre matériel XX*/
+String sDl, sMat, sMat2;
+sDl := IfKnownString (.LastLocation) ;
+sMat := IfKnownString (.Material.Mnemonic) ;
+sMat2 := substr (sMat,1,7);
+
+ If   /*sDl <> "" and */sMat2 <> "XX_HIMG"
+then
+  RETURN Yes;
+
+Else 
+Return No;
+
+ENDIF;
+

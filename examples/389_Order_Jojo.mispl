@@ -1,0 +1,5 @@
+/* ID: 389 | Context: Order | Name: Jojo */
+/* age en année du patient + sexe */ 
+
+
+RETURN .Object.AgeInYears(Today()) ;

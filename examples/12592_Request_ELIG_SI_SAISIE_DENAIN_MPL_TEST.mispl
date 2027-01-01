@@ -1,0 +1,10 @@
+/* ID: 12592 | Context: Request | Name: ELIG_SI_SAISIE_DENAIN_MPL_TEST */
+STRING sSAISIE, sID;
+sSAISIE:= .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+IF (sSAISIE = "D_DENAIN" AND StringToInteger(Substr(sID, 8, 1)) > 4) THEN
+	RETURN YES;
+ELSE
+	RETURN NO;
+ENDIF;
+

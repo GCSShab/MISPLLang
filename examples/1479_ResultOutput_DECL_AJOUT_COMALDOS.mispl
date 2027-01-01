@@ -1,0 +1,23 @@
+/* ID: 1479 | Context: ResultOutput | Name: DECL_AJOUT_COMALDOS */
+String sDi, sCom, sCom2, sVal;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sCom := .Result.ExternalComment;
+sVal := "  Valeurs de référence :"+CHR(10)+"  Aldostérone couché compris entre 11.7 - 236 pg/mL."+CHR(10)+"  Aldostérone debout compris entre 22.1 - 353 pg/mL";
+sCom2 := sCom +CHR(10)+CHR(10)+ sVal;
+
+IF sDi = "D_VALENCIENNES"  OR  sDi = "D_DENAIN" OR sDi = "D_MAUBEUGE"  THEN
+IF sCom = ? THEN
+
+.Result.AddExternalComment("  Valeurs de référence :"+CHR(10)+"  Aldostérone couché compris entre 11.7 - 236 pg/mL."+CHR(10)+"  Aldostérone debout compris entre 22.1 - 353 pg/mL", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom2, ?);
+
+ENDIF;
+ENDIF;
+ENDIF;
+
+RETURN yes ;

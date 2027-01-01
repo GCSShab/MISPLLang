@@ -1,0 +1,10 @@
+/* ID: 13958 | Context: Result | Name: CONT_FORM_META */
+String sContenu, sAnt;
+sAnt := Trim(IfKnownString(FractionalToString(.GetPriorResult(1, ?).NumericValue(), "%7.2f")), " ");
+IF sAnt = "" THEN
+  sAnt := "@ @ @";
+ELSE
+  sAnt := "@" + sAnt + "@" + IfKnownString(DateTimeToString(.GetPriorResult(1, ?).AvailabilityTime, "%d/%m/%Y %H:%M"));
+ENDIF;
+sContenu := .RelatedResult("HH_EDTA_METAPC_QT").Attribute("Value") + "@" + .Attribute("Value") + sAnt;
+Return sContenu ;

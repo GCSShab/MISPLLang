@@ -1,0 +1,16 @@
+/* ID: 17655 | Context: Result | Name: COND_CONSULT_ATEL_UREE4_V */
+/*ATEL pour Urée mmol/L avec ATCD >33 */
+
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+     IF .GetPriorResult(1, ?).NumericValue() > 33 THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+    ENDIF ;
+ENDIF ;
+
+
+
+

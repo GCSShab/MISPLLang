@@ -1,0 +1,5 @@
+/* ID: 25157 | Context: Result | Name: Z_V_TEST_AGE */
+Fractional fAge;
+fAge:= .Object.AgeInYears(today());
+
+Return fAge;

@@ -1,0 +1,21 @@
+/* ID: 17876 | Context: Order | Name: Filtre_M_groupe_deja_fait */
+/*Filtregroupe déja établi*/
+String sGr,sText,sListeAna;
+Date dGr;
+
+dGr := .Object.Person().GetMedicalRecord().DeterminationDate2;
+sGr := DateToString (dGr,"%d/%m/%Y");
+sListeAna:= .Attribute("Propertylist");
+
+If Index(sGr,"/")>0 and
+LookUp ("HI_EDTA_ABO_QL",sListeAna,"," ) > 0 then
+
+RETURN yes;
+
+ELSE
+
+RETURN NO;
+
+Endif;
+
+

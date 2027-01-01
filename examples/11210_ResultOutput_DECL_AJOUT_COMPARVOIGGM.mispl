@@ -1,0 +1,27 @@
+/* ID: 11210 | Context: ResultOutput | Name: DECL_AJOUT_COMPARVOIGGM */
+String sDi, CODE;
+Fractional fR1;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+fR1 := .Result.NumericValue();
+CODE := .Result.Action().Procedure.Code;
+
+
+
+
+
+IF sDi = "D_VALENCIENNES"  THEN
+     IF CODE = "LIAISONMPL" THEN
+
+.Result.AddExternalComment("Interprétation: Négatif < 0.9 - Douteux entre 0.9 et 1.1 - Positif >= 1.1", ?);
+
+ELSE
+
+.Result.AddExternalComment("<0.9 : négatif"+CHR(10)+"0.9-1.1 : douteux"+CHR(10)+"> ou = 1.1 : positif", ?);
+
+     ENDIF;
+ENDIF;
+
+
+RETURN yes;

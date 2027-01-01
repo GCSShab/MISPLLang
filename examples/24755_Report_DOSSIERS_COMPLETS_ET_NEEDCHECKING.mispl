@@ -1,0 +1,6 @@
+/* ID: 24755 | Context: Report | Name: DOSSIERS COMPLETS ET NEEDCHECKING */
+IF .Order.Status > 3 AND .NeedsChecking = YES THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

@@ -1,0 +1,79 @@
+/* ID: 3742 | Context: ResultOutput | Name: DECL_AJOUT_COM_DDI2 */
+
+/*Ajout commentaires DDI*/
+
+String sDi, sCom, sCom2, sCom3, sVal1, sVal2, sTT;
+fractional fResult, fR1, fAge;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sVal1 := "En cas de suspicion de thrombose veineuse profonde ou d'embolie pulmonaire, un taux de D-Dimères négatif combiné à un score de probabilité clinique faible ou modéré, permet d'exclure une MTEV (valeur prédictive négative > = 95%, Mullier et al. 2014). Les D-Dimères augmentent avec l'âge et les valeurs normales ont été adaptées selon les « Recommandations de bonne pratique pour la prise en charge de la maladie veineuse thromboembolique chez l'adulte » (Sanchez et al. 2019) : seuil = âge/100 en ug/ml, à partir de 50 ans. "+CHR(10)+ "Des résultats faussement négatifs peuvent être observés  dans certains cas spécifiques: chez les patients sous anticoagulants, en cas de caillot de petite taille, en cas de prélèvement réalisé à distance de l'évènement thrombotique.";
+
+sVal2 :="Les D-Dimères augmentent dans de nombreuses situations cliniques : thromboses, CIVD, états d'activation de la coagulation.En cas de suspicion de thrombose veineuse profonde ou d'embolie pulmonaire, un taux de D-Dimères négatif combiné à un score de probabilité clinique faible ou modéré, permet d'exclure une MTEV (valeur prédictive négative > = 95%, Mullier et al. 2014). Les D-Dimères augmentent avec l'âge et les valeurs normales ont été adaptées selon les « Recommandations de bonne pratique pour la prise en charge de la maladie veineuse thromboembolique chez l'adulte » (Sanchez et al. 2019) : seuil = âge/100 en ug/ml, à partir de 50 ans. ";
+
+
+sCom := .Result.ExternalComment;
+sCom2 := sCom +CHR(10)+CHR(10)+ sVal1;
+sCom3 := sCom +CHR(10)+CHR(10)+ sVal2;
+
+
+
+fR1 := .Result.NumericValue();
+fResult := StringToFractional(.Result.Attribute("Value"));
+sTT := .Result.RelatedResult("HC_CIT_TTTHC_RC").RawValue;
+fAge:= .Action.Object.AgeInYears(Today());
+
+IF sDi = "D_VALENC" OR sDi = "D_DENAIN" or sDi = "D_MAUBEU" OR sDI = "D_HENIN_" OR sDI = "D_LIEVIN"  OR sDI = "D_DIVION" THEN
+
+IF (fR1 <= 0.5 and fAge <= 59) or
+   (fR1 <= 0.6 and fAge > 59 and fAge <= 69) or
+   (fR1 <= 0.7 and fAge > 69 and fAge <= 79) or
+   (fR1 <= 0.8 and fAge > 79 and fAge <= 89) or
+   (fR1 <= 0.9 and fAge > 89 and fAge <= 99) or
+   (fR1 <= 1 and fAge > 99 and fAge <= 109) or
+   (fR1 <= 1.1 and fAge > 109)
+THEN
+
+IF sCom = ? THEN
+
+.Result.AddExternalComment("En cas de suspicion de thrombose veineuse profonde ou d'embolie pulmonaire, un taux de D-Dimères négatif combiné à un score de probabilité clinique faible ou modéré, permet d'exclure une MTEV (valeur prédictive négative > = 95%, Mullier et al. 2014). Les D-Dimères augmentent avec l'âge et les valeurs normales ont été adaptées selon les « Recommandations de bonne pratique pour la prise en charge de la maladie veineuse thromboembolique chez l'adulte » (Sanchez et al. 2019) : seuil = âge/100 en ug/ml, à partir de 50 ans. "+CHR(10)+ "Des résultats faussement négatifs peuvent être observés  dans certains cas spécifiques: chez les patients sous anticoagulants, en cas de caillot de petite taille, en cas de prélèvement réalisé à distance de l'évènement thrombotique.", ?);
+
+  ELSE IF sCom <> sVal1 THEN
+
+.Result.AddExternalComment(sCom2, ?);
+
+ENDIF;
+ENDIF;
+
+ELSE
+
+IF (fR1 > 0.5 and fAge <= 59 ) or
+   (fR1 > 0.6 and fAge > 59 and fAge <= 69) or
+   (fR1 > 0.7 and fAge > 69 and fAge <= 79) or
+   (fR1 > 0.8 and fAge > 79 and fAge <= 89) or
+   (fR1 > 0.9 and fAge > 89 and fAge <= 99) or
+   (fR1 > 1 and fAge > 99 and fAge <= 109) or
+   (fR1 > 1.1)
+   
+   
+   
+THEN
+
+IF sCom = ? THEN
+
+.Result.AddExternalComment("Les D-Dimères augmentent dans de nombreuses situations cliniques : thromboses, CIVD, états d'activation de la coagulation.En cas de suspicion de thrombose veineuse profonde ou d'embolie pulmonaire, un taux de D-Dimères négatif combiné à un score de probabilité clinique faible ou modéré, permet d'exclure une MTEV (valeur prédictive négative > = 95%, Mullier et al. 2014). Les D-Dimères augmentent avec l'âge et les valeurs normales ont été adaptées selon les « Recommandations de bonne pratique pour la prise en charge de la maladie veineuse thromboembolique chez l'adulte » (Sanchez et al. 2019) : seuil = âge/100 en ug/ml, à partir de 50 ans. ", ?);
+
+  ELSE IF sCom <> sVal2 THEN
+
+.Result.AddExternalComment(sCom3, ?);
+
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+
+.Result.MarkAsSolicited();
+RETURN YES;

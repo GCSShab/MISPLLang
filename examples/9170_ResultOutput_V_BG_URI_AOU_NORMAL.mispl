@@ -1,0 +1,4 @@
+/* ID: 9170 | Context: ResultOutput | Name: V_BG_URI_AOU_NORMAL */
+.Result.AddExternalComment("Valeurs normales :" +chr(10) + " - Femme : 4 à 31 mg/24H" +chr(10) + " - Homme : 7 à 44 mg/24H" + chr(10) + " - Enfant jusque 14 ans : 13 à 38 mg/24H",? );
+
+RETURN YES ;

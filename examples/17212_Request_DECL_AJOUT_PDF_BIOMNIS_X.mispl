@@ -1,0 +1,3 @@
+/* ID: 17212 | Context: Request | Name: DECL_AJOUT_PDF_BIOMNIS_X */
+.Order.AddRequests("XX_PDF_IVRY_BIOMNIS", ?);
+RETURN YES;

@@ -1,0 +1,18 @@
+/* ID: 656 | Context: Result | Name: V_CONV_BIOCH_AVALP */
+/* Conversion pour édition */
+FRACTIONAL fValeur;
+STRING sValeur;
+
+/* attribution des valeurs aux variables */
+sValeur :=.RawValue;
+fValeur := StringToFractional(sValeur);
+
+IF fValeur < 3 THEN
+	sValeur := "<3";
+ELSE
+	IF fValeur > 750 THEN
+		sValeur := ">750";
+	ENDIF;
+ENDIF;
+
+RETURN sValeur;

@@ -1,0 +1,78 @@
+/* ID: 12752 | Context: ResultOutput | Name: DEACL_AJOUT_OEST_F */
+
+String sDi, sCom, sCom2, sCom3, sCom1, sFil1, sFil2, Sexe;
+
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sFil1 := "Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Phase folliculaire  :  30.9 à 90.4 pg/mL" +CHR(10)+ "Phase ovulatoire  :  60.4 à 533 pg/mL" +CHR(10)+ "Phase lutéale       :  60.4 à 232 pg/mL" +CHR(10)+ "Ménopause          : <138 pg/mL"+CHR(10)+ "**En cas de Traitement par Fulvestrant, le suivi des taux d'Oestradiol par technique LC-MS"+CHR(10)+" **est recommandé, en raison d'un risque de réaction croisée avec la technique Electrochimiluminescence.**";
+
+sFil2 := "Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Valeurs normales de l'Homme 11.3 à 43.2 pg/mL";
+
+
+sCom := .Result.ExternalComment;
+sCom1 := sCom +CHR(10)+CHR(10)+ sFil1;
+sCom2 := sCom +CHR(10)+CHR(10)+ sFil2;
+
+
+/*A ACTIVER VALENCIENNES*/
+/*IF sDi = "D_VALENC_" OR sDi = "D_MAUBEU" OR sDi = "DENAIN" THEN
+
+IF sCom = ? THEN
+
+.Result.AddExternalComment("En cas de traitement par biotine (dose supérieure à 5 mg/j), le résultat du dosage de l¿estradiol peut être faussement augmenté."+CHR(10)+"Il est donc recommandé d'effectuer le prélèvement au moins 8 heures après la dernière prise de biotine.", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom3, ?);
+
+ENDIF;
+ENDIF;
+ENDIF;*/
+
+
+
+/*A ACTIVER VALENCIENNES*/
+
+
+
+IF sDi = "D_HENIN_" OR sDi = "D_DIVION" OR sDi = "LIEVIN" THEN
+
+If .Action.Order().Object.GetData("Sex") = "F" Then
+
+IF sCom = ? THEN
+
+.Result.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Phase folliculaire  :  30.9 à 90.4 pg/mL" +CHR(10)+ "Phase ovulatoire  :  60.4 à 533 pg/mL" +CHR(10)+ "Phase lutéale       :  60.4 à 232 pg/mL" +CHR(10)+ "Ménopause          : <138 pg/mL"+CHR(10)+ "**En cas de Traitement par Fulvestrant, le suivi des taux d'Oestradiol par technique LC-MS"+CHR(10)+" **est recommandé, en raison d'un risque de réaction croisée avec la technique Electrochimiluminescence.**", ?);
+
+  ELSE IF sCom <> sFil1 THEN
+
+.Result.AddExternalComment(sCom1, ?);
+
+ENDIF;
+ENDIF;
+
+/*.Result.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Phase folliculaire  :  30.9 à 90.4 UI/L" +CHR(10)+ "Phase ovulatoire  :  60.4 à 533 UI/L" +CHR(10)+ "Phase lutéale       :  60.4 à 232 UI/L" +CHR(10)+ "Ménopause          : <138 UI/L", ?);*/
+
+endif;
+
+If .Action.Order().Object.GetData("Sex") = "M" Then
+
+
+IF sCom = ? THEN
+
+.Result.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Valeurs normales de l'Homme 11.3 à 43.2 pg/mL", ?);
+
+  ELSE IF sCom <> sFil2 THEN
+
+.Result.AddExternalComment(sCom2, ?);
+
+ENDIF;
+ENDIF;
+
+/*.Result.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Valeurs normales de l'Homme 11.3 à 43.2UI/L", ?);*/
+
+ENDIF;
+ENDIF;
+
+RETURN yes ;

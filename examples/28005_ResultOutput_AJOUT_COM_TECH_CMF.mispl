@@ -1,0 +1,10 @@
+/* ID: 28005 | Context: ResultOutput | Name: AJOUT_COM_TECH_CMF */
+String sRes;
+
+sRes := .Result.Attribute("Value");
+
+If sRes = "Sang total EDTA, Cytométrie en flux : DxFlex Beckman Coulter" then
+.Result.AddExternalComment("Changement de technique depuis le 7 novembre 2025", ?);
+Endif;
+
+RETURN yes;

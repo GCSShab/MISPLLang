@@ -1,0 +1,11 @@
+/* ID: 22373 | Context: Request | Name: ELIG_COT_HOSPITALISE */
+/*Ajout du code si patient Hospitalisé (EncounterTypeMnemonic = H/I*/
+STRING sTypeVisite;
+
+sTypeVisite :=.Order.Encounter.Type.Mnemonic;
+
+IF sTypeVisite = "H" OR sTypeVisite = "I" THEN
+RETURN 1;
+ELSE
+RETURN 0;
+ENDIF;

@@ -1,0 +1,45 @@
+/* ID: 1325 | Context: ResultOutput | Name: DECL_AJOUT_COMVEC */
+String sDi, sCom, sCom2, sCom4, sVal, sFil;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sVal :="Prélèvement à l'état d'équilibre obtenu en 24 à 36 heures."+CHR(10)+"Perfusion continue : 25 à 30 mg/L, concentration recommandée à l'équilibre.";
+
+sFil := "Prélèvement effectué : en plateau en cas de perfusion continue,"+CHR(10)+" juste avant l'injection suivante si discontinue."+CHR(10)+"Zone thérapeutique: 20 à 30 mg/l"+CHR(10)+"Pour les Méningites: supérieur à 40 mg/l"+CHR(10)+"(https://www.gilar.org/antibiogilar.html)";
+
+sCom := .Result.ExternalComment;
+sCom2 := sCom +CHR(10)+CHR(10)+ sVal;
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+
+IF sDi = "D_VALENC"  OR  sDi = "D_MAUBEU"  THEN
+IF sCom = ? THEN
+
+.Result.AddExternalComment("Prélèvement à l'état d'équilibre obtenu en 24 à 36 heures."+CHR(10)+"Perfusion continue : 25 à 30 mg/L, concentration recommandée à l'équilibre.", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom2, ?);
+
+ENDIF;
+ENDIF;
+ENDIF;
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Prélèvement effectué : en plateau en cas de perfusion continue,"+CHR(10)+" juste avant l'injection suivante si discontinue."+CHR(10)+"Zone thérapeutique: 20 à 30 mg/l"+CHR(10)+"Pour les Méningites: supérieur à 40 mg/l"+CHR(10)+"(https://www.gilar.org/antibiogilar.html)", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+RETURN yes ;
+

@@ -1,0 +1,4 @@
+/* ID: 28852 | Context: Specimen | Name: DECL_AJOUT_1_ETIQ_HEMATO */
+/*.LastRequest(?).Order.AddRequests("1_ETIQ_HEMATO", ?);*/
+.LastRequest(?).Order.CancelResults("1_ETIQ_HEMATO", ?);
+RETURN YES;

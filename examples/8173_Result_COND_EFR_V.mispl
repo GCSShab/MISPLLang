@@ -1,0 +1,14 @@
+/* ID: 8173 | Context: Result | Name: COND_EFR_V */
+STRING sDi,sList;
+
+sDi   := .Department.Mnemonic;
+sList := .Order.Attribute("Propertylist");
+
+
+IF .Status < 3 OR .Status > 4 THEN
+	IF sDi = "D_VALENCIENNES" AND LookUp ("BG_URIECH_EFRSON",sList,"," ) > 0 THEN
+RETURN YES;
+ELSE
+RETURN NO;
+	ENDIF;
+ENDIF;

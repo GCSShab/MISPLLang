@@ -1,0 +1,116 @@
+/* ID: 10252 | Context: ResultOutput | Name: TEST_IH_VERIF_IH */
+
+/*
+STRING sAna, sAnaTK1, sAnaTK2, sRes, sAnt, sList, sListeAna;
+LOGICAL lAnnu;
+RESULT cRES;
+PERSON cPERS;
+
+
+/*Validation des analyses calculées si toutes les analyses du groupe sont validées 24/11/2021
+
+
+
+     IF (.Result.Order.Result("HI_EDTA_RH1_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH2_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH3_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH4_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH5_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_ABO_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RHKELL_QL", ?, ?).Status = 5)
+     THEN
+MESSAGE("OK");
+
+
+     .Action.Order().Result("HI_EDTA_GRRH_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_GRRH_SI_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_PHENO_SI_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_PHENO_CR", ?, ?).Validate();
+
+    ENDIF;*/
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RETURN yes;*/
+
+
+/*Vérification de la concordance/antériorité*/
+STRING  sResJour,sResAnt,sListe;
+STRING sAna, sAnaTK1, sAnaTK2, sRes, sAnt, sList, sListeAna;
+LOGICAL lAnnu;
+RESULT cRES;
+PERSON cPERS;
+
+cRES	:= .Result;
+cPERS	:= cRES.Object.Person();
+
+sAna	:= Entry(3, cRES.Property.Mnemonic, "_");
+sAnaTK1	:= "HI_EDTA_" + sAna + "_TK1_QL";
+sAnaTK2	:= "HI_EDTA_" + sAna + "_TK2_QL";
+sList	:= cRES.Order.Attribute("PropertyList");
+sAna	:= sAna + "_QL";
+sRes	:= cRES.Attribute("Value");
+sAnt	:= GetSiteAttribute("PERSON", cPERS, sAna);
+sListeAna := .Action.Order().Attribute("Propertylist");
+
+
+
+
+IF .Action.Order().Object.Person().FirstName = "70-80a" then
+IF LookUp ("HI_EDTA_VERIF_IH",sListeAna,"," ) > 0 
+THEN
+
+     IF (.Result.Order.Result("HI_EDTA_RH1_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH2_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH3_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH4_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH5_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_ABO_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_VERIF_IH", ?, ?).Status = 5)
+     THEN
+
+message("OK, verif");
+     .Action.Order().Result("HI_EDTA_GRRH_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_GRRH_SI_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_PHENO_SI_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_PHENO_CR", ?, ?).Validate();
+
+    ENDIF;
+ENDIF;
+ENDIF;
+
+
+IF .Action.Order().Object.Person().FirstName = "70-80a" then
+   IF LookUp ("HI_EDTA_VERIF_IH",sListeAna,"," ) = 0 
+        THEN
+
+     IF (.Result.Order.Result("HI_EDTA_RH1_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH2_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH3_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH4_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH5_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_ABO_QL", ?, ?).Status = 5)
+     THEN
+message("OK");
+
+     .Action.Order().Result("HI_EDTA_GRRH_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_GRRH_SI_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_PHENO_SI_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_PHENO_CR", ?, ?).Validate();
+
+
+
+ 
+     ENDIF;
+ENDIF;
+   ENDIF;
+
+
+
+
+
+RETURN yes;
+
+
+
+
+

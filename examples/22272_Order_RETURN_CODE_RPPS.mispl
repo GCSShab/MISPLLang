@@ -1,0 +1,2 @@
+/* ID: 22272 | Context: Order | Name: RETURN_CODE_RPPS */
+RETURN .Agent.HCProvider().Code ;

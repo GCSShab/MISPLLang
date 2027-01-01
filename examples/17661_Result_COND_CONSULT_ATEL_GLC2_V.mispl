@@ -1,0 +1,12 @@
+/* ID: 17661 | Context: Result | Name: COND_CONSULT_ATEL_GLC2_V */
+/*ATEL pour Glucose g/L avec ATCD >3 */
+
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+     IF .GetPriorResult(1, ?).NumericValue() >= 3 THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+    ENDIF ;
+ENDIF ;

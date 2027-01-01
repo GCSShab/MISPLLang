@@ -1,0 +1,17 @@
+/* ID: 2779 | Context: Result | Name: CONV_GR_BLOCAGE_SAISIE_AUTOMATE */
+STRING sUser,sRes;
+/*
+
+sUser := CurrentUser();
+
+If sUser <> "batch" THEN
+
+sres := "saisie impossible";
+
+ELSE*/
+sres := .RawValue;
+/*
+ENDIF;*/
+
+Return sRes;
+

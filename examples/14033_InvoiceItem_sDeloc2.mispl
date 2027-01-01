@@ -1,0 +1,22 @@
+/* ID: 14033 | Context: InvoiceItem | Name: sDeloc2 */
+STRING lRet;
+
+STRING sBillingCode, sOrderCreationUser;
+
+/***********************************************************/
+/*Filtre Institution Hors Valenciennes*/
+
+sOrderCreationUser		:= .BillingItem.Order.CreationUser.Initials;
+sBillingCode		:= .BillingItem.Tariff.BillingCode.Code;
+
+/* Filtre des dossiers gérés en délocalisé  */
+/* Automates délocalisés Valenciennes, Denain, Quesnoy */
+IF LookUp (sOrderCreationUser,"m_poc,v_poc", ",") > 0 AND LookUp(sBillingCode, "9001,9004,9005,9105,9106", ",") > 0 THEN
+	lRet :=  "Forfait Deloc";
+	ELSE
+		lRet :=  "Non Deloc";
+ENDIF;
+
+/***********************************************************/
+
+RETURN lRet;

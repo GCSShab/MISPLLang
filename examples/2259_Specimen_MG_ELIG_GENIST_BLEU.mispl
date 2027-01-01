@@ -1,0 +1,22 @@
+/* ID: 2259 | Context: Specimen | Name: MG_ELIG_GENIST_BLEU */
+/*Générer une Bleu VALENCIENNES et variable VAGRPM, VAGMAP, VAGLAMN, URETRAL */
+STRING sVariable,sDiscipline,sContexte;
+ORDER cOrd;
+LOGICAL lReponse; 
+
+cOrd		:=.LastRequest(?).Order;
+sVariable   :=.Variable("1").Choice.Mnemonic;
+sDiscipline :=.LastRequest(?).Order.Department.Mnemonic;
+sContexte	:=.Result("MG_RENS_GENIST_CONTEXTE_RC", ?, ?, cOrd).Choice.Mnemonic;
+lReponse    := no;
+
+
+IF sVariable = "VAGRPM" OR sVariable = "VAGMAP" OR sVariable = "VAGLAMN" OR sVariable = "URETRAL" THEN 
+	lReponse := yes;
+ENDIF;
+
+IF sContexte <> ? THEN
+	lReponse := yes;
+ENDIF;
+
+RETURN lReponse ;

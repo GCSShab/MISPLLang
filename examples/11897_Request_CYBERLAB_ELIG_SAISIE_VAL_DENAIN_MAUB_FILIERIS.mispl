@@ -1,0 +1,11 @@
+/* ID: 11897 | Context: Request | Name: CYBERLAB_ELIG_SAISIE_VAL_DENAIN_MAUB_FILIERIS */
+/*Saisie si VAL DENAIN MAUB FILIERIS*/
+String sSAISIE, sID;
+sSAISIE :=  .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+IF ((sSAISIE = "D_VALENCIENNES" AND StringToInteger(Substr(sID, 7, 2)) < 95) or sSAISIE = "D_MAUBEUGE" or sSAISIE = "D_DENAIN" or sSAISIE = "D_DIVION" or sSAISIE = "D_HENIN_BEAUMONT" or sSAISIE = "D_LIEVIN") then
+  return yes;
+else
+  return no;
+endif;
+

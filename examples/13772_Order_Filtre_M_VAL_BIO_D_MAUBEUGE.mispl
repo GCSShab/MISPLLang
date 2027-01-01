@@ -1,0 +1,14 @@
+/* ID: 13772 | Context: Order | Name: Filtre_M_VAL_BIO_D_MAUBEUGE */
+/*Filtre département Maubeuge*/
+
+STRING sInstitution; 
+
+sInstitution := .Department.Mnemonic;
+
+If sInstitution = "D_MAUBEUGE" THEN
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;
+ 
+ 

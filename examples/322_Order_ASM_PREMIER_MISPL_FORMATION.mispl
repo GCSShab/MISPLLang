@@ -1,0 +1,32 @@
+/* ID: 322 | Context: Order | Name: ASM_PREMIER_MISPL_FORMATION */
+/* Afficher le nom, prénom et nom d'usage
+Person cPatient;
+String sNom, sPrenom, sNomUsage;
+cPatient := .Object.Person();
+sNom := IfKnownString(cPatient.Lastname);
+sPrenom := IfKnownString(cPatient.Firstname);
+sNomUsage := IfKnownString(cPatient.SpouseLastname);
+RETURN sNom + " " + sPrenom + " " + sNomUsage;*/
+
+/*Person cPatient;
+cPatient := .Object.Person();
+RETURN IfKnownString(cPatient.Lastname) + " " + IfKnownString(cPatient.Firstname) + " " + IfKnownString(cPatient.SpouseLastname);*/
+/*String sSexe;
+sSexe := IfKnownString(EnumeratedToString("sex", .Object.Sex()));
+If sSexe = "Male" Then
+	sSexe := "(M)";
+Else
+	If sSexe = "Female" Then
+		sSexe := "(F)";
+	Else
+		sSexe := "(Indéterminé)";
+	Endif;
+Endif;
+RETURN .Object.Age(Today()) + " " + sSexe;*/
+String sAttribut;
+Integer iPos;
+sAttribut := .Attribute("PropertyList");
+iPos := Lookup("MIX",.Attribute("PropertyList"),",");
+iPos := Index(sAttribut, "MIX");
+Message(sAttribut);
+RETURN IntegerToString(iPos,"%d");

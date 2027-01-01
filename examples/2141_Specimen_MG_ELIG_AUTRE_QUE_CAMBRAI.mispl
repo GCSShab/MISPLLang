@@ -1,0 +1,24 @@
+/* ID: 2141 | Context: Specimen | Name: MG_ELIG_AUTRE_QUE_CAMBRAI */
+/* Si discipline autre que Cambrai*/
+STRING sDis;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd :=.LastRequest(?).Order;
+sDis := cOrd.Department.Mnemonic;
+lRep := yes;
+
+
+IF sDis = "D_CAMBRAI" THEN
+
+	lRep := no;
+	
+ENDIF;
+
+IF .LastRequest(?).RequestedCode.Code = "ZEM_HEMATOLOGIE_AIR_V" THEN
+
+	lRep :=no;
+	
+ENDIF;
+
+RETURN lRep;

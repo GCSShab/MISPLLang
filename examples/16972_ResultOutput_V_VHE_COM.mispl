@@ -1,0 +1,36 @@
+/* ID: 16972 | Context: ResultOutput | Name: V_VHE_COM */
+/*Ajout com VHE*/
+String sDi, sR, sListeAuto, sAuto, sListeAna;
+
+Fractional fR ;
+fR := .Result.NumericValue();
+sDi  := .Action.Procedure.Department.Mnemonic;
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+sListeAna:= .Action.Order().Attribute("Propertylist");
+
+
+.Result.AddExternalComment("Négatif: < 0.86 - Douteux entre 0.86 et < 1.14 - Positif >= 1.14", yes);
+
+/*Ajout analyse 1_ATEL_IS*/
+IF .Action.Order().Object.Person().LastName = "JBTEST" THEN
+
+	IF .Result.NumericValue() >= 1 and
+		LookUp ("1_ATEL_IS",sListeAna,"," ) = 0 THEN
+	.Action.Order().AddRequest("1_ATEL_IS", ?, ?);
+	ENDIF;
+
+	IF .Result.NumericValue() >= 1 and
+	LookUp ("1_ATEL_IS",sListeAna,"," ) > 0 AND .Action.Order().Result("1_ATEL_IS", ?, ?).Attribute("Value") <> ? THEN
+	.Action.Order().Result("1_ATEL_IS", ?, ?).Cancel("Repeat", "Repeat");
+	ENDIF;
+ENDIF;
+
+
+
+
+
+
+
+RETURN yes ;
+

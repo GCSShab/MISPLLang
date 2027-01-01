@@ -1,0 +1,15 @@
+/* ID: 16297 | Context: ResultOutput | Name: DECL_AJOUT_ISO_BK_CQE */
+/*Ajout du germe pour le VCE INSTAND Mycobactéries ATB*/
+
+STRING sName, sPrenom, sRes;
+
+sRes := .Result.Attribute("Value");
+sName := .Result.Action().Object.Person().LastName;
+sPrenom := .Result.Action().Object.Person().FirstName;
+
+
+IF sRes = "Positif" AND sName = "VCQE INSTAND Mycobactéries" AND sPrenom = "ATB" THEN
+.Action.MicrobiologyAction().AddIsolation("MYCTUC");
+ENDIF;
+RETURN Yes;
+

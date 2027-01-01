@@ -1,0 +1,3 @@
+/* ID: 11792 | Context: Order | Name: V_RECHERCHE_PR_NOM */
+RETURN  Substr(.Object.Person().LastName,1,6) = "DELBAR";
+/* or Substr(.Object.Person().LastName,1,6) = "CHVDSI"  or Substr(.Object.Person().LastName,3,4) = "TEST" or Substr(.Object.Person().LastName,1,5) = "USAGE" ;*/

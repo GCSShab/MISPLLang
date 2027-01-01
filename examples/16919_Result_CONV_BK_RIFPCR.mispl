@@ -1,0 +1,12 @@
+/* ID: 16919 | Context: Result | Name: CONV_BK_RIFPCR */
+/*** Conversion valeur INVALID en ININT***/
+
+STRING sRes;
+
+sRes := .RawValue;
+
+IF sRes = "INVALID" THEN
+sRes := "ININT";
+ENDIF;
+
+RETURN sRes;

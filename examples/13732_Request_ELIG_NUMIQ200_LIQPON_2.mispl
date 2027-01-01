@@ -1,0 +1,12 @@
+/* ID: 13732 | Context: Request | Name: ELIG_NUMIQ200_LIQPON_2 */
+STRING sDi;
+LOGICAL lRep;
+
+sDi :=.Order.Department.Mnemonic;
+
+IF sDi <> "D_CAMBRAI" AND Lookup("NUMMAN_LIQPON_V", .Order.Attribute("RequestList"),",")=0 THEN
+lRep :=yes;
+ELSE lRep :=no;
+ENDIF;
+
+RETURN lRep;

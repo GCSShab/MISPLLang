@@ -1,0 +1,3 @@
+/* ID: 17792 | Context: Order | Name: RETURN_LISTE_ENVOI */
+RETURN .PropertyList(1, 4, "SHORTNAME", "V_CLASSIFICATION_ENVOI", ?);
+/*RETURN .Attribute("RequestListDescription::ExcludeValidated");*/

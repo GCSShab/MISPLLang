@@ -1,0 +1,15 @@
+/* ID: 1626 | Context: Specimen | Name: MG_ELIG_ORL_SAB_2_VAR */
+/*Générer une gélose SAB 2 jours pour l'ORL si Variable = Oreille ou Tympan, quel que soit le Labo*/
+STRING sVariable,sDi;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDi	:= .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+IF sDi <> "D_CAMBRAI" THEN
+	IF sVariable = "OREIL" OR sVariable = "TYMPAN" OR sVariable = "AUTRE" THEN 
+		lReponse := yes;
+	ENDIF;
+ENDIF;
+RETURN lReponse ;

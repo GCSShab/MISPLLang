@@ -1,0 +1,23 @@
+/* ============================================================================
+ * 02_factorielle.mispl — Variables, boucle WHILE, multiplication et RETURN.
+ *
+ * Calcule 10! = 3 628 800. La dernière instruction RETURN renvoie la valeur
+ * au runtime C qui l'imprime automatiquement (en plus du Message).
+ * ==========================================================================*/
+
+INTEGER n;
+INTEGER fact;
+INTEGER i;
+
+n := 10;
+fact := 1;
+i := 1;
+
+WHILE i <= n DO
+    fact := fact * i;
+    i := i + 1;
+DONE;
+
+Message("Factorielle de " + n + " = " + fact);
+
+RETURN fact;

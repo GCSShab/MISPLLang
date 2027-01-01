@@ -1,0 +1,18 @@
+/* ID: 1016 | Context: Result | Name: V_CONV_BG_PTH */
+/* Conversion pour édition */
+FRACTIONAL fValeur;
+STRING sValeur;
+
+/* attribution des valeurs aux variables */
+sValeur :=.RawValue;
+fValeur := StringToFractional(sValeur);
+
+IF fValeur < 8 THEN
+	sValeur := "< 8";
+else
+IF fValeur > 35000 THEN
+	sValeur := "> 35000";
+endif;
+ENDIF;
+
+RETURN sValeur;

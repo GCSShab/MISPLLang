@@ -1,0 +1,2 @@
+/* ID: 14455 | Context: Result | Name: STAT_WL_RECEIPT_TIME */
+RETURN DateTimeToString(.Order.ReceiptTime, "%d/%m/%Y %H:%M")  ;

@@ -1,0 +1,12 @@
+/* ID: 16852 | Context: MicrobiologyAction | Name: Groupe UF */
+/*Affichage statistiques requête SPARES Hémocultures AHNAC*/
+
+STRING sCGM	;
+ORDER cOrd;
+
+cOrd	:=.Order;
+
+sCGM	:=IfKnownString(.Order.Issuer.Ward().Correspondent.GroupMembership(?, ?).Group.Name);
+
+	
+RETURN sCGM;

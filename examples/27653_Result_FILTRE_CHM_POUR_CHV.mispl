@@ -1,0 +1,9 @@
+/* ID: 27653 | Context: Result | Name: FILTRE_CHM_POUR_CHV */
+IF .Order.Department.Mnemonic = "D_MAUBEUGE"  and .Action().Procedure.Department.Mnemonic =  "D_VALENCIENNES"
+THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+ ENDIF ;

@@ -1,0 +1,62 @@
+/* ID: 1358 | Context: ResultOutput | Name: V_VHC_COM2 */
+/*Ajout com si HCV positif changement <0.82 */
+String sDi, sR, sListeAuto, sAuto, sListeAna, sUser;
+
+Fractional fR ;
+fR := .Result.NumericValue();
+sDi  := .Action.Procedure.Department.Mnemonic;
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+sListeAna:= .Action.Order().Attribute("Propertylist");
+sUser := .Action.Order().CreationUser.LoginName;
+
+/*IF sUser = "VSZLBER" THEN*/
+ IF LookUp(sAuto,sListeAuto,",") > 0 and fR< 0.82 THEN
+.Result.AddExternalComment("< 0.9 : négatif; 0.9 - 1.0 : douteux; >ou = 1.0 : positif"+CHR(10)+"Un dépistage négatif ne permet pas d'éliminer formellement l'imputabilité du virus de l'hépatite C", yes);
+ ELSE
+  IF LookUp(sAuto,sListeAuto,",") > 0 and fR>= 0.82 and fR< 0.9 THEN
+.Result.AddExternalComment("< 0.9 : négatif; 0.9 - 1.0 : douteux; >ou = 1.0 : positif"+CHR(10)+CHR(10)+ "Sérologie de dépistage à la limite du seuil de positivité. Sérologie à contrôler sur un nouveau prélèvement", yes);
+  ELSE
+   IF LookUp(sAuto,sListeAuto,",") > 0 and fR>= 0.9 and fR < 5 THEN
+.Result.AddExternalComment("< 0.9 : négatif; 0.9 - 1.0 : douteux; >ou = 1.0 : positif"+CHR(10)+"Sérologie de dépistage à la limite du seuil de positivité."+CHR(10)+"La recherche quantitative de l'ARN viral circulant par RT- PCR permettra de distinguer une infection active d'une cicatrice sérologique ou d'un faux positif du test de dépistage. ", yes);
+   ELSE
+     IF LookUp(sAuto,sListeAuto,",") > 0 and fR>= 5 THEN
+.Result.AddExternalComment("< 0.9 : négatif; 0.9 - 1.0 : douteux; >ou = 1.0 : positif"+CHR(10)+"Sérologie positive pour le virus de l'hépatite C attestant un contact avec le virus."+CHR(10)+"La recherche quantitative de l'ARN viral circulant par RT- PCR permettra de distinguer une infection active d'une cicatrice sérologique après élimination virale.", yes);
+     ENDIF;
+   ENDIF;
+ ENDIF;
+ ENDIF;
+/* ELSE
+   IF LookUp(sAuto,sListeAuto,",") > 0 and fR< 0.9 THEN
+.Result.AddExternalComment("< 0.9 : négatif; 0.9 - 1.0 : douteux; >ou = 1.0 : positif"+CHR(10)+"Un dépistage négatif ne permet pas d'éliminer formellement l'imputabilité du virus de l'hépatite C", yes);
+   ELSE
+     IF LookUp(sAuto,sListeAuto,",") > 0 and fR>= 0.9 and fR < 5 THEN
+.Result.AddExternalComment("< 0.9 : négatif; 0.9 - 1.0 : douteux; >ou = 1.0 : positif"+CHR(10)+"Sérologie de dépistage à la limite du seuil de positivité."+CHR(10)+"La recherche quantitative de l'ARN viral circulant par RT- PCR permettra de distinguer une infection active d'une cicatrice sérologique ou d'un faux positif du test de dépistage. ", yes);
+     ELSE
+       IF LookUp(sAuto,sListeAuto,",") > 0 and fR>= 5 THEN
+.Result.AddExternalComment("< 0.9 : négatif; 0.9 - 1.0 : douteux; >ou = 1.0 : positif"+CHR(10)+"Sérologie positive pour le virus de l'hépatite C attestant un contact avec le virus."+CHR(10)+"La recherche quantitative de l'ARN viral circulant par RT- PCR permettra de distinguer une infection active d'une cicatrice sérologique après élimination virale.", yes);
+       ENDIF;
+     ENDIF;
+  ENDIF;
+ENDIF;*/
+
+/*Ajout analyse 1_ATEL_IS*/
+IF .Action.Order().Object.Person().LastName = "JBTEST" THEN
+
+	IF .Result.NumericValue() >= 0.9 and
+	LookUp ("IS_ROUGE_AEVS",sListeAna,"," ) > 0 and
+	((.Result.GetPriorResult(1, ?).NumericValue() <0.9) OR (.Result.GetPriorResult(1, ?).NumericValue() = ? )) and
+	LookUp ("1_ATEL_IS",sListeAna,"," ) = 0 THEN
+	.Action.Order().AddRequest("1_ATEL_IS", ?, ?);
+	ENDIF;
+
+		IF .Result.NumericValue() >= 0.9 and
+	LookUp ("IS_ROUGE_AEVS",sListeAna,"," ) > 0 and
+	((.Result.GetPriorResult(1, ?).NumericValue() <0.9) OR (.Result.GetPriorResult(1, ?).NumericValue() = ? )) and
+	LookUp ("1_ATEL_IS",sListeAna,"," ) > 0 AND .Action.Order().Result("1_ATEL_IS", ?, ?).Attribute("Value") <> ? THEN
+	.Action.Order().Result("1_ATEL_IS", ?, ?).Cancel("Repeat", "Repeat");
+	ENDIF;
+ENDIF;
+
+
+RETURN yes ;

@@ -1,0 +1,15 @@
+/* ID: 22035 | Context: ResultOutput | Name: DECL_AJOUT_COM_DOT_POSF */
+String sRes; 
+
+sRes := .Result.RawValue;
+
+
+ IF sRes= "POS+" THEN
+.Result.AddExternalComment( "Réaction de faible intensité (1 croix). A interpréter en fonction du contexte clinique" , yes);
+ ENDIF;
+
+RETURN yes ;
+
+
+
+ 

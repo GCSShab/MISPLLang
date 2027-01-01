@@ -1,0 +1,8 @@
+/* ID: 27133 | Context: Result | Name: TEST_CONDITION_JB */
+IF .ExternalComment = "PLAQ" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;
+
+

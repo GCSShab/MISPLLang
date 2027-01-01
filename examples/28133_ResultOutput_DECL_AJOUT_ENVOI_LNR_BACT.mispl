@@ -1,0 +1,11 @@
+/* ID: 28133 | Context: ResultOutput | Name: DECL_AJOUT_ENVOI_LNR_BACT */
+String sRes;
+
+sRes := .Result.RawValue;
+
+IF sRes = "Cpsi" THEN
+.CascadeRequest("MX_TDIV_LNR_ZOONOSES");
+.Result.Order.ScheduleReports();
+ENDIF;
+
+Return Yes;

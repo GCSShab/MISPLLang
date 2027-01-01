@@ -1,0 +1,22 @@
+/* ID: 1636 | Context: Specimen | Name: MG_ELIG_MAT_BH_2_VAR */
+/*Générer un bouillon BH 2j VALENCIENNES et variable autre que PAMAK ou PAC ou CAMBRAI et variable AUTRE*/
+STRING sVariable,sDiscipline;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+IF sDiscipline <> "D_CAMBRAI" THEN
+	IF sVariable = "SINTUB" OR sVariable = "PPEN" OR sVariable = "AUTRE"  THEN 
+		lReponse := yes;
+	
+	ELSE IF sDiscipline = "D_CAMBRAI" THEN
+			IF sVariable = "AUTRE" THEN
+				lReponse := yes;
+			ENDIF;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN lReponse ;

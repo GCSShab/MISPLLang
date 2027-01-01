@@ -1,0 +1,5 @@
+/* ID: 24672 | Context: ResultOutput | Name: AJOUT_COM_ENDO */
+.Result.AddExternalComment("Résultat ininterprétable en cas de déficit en IgA totales ou en cas de régime alimentaire sans gluten.",?);
+
+RETURN YES;
+

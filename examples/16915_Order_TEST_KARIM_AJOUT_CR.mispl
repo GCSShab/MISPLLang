@@ -1,0 +1,5 @@
+/* ID: 16915 | Context: Order | Name: TEST_KARIM__AJOUT_CR */
+IF .CreationUser.LoginName = "VKHEKAR" THEN
+.AddReport("PORTAIL PATIENTS",?,?,?,?,?);
+RETURN YES;
+ENDIF;

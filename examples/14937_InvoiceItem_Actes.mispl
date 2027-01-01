@@ -1,0 +1,2 @@
+/* ID: 14937 | Context: InvoiceItem | Name: Actes */
+RETURN FractionalToString(.Invoice.Amount, "%4.0f");

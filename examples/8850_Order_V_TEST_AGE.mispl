@@ -1,0 +1,10 @@
+/* ID: 8850 | Context: Order | Name: V_TEST_AGE */
+Fractional fAge;
+
+fAge  := .Object.AgeInYears(Today());
+
+if fAge < 18 or fAge > 60 then
+  fAge :=25;
+endif;
+
+RETURN fAge;

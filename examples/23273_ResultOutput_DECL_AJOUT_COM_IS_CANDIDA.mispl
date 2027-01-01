@@ -1,0 +1,18 @@
+/* ID: 23273 | Context: ResultOutput | Name: DECL_AJOUT_COM_IS_CANDIDA */
+/*DECL_AJOUT_COM_IS_CANDIDA*/
+
+String sDi;
+Fractional fR1;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+fR1 := .Result.NumericValue();
+
+
+IF sDi = "D_VALENCIENNES"  THEN
+
+.Result.AddExternalComment("Négatif < 5 - Equivoque entre 5 et 10 - Positif >= 10", ?);
+
+ENDIF;
+RETURN yes ;
+

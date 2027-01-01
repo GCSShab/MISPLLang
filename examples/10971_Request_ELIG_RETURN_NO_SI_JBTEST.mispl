@@ -1,0 +1,10 @@
+/* ID: 10971 | Context: Request | Name: ELIG_RETURN_NO_SI_JBTEST */
+String sSAISIE, sName;
+sSAISIE :=  .Order.Department.Mnemonic;
+sName := .Order.Object.Person().LastName;
+IF sName = "FJBTEST" OR  sName = "JBTEST"  OR  sName = "CHVDSI" then
+  return no;
+else
+  return yes;
+endif;
+

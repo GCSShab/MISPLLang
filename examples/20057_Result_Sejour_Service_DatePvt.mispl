@@ -1,0 +1,14 @@
+/* ID: 20057 | Context: Result | Name: Sejour|Service|DatePvt */
+STRING sSejour, sUF, sDossier, sDate;
+CORRESPONDENT cIssuer;
+
+cIssuer	:=.Action().Order().Issuer;
+
+sUF	:=IfKnownString(Substr(cIssuer.Ward().Name, 1, 35));
+sSejour :=IfKnownString(.Order.Encounter.ExternalId);
+sDate	:=IfKnownString(ToString(.Action().Order().LowestObjectTime,"%d/%m/%Y  %H:%M"));
+
+
+
+RETURN sSejour + "|" + sUF + "|" + sDate;
+

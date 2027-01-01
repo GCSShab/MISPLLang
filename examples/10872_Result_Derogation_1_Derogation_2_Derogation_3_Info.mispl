@@ -1,0 +1,29 @@
+/* ID: 10872 | Context: Result | Name: Dérogation 1|Dérogation 2|Dérogation 3|Info */
+/*Affichage du champ "Info CR" et de la dérogation sur statistiques*/
+STRING sInfo, sDerog1, sDerog2, sDerog3;
+ORDER cOrd;
+
+cOrd	:=.Order;
+
+sInfo	:=cOrd.ReportInformation;
+sDerog1	:=.RelatedResult("NC_DEROG_TX_01").Attribute("Value");
+sDerog2	:=.RelatedResult("NC_DEROG_TX_02").Attribute("Value");
+sDerog3	:=.RelatedResult("NC_DEROG_TX_03").Attribute("Value");
+
+IF sInfo = ? or sInfo = "" THEN
+	sInfo := " - ";
+ENDIF; 
+
+	IF sDerog1 = ? or sDerog1 = "" THEN
+		sDerog1 := " - ";
+	ENDIF;
+
+		IF sDerog2 = ? or sDerog2 = "" THEN
+			sDerog2 := " - ";
+		ENDIF;
+
+			IF sDerog3 = ? or sDerog3 = "" THEN
+				sDerog3 := " - ";
+			ENDIF;
+		
+RETURN sDerog1 + "|" + sDerog2 + "|" + sDerog3 + "|" + sInfo;

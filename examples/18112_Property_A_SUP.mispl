@@ -1,0 +1,4 @@
+/* ID: 18112 | Context: Property | Name: A_SUP */
+/*RETURN "A_SUP";*/
+
+return .ShortName;

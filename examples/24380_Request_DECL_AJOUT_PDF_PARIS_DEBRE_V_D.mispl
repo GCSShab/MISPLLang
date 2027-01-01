@@ -1,0 +1,21 @@
+/* ID: 24380 | Context: Request | Name: DECL_AJOUT_PDF_PARIS_DEBRE_V_D */
+String sDi,sListeAna, sName;
+
+sListeAna := .Order.Attribute("Propertylist");
+sName := .Order.Object.Person().LastName;
+sDi := .Order.Department.Mnemonic;
+
+/*IF sName = "CHVDSI" then
+RETURN NO;
+ELSE*/
+IF sDi = "D_DIVION" OR sDi = "D_LIEVIN" OR sDi = "D_HENIN_BEAUMONT" OR sDi = "D_MAUBEUGE" THEN
+RETURN NO;
+ENDIF;
+/*IF sDi = "D_VALENCIENNES" OR sDi = "D_DENAIN" THEN*/
+	IF LookUp ("XX_PDF_PARIS_DEBRE",sListeAna,",") = 0 THEN
+	.Order.AddRequests("XX_PDF_PARIS_DEBRE", ?);
+	RETURN YES;
+	ELSE
+	RETURN YES;
+ENDIF;
+

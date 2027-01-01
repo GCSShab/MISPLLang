@@ -1,0 +1,16 @@
+/* ID: 9552 | Context: Order | Name: TEST_SEX */
+String sSex;
+sSex := EnumeratedToString("sex",.Object.Person().Sex);
+/*if sSex = "Male" then 
+  sSex := "Masculin";
+    else
+      if sSex = "Female" then 
+        sSex := "Féminin";
+         else
+        sSex := "Indéterminé";
+      endif;
+endif;*/
+if sSex = "Male" then
+  Message  ("Attention pas de BHCG pour les hommes");
+endif;
+RETURN sSex ;

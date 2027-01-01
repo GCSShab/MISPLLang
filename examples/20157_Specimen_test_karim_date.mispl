@@ -1,0 +1,2 @@
+/* ID: 20157 | Context: Specimen | Name: test karim date */
+RETURN Substr(DateTimeToString(.ReceiptTime,"%x %X"),1,10);

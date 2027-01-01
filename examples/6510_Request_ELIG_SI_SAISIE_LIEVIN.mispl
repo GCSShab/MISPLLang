@@ -1,0 +1,6 @@
+/* ID: 6510 | Context: Request | Name: ELIG_SI_SAISIE_LIEVIN */
+IF .Order.Department.Mnemonic = "D_LIEVIN" THEN
+  RETURN  Yes;
+Else
+  RETURN  No;
+Endif;

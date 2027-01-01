@@ -1,0 +1,8 @@
+/* ID: 15916 | Context: Result | Name: Attribut_RAI */
+/*Affichage attribut sur statistiques*/
+STRING  sATT;
+
+sATT := .Object.AttributeList(?, ?, ?, ?, ?, ?);
+
+
+RETURN sATT;

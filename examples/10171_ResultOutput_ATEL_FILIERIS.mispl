@@ -1,0 +1,27 @@
+/* ID: 10171 | Context: ResultOutput | Name: ATEL_FILIERIS */
+String sDi, siEC;
+Integer iEC;
+Fractional fiEC;
+
+sDi := .Action.Order().Department.Mnemonic;
+iEC := index (.Result.ExternalComment,"ATEL");
+
+siEC:= integertostring (iEC,"%d");
+fiEC:= stringtofractional (siEC);
+
+
+IF sDi = "D_DIVION" or sDi = "D_LIEVIN" or sDi = "D_HENIN_BEAUMONT" THEN
+ IF Substr(.Result.ExternalComment,1,7)= "{<ATEL}" THEN
+
+.Result.SetManualSeverity(10);
+
+Endif;
+
+If fiEC>0 then
+.Result.SetManualSeverity(10);
+Endif;
+Endif;
+
+
+
+RETURN YES;

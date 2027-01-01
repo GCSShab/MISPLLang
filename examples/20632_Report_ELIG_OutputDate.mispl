@@ -1,0 +1,2 @@
+/* ID: 20632 | Context: Report | Name: ELIG_OutputDate */
+RETURN .LastOutputTime <= DateAndTimeToDateTime (StringToDate ("01/01/2022"), StringToTime("00:00"));

@@ -1,0 +1,12 @@
+/* ID: 18753 | Context: Request | Name: ELIG_SAISIE_VAL */
+/*Saisie si VAL*/
+
+String sDi;
+
+sDi :=  .Order.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+  RETURN YES;
+ELSE
+  RETURN NO;
+ENDIF;

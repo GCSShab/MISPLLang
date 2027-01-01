@@ -1,0 +1,2 @@
+/* ID: 24700 | Context: Result | Name: Code_UF */
+RETURN .Order.Issuer.Ward().Mnemonic;

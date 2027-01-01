@@ -1,0 +1,2 @@
+/* ID: 110 | Context: Order | Name: DMP_NOK */
+RETURN .Result("DMP_AJOUT_RETOUR_STATUS", "Validated", "Validated").Attribute("Value") = "{<ERROR}" OR .Result("DMP_TEST_EXISTENCE_RETOUR_STATUS", "Validated", "Validated").Attribute("Value") = "{<ERROR}";

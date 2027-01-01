@@ -1,0 +1,11 @@
+/* ID: 23192 | Context: Result | Name: Médecin|Num mobile */
+STRING sNum, sMedNom,sMedPrenom;
+
+sMedNom := .Order.Agent.HCProvider().LastName;
+sMedPrenom := .Order.Agent.HCProvider().FirstName;
+sNum := IfKnownString(.Order.Agent.HCProvider().Correspondent.MobilePhone);
+
+
+
+
+Return sMedNom+" "+sMedPrenom+ "|" +sNum;

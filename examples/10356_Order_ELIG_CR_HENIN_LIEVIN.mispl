@@ -1,0 +1,11 @@
+/* ID: 10356 | Context: Order | Name: ELIG_CR_HENIN_LIEVIN */
+STRING sDi;
+
+sDi :=  .Department.Mnemonic;
+
+IF sDi = "D_HENIN_BEAUMONT" OR sDi = "D_LIEVIN" THEN
+  RETURN  Yes;
+Else
+  RETURN  No;
+Endif;
+

@@ -1,0 +1,16 @@
+/* ID: 3679 | Context: Specimen | Name: MG_ELIG_BK_VAR3_V */
+/* Ajout de milieux en fonction de la variable*/
+
+STRING sVar;
+LOGICAL lRep;
+
+sVar := .Variable("Type de prélèvement").Choice.Mnemonic;
+
+IF sVar = "ARTIC" OR sVar = "OS" OR sVar = "CUTA" OR sVar = "TISSU" OR sVar = "ABC" OR sVar = "PERIC" THEN
+	lRep := yes;
+	ELSE
+		lRep := no;
+ENDIF;
+
+
+RETURN lRep ;

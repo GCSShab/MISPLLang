@@ -1,0 +1,14 @@
+/* ID: 23496 | Context: Specimen | Name: MG_ELIG_SELLES_BACK_UP */
+/*Générer gélose si code de demande Coproculture*/
+STRING  sCode;
+LOGICAL lReponse;
+
+sCode	 :=.LastRequest(?).RequestedCode.Code;	
+lReponse :=  no;
+
+   
+IF sCode = "SELLES_SELLES_BACK_UP_V" OR sCode = "MG_PANEL_PCR_COPRO_QIASTAT" THEN
+          lReponse := yes;
+ENDIF;
+
+Return lReponse ;

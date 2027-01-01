@@ -1,0 +1,8 @@
+/* ID: 9494 | Context: Result | Name: EDITION_SAUF_CAMBRAI */
+IF .Order.Department.Mnemonic = "D_CAMBRAI" then
+
+RETURN NO;
+ELSE 
+RETURN YES;
+
+ ENDIF ;

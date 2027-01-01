@@ -1,0 +1,17 @@
+/* ID: 25212 | Context: ResultOutput | Name: CANCEL_REPEAT_CCL_QTF */
+String sListeAna ;
+
+sListeAna:= .Action.Order().Attribute("Propertylist");
+
+
+/*IF LookUp ("II_QTFR_RES_QL",sListeAna,"," ) = 0  and LookUp ("II_QTFR_COM",sListeAna,"," ) = 0 then
+.Action.Order().AddRequests("II_QTFR_RES_QL,II_QTFR_COM", ?);
+ENDIF;
+
+IF LookUp ("II_QTFR_RES_QL",sListeAna,"," ) > 0  and LookUp ("II_QTFR_COM",sListeAna,"," ) > 0 then
+.Action.Order().Result("II_QTFR_RES_QL", ?, ?).Cancel("Repeat", "MAJ Calcul");
+.Action.Order().Result("II_QTFR_COM", ?, ?).Cancel("Repeat", "MAJ Calcul");
+ENDIF;*/
+
+
+RETURN YES;

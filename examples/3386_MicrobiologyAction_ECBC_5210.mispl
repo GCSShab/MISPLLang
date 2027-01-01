@@ -1,0 +1,12 @@
+/* ID: 3386 | Context: MicrobiologyAction | Name: ECBC_5210 */
+/*ECBC = 5210 si n'est PAS un LBA*/
+STRING sVariable;
+
+sVariable := .Specimen.Variable("1").Choice.Mnemonic;
+
+IF sVariable <> "LBA" 
+THEN
+RETURN 1;
+ELSE
+RETURN 0;
+ENDIF;

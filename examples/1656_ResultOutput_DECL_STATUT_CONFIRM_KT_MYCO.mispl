@@ -1,0 +1,18 @@
+/* ID: 1656 | Context: ResultOutput | Name: DECL_STATUT_CONFIRM_KT_MYCO */
+/* Confirmation provisoire lorsque l'examen direct est rendu */
+
+STRING sRes,sSub,sListe,sLook;
+
+sRes := .Result.Attribute("Value");
+sSub := (Substr(.Result.Attribute("Value"),1,2));
+sListe := "Ab,Ra,Qu,As,No,Tr,{<";
+
+IF Lookup(sSub,Sliste,",") = 0 THEN
+ 	sRes := .Result.Attribute("Value");
+	ELSE
+	.Result.RelatedResult("MG_KT_MYCO_MIC").Action().MicrobiologyAction().SetStatus("Readconfirmed", "Examen direct confirmé");
+	/*.Result.Validate();*/
+
+ENDIF;
+
+RETURN yes;

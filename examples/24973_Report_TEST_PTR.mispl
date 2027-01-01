@@ -1,0 +1,18 @@
+/* ID: 24973 | Context: Report | Name: TEST PTR */
+
+return .LastOutputTime = ?;
+
+
+/*rp_Printer ThePrinter;
+
+ThePrinter := GetPrinterId("V_LABOIMPO003_SECRETARIAT");
+
+.Generate (true,1, ?, false, ThePrinter, ?, false, true, false, ?, ?, ?, ?, ?, ?, 2,?,?,?,?,false,1, 1,1,?, ?,?,?, ?,"\AddHistory=no\HistoryStart=?",?,?);
+
+RETURN YES;
+
+
+
+
+RETURN DateTimeToString(.LastOutputTime,"%y") = "22";*/
+/*RETURN .NeedsChecking = FALSE;*/

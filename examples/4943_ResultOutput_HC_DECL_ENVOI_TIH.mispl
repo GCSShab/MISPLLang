@@ -1,0 +1,21 @@
+/* ID: 4943 | Context: ResultOutput | Name: HC_DECL_ENVOI_TIH */
+/*Declenchement Analyses sous traitées TIH */
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "Ac anti PF4 ELISA" then
+.Action.Order().AddRequest("HX_PANEL_ACHPF4", ?, ?);
+ENDIF;
+
+If sRES  = "Agrég plaq. à l'héparine" then
+.Action.Order().AddRequest("HX_PANEL_AGREGHEP", ?, ?);
+endif;
+
+If sRES  = "Ac anti PF4 + Agrég plaq. à l'héparine" then
+.Action.Order().AddRequest("HX_PANEL_ACHPF4", ?, ?);
+.Action.Order().AddRequest("HX_PANEL_AGREGHEP", ?, ?);
+endif;
+
+
+RETURN yes ;

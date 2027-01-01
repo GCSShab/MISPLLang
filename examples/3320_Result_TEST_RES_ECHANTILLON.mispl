@@ -1,0 +1,20 @@
+/* ID: 3320 | Context: Result | Name: TEST RES ECHANTILLON */
+String sResfinal, sRes1, sRes2;
+
+
+
+message(.Order.GetSpecimen(?, "EN_AIR").Result("EN_AIR_FLORE_F_QT", ?, ?, ?).Attribute("value"));
+
+
+
+
+
+
+
+
+
+
+
+
+
+RETURN "sRes";

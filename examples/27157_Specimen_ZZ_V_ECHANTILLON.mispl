@@ -1,0 +1,2 @@
+/* ID: 27157 | Context: Specimen | Name: ZZ_V_ECHANTILLON */
+Return .CollectionInfo().Specimen.Status;

@@ -1,0 +1,64 @@
+/* ID: 1476 | Context: ResultOutput | Name: DECL_AJOUT_COMCORTI */
+String sDi, sCom, sCom1, sVal1, sCom4, sCom5, sFil, sVal, sListeAuto, sAuto;
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sFil := "Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Interprétation: matin (07-10h) : 48-195 µg/L"+CHR(10)+"                       soir (16-20h) : 25-119 µg/L" ;
+
+sVal := "Valeurs de référence:  Matin: 6.7 - 22.6 µg/dl"+CHR(10)+"Valeurs plus basses l'après-midi."+CHR(10)+"Des concentrations élevées en cortisol peuvent apparaître chez des patients ayant reçu de la Prednisolone ou de la Prednisone (qui se transforme en Prednisolone in vivo) : présence d'une réactivité croisée avec la Prednisolone.";
+
+sVal1 :="Valeurs de référence établies entre 6 et 10h."+CHR(10)+"Le taux basal varie selon un rythme circadien avec des valeurs plus faibles l¿après-midi?: 68,2-327 nmol/L soit 2,47-11,9 µg/dL (valeurs de référence établies entre 16 et 20h)."+CHR(10)+"Les patients traités par Prednisolone, Méthylprednisolone ou Prednisone peuvent avoir des concentrations en cortisol faussement élevées."+CHR(10)+"En cas de traitement par biotine (dose supérieure à 5 mg/j), le résultat du dosage du cortisol peut être faussement augmenté."+CHR(10)+"Il est donc recommandé d'effectuer le prélèvement au moins 8 heures après la dernière prise de biotine." ;
+
+sCom := .Result.ExternalComment;
+sCom1 := sCom +CHR(10)+CHR(10)+ sVal1;
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+sCom5 := sCom +CHR(10)+CHR(10)+ sVal;
+
+/*IF sDi = "D_VALENC" THEN
+
+.Result.AddExternalComment("Valeurs de référence:  Matin: 6.7 - 22.6 µg/dl"+CHR(10)+"Valeurs plus basses l'après-midi."+CHR(10)+"Des concentrations élevées en cortisol peuvent apparaître chez des patients ayant reçu de la Prednisolone ou de la Prednisone (qui se transforme en Prednisolone in vivo) : présence d'une réactivité croisée avec la Prednisolone.", ?);
+
+ENDIF;*/
+IF LookUp(sAuto,sListeAuto,",") = 0 THEN
+IF sDi = "D_VALENC" THEN
+.Result.AddExternalComment("Valeurs de référence:  Matin: 6.7 - 22.6 µg/dl"+CHR(10)+"Valeurs plus basses l'après-midi."+CHR(10)+"Des concentrations élevées en cortisol peuvent apparaître chez des patients ayant reçu de la Prednisolone ou de la Prednisone (qui se transforme en Prednisolone in vivo) : présence d'une réactivité croisée avec la Prednisolone.", ?);
+
+ENDIF;
+ENDIF;
+
+
+/*IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+.Result.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente.", ?);
+
+ENDIF;*/
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Interprétation: matin (07-10h) : 48-195 µg/L"+CHR(10)+"                       soir (16-20h) : 25-119 µg/L", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+
+RETURN yes ;
+
+
+
+
+
+

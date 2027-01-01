@@ -1,0 +1,9 @@
+/* ID: 15755 | Context: BillingCode | Name: FILTRE_LC */
+LOGICAL lret;
+if (.ReimbursementClass.Mnemonic="LC") Then
+	lret:=YES;
+else
+	lret:=NO;
+EndIf;
+
+RETURN lret;

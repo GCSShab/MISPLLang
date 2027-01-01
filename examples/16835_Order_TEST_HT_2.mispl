@@ -1,0 +1,2 @@
+/* ID: 16835 | Context: Order | Name: TEST HT 2 */
+RETURN DateTimeToString(.LastUpdateTime,"%x %X");

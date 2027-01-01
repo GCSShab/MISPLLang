@@ -1,0 +1,8 @@
+/* ID: 30096 | Context: ResultOutput | Name: AJOUT_RENS_SUP_GAZ_ART */
+IF .Action.Order().CreationUser.LoginName = "cyberlab" AND .Result.Action().Procedure.Station.Code = "ABLREA" THEN
+
+.Action.Order().AddRequests("RENS_SUP_GAZ_ART", ?);
+
+
+RETURN YES;
+ENDIF;

@@ -1,0 +1,9 @@
+/* ID: 24403 | Context: Result | Name: FILTRE_REQ_FAX_VALENCIENNES */
+IF (DateDiffInYears(Today(),DateTimeToDate(.Order.CompletionTime)) *365) >2 OR
+.Order.Department.Mnemonic <> "D_VALENCIENNES" THEN
+
+
+RETURN NO;
+ELSE
+RETURN YES;
+ENDIF;

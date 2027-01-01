@@ -1,0 +1,22 @@
+/* ID: 1445 | Context: ResultOutput | Name: DECL_AJOUT_GRAM_IOA_ANA */
+/* Ajout du gram et des géloses lorsque résultat = positif */
+String sSignal,sDi;
+ORDER cOrd;
+SPECIMEN cSpe,cSpe2;
+
+
+cOrd  := .Action.Order();
+cSpe  :=.Action.SpecimenInput().Specimen;
+cSpe2 :=.Result.Specimen;
+
+sSignal     := cSpe2.Result("MG_IOA_ANA_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sDi := cOrd.Department.Mnemonic;
+
+IF sSignal = "Positif" THEN
+
+	cSpe.AddRequest("MG_IOA_ANA_GRAM1_QL", ?, ?);
+	cSpe.AddRequest("MG_IOA_ANA_DELPOS_QL", ?, ?);
+
+ENDIF;
+
+RETURN Yes;

@@ -1,0 +1,15 @@
+/* ID: 27336 | Context: Order | Name: Date et heure de prélèvement */
+/*Affichage Date et heure de prélèvement pour statistiques*/
+STRING sDr, sHr;
+
+
+
+
+sDr           := IfKnownString(ToString(.GetSpecimen(?, ?).SamplingTime,"%d/%m/%Y "));
+sHr           := IfKnownString(ToString(.GetSpecimen(?, ?).SamplingTime,"%H:%M "));
+
+
+
+
+RETURN  sDr + "   " +  sHr;
+

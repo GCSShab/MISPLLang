@@ -1,0 +1,12 @@
+/* ID: 23412 | Context: Result | Name: 1_COND_AFFICHAGE_CULT_CYB_MULTIPLEX */
+/* mispl pour ne pas rapporter si résu confirmé et action microbio en relecture ou confirmé provisoire.
+Permet de ne pas supprimer les germes et atb envoyés avant la relecture */
+
+STRING AMBStatut,sRes,sRes2,sRes3;
+
+AMBStatut := EnumeratedToString("MicrobiologyActionStatus",.MicrobiologyAction().Status);
+sRes := .Specimen.Result("MV_RESPI_PCR_MPX_IRB_RESIST_QL", ?, ?, .Action().Order()).Attribute("Value");
+sRes2:= .Specimen.Result("MG_HEMOC_PCR_MPX_RESIST_QL", ?, ?, .Action().Order()).Attribute("Value");
+sRes3:= .Specimen.Result("MG_IOA_PCR_MPX_RESIST_QL", ?, ?, .Action().Order()).Attribute("Value");
+
+RETURN .Status <> 4 AND LookUp(AMBStatut,"ReReading,ReadConfirmed",",") < 1 AND (sRes <> "{<NON_APPLICABLE}" OR sRes2 <> "{<NON_APPLICABLE}" OR sRes3 <> "{<NON_APPLICABLE}");

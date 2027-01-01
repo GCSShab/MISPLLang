@@ -1,0 +1,2 @@
+/* ID: 20740 | Context: Isolation | Name: IDENT_AvailabilityTime */
+RETURN IfKnownString(ToString(.Test("IDENT_MALDI").AvailabilityTime, "%d/%m/%Y %H:%M"));

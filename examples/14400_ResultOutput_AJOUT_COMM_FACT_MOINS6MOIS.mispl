@@ -1,0 +1,21 @@
+/* ID: 14400 | Context: ResultOutput | Name: AJOUT_COMM_FACT_MOINS6MOIS */
+String sRes, sInfoCR;
+Fractional fRes;
+
+sRes := .Result.Attribute("Value");
+fRes := .Result.NumericValue();
+
+sInfoCR := .Action.Order().ReportInformation;
+
+IF fRes = 50 THEN
+
+
+sInfoCR := "OK";
+
+
+
+ENDIF;
+
+
+
+RETURN yes;

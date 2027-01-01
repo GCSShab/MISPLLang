@@ -1,0 +1,408 @@
+/* ID: 17072 | Context: OrderSet | Name: SUPPLEMENTS NABM 20230221 */
+/***********************************************************************************************
+ French supplement calculation (16/06/1999)
+ 
+***********************************************************************************************/
+FRACTIONAL BTotalSang;                             /* Total de B des testes de sang */
+FRACTIONAL BTotalBact;                             /* Total de B des testes de bacterio */
+FRACTIONAL BTotal;                                 /* Total de B sur le dossier */
+FRACTIONAL BTotalUrgence;
+INTEGER I;
+STRING PrescriptionTime, PrescriptionDate;
+FRACTIONAL WeekDay;
+STRING PosteTravail;
+STRING CodeSupplement,SupplementList,SamplingLocation,CodesDUrgence;
+STRING BC100;
+STRING CurrentBCList,MainContractor,Executor,SangExecutor,UrgencesExecutor;
+LOGICAL NotYetTariffed;
+DATE dReceiptDate,dPrescriptionDate;
+STRING TypeDePreleveur, TypeDePrelevement, sRequestList;
+STRING Type, Types_B, Types_T, Types_I, Types_M, Types_X;
+STRING sTemp;
+STRING sEnfants;
+Logical dbg;
+STRING sAna;
+STRING sBCIData, sBCIDataBaseValueTotal, sBCIDataPriceTotal, sBCIDataGrossAmountTotal, sBCIDataNetAmountTotal, sBCIDataBillingCodes, sBCIDataMainBillingCode, sBCIDataExecutors, sBCIDataMainExecutor, sBCIDataMaximumSpecimenRequisite, sBCIDataNomenclatureCodes, sBCIDataMainNomenclatureCode, sBCIDataBillingCodePanelOrPropertyDescriptions;
+SamplingLocation LieuDePrelevement;
+
+/*-------------------------------------------------------------------------------------------
+BCIDATA (affichage via la fonction message des différents items du BCIDATA)
+--------------------------------------------------------------------------------------------
+*/
+sBCIData := "";
+sBCIDataBaseValueTotal := .BCIData(?, ?, ?, ?, ?, ?, YES, "BaseValueTotal"); 
+sBCIDataPriceTotal := .BCIData(?, ?, ?, ?, ?, ?, YES, "PriceTotal"); 
+sBCIDataGrossAmountTotal := .BCIData(?, ?, ?, ?, ?, ?, YES, "GrossAmountTotal"); 
+sBCIDataNetAmountTotal := .BCIData(?, ?, ?, ?, ?, ?, YES, "NetAmountTotal"); 
+sBCIDataBillingCodes := .BCIData(?, ?, ?, ?, ?, ?, YES, "BillingCodes"); 
+sBCIDataMainBillingCode := .BCIData(?, ?, ?, ?, ?, ?, YES, "MainBillingCode"); 
+sBCIDataExecutors := .BCIData(?, ?, ?, ?, ?, ?, YES, "Executors"); 
+sBCIDataMainExecutor := .BCIData(?, ?, ?, ?, ?, ?, YES, "MainExecutor"); 
+sBCIDataMaximumSpecimenRequisite := .BCIData(?, ?, ?, ?, ?, ?, YES, "MaximumSpecimenRequisite"); 
+sBCIDataNomenclatureCodes := .BCIData(?, ?, ?, ?, ?, ?, YES, "NomenclatureCodes"); 
+sBCIDataMainNomenclatureCode := .BCIData(?, ?, ?, ?, ?, ?, YES, "MainNomenclatureCode"); 
+sBCIDataBillingCodePanelOrPropertyDescriptions := .BCIData(?, ?, ?, ?, ?, ?, YES, "BillingCodePanelOrPropertyDescriptions"); 
+
+sBCIData := sBCIData + "BaseValueTotal  " +  sBCIDataBaseValueTotal + CHR(10);
+sBCIData := sBCIData + "PriceTotal " +  sBCIDataPriceTotal + CHR(10);
+sBCIData := sBCIData + "GrossAmountTotal  " +  sBCIDataGrossAmountTotal + CHR(10);
+sBCIData := sBCIData + "NetAmountTotal  " +  sBCIDataNetAmountTotal + CHR(10);
+sBCIData := sBCIData + "BillingCodes  " +  sBCIDataBillingCodes + CHR(10);
+sBCIData := sBCIData + "MainBillingCode  " +  sBCIDataMainBillingCode + CHR(10);
+sBCIData := sBCIData + "Executors  " +  sBCIDataExecutors + CHR(10);
+sBCIData := sBCIData + "MainExecutor  " +  sBCIDataMainExecutor + CHR(10);
+sBCIData := sBCIData + "MaximumSpecimenRequisite  " +  sBCIDataMaximumSpecimenRequisite + CHR(10);
+sBCIData := sBCIData + "NomenclatureCodes  " +  sBCIDataNomenclatureCodes + CHR(10);
+sBCIData := sBCIData + "MainNomenclatureCode  " +  sBCIDataMainNomenclatureCode + CHR(10);
+sBCIData := sBCIData + "BillingCodePanelOrPropertyDescriptions  " +  sBCIDataBillingCodePanelOrPropertyDescriptions + CHR(10);
+
+
+/*
+-------------------------------------------------------------------------------------------
+FIN BCIDATA
+--------------------------------------------------------------------------------------------*/
+
+dbg := NO;
+SupplementList := "";
+BTotal := StringToFractional(.BCIData(?, ?, ?, ?, ?, ?, YES, "BaseValueTotal"));
+BC100 := .BCIData("100%", ?, "SANG", ?, ?, ?, ?, "NomenclatureCodes");
+CurrentBCList := .BillingCodesCurrentlyPresent(?);
+NotYetTariffed := CurrentBCList = ?;
+dReceiptDate      := DateTimeToDate(.LinkedOrder(1).ReceiptTime);
+dPrescriptionDate := DateTimeToDate(.LinkedOrder(1).PrescriptionTime);
+sRequestList := .LinkedOrder(1).Attribute("RequestList");
+
+/*------------------------------------------------------------------------------------------
+comme executeur des supplement on prend celui du test avec le plus grand valeur de B
+------------------------------------------------------------------------------------------*/
+MainContractor := TariffingData("ReceivingLab"); 
+
+Executor := .BCIData(?,?,?,?,MainContractor,?,YES,"MainExecutor"); /* A utiliser si la discipline des suppléments doit être la discipline de saisie */
+/* Executor := .BCIData(?,?,?,?,?,?,YES,"MainExecutor"); */
+
+IF Executor = ? THEN
+   Executor := "";
+ELSE
+   Executor := "\Executor=" + Executor;
+ENDIF;
+ 
+/*------------------------------------------------------------------------------------------
+      B3 9005 Forfait de prise en charge pré-analytique du patient
+Code acte : 9005  ou 9005x pour actes à 100%
+Désignation : FORFAIT DE PRISE EN CHARGE PRE-ANALYTIQUE DU PATIENT 
+Forfait de prise en charge pré-analytique du patient. Ce forfait comprend : 
+ - le recueil des données administratives du patient
+ - le recueil des renseignements nécessaires à la bonne exécution des analyses
+ - la vérification de la conformité des échantillon biologiques.
+Ce forfait s'applique uniquement au laboratoire qui prend en charge le patient. Il est égal à B3 (9005).
+Il ne peut être facturé qu'un forfait 9005 par patient et par jour, quel que soit le nombre de prescripteurs,
+de prescriptions, d'échantillons biologiques et de laboratoires exécutants. Le forfait 9005 est cumulable 
+avec les forfaits 9105, 9106 ainsi qu'avec les compléments à la cotation minimale 9905, 9910 et 9915 ...
+-------------------------------------------------------------------------------------------*/
+
+IF .LinkedOrder(1).Object.GetLastBillingItemByReceiptDate("9005", dReceiptDate, dReceiptDate) = ?  
+   AND .LinkedOrder(1).Object.GetLastBillingItemByReceiptDate("9005x", dReceiptDate, dReceiptDate) = ? /* un par patient et par jour */
+   AND LookUp("4274",IfKnownString(sBCIDataNomenclatureCodes),",") = 0
+   AND LookUp("9009",IfKnownString(sBCIDataNomenclatureCodes),",") = 0
+ THEN 
+   IF BC100 > "" THEN
+      CodeSupplement := "9005x";
+   ELSE
+      CodeSupplement := "9005";
+   ENDIF;
+   SupplementList := SupplementList + "," +  CodeSupplement;
+ENDIF;
+
+/*------------------------------------------------------------------------------------------
+ Article 4 : Cotation minimale
+ La cotation minimale d'un ou de plusieurs actes de biologie médical sur prélèvement de sang,
+ effectués pour un même assuré dans un laboratoier, ne peut être inférieure à la cotation B20
+ Via code 9915:B15 , 9910:B10 , 9905:B5 ...
+ ! See configuration of BillingCodeGROUP ""SANG""
+------------------------------------------------------------------------------------------*/
+BTotalSang := StringToFractional(.BCIData(?, ?, "SANG", ?, ?, ?, YES, "BaseValueTotal"));
+
+IF BTotal < 20 and BTotalSang > 0
+THEN
+    CodeSupplement := "," + RangeLabel(BTotalSang, "2:9928,3:9927,4:9929,5:9915,6:9914,7:9926,8:9925,9:9924,10:9910,11:9923,12:9922,13:9921,14:9920,15:9905,16:9919,17:9918,18:9917,19:9916");
+    SupplementList := SupplementList + "," +  CodeSupplement;
+ENDIF;
+/*------------------------------------------------------------------------------------------
+ Article 4bis.
+ Forfait de sécurité pour le traitement d'un échantillon sanguin dans les conditions prévues
+ par le guide de bonne exécution des analyses (préparation, traitement et élimination)
+ Ce forfait n'est applicable qu'au laboratoire qui prend en charge l'échantillon sanguin et
+ pour l'ensemble de la prescription. Il est égal à B4 (9105)
+ ! See configuration of BillingCodeGROUP ""SANG""
+------------------------------------------------------------------------------------------*/
+
+IF BTotalSang > 0   THEN
+   IF  BC100 > "" THEN 
+   CodeSupplement := "9105x"; /* si actes à 100% */
+   ELSE
+   CodeSupplement := "9105";
+   ENDIF;
+   SupplementList := SupplementList + "," +  CodeSupplement;
+ENDIF;
+
+/*------------------------------------------------------------------------------------------
+ Article 4ter.
+ Forfait de sécurité pour le traitement d'un échantillon en vue d'examens bactériologiques 
+ et/ou mycologiques et/ou parasitologiques dans les conditions prévues par le guide de bonne
+ exécution des analyses (préparation, traitement et élimination)
+ Ce forfait n'est applicable qu'au laboratoire qui prend en charge l'échantillon concerné.
+ Il est égal à B5 (9106)
+ La cotation est limitée à 1 B5, quels que soient le nombre et la nature des échantillons 
+ pour une même prescription.
+ ! See configuration of BillingCodeGROUP ""BACT"".
+------------------------------------------------------------------------------------------*/
+
+BTotalBact := StringToFractional(.BCIData(?, ?, "BACT", ?, ?, ?, YES, "BaseValueTotal"));
+
+IF BTotalBact > 0   THEN
+   CodeSupplement := "9106";
+   SupplementList := SupplementList + "," +  CodeSupplement;
+ENDIF;
+ 
+ /*---------------------------------------------------------------------------------------
+ Supplément 9107 via un groupe de correspondant "SUP_9107"
+ 
+ SUPPLEMENT POUR ACTES DE BIOLOGIE EFFECTUES EN ETABLISSEMENTS DE SOINS PRIVES
+ ---------------------------------------------------------------------------------------*/
+ IF .LinkedOrder(1).Issuer.IsGroupMember("SUP_9107") THEN
+   CodeSupplement := "9107";
+   SupplementList := SupplementList + "," +  CodeSupplement;
+ENDIF;
+ 
+/*------------------------------------------------------------------------------------------
+ Article 6 : Supplément pour actes de biologie médicale effectués en urgence, en dehors des
+             périodes ouvrables.
+  Les actes de biologie médicale effectués en urgence, sur prescription médicale, la nuit,
+  le dimanche ou un jour férié donnent lieu à un suppleent, quel que soit le nombre d'actes
+  effectués, dont le numéro de code et la valeur correspondante sont les suivants :
+  9001 B20 : La nuit <= 8:00 ; >= 20:00
+  9004 B20 : le samedi á partir de 12 heures, le dimanche ou jour férié
+ Note : the information is commpared with the .Order.PrescriptionTime. This field can be 
+        changed by all users and will be entered under the responsability of the lab.
+        Urgency supplements has no relation to Urgency-assingments of request.
+------------------------------------------------------------------------------------------*/
+PrescriptionTime := DateTimeToString(.LinkedOrder(1).ReceiptTime,"%H:%M");
+WeekDay := LookUp(DateTimeToString(.LinkedOrder(1).ReceiptTime,"%a"),"lun,mar,mer,jeu,ven,sam,dim",",");
+CodeSupplement := "";
+
+  IF (PrescriptionTime <= "08:00" or PrescriptionTime >= "20:00") AND WeekDay <= 5  THEN
+   CodeSupplement := ",9001";
+  ENDIF;
+  IF PrescriptionTime <= "08:00" AND WeekDay = 6  THEN
+   CodeSupplement := ",9001";
+  ENDIF;
+  IF PrescriptionTime > "12:00" AND WeekDay = 6  THEN
+   CodeSupplement := ",9004";
+  ENDIF;
+  IF WeekDay = 7  THEN
+   CodeSupplement := ",9004";
+  ENDIF;
+  IF IsHoliday(DateTimeToDate(.LinkedOrder(1).PrescriptionTime)) THEN
+   CodeSupplement := ",9004";
+  ENDIF;
+  IF CodeSupplement > "" THEN
+   SupplementList := SupplementList + CodeSupplement + Executor;
+  ENDIF; 
+ 
+/*------------------------------------------------------------------------------------------
+Article 7 : COTATION DES PRELEVEMENTS
+Pour les prélèvements effectués par les praticiens et auxiliaires médicaux, les lettres-clés et les coefficients sont déterminés par
+application de la Nomenclature générale des actes professionnels fixée par l'arrêté du 27 mars 1972 modifié.
+La cotation des prélèvements sanguins faits par les directeurs de laboratoire, non médecins, s'effectue au moyen d'une lettre-clé
+PB affectée d'un coefficient.
+La cotation des prélèvements sanguins faits par les directeurs de laboratoire, médecins, s'effectue au moyen d'une lettre-clé
+KMB affectée d'un coefficient.
+La cotation des autres prélèvements faits par les directeurs de laboratoire, non médecins, s'effectue au moyen d'une lettre-clé
+KB affectée d'un coefficient.
+La cotation des autres prélèvements faits par les directeurs de laboratoire, médecins, s'effectue au moyen d'une lettre-clé
+K affectée d'un coefficient.
+La cotation des prélèvements sanguins faits par les techniciens de laboratoire s'effectue au moyen d'une lettre-clé TB affectée
+d'un coefficient.
+La cotation des prélèvements sanguins et autres faits par les infirmiers de laboratoire s'effectue au moyen d'une lettre-clé AMI affectée
+d'un coefficient.
+La valeur de ces lettres-clés est établie dans les conditions prévues par les dispositions législatives et réglementaires relatives à
+la détermination des tarifs des honoraires.
+ 
+  Cotations correspondantes à utiliser pour les prélèvements effectués par les directeurs de laboratoire (PB, KB) :
+- 9050 Prélèvements par ponction veineuse directe PB 1,5 / KMB 1,5 / AMI 1,5
+- 9051 Prélèvements par ponction veineuse directe sur les enfants de moins de
+       cinq ans réservés aux directeurs et directeurs adjoints de laboratoire PB 5 / KMB 1,5 / AMI 1,5
+- 9052 Prélèvements aseptiques à différents niveaux des muqueuses ou de la
+       peau, quel qu'en soit le nombre pour examen cytologique,
+       bactériologique, parasitologique, mycologique ou virologique à
+       l'exception de biopsies KB 3 / K 3 / AMI 1
+- 9053 Prélèvements gynécologiques à différents niveaux quel qu'en soit le
+       nombre y compris au niveau anal sur prescription KB 3 / K3
+- 9054 Cathétérisme urétral chez la femme sur prescription spécifique KB 2 / K 2 / AMI 3
+- 9055 Tubage gastrique KB 10 / K10 / AMI 3
+- 9056 Prélèvement artériel KB 5 / K 5 / AMI 5
+- 9057 Prélèvement de moelle KB5 / K 5
+Cotations à utiliser pour les techniciens de laboratoire (T.B.) :
+- 9070 Prélèvements par ponction veineuse directe TB 1,5
+- 9071 Prélèvements par ponction veineuse directe sur les enfants de moins de
+       cinq ans TB 5
+Remarque : Il faut paramétrer les codes de prélèvement sur les matériels
+    PS (9050 et 9051) =>> prélévements sanguins
+    PPM (9052) =>> prélévements aseptiques pour examens cyto,bactério,parasito,myco,viro sauf biopsie
+    PGY (9053) =>> prélévements gynécologiques et anals
+    PCU (9054) =>> prélévements catheterisme urétral chez la femme
+    PTG (9055) =>> prélévements tube gastrique
+	PME (9057) =>> prélèvement de moelle
+	PAR (9056) =>> prélèvement artériel
+  => since Billingrules will not run on supplements, we must filter the codes in this list.
+  => In some cases we may add 2 or 4 supplements. This is not yet in this program.
+*) Type de preleveur :
+  T : Technicien
+  B : Biologiste
+  I : Infirmiere
+  M : Medecin
+------------------------------------------------------------------------------------------*/
+TypeDePreleveur := IfKnownString(.LinkedOrder(1).Sampler.Correspondent.Class.Name);
+IF TypeDePreleveur = "" THEN
+  IF .LinkedOrder(1).Sampler.Id <> ? THEN
+     TypeDePreleveur := "X";
+     /*----------------------------------------------
+       What if there is not SamplerType ?
+       Perhaps there was an error in configuration.
+       It can be correct. See : Group I.D.E. All 
+       members of this group should not activate 
+       a supplement. But the information is used to
+       be printed on the report.
+     ----------------------------------------------*/
+  ENDIF;
+ENDIF;
+ 
+TypeDePrelevement := IfKnownString(.LinkedOrder(1).Attribute("SamplingCOdeList"));
+
+IF .LinkedOrder(1).Object.AgeInYears(DateTimeToDate(.LinkedOrder(1).PrescriptionTime)) < 5.0 THEN
+  sEnfants := "_e";
+ELSE
+  sEnfants := "";
+ENDIF;
+IF TypeDePreleveur > "" 
+   AND LieuDePrelevement <> 2 /* 2 = Decentral: pas de prélèvement quand décentral. */
+THEN
+
+   Types_B := "PS=9050PB\PS_e=9051PB\PS(2)=9050PB,9050PB\PS(2)_e=9051PB,9051PB";
+   Types_B := Types_B + "\PS(3)=9050PB,9050PB,9050PB\PS(3)_e=9051PB,9051PB,9051PB";
+   Types_B := Types_B + "\PS(4)=9050PB,9050PB,9050PB,9050PB\PS(4)_e=9051PB,9051PB,9051PB,9051PB";
+   Types_B := Types_B + "\PS(5)=9050PB,9050PB,9050PB,9050PB\PS(5)_e=9051PB,9051PB,9051PB,9051PB";
+   Types_B := Types_B + "\PS(6)=9050PB,9050PB,9050PB,9050PB\PS(6)_e=9051PB,9051PB,9051PB,9051PB";
+   Types_B := Types_B + "\PS(7)=9050PB,9050PB,9050PB,9050PB\PS(7)_e=9051PB,9051PB,9051PB,9051PB";
+   Types_B := Types_B + "\PPM=9052KB\PGY=9053KB\PCU=9054KB\PTG=9055KB\PAR=9056KB\PME=9057KB\SAL=9059KB\ORO=9060KB";
+   
+   Types_M := "PS=9050KMB\PS_e=9051KMB\PS(2)=9050KMB,9050KMB\PS(2)_e=9051KMB,9051KMB";
+   Types_M := Types_M + "\PS(3)=9050KMB,9050KMB,9050KMB\PS(3)_e=9051KMB,9051KMB,90501KMB";
+   Types_M := Types_M + "\PS(4)=9050KMB,9050KMB,9050KMB,9050KMB\PS(4)_e=9051KMB,9051KMB,9051KMB,9051KMB";
+   Types_M := Types_M + "\PS(5)=9050KMB,9050KMB,9050KMB,9050KMB\PS(5)_e=9051KMB,9051KMB,9051KMB,9051KMB";
+   Types_M := Types_M + "\PS(6)=9050KMB,9050KMB,9050KMB,9050KMB\PS(6)_e=9051KMB,9051KMB,9051KMB,9051KMB";
+   Types_M := Types_M + "\PS(7)=9050KMB,9050KMB,9050KMB,9050KMB\PS(7)_e=9051KMB,9051KMB,9051KMB,9051KMB";
+   Types_M := Types_M + "\PPM=9052K\PGY=9053K\PCU=9054K\PTG=9055K\PAR=9056K\PME=9057K\SAL=9059K\ORO=9060K";
+ 
+   Types_T := "PS=9070TB\PS_e=9071TB\PS(2)=9070TB,9070TB\PS(2)_e=9071TB,9071TB";
+   Types_T := Types_T + "\PS(3)=9070TB,9070TB,9070TB\PS(3)_e=9071TB,9071TB,9071TB";
+   Types_T := Types_T + "\PS(4)=9070TB,9070TB,9070TB,9070TB\PS(4)_e=9071TB,9071TB,9071TB,9071TB";
+   Types_T := Types_T + "\PS(5)=9070TB,9070TB,9070TB,9070TB\PS(5)_e=9071TB,9071TB,9071TB,9071TB";
+   Types_T := Types_T + "\PS(6)=9070TB,9070TB,9070TB,9070TB\PS(6)_e=9071TB,9071TB,9071TB,9071TB";
+   Types_T := Types_T + "\PS(7)=9070TB,9070TB,9070TB,9070TB\PS(7)_e=9071TB,9071TB,9071TB,9071TB";
+   Types_T := Types_T + "\SAL=9059TB\ORO=9060TB";
+   IF .LinkedOrder(1).PropertyList(1, 5, ?, "COT_COVID", yes) <> "" AND DateTimeToDate(.LinkedOrder(1).ReceiptTime) >= StringToDate("25/07/2020") THEN
+   Types_T := Types_T + "\PPM=9058TB";
+   ENDIF;
+   
+   Types_I := "PS=9050AMI\PS_e=9051AMI\PS(2)=9050AMI,9050AMI\PS(2)_e=9051AMI,9051AMI";
+   Types_I := Types_I + "\PS(3)=9050AMI,9050AMI,9050AMI\PS(3)_e=9051AMI,9051AMI,9051AMI";
+   Types_I := Types_I + "\PS(4)=9050AMI,9050AMI,9050AMI,9050AMI\PS(4)_e=9051AMI,9051AMI,9051AMI,9051AMI";
+   Types_I := Types_I + "\PS(5)=9050AMI,9050AMI,9050AMI,9050AMI\PS(5)_e=9051AMI,9051AMI,9051AMI,9051AMI";
+   Types_I := Types_I + "\PS(6)=9050AMI,9050AMI,9050AMI,9050AMI\PS(6)_e=9051AMI,9051AMI,9051AMI,9051AMI";
+   Types_I := Types_I + "\PS(7)=9050AMI,9050AMI,9050AMI,9050AMI\PS(7)_e=9051AMI,9051AMI,9051AMI,9051AMI";
+   Types_I := Types_I + "\PPM=9052AMI\PGY=9053AMI\PCU=9054AMI\PTG=9055AMI\PAR=9056AMI\PME=9057AMI\SAL=9059AMI\ORO=9060AMI";
+
+   Types_X := "";
+   I := 1;
+   Type := IfKnownString(Entry(I,TypeDePrelevement,","));
+   sTemp := "";
+   WHILE Type > ""
+   DO
+     IF Lookup(Type,sTemp,",") > 0 THEN
+       CodeSupplement := "";
+     ELSE
+       sTemp := sTemp + "," + Type;
+       Type := Type + sEnfants;
+       CodeSupplement := "";
+
+       IF TypeDePreleveur = "B" THEN
+          CodeSupplement := IfKnownString(ExtractTag( Type , Types_B , "\"));
+       ENDIF;
+       IF TypeDePreleveur = "T" THEN
+          CodeSupplement := IfKnownString(ExtractTag( Type , Types_T , "\"));
+       ENDIF;
+       IF TypeDePreleveur = "M" THEN
+          CodeSupplement := IfKnownString(ExtractTag( Type , Types_M , "\"));
+       ENDIF;
+       IF TypeDePreleveur = "I" THEN
+          CodeSupplement := IfKnownString(ExtractTag( Type , Types_I , "\"));
+       ENDIF;
+       IF TypeDePreleveur = "X" THEN
+          CodeSupplement := "";
+       ENDIF;
+       IF CodeSupplement > "" THEN
+          IF BC100 > "" THEN
+             SupplementList := SupplementList + "," + CodeSupplement + "x" + Executor;
+          ELSE
+             SupplementList := SupplementList + "," + CodeSupplement + Executor;
+          ENDIF;
+
+	 
+	  /* Modif pour prélèvement COVID */
+	IF .LinkedOrder(1).PropertyList(1, 5, ?, "COT_COVID", yes) <> "" THEN
+	
+	   IF CodeSupplement = "9052KB" AND DateTimeToDate(.LinkedOrder(1).ReceiptTime) >= StringToDate("13/05/2020") THEN
+	   CodeSupplement := "9058KB";
+	   ELSE
+	   IF Substr(CodeSupplement,1,4) = "9052" AND DateTimeToDate(.LinkedOrder(1).ReceiptTime) >= StringToDate("19/05/2020") THEN
+	   CodeSupplement := Replace(CodeSupplement,Substr(CodeSupplement,1,4),"9058");
+	   ENDIF;
+	   ENDIF;
+	   SupplementList := SupplementList + "," + CodeSupplement + Executor;
+	   /*
+	ELSE
+	   
+          IF BC100 > "" AND LookUp(Substr(CodeSupplement,1,4),"9050,9051,9070,9071",",") > 0 THEN
+             SupplementList := SupplementList + "," + CodeSupplement + "x" + Executor;
+			 
+			/*  double vue 13 oct 2021  Hugue & bartb
+          ELSE
+             SupplementList := SupplementList + "," + CodeSupplement + Executor;
+		  */	 
+          ENDIF;
+		  */
+		 ENDIF;
+       ENDIF;
+     ENDIF;
+	 	 
+IF LookUp(Substr(CodeSupplement,1,4),"9058,9059,9060",",") > 0 THEN 
+   IF LookUp("9105",SupplementList,",") > 0 THEN
+   SupplementList := RemoveEntry(SupplementList,",",LookUp("9105",SupplementList,","),1);
+   ENDIF;
+   IF LookUp("9105x",SupplementList,",") > 0 THEN
+   SupplementList := RemoveEntry(SupplementList,",",LookUp("9105x",SupplementList,","),1);
+   ENDIF;
+   IF LookUp("9106",SupplementList,",") > 0 THEN
+   SupplementList := RemoveEntry(SupplementList,",",LookUp("9106",SupplementList,","),1); 
+   ENDIF;
+ENDIF;
+
+     I := I + 1;
+     Type := IfKnownString(Entry(I,TypeDePrelevement,","));
+   DONE;
+ENDIF;
+ 
+SupplementList := TRIM(SupplementList , ", ");
+
+RETURN SupplementList;

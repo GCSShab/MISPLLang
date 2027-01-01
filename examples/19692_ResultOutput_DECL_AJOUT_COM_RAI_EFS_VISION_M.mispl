@@ -1,0 +1,15 @@
+/* ID: 19692 | Context: ResultOutput | Name: DECL_AJOUT_COM_RAI_EFS_VISION_M */
+/*ajout comm interne RAI EFS CHM*/
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE" THEN
+
+
+.Result.AddInternalComment("@@ JOINDRE LE RAPPORT VISION @@" + CHR (10)+ "INJECTION ANTI-D (Rophylac)  OUI  /  NON" + CHR (10 )+ "si Oui, date de la dernière injection :", ?);
+
+
+
+ENDIF;
+RETURN yes ;

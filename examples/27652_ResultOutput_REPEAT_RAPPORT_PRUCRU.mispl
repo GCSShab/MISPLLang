@@ -1,0 +1,20 @@
+/* ID: 27652 | Context: ResultOutput | Name: REPEAT_RAPPORT PRUCRU */
+/* Répéter rapport PRU/CRU si erreur de calcul*/
+
+String sR;
+fractional fC, fP;
+
+sR:= .Action.Order().Result("BG_CALC_RAPPORT_PRU_CRU_QT", ?, ?).Attribute("Value");
+fP := .Action.Order().Result("BG_URIECH_PROT_QT", ?, ?).NumericValue();
+fC := .Action.Order().Result("BG_URIECH_CREATG_QT", ?, ?).NumericValue();
+
+
+
+If fP >= 0.1 and fC >= 0.2 and sR = "Non calculable" then
+.Action.Order().Result("BG_CALC_RAPPORT_PRU_CRU_QT", ?, ?).Cancel("Repeat", "Recalcul");
+.Action.Order().Result("BG_CALC_RAPP2_PRU_CRU_QT", ?, ?).Cancel("Discontinue", "Recalcul");
+.Action.Order().AddRequest("BG_CALC_RAPP2_PRU_CRU_QT", ?, ?);
+Endif;
+
+
+RETURN Yes;

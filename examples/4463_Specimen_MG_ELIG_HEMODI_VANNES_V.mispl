@@ -1,0 +1,18 @@
+/* ID: 4463 | Context: Specimen | Name: MG_ELIG_HEMODI_VANNES_V */
+STRING sVariable,sDiscipline;
+LOGICAL lReponse; 
+
+sVariable     := .Variable("Point de prélèvement").Choice.Mnemonic;
+sDiscipline  := .LastRequest(?).Order.Department.Mnemonic;
+lReponse     :=  no;
+
+   
+IF sDiscipline <> "D_CAMBRAI" THEN
+    IF sVariable = "RDC_PE2" OR sVariable = "RDC_PE3" OR sVariable = "UDM_PE2" OR sVariable = "UDM_PE3" OR sVariable = "3D_PE2" OR sVariable = "3D_PE3"  THEN 
+      lReponse := yes;
+	 
+   ENDIF;
+ENDIF;
+
+
+Return lReponse ;

@@ -1,0 +1,8 @@
+/* ID: 21173 | Context: ResultOutput | Name: DECL_AJOUT_COM_BDGLU */
+
+.Result.AddExternalComment("Internalisation depuis le 12/03/24 avec un changement de technique. ", ?);
+
+
+
+RETURN yes;
+

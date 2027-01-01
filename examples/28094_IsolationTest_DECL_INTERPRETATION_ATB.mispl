@@ -1,0 +1,220 @@
+/* ID: 28094 | Context: IsolationTest | Name: DECL_INTERPRETATION_ATB */
+STRING sVal;
+INTEGER iRep,iRep2;
+
+
+ISOLATION cIsol;
+
+cIsol		:=.Isolation;
+sVal 		:=.Choice.Mnemonic;
+
+
+
+
+/* RISReportValue
+1 = Résistant
+2 = SFP - Intermédiaire
+3 = Sensible */
+
+IF sVal = "BLSE" THEN
+
+	IF cIsol.AntibioticResult("CAZ").RISReportValue = 3 THEN	
+		.Isolation.SetRIS("CAZ", "R", no); /*Ceftazidime sensible en Résistant*/
+	ENDIF;
+	
+		IF cIsol.AntibioticResult("CAZ").RISReportValue = 2 THEN
+			.Isolation.SetRIS("CAZ", "R", no); /*Ceftazidime SFP en Résistant*/
+		ENDIF;									
+		
+			IF cIsol.AntibioticResult("CTX").RISReportValue = 3 THEN
+				.Isolation.SetRIS("CTX", "R", no); /*Cefotaxime sensible en Résistant*/
+			ENDIF;
+			
+				IF cIsol.AntibioticResult("CTX").RISReportValue = 2 THEN
+					.Isolation.SetRIS("CTX", "R", no); /*Cefotaxime SFP en Résistant*/
+				ENDIF;
+				
+					IF cIsol.AntibioticResult("CRO").RISReportValue = 3 THEN
+						.Isolation.SetRIS("CRO", "R", no); /*Ceftriaxone sensible en Résistant*/
+					ENDIF;
+					
+						IF cIsol.AntibioticResult("CRO").RISReportValue = 2 THEN
+							.Isolation.SetRIS("CRO", "R", no); /*Ceftriaxone SFP en Résistant*/
+						ENDIF;
+						
+							IF cIsol.AntibioticResult("ATM").RISReportValue = 3 THEN
+								.Isolation.SetRIS("ATM", "R", no); /*Aztréonam sensible en Résistant*/
+							ENDIF;
+							
+								IF cIsol.AntibioticResult("ATM").RISReportValue = 2 THEN
+									.Isolation.SetRIS("ATM", "R", no); /*Aztréonam SFP en Résistant*/
+								ENDIF;
+								
+									IF cIsol.AntibioticResult("FEP").RISReportValue = 3 THEN
+										.Isolation.SetRIS("FEP", "R", no); /*Céfépime sensible en Résistant*/
+									ENDIF;
+										
+										IF cIsol.AntibioticResult("FEP").RISReportValue = 2 THEN
+											.Isolation.SetRIS("FEP", "R", no); /*Céfépime SFP en Résistant*/
+										ENDIF;
+
+ENDIF;
+
+IF sVal = "EPC" THEN
+	
+	/************************************************************** Question 1*************************************************************************************/
+	iRep := AskChoice ("Quel est la carbapénèmase identifiée ?", "Type de Carbapénèmase", "KPC,NDM/VIM/IMP,OXA-48,OXA-48 + NDM/VIM/IMP,KPC + NDM/VIM/IMP", yes, ?);
+
+/* iRep
+1 = KPC
+2 = NDM/VIM/IMP
+3 = OXA-48
+4 = OXA-48 + NDM/VIM/IMP
+5 = KPC + NDM/VIM/IMP */
+
+	/* Modification interprétation Imipénème/Méropénème */
+			
+	IF cIsol.AntibioticResult("IMP").RISReportValue = 3 THEN 
+					
+		.Isolation.SetRIS("IMP", "I", no); /*Imipénème sensible en SFP*/
+		.Isolation.SetRIS("MER", "I", no); /*Méropénème sensible en SFP*/
+			
+	ENDIF;
+
+		
+	/* Modification interprétation Céfépime */
+	
+	IF iRep = 2 OR iRep = 4 OR iRep = 5 THEN
+		
+		IF cIsol.AntibioticResult("FEP").RISReportValue = 2 THEN
+			.Isolation.SetRIS("FEP", "R", no); /*Céfépime SFP en Résistant*/
+					
+		ENDIF;
+	ENDIF;
+	
+	/* Modification interprétation Céfotaxime/Ceftriaxone */
+	
+	IF iRep = 3 OR iRep = 4 THEN
+		
+		IF cIsol.AntibioticResult("CTX").RISReportValue = 3 THEN
+			.Isolation.SetRIS("CTX", "R", no); /*Cefotaxime sensible en Résistant*/
+		ENDIF;
+				
+			IF cIsol.AntibioticResult("CRO").RISReportValue = 3 THEN
+				.Isolation.SetRIS("CRO", "R", no); /*Ceftriaxone sensible en Résistant*/
+			ENDIF;				
+			
+	ENDIF;
+			
+	/************************************************************** Question 2*************************************************************************************/
+	iRep2	:= AskChoice ("Présence d'une BLSE ou d'une Céphalosporinase associée à la Carbapénèmase ?", "Mécanisme de résistance associé", "BLSE,HCASE,NON", yes, ?);
+
+		/*Modification interprétation BLSE - CASE Associée associée*/
+		
+			IF iRep2 = 1 OR iRep2 = 2 THEN 
+				
+				IF cIsol.AntibioticResult("CAZ").RISReportValue = 3 THEN
+					.Isolation.SetRIS("CAZ", "R", no); /*Ceftazidime sensible en Résistant*/
+				ENDIF;
+				
+					IF cIsol.AntibioticResult("CAZ").RISReportValue = 2 THEN
+						.Isolation.SetRIS("CAZ", "R", no); /*Ceftazidime SFP en Résistant*/
+					ENDIF;
+					
+						IF cIsol.AntibioticResult("CTX").RISReportValue = 3 THEN
+							.Isolation.SetRIS("CTX", "R", no); /*Cefotaxime sensible en Résistant*/
+						ENDIF;
+						
+							IF cIsol.AntibioticResult("CTX").RISReportValue = 2 THEN
+								.Isolation.SetRIS("CTX", "R", no); /*Cefotaxime SFP en Résistant*/
+							ENDIF;
+							
+								IF cIsol.AntibioticResult("CRO").RISReportValue = 3 THEN
+									.Isolation.SetRIS("CRO", "R", no); /*Ceftriaxone sensible en Résistant*/
+								ENDIF;
+								
+									IF cIsol.AntibioticResult("CRO").RISReportValue = 2 THEN
+										.Isolation.SetRIS("CRO", "R", no); /*Ceftriaxone SFP en Résistant*/
+									ENDIF;
+									
+										IF cIsol.AntibioticResult("ATM").RISReportValue = 3 THEN
+											.Isolation.SetRIS("ATM", "R", no); /*Aztréonam sensible en Résistant*/
+										ENDIF;
+										
+											IF cIsol.AntibioticResult("ATM").RISReportValue = 2 THEN
+												.Isolation.SetRIS("ATM", "R", no); /*Aztréonam SFP en Résistant*/
+											ENDIF;
+
+			ENDIF;
+			
+				IF iRep2 = 1 THEN	/*Modifications spécifiques BLSE*/	
+						
+					IF cIsol.AntibioticResult("FEP").RISReportValue = 3 THEN
+						.Isolation.SetRIS("FEP", "R", no); /*Céfépime sensible en Résistant*/
+					ENDIF;
+				
+						IF cIsol.AntibioticResult("FEP").RISReportValue = 2 THEN
+							.Isolation.SetRIS("FEP", "R", no); /*Céfépime SFP en Résistant*/
+						ENDIF;		
+
+				ENDIF;
+			
+					IF iRep2 = 2 THEN /*Modifications spécifiques HCASE*/		
+						
+						IF cIsol.AntibioticResult("TZP").RISReportValue = 3 THEN
+							.Isolation.SetRIS("TZP", "R", no); /*Pipéracilline-Tazobactam sensible en Résistant*/
+						ENDIF;
+				
+							IF cIsol.AntibioticResult("TZP").RISReportValue = 2 THEN
+								.Isolation.SetRIS("TZP", "R", no); /*Pipéracilline-Tazobactam SFP en Résistant*/
+							ENDIF;	
+
+					ENDIF;
+
+ENDIF;
+
+IF sVal = "HCASE" THEN
+
+	IF cIsol.AntibioticResult("TZP").RISReportValue = 3 THEN
+		.Isolation.SetRIS("TZP", "R", no); /*Pipéracilline-Tazobactam sensible en Résistant*/
+	ENDIF;		
+	
+		IF cIsol.AntibioticResult("TZP").RISReportValue = 2 THEN
+			.Isolation.SetRIS("TZP", "R", no); /*Pipéracilline-Tazobactam SFP en Résistant*/
+		ENDIF;
+		
+			IF cIsol.AntibioticResult("CAZ").RISReportValue = 3 THEN
+				.Isolation.SetRIS("CAZ", "R", no); /*Ceftazidime sensible en Résistant*/
+			ENDIF;
+			
+				IF cIsol.AntibioticResult("CAZ").RISReportValue = 2 THEN
+					.Isolation.SetRIS("CAZ", "R", no); /*Ceftazidime SFP en Résistant*/
+				ENDIF;
+				
+					IF cIsol.AntibioticResult("CTX").RISReportValue = 3 THEN
+						.Isolation.SetRIS("CTX", "R", no); /*Cefotaxime sensible en Résistant*/
+					ENDIF;
+					
+						IF cIsol.AntibioticResult("CTX").RISReportValue = 2 THEN
+							.Isolation.SetRIS("CTX", "R", no); /*Cefotaxime SFP en Résistant*/
+						ENDIF;
+						
+							IF cIsol.AntibioticResult("CRO").RISReportValue = 3 THEN
+								.Isolation.SetRIS("CRO", "R", no); /*Ceftriaxone sensible en Résistant*/
+							ENDIF;
+							
+								IF cIsol.AntibioticResult("CRO").RISReportValue = 2 THEN
+									.Isolation.SetRIS("CRO", "R", no); /*Ceftriaxone SFP en Résistant*/
+								ENDIF;
+								
+									IF cIsol.AntibioticResult("ATM").RISReportValue = 3 THEN
+										.Isolation.SetRIS("ATM", "R", no); /*Aztréonam sensible en Résistant*/
+									ENDIF;
+									
+										IF cIsol.AntibioticResult("ATM").RISReportValue = 2 THEN
+											.Isolation.SetRIS("ATM", "R", no); /*Aztréonam SFP en Résistant*/
+										ENDIF;
+
+ENDIF;
+
+RETURN yes;

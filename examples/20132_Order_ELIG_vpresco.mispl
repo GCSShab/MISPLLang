@@ -1,0 +1,6 @@
+/* ID: 20132 | Context: Order | Name: ELIG vpresco */
+IF .CreationUser.LoginName = "vpresco" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

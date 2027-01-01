@@ -1,0 +1,4 @@
+/* ID: 1565 | Context: ResultOutput | Name: V_FI_INT */
+.Result.AddExternalComment("Négatif: < 6 U/ml; Positif: >= 6 U/ml",?);
+
+RETURN YES;

@@ -1,0 +1,30 @@
+/* ID: 3599 | Context: MicrobiologyAction | Name: FILTRE_ENS_WASP_STAT2 */
+/*Filtre pour sélectionner les dossiers du jours non ensemencés par la WASPLAB*/
+
+STRING sResWASP,sResSignalAE,sResSignalANA,sResSignalPED,sProcMicrobio,sListeProc;
+ORDER cOrd;
+SPECIMEN cSpe;
+LOGICAL lRep;
+
+cOrd				:=.Order;
+cSpe				:=.Specimen;
+sResWASP			:=cSpe.Result("MG_WASP_ENS_STAT", ?, ?, cOrd).Attribute("Value");
+sResSignalAE		:=cSpe.Result("MG_HEMOC_AE_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sResSignalANA		:=cSpe.Result("MG_HEMOC_ANA_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sResSignalPED		:=cSpe.Result("MG_HEMOC_PED_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sProcMicrobio		:=.Procedure.Mnemonic;
+lRep				:=no;
+
+IF sProcMicrobio = "ECBU" OR 
+sProcMicrobio = "DEPIST" OR 
+sProcMicrobio = "DSB" OR 
+sProcMicrobio = "ECOUOP" OR 
+sProcMicrobio = "GENIST" OR 
+sProcMicrobio = "PUSSUP" OR 
+sProcMicrobio = "OEIL" OR 
+sProcMicrobio = "ORL" OR 
+sProcMicrobio = "ECBC"  THEN
+lRep :=yes;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,10 @@
+/* ID: 13557 | Context: Report | Name: ELIG_DISCIPLINE_VAL_DENAIN */
+String sDi;
+
+sDi := .Order.Department.Mnemonic;
+IF  sDi = "D_VALENCIENNES" OR  sDi  = "D_DENAIN" THEN
+	RETURN yes;
+ELSE
+	RETURN no;
+ENDIF;
+

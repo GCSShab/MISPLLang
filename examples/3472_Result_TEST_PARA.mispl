@@ -1,0 +1,20 @@
+/* ID: 3472 | Context: Result | Name: TEST PARA */
+/*déclenchement de la PCR Palu au CHV si test négatif Maubeuge*/
+string sDi, sResult,sResultA;
+
+
+sDi := .MicrobiologyAction().Order.Department.Mnemonic;
+sResult := .Attribute("Value");
+
+
+IF sDI = "D_MAUBEUGE"  THEN 
+
+ IF sResult = "Absence de parasites décelables sur ce prélèvement" and .MicrobiologyAction().Order.Result("MP_EDTA_PALU_IMCHR_QL", ?, ?).Attribute("Value") ="Négative"
+then
+message("TOTO");
+.Order.AddRequests("PCR_PALU_V", ?);
+endif;
+endif;
+
+
+RETURN yes;

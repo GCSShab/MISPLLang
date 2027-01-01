@@ -1,0 +1,13 @@
+/* ID: 24372 | Context: Result | Name: Labo executeur | Agent name | Fax1 | Fax2 */
+STRING sLabo, sPresc, sFax1, sFax2;
+
+
+sPresc :=IfKnownString( .LastRequest(?).Order.Agent.Name);
+sFax1 :=IfKnownString(.LastRequest(?).Order.Agent.fax);
+sFax2 :=IfKnownString(.LastRequest(?).Order.Agent.fax2);
+sLabo := IfKnownString(.LastRequest(?).Order.Department.Lab.Correspondent.Name);
+
+
+RETURN sLabo + "|" + sPresc + "|" + sFax1 + "|" + sFax2;
+
+

@@ -1,0 +1,27 @@
+/* ID: 9579 | Context: BillingItem | Name: Institution|Code UF|Prescripteur */
+WARD oPrescripteur;
+STRING sTabPrescNameShorter;
+STRING sPrescripteurName, sInstitutionName;
+
+STRING sTemp;
+INTEGER iIndexChar;
+
+oPrescripteur:= .Order.Issuer.Ward();
+
+sInstitutionName := Replace(oPrescripteur.Institution.Name, "CH de Valenciennes (Environnement)", "CH Val. (Env.)");
+sPrescripteurName := oPrescripteur.Name;
+
+sTabPrescNameShorter := "CH d'Arras,C.H. ARRAS - ;CH de Cambrai,CH CAMBRAI - ;CH de Denain,C.H. DENAIN - ;CH de Hautmont,CH HAUTMONT- ;CH de Jeumont,CH JEUMONT - ;CH de Maubeuge,CH Sambre Avesnois -;CH du Quesnoy,C.H. LE QUESNOY - ;Filieris pour Alysé,Laboratoire Filieris ;";
+
+iIndexChar := Index(sTabPrescNameShorter, sInstitutionName);
+/*return integertostring(iIndexChar , "%+8d");*/
+IF iIndexChar > 0 THEN
+	sTemp := Substr(sTabPrescNameShorter, iIndexChar, -1);
+	iIndexChar := Index(sTemp, ",");
+	sTemp := Substr(sTemp, iIndexChar, Index(sTemp, ";") - iIndexChar);
+	sTemp := Strip(sTemp, ",;");
+
+	sPrescripteurName  := Replace(sPrescripteurName, sTemp, "");
+ENDIF;
+
+RETURN sInstitutionName + "| " + oPrescripteur.Mnemonic + "|'" + sPrescripteurName;

@@ -1,0 +1,8 @@
+/* ID: 21032 | Context: Report | Name: test report David */
+/*test David*/
+
+IF .Order.Result("MV_RESPI_AGCOV-2_QL", ?, ?).Department.Mnemonic = "D_VALENCIENNES" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

@@ -1,0 +1,4 @@
+/* ID: 1207 | Context: Request | Name: ELIG_NUMIQ200_NON_V */
+/*Numération manuelle urines si pas fait sur IQ200*/
+
+RETURN LOOKUP("NUMMAN_URI_V",.Order.Attribute("RequestList"),",")>0 ;

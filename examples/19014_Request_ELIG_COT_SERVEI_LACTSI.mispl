@@ -1,0 +1,11 @@
+/* ID: 19014 | Context: Request | Name: ELIG_COT_SERVEI_LACTSI */
+/*Non-cumul Lactate doubles unités*/
+STRING sAna;
+
+sAna :=.Order.Attribute("PropertyList");
+
+IF Lookup("BG_SERVEI_LACTSI_QT",sAna,",") >0 THEN
+  RETURN 0;
+ELSE 
+  RETURN 1;
+ENDIF;

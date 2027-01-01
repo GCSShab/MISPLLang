@@ -1,0 +1,13 @@
+/* ID: 21612 | Context: ResultOutput | Name: SUPP_AUTO_TVITAL */
+STRING sListeAna;
+LOGICAL lRep;
+
+sListeAna := .Action.Order().Attribute("Propertylist");
+
+lRep := YES;
+
+IF LookUp ("1_RENS_TVITAL",sListeAna,"," ) > 0 THEN
+.Action.Order().CancelResults("1_RENS_TVITAL", "VITAL");
+
+RETURN lRep;
+ENDIF;

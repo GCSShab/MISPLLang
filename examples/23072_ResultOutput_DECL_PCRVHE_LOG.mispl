@@ -1,0 +1,29 @@
+/* ID: 23072 | Context: ResultOutput | Name: DECL_PCRVHE_LOG */
+String sRes;
+
+sRes:= .Result.Attribute("Value");
+
+If sRes <> "Charge virale négative ou indétectable" and
+   sRes <> "<288 UI/mL, détectable mais non quantifiable" and
+   sRes <> "Faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." and
+   sRes <> "Très faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." then
+
+                .Action.Order().AddRequests("MV_EDTA_PCRVHELOG_QT",?);
+	
+Endif;
+
+
+
+
+If sRes = "Charge virale négative ou indétectable" or
+   sRes = "<288 UI/mL, détectable mais non quantifiable" or
+   sRes = "Faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." or
+   sRes = "Très faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." then
+ 
+	.Result.Order.CancelResults("MV_EDTA_PCRVHELOG_QT", "NR");
+	
+Endif;
+
+RETURN Yes;
+
+

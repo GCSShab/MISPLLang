@@ -1,0 +1,2 @@
+/* ID: 26654 | Context: Order | Name: ELIG_CR_FELLERIES_LISSIES */
+RETURN .Encounter.Institution.Mnemonic = "I_FELLERIES";

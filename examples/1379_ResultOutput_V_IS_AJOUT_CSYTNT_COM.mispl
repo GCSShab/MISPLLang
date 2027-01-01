@@ -1,0 +1,14 @@
+/* ID: 1379 | Context: ResultOutput | Name: V_IS_AJOUT_CSYTNT_COM */
+/*Déclenchement com CSYPHTNT test non tréponimique titrage CSYPH 17/04/2020*/
+
+Fractional fR;
+STRING sRES;
+
+sRES := .Result.RawValue;  
+
+
+ If sRES  <> "NEG"  then
+  .Action.Order().AddRequests("IS_ROUGE_CSYPHRPR_COM",?);
+endif ;
+
+RETURN yes ;

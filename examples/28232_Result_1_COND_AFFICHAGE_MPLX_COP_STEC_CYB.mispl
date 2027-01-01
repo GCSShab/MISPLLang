@@ -1,0 +1,34 @@
+/* ID: 28232 | Context: Result | Name: 1_COND_AFFICHAGE_MPLX_COP_STEC_CYB */
+/* mispl pour ne pas rapporter si action microbio en relecture ou confirmé provisoire.
+Permet de ne pas supprimer les germes et atb envoyés avant la relecture */
+
+STRING sList,AMBStatut;
+LOGICAL lRep;
+ACTIOn cAct;
+ORDER cOrd;
+
+cAct		:=.Action();
+cOrd		:=.Order;
+
+sList		:=cOrd.Attribute("PropertyList");
+AMBStatut 	:=EnumeratedToString("MicrobiologyActionStatus",.MicrobiologyAction().Status);
+
+/*IF Lookup("MG_SELLES_MPLX_QIASTAT_PDF",sList,",")>0 THEN*/
+	
+IF cAct.RequestedCode.Code = "MG_PANEL_PCR_STEC" THEN
+
+	IF .Status < 3 OR .Status > 4 THEN
+	
+		lRep := Yes;
+
+			ELSE
+
+		lrep := No;
+
+	ENDIF;
+	
+ENDIF;
+
+/*ENDIF;*/
+
+RETURN lRep;

@@ -1,0 +1,17 @@
+/* ID: 17713 | Context: Order | Name: Filtre_UF_5300_EXT_M */
+/*Filtre UF M5300*/
+STRING sUF, sVist;
+LOGICAL lRep;
+
+sUF := .Issuer.Ward().Mnemonic;
+sVist := .Encounter.Type.Mnemonic;
+
+IF 	sUF = "M5205" and sVist = "O"
+	THEN 
+	lRep :=yes;
+	
+	else 
+		lRep :=no;
+	ENDIF;
+
+RETURN lRep;

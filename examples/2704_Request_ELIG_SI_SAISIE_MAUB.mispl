@@ -1,0 +1,6 @@
+/* ID: 2704 | Context: Request | Name: ELIG_SI_SAISIE_MAUB */
+IF .Order.Department.Mnemonic = "D_MAUBEUGE" THEN
+  RETURN  Yes;
+Else
+  RETURN  No;
+Endif;

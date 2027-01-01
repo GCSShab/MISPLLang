@@ -1,0 +1,12 @@
+/* ID: 6852 | Context: Result | Name: Dossier|Sejour|Service */
+/*Affichage Séjour et UF prescriptrice sur statistiques*/
+STRING sSejour, sUF, sDossier;
+CORRESPONDENT cIssuer;
+
+cIssuer	:=.Action().Order().Issuer;
+
+sDossier :=.Action().Order().InternalId;
+sUF	:=IfKnownString(cIssuer.Ward().Name);
+sSejour :=IfKnownString(.Order.Encounter.ExternalId);
+
+RETURN sDossier + "|" + sSejour + "|" + sUF;

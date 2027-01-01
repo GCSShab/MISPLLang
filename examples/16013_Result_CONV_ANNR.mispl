@@ -1,0 +1,9 @@
+/* ID: 16013 | Context: Result | Name: CONV_ANNR */
+STRING sValeur, sDateCR;
+
+sValeur :=.RawValue;
+
+
+
+
+Return sValeur;

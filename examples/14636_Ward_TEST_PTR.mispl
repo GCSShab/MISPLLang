@@ -1,0 +1,6 @@
+/* ID: 14636 | Context: Ward | Name: TEST PTR */
+
+RETURN GetSiteAttribute("Ward", .Id, "_WardInvoice.Mnemonic");
+
+
+/*  {=ifknownstring(GetSiteAttribute("Department", .Order.Department.Id, "_CRHeaderServices"))}; */

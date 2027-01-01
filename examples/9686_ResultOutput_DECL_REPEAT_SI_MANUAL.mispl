@@ -1,0 +1,19 @@
+/* ID: 9686 | Context: ResultOutput | Name: DECL_REPEAT_SI_MANUAL */
+STRING sTEST, sId;
+Integer iUsr;
+
+sId   := .Action.Order().CreationUser.LoginName;
+iUsr := GetUser(sId);
+sTEST := GetSiteAttribute("Sc_user",iUsr, "TEST") ;
+
+IF .Action.Order().Object.Person().FirstName <> "Veronique" AND sTEST <> "OUI" then
+	IF .Result.Origin = 1 THEN
+		.Result.Cancel("Repeat", "Saisie manuelle");
+	ENDIF;
+ENDIF;
+
+/*IF .Result.Origin = 1 THEN
+	.Result.Cancel("Repeat", "Saisie manuelle");
+ENDIF;*/
+
+RETURN yes;

@@ -1,0 +1,14 @@
+/* ID: 25194 | Context: Result | Name: FILTRE_UFS_REA_CHV */
+String sUF;
+
+sUF  := .Order.Issuer.Ward().Mnemonic;
+
+If (sUF= "V3551"  OR sUF="V3552" OR sUF="V3553" OR sUF="V3554") Then
+
+Return YES;
+
+Else
+
+Return NO;
+
+EndIf;

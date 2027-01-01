@@ -1,0 +1,6 @@
+/* ID: 21076 | Context: Order | Name: ELIG_FILTRE_ENVOIS_EXT */
+IF .PropertyList(1, 6, "shortname", "V_CLASSIFICATION_ENVOI", YES) <> "" AND .PropertyList(1, 6, "shortname", "XX_VALENCIENNES_EFS1_1", YES) = "" AND .PropertyList(1, 6, "shortname", "XX_VALENCIENNES_EFS2_1", YES) = "" AND .PropertyList(1, 6, "shortname", "XX_LILLE_EFS_1", YES) = ""  THEN
+RETURN yes;
+ELSE
+RETURN no;
+ENDIF;

@@ -1,0 +1,2 @@
+/* ID: 23593 | Context: Result | Name: TEST EXPANDED VALUE */
+RETURN .Attribute("ExpandedValue");

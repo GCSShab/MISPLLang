@@ -1,0 +1,13 @@
+/* ID: 27832 | Context: Result | Name: FILTRE_CHM_NON_CALCULABLE */
+IF  .Order.Department.Mnemonic = "D_MAUBEUGE" AND
+.Attribute("Value")="non interprétable" THEN
+
+
+RETURN yes;
+else
+RETURN no;
+
+endif;
+
+
+

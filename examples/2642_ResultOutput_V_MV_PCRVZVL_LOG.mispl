@@ -1,0 +1,22 @@
+/* ID: 2642 | Context: ResultOutput | Name: V_MV_PCRVZVL_LOG */
+/*Déclenchement Log PCRVZVL 07/08/2020*/
+
+Fractional fR;
+STRING sRES, sV1;
+sRES := .Result.RawValue ;
+fR := .Result.NumericValue();  
+
+
+if fR >= 69 AND fR <25000000 then
+  sV1 := "V";
+endif;
+
+If sV1 = "V" then
+    .Action.Order().AddRequests("MV_LCR_PCRVZV_QTLOG",?);
+	 else
+	  if sV1 <> "V" then
+	  .Action.Order().CancelRequests("MV_LCR_PCRVZV_QTLOG", "PCRVZV log pas besoin") ;	  
+	  endif;                                                          
+endif ;
+
+RETURN yes ;

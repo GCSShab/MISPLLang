@@ -1,0 +1,2 @@
+/* ID: 8939 | Context: Order | Name: Recup prescripteur */
+RETURN .Agent.HCProvider().Mnemonic;

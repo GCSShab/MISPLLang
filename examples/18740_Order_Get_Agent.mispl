@@ -1,0 +1,2 @@
+/* ID: 18740 | Context: Order | Name: Get Agent */
+RETURN .Agent.Name + " | " + .Agent.HCProvider().Mnemonic ;

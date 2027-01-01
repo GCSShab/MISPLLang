@@ -1,0 +1,22 @@
+/* ID: 15417 | Context: Result | Name: Infos_sur_CR|Info_dossier */
+/*Affichage Infos Dossier CR*/
+STRING sDos,sCR ;
+
+
+
+sCR := .Order.ReportInformation;
+sDos := .Order.Description;
+
+
+IF sDos = ? or sDos = "" THEN
+	sDos := " - ";
+ENDIF; 
+
+IF sCR = ? or sCR = "" THEN
+	sCR := " - ";
+ENDIF; 
+
+	
+
+
+RETURN sCR + "|" + sDos ;

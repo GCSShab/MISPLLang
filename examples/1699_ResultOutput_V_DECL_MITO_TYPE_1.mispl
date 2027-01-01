@@ -1,0 +1,13 @@
+/* ID: 1699 | Context: ResultOutput | Name: V_DECL_MITO_TYPE_1 */
+/*Declenchement MITO TYPE 02/02/2020*/
+
+STRING sRES;
+
+sRES :=  .Result.RawValue;
+
+If sRES  <> "NEG" AND sRES  <> "0" AND sRES  <> "40" AND sRES  <> "80" then
+   .Action.Order().AddRequests("II_ROUGE_MITOTY_QL",?);
+
+endif ;
+
+RETURN yes ;

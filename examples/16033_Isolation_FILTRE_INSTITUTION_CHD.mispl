@@ -1,0 +1,12 @@
+/* ID: 16033 | Context: Isolation | Name: FILTRE_INSTITUTION_CHD */
+STRING sIns;
+LOGICAL lRep;
+
+sIns	:=.Action.Order.Encounter.Institution.Mnemonic;
+
+IF sIns = "I_DENAIN" THEN
+	lRep := yes;
+		ELSE lRep :=no;
+ENDIF;
+
+RETURN lRep;

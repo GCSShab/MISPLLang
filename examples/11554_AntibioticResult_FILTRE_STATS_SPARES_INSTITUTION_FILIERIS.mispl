@@ -1,0 +1,16 @@
+/* ID: 11554 | Context: AntibioticResult | Name: FILTRE_STATS_SPARES_INSTITUTION_FILIERIS */
+/*Filtre pour sélectionner les UFs de FILIERIS uniquement*/
+STRING sIns, sMat;
+LOGICAL lRep;
+
+sIns	:=.Isolation.Action.Order.Issuer.Ward().Institution.Mnemonic;
+sMat	:=.Isolation.Specimen.Material.Mnemonic;
+lRep :=no;
+
+IF sIns = "I_FILIERIS" THEN
+	IF sMat <> "MG_DEPIST" THEN
+		lRep :=yes;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

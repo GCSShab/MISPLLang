@@ -1,0 +1,27 @@
+/* ID: 24719 | Context: Order | Name: ELIG_PDF_CYBERLAB_GCS2 */
+/*IF .Object.PIN("I_VALENCIENNES") <> ? THEN*/ /*MODIF PAR KH LE 26022021 "VKHEKAR" */
+/*IF sListInst modif SB 12/12/2024*/
+STRING sUF,sSupInf,sUser, sListInst,sInst;
+LOGICAL lRep;
+
+lRep := NO;
+
+sUF 		:= .Issuer.Ward().Mnemonic;
+sSupInf 	:= Substr(sUF,1,1);
+sUser 		:= .CreationUser.LoginName;
+sListInst  	:= "I_VALENCIENNES,I_DENAIN,I_AHNAC,I_QUESNOY,I_GCS,I_FILIERIS,I_MAUBEUGE,I_HAUTMONT,I_JEUMONT,I_FOURMIES,I_FELLERIES";
+sInst 		:= .Encounter.Institution.Mnemonic;
+ 
+IF LookUp (sInst,sListInst,"," ) > 0 OR (sInst = "I_CLIENTEXTGCS" AND (sUF = "EBIOPATANZIN" OR sUF = "EBIOPATARQUES" OR sUF = "EBIOPATARRI" OR sUF = "EBIOPATAULNOY" OR sUF = "EBIOPATAULVAL" OR sUF = "EBIOPATBERCK" OR sUF = "EBIOPATCOQUELLES" OR sUF = "EBIOPATMAU" OR sUF = "EBIOPATSTSAU" OR sUF = "EBIOPATVPV")) THEN
+lRep :=yes;
+
+	/*IF .Issuer.GroupMembership(?, ?).Group.Name = "V_UF_IVG_MEDT" THEN */
+	
+	/*Modification éligibilité orthogénie,contraception fait par KH et demandé par T.DIEDRICH le 15122023. Ticket 287806*/
+
+	IF sUF = "LQCAUMT" OR SUF = "LQVAUBMT" OR sUF = "LQSOLEMT" or sUF = "LQMEDTRA" OR sUF = "LQLANDMT" OR sUF = "V0265" OR /*sUF = "V3009" OR sUF = "V3024" OR sUF = "V3025" OR sUF = "V3026" OR sUF = "V3027" OR sUF = "V3028" OR*/ sUF = "V0265" OR sUF = "DE4310" OR sUF = "DE4311" OR sUF = "DE4543" OR sUF = "DE1210" OR sUF = "TEMEDTRA" OR sUF ="M9032" OR sUF = "C3020" OR sUF = "C3025" OR sUF = "C5004" OR sUF = "C0054" OR sUF = "V8091" OR sUF = "EVAFC" OR sUF = "ECLUBHANDBALL" OR sUF = "ECLUBHAND" OR sUF = "EJEUVA" OR sUF = "LQLABO" OR sUF = "ETOYOTAMP" OR sUF = "ETOYOTAMT" OR sUF = "M9032" /*OR sUF = "M4675" OR sUF = "M1540" Modification par KH selon ticket demande M Paluch du 08/04/2024*/ or sUF = "MTEST" OR sUF = "M6000" OR sUF = "9999" OR sUF = "MVDS" OR sUF = "MLABEXT" OR sUF = "MLBFF" OR sUF = "MCDP" OR sUF = "FO2400" OR sUF = "FO2450"/* OR sUF = "V8029"*/ THEN /* pas editions pour IVG et Med travail */
+	lRep :=no;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,13 @@
+/* ID: 2920 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_PUS_PROF */
+/*Filtre pour sélectionner les procédures de Bactériologie : ECOUOP - MAT - OEIL - ORL - PUPROF */
+
+STRING sProcedure;
+
+sProcedure :=.Procedure.Mnemonic;
+
+IF sProcedure = "ECOUOP" OR sProcedure = "MAT" OR sProcedure = "OEIL" OR sProcedure = "ORL" OR sProcedure = "PUPROF" OR sProcedure = "ACTINO_PUPROF" OR sProcedure = "NOCA_PUPROF" OR sProcedure = "ACTINO_MAT" THEN
+                        
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

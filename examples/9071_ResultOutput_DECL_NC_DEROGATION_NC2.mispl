@@ -1,0 +1,39 @@
+/* ID: 9071 | Context: ResultOutput | Name: DECL_NC_DEROGATION_NC2 */
+INTEGER iChoix,iQuestion;
+STRING sValeur,sCom,sAnalyse;
+LOGICAL lChoix;
+
+sAnalyse := Substr(.Result.Property.Mnemonic,len(.Result.Property.Mnemonic),-1);
+
+
+If .Result.Order.Result("NC_MOTIF_TX_02" , ?, ?).Severity = 50 THEN
+
+   lChoix := askyesno("Y a t'il une dérogation pour la NC2","Choix de la dérogation", yes,no);
+
+    If lChoix = yes THEN
+        iQuestion := AskChoice("Quel est le motif d'acceptation de la dérogation ?", "Motif dérogation","Prélèvement urgent,Prélèvement précieux,Prélèvement non renouvelable,Autre motif",yes,1);
+	   	IF iQuestion = 1 THEN
+	      sCom := "Oui: Prélèvement urgent";
+			ELSE IF iQuestion = 2 THEN
+			  sCom := "Oui: Prélèvement précieux";
+			  	ELSE IF iQuestion = 3 THEN
+				  sCom := "Oui: Prélèvement non renouvelable";
+				   ELSE IF iQuestion = 4 THEN
+				   		sCom := "Oui:" + " " + AskString("Saisir le motif","Motif",Yes,"");
+						/*sCom := "Oui: Autre motif";*/
+				ENDIF;
+			  ENDIF;
+		    ENDIF;
+		 ENDIF;
+	SetSiteAttribute( "Result",.Result.Order.Result("NC_MOTIF_TX_02", ?, ?).Id,"DEROGATION",sCom);
+   ENDIF;
+
+    If lChoix = no THEN
+       SetSiteAttribute( "Result",.Result.Order.Result("NC_MOTIF_TX_02", ?, ?).Id,"DEROGATION","Non");
+    ENDIF;
+
+.CascadeRequest("NC_DEROG_TX_02");
+
+ENDIF;
+
+RETURN yes;

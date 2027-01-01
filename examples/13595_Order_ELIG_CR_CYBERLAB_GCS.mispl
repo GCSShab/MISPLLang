@@ -1,0 +1,2 @@
+/* ID: 13595 | Context: Order | Name: ELIG_CR_CYBERLAB_GCS */
+RETURN .Encounter.Institution.Mnemonic = "I_GCS";

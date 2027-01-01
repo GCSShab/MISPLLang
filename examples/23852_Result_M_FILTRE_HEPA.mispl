@@ -1,0 +1,7 @@
+/* ID: 23852 | Context: Result | Name: M_FILTRE_HEPA */
+
+
+If lookup("HC_CIT_HEPA_QT",.Attribute("PropertyList"),",") > 0 then
+
+Return Yes ;
+endif;

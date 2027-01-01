@@ -1,0 +1,10 @@
+/* ID: 19353 | Context: Request | Name: ELIG_COT_SI_ARTOIS_MAUBEUGE */
+String sDi;
+
+sDi := .Order.Department.Mnemonic;
+
+IF  sDi = "D_VALENCIENNES" OR sDi = "D_DENAIN" THEN
+	RETURN 1;
+ELSE
+	RETURN 0;
+ENDIF;

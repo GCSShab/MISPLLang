@@ -1,0 +1,2 @@
+/* ID: 9578 | Context: Order | Name: XTEST_MAUBEUGE */
+RETURN  .Object.Person().Department.Correspondent.Institution().Mnemonic;

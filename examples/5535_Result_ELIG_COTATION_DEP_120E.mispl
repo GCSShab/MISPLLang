@@ -1,0 +1,11 @@
+/* ID: 5535 | Context: Result | Name: ELIG_COTATION_DEP_120E */
+/*Cotation du code 120E si déplacement de 180 min*/
+STRING sRes;
+
+sRes	:=.Choice.Mnemonic;
+
+IF sRes = "180" THEN
+	RETURN 1;
+ELSE
+	RETURN 0;
+ENDIF;

@@ -1,0 +1,2 @@
+/* ID: 15672 | Context: Result | Name: Discipline */
+RETURN .Department.Mnemonic;

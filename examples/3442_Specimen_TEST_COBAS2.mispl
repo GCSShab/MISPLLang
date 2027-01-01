@@ -1,0 +1,7 @@
+/* ID: 3442 | Context: Specimen | Name: TEST COBAS2 */
+STRING sListe,sListeCobasR; 
+sliste  := "BG_MIX_FERRIT_QT,BG_MIX_FERRITC_VN";
+sListeCobasR  := "IS_ROUGE_AGHBS_QT,IS_ROUGE_AGHBS_INT,IS_ROUGE_HEPATITEB_CCL1";
+
+ 
+Return Index(sListe,"BG_MIX_FERRI");

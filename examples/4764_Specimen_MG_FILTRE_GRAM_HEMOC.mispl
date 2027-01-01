@@ -1,0 +1,24 @@
+/* ID: 4764 | Context: Specimen | Name: MG_FILTRE_GRAM_HEMOC */
+/*Filtre les dossiers avec gram à rendre ou en attente de validation*/
+
+STRING sSignalAe, sSignalAna, sSignalPed, sSignalMyco;
+LOGICAL lRep;
+ORDER cORd;
+
+
+cOrd		:=.LastRequest(?).Order;
+sSignalAe	:=.Result("MG_HEMOC_AE_SIGNAL_QL", ?, ?, cOrd).Choice.Mnemonic;
+sSignalAna	:=.Result("MG_HEMOC_ANA_SIGNAL_QL", ?, ?, cOrd).Choice.Mnemonic;
+sSignalPed	:=.Result("MG_HEMOC_PED_SIGNAL_QL", ?, ?, cOrd).Choice.Mnemonic;
+sSignalMyco	:=.Result("MG_HEMOC_MYCO_SIGNAL_QL", ?, ?, cOrd).Choice.Mnemonic;
+
+lRep :=no;
+
+IF sSignalAe = "POS" 
+	OR sSignalAna = "POS"
+		OR sSignalPed = "POS"
+			OR sSignalMyco = "POS" THEN
+ 	 lRep :=yes;
+ENDIF;
+
+RETURN lRep;

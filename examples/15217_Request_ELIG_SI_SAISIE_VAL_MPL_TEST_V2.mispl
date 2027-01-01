@@ -1,0 +1,15 @@
+/* ID: 15217 | Context: Request | Name: ELIG_SI_SAISIE_VAL_MPL_TEST_V2 */
+STRING sSAISIE, sID;
+sSAISIE:= .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+
+/*Récupérer présence analyse*/
+/* IF Order.IsRequested("ANALYSE", TRUE) THEN
+	RETURN Yes;
+ENDIF;*/
+
+IF (sSAISIE = "D_VALENCIENNES" AND StringToInteger(Substr(sID, 7, 1)) > 7) OR (sSAISIE = "D_DENAIN" AND StringToInteger(Substr(sID, 8, 1)) > 4) THEN
+  RETURN YES;
+ELSE
+  RETURN NO;
+ENDIF;

@@ -1,0 +1,12 @@
+/* ID: 20452 | Context: ResultOutput | Name: DECL_AJOUT_COMUTRICYCLIQUES */
+String sDi;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+IF sDi = "D_HENIN_" OR sDi ="D_LIEVIN" OR sDi ="D_DIVION" then
+
+.Result.AddExternalComment("Seuil de positivité : 1000 ng/ml ",?);
+
+ENDIF;
+RETURN yes ;
+

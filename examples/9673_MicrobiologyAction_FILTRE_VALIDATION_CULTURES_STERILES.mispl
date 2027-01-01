@@ -1,0 +1,337 @@
+/* ID: 9673 | Context: MicrobiologyAction | Name: FILTRE_VALIDATION_CULTURES_STERILES */
+/*Filtre pour validation des dossiers Stérile, conta, flore, culture non réalisée*/
+
+STRING sAna,sAnaSpe,sRepNeg,sWasp,sProc,sVar,sDis,sEDMycoDEPIST,sEDMycoECBC,sEDMycoURI,sResVanB,sResIMP,sResVIM,sResNDM,sResKPC,sResOXA,sUF,sList,sCcl;
+INTEGER iNbGermes;
+FRACTIONAL fVal;
+LOGICAL lRep;
+RESULT cENS;
+
+SPECIMEN cSpe;
+MICROBIOLOGYPROCEDURE cProc;
+ORDER cOrd;
+
+cENS            :=.GraftingResult;
+
+cSpe			:=.Specimen;
+cProc			:=.Procedure;
+cOrd			:=.Order;
+
+sList           :=cOrd.Attribute("PropertyList");
+sAna			:=cOrd.PropertyList(?, ?, ?, ?, ?);
+sAnaSpe			:=cSpe.Attribute("PropertyList");
+sDis 			:=cOrd.Department.Mnemonic;
+sRepNeg			:=.ExplicitNegAnswer.Mnemonic;
+sWasp			:=cSpe.Result("MG_WASP_READ_STAT", ?, ?, .Order).Attribute("Value");
+sProc			:=cProc.Mnemonic;
+iNbGermes 		:=.IsolationCount(?, ?, ?, yes, ?, ?);
+fVal			:=cSpe.Result("MG_URI_GBML_QT", ?, ?, cOrd).NumericValue();
+sVar			:=cSpe.Variable("1").Choice.Mnemonic;
+sEDMycoDEPIST	:=cSpe.Result("MG_DEPIST_MYCO_FILMY_QL", ?, ?, cOrd).Attribute("Value");
+sEDMycoECBC		:=cSpe.Result("MG_ECBC_MYCO_FILMY_QL", ?, ?, cOrd).Attribute("Value");
+sEDMycoURI		:=cSpe.Result("MG_URI_MYCO_FILMY_QL", ?, ?, cOrd).Attribute("Value");
+sResVanB   		:=cSpe.Result("MG_DEPIST_PCR_VANB_QL", ?, ?, cOrd).Attribute("Value");
+sResIMP 		:=cOrd.Result("MG_DEPIST_PCR_IMP_QL", ?, ?).Attribute("Value");
+sResVIM 		:=cOrd.Result("MG_DEPIST_PCR_VIM_QL", ?, ?).Attribute("Value");
+sResNDM 		:=cOrd.Result("MG_DEPIST_PCR_NDM_QL", ?, ?).Attribute("Value");
+sResKPC 		:=cOrd.Result("MG_DEPIST_PCR_KPC_QL", ?, ?).Attribute("Value");
+sResOXA 		:=cOrd.Result("MG_DEPIST_PCR_OXA48_QL", ?, ?).Attribute("Value");
+sUF				:=cOrd.Issuer.Ward().Mnemonic;
+sCcl            :=.ConclusionResult.Attribute("Value");
+
+lRep		:=no;
+
+/*
+MG_ECBC_MYCO_FILMY_QL
+MG_DEPIST_MYCO_FILMY_QL
+MG_URI_MYCO_FILMY_QL
+"A"
+"QI"
+"NR"
+"EDNRQI"
+sEDMycoDEPIST		
+sEDMycoECBC		
+sEDMycoURI		
+*/
+
+
+IF sUF <> "V8013" THEN
+
+	IF Lookup("NC_MOTIF_TX_01",sAna,",") = 0 THEN
+
+		IF sProc = "DSB" OR sProc = "SELLES" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF sRepNeg = "STERILE_NEG" OR sRepNeg = "CONTA" OR sRepNeg = "FLORE" THEN
+		
+					lRep :=yes;
+
+				ENDIF;
+			ENDIF;
+		ENDIF;
+		
+		IF sProc = "GENIST" THEN
+		
+			IF (Lookup("MG_GENIST_PCR_CHLTRA_QL",sList,",")=0) AND (Lookup("MG_GENIST_PCR_NEIGON_QL",sList,",")=0) AND (Lookup("MG_GENIST_PCR_MYCGEN_QL",sList,",")=0) AND (Lookup("MG_GENIST_PCR_TRIVAG_QL",sList,",")=0) AND (Lookup("MG_GENIST_PCR_MYCHOM_QL",sList,",")=0) AND (Lookup("MG_GENIST_PCR_UREPAR_QL",sList,",")=0) AND (Lookup("MG_GENIST_PCR_UREURE_QL",sList,",")=0) THEN
+			
+				IF iNbGermes = 0 THEN
+				
+					IF sRepNeg = "STERILE_NEG" OR sRepNeg = "CONTA" OR sRepNeg = "FLORE" THEN
+					
+						lRep :=yes;
+						
+					ENDIF;
+				ENDIF;	
+			ENDIF;	
+		ENDIF;	
+		
+		IF sProc = "GENIST" THEN
+		
+			IF (Lookup("MG_GENIST_PCR_CHLTRA_QL",sList,",")>0 AND (cENS.RelatedResult("MG_GENIST_PCR_CHLTRA_QL").Status <=2 OR cENS.RelatedResult("MG_GENIST_PCR_CHLTRA_QL").Status >=5)) AND (Lookup("MG_GENIST_PCR_NEIGON_QL",sList,",")>0 AND (cENS.RelatedResult("MG_GENIST_PCR_NEIGON_QL").Status <=2 OR cENS.RelatedResult("MG_GENIST_PCR_NEIGON_QL").Status >=5)) AND (Lookup("MG_GENIST_PCR_MYCGEN_QL",sList,",")>0 AND (cENS.RelatedResult("MG_GENIST_PCR_MYCGEN_QL").Status <=2 OR cENS.RelatedResult("MG_GENIST_PCR_MYCGEN_QL").Status >=5)) AND (Lookup("MG_GENIST_PCR_TRIVAG_QL",sList,",")>0 AND (cENS.RelatedResult("MG_GENIST_PCR_TRIVAG_QL").Status <=2 OR cENS.RelatedResult("MG_GENIST_PCR_TRIVAG_QL").Status >=5)) AND (Lookup("MG_GENIST_PCR_MYCHOM_QL",sList,",")>0 AND (cENS.RelatedResult("MG_GENIST_PCR_MYCHOM_QL").Status <=2 OR cENS.RelatedResult("MG_GENIST_PCR_MYCHOM_QL").Status >=5)) AND (Lookup("MG_GENIST_PCR_UREPAR_QL",sList,",")>0 AND (cENS.RelatedResult("MG_GENIST_PCR_UREPAR_QL").Status <=2 OR cENS.RelatedResult("MG_GENIST_PCR_UREPAR_QL").Status >=5)) AND (Lookup("MG_GENIST_PCR_UREURE_QL",sList,",")>0 AND (cENS.RelatedResult("MG_GENIST_PCR_UREURE_QL").Status <=2 OR cENS.RelatedResult("MG_GENIST_PCR_UREURE_QL").Status >=5)) THEN
+			
+				IF iNbGermes = 0 THEN
+				
+					IF sRepNeg = "STERILE_NEG" OR sRepNeg = "CONTA" OR sRepNeg = "FLORE" THEN
+					
+						lRep :=yes;
+						
+					ENDIF;
+				ENDIF;	
+			ENDIF;	
+		ENDIF;	
+
+
+		IF sProc = "DEPIST" THEN
+			IF iNbGermes = 0 THEN
+				IF (sRepNeg = "STERILE_NEG" OR sRepNeg = "CONTA" OR sRepNeg = "FLORE") AND (Lookup("MG_DEPIST_PCR_IMP_QL",sList,",")=0 AND Lookup("MG_DEPIST_PCR_VIM_QL",sList,",")=0 AND Lookup("MG_DEPIST_PCR_NDM_QL",sList,",")=0 AND Lookup("MG_DEPIST_PCR_KPC_QL",sList,",")=0 AND Lookup("MG_DEPIST_PCR_OXA48_QL",sList,",")=0 ) THEN
+					lRep :=yes;
+				ENDIF;
+				IF (sRepNeg = "STERILE_NEG" OR sRepNeg = "CONTA" OR sRepNeg = "FLORE") AND (sResIMP = "Négative" AND sResVIM = "Négative" AND sResNDM = "Négative" AND sResKPC = "Négative" AND sResOXA = "Négative") THEN
+					lRep :=yes;
+				ENDIF;		
+				IF sResVanB = "Positive" THEN
+					IF sCcl = ? OR Index(sCcl,"{<MG_CONCLUSION_DEPIST_VANB_AUTRE}") = 0 THEN
+						.SetConclusion("VANBAUTRE", yes);
+					ENDIF;
+				ENDIF;
+				IF sResIMP = "Positive" OR sResVIM = "Positive" OR sResNDM = "Positive" OR sResKPC = "Positive" OR sResOXA = "Positive" THEN
+					IF sCcl = ? /*OR Index(sCcl,"{<MG_CONCLUSION_DEPIST_EPC_AUTRE}") = 0 OR Index(sCcl,"EPCAUTRE") = 0*/ THEN
+						.SetConclusion("EPCAUTRE", yes);
+					ENDIF;
+				ENDIF;
+			ENDIF;
+		ENDIF;
+					
+
+		IF sProc = "ECBC" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF sVar <> "LBA" THEN
+				
+					IF Lookup("MP_ECBC_PCR_ASPSPP_QL",sList,",")=0 THEN
+	
+						IF sRepNeg = "STERILE_NEG" OR sRepNeg = "FLORE" THEN
+		
+							lRep :=yes;
+
+						ENDIF;
+					ENDIF;
+				ENDIF;
+			ENDIF;
+		ENDIF;
+
+		IF sProc = "KT" OR sProc = "MYCO_KT" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF sRepNeg = "STERILE_NEG" THEN
+		
+					lRep :=yes;
+			
+				ENDIF;
+			ENDIF;
+		ENDIF;
+
+		IF sProc = "ECBU" AND sVar = "SVD" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF sRepNeg = "STERILE_NEG" OR sRepNeg = "FLORE" THEN
+			
+					.SetConclusion("NEG", yes);
+					lRep :=yes;
+
+				ENDIF;
+			ENDIF;
+		ENDIF;
+
+		IF sProc = "ECBU" AND sVar <> "SVD" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF sRepNeg = "STERILE_NEG" OR sRepNeg = "FLORE" THEN
+		
+					IF fVal < 10000 OR lookup("MG_URI_GBML_QT",cOrd.Attribute("PropertyList"),",") = 0 THEN
+				
+						.SetConclusion("NEG", yes);
+						lRep :=yes;
+	
+					ENDIF;
+				ENDIF;
+			ENDIF;
+		ENDIF;
+
+		IF sProc = "AIR" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF (cSpe.Result("EN_AIR_FLORE_F_M3_QT", ?, ?, cOrd).NumericValue()= 0 AND cSpe.Result("EN_AIR_MYCO_M3_QT", ?, ?, cOrd).NumericValue()= 0) OR (cSpe.Result("EN_AIR_FLORE_F_QT", ?, ?, cOrd).NumericValue() = 0 AND cSpe.Result("EN_AIR_MYCO_QT", ?, ?, cOrd).NumericValue() = 0) THEN
+		
+						lRep :=yes;
+				ENDIF;
+			ENDIF;
+		ENDIF;
+		
+		IF sProc = "EAUX_EAUFI" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF cSpe.Result("EN_EAUX_EAUFI_COLI_QT", ?, ?, cOrd).NumericValue() < 1 AND cSpe.Result("EN_EAUX_EAUFI_LECT24_QT", ?, ?, cOrd).NumericValue() < 1 AND cSpe.Result("EN_EAUX_EAUFI_LECT48_QT", ?, ?, cOrd).NumericValue() < 1 AND cSpe.Result("EN_EAUX_EAUFI_PYO_QT", ?, ?, cOrd).NumericValue() < 1 THEN
+		
+						lRep :=yes;
+
+				ENDIF;
+			ENDIF;
+		ENDIF;
+
+		IF sProc = "EAUX_EAUNONFI" THEN
+
+			IF iNbGermes = 0 THEN
+
+				IF cSpe.Result("EN_EAUX_EAUNONFI_LECT48_100_QT", ?, ?, cOrd).NumericValue() < 1 AND cSpe.Result("EN_EAUX_EAUNONFI_LECT48_1_QT", ?, ?, cOrd).NumericValue() < 1 THEN
+				
+						lRep :=yes;
+
+				ENDIF;
+			ENDIF;
+		ENDIF;
+		
+		IF sProc = "EAUX_HEMOFI" THEN
+
+			IF iNbGermes = 0 THEN
+			
+				IF cSpe.Result("EN_EAUX_HEMOFI_D7JDIA_QT", ?, ?, cOrd).NumericValue() = 0 OR cSpe.Result("EN_EAUX_HEMOFI_D7JLIQ_QT", ?, ?, cOrd).NumericValue() = 0 THEN
+		
+						lRep :=yes;
+
+				ENDIF;
+			ENDIF;
+		ENDIF;		
+
+		IF sProc = "EAUX_HEMODIAL" THEN
+
+			IF iNbGermes = 0 THEN
+				
+				IF cSpe.Result("EN_HEMODIAL_FLORE_GAMB_QT", ?, ?, cOrd).NumericValue() = 0 OR cSpe.Result("EN_HEMODIAL_FLORE_QT", ?, ?, cOrd).NumericValue() = 0 THEN
+		
+						lRep :=yes;
+
+				ENDIF;
+			ENDIF;
+		ENDIF;	
+
+		IF sProc = "SURFACE" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF Index(sAnaSpe,"EN_SURFACE_FLORE_F_QT") > 0 AND Index(sAnaSpe,"EN_SURFACE_MYCO_QT") = 0 THEN
+			
+					IF cSpe.Result("EN_SURFACE_FLORE_F_QT", ?, ?, cOrd).Attribute("Value") = "Absence" THEN
+		
+						lRep :=yes;
+						
+					ENDIF;
+				ENDIF;
+
+				IF Index(sAnaSpe,"EN_SURFACE_FLORE_F_QT") > 0 AND Index(sAnaSpe,"EN_SURFACE_MYCO_QT") > 0 THEN
+	
+					IF cSpe.Result("EN_SURFACE_FLORE_F_QT", ?, ?, cOrd).Attribute("Value") = "Absence" AND cSpe.Result("EN_SURFACE_MYCO_QT", ?, ?, cOrd).NumericValue() = 0 THEN
+		
+						lRep :=yes;
+	
+					ENDIF;
+				ENDIF;
+
+				IF Index(sAnaSpe,"EN_SURFACE_FLORE_F_25CM2_QT") > 0 AND Index(sAnaSpe,"EN_SURFACE_MYCO_25CM2_QT") = 0 THEN
+	
+					IF cSpe.Result("EN_SURFACE_FLORE_F_25CM2_QT", ?, ?, cOrd).NumericValue() = 0 THEN
+		
+						lRep :=yes;
+						
+					ENDIF;
+				ENDIF;
+
+				IF Index(sAnaSpe,"EN_SURFACE_FLORE_F_25CM2_QT") > 0 AND Index(sAnaSpe,"EN_SURFACE_MYCO_25CM2_QT") > 0 THEN
+	
+					IF cSpe.Result("EN_SURFACE_FLORE_F_25CM2_QT", ?, ?, cOrd).NumericValue() = 0 AND cSpe.Result("EN_SURFACE_MYCO_25CM2_QT", ?, ?, cOrd).NumericValue() = 0 THEN
+		
+						lRep :=yes;
+	
+					ENDIF;
+				ENDIF;
+
+			ENDIF;
+		ENDIF;
+
+		IF sProc = "MYCO_ECBC" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF sEDMycoECBC = "Absence" OR sEDMycoECBC = "{<EDNR}" OR sEDMycoECBC = "{<EDNRQI}" THEN
+		
+					IF sRepNeg = "STERILE_NEG" THEN
+			
+						lRep :=yes;
+				
+					ENDIF;
+				ENDIF;
+			ENDIF;
+		ENDIF;
+	
+		IF sProc = "MYCO_DEPIST" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF sEDMycoDEPIST = "Absence" OR sEDMycoDEPIST = "{<EDNR}" OR sEDMycoDEPIST = "{<EDNRQI}" THEN
+		
+					IF sRepNeg = "STERILE_NEG" THEN
+			
+						lRep :=yes;
+				
+					ENDIF;
+				ENDIF;
+			ENDIF;
+		ENDIF;
+	
+		IF sProc = "MYCO_URI" THEN
+
+			IF iNbGermes = 0 THEN
+	
+				IF sEDMycoURI = "Absence" OR sEDMycoURI = "{<EDNR}" OR sEDMycoURI = "{<EDNRQI}" THEN
+		
+					IF sRepNeg = "STERILE_NEG" THEN
+			
+						lRep :=yes;
+				
+					ENDIF;
+				ENDIF;
+			ENDIF;
+		ENDIF;
+
+	ENDIF;
+
+ENDIF;
+
+RETURN lRep;

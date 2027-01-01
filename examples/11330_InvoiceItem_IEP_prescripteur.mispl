@@ -1,0 +1,11 @@
+/* ID: 11330 | Context: InvoiceItem | Name: IEP_prescripteur */
+/*Affichage séjour prescripteur sur statistiques*/
+STRING sSejour, sUF, sIPP;
+
+
+sSejour :=IfKnownString(.BillingItem.Order.Encounter.ExternalId);
+
+sUF	:=IfKnownString(.BillingItem.Order.Issuer.Name);
+
+
+RETURN  sSejour + "|" + sUF;

@@ -1,0 +1,2 @@
+/* ID: 86 | Context: BudgetItem | Name: CODE */
+RETURN .Tariff.BillingCode.Code ;

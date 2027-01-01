@@ -1,0 +1,28 @@
+/* ID: 8371 | Context: Result | Name: SIDEP_CHOICE_MNEMONIC_JOKE2_MUTATIONS */
+STRING sRes,sListeResN,sListeResP,sListeResI,sVal;
+
+sVal := "";
+sRes := .Attribute("Value");
+
+IF sRes = "Détectée" THEN
+sVal := "A1B9C9";
+
+ELSE
+IF sRes = "Non détectée" THEN
+sVal := "A0B9C9";
+
+ELSE
+IF sRes = "Ininterprétable" THEN
+sVal := "A8B9C9";
+
+ELSE
+IF sRes = "Non réalisée" THEN
+sVal := "A9B9C9";
+
+
+
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+RETURN sVal ;

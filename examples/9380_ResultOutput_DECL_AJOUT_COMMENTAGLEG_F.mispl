@@ -1,0 +1,13 @@
+/* ID: 9380 | Context: ResultOutput | Name: DECL_AJOUT_COMMENTAGLEG_F */
+String sDi;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+
+IF sDi = "D_HENIN_" OR sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+.Result.AddExternalComment("La negativité de l'antigene urinaire n'exclut pas totalement une legionellose car elle peut etre due à une souche d'un autre serogroupe de Legionella pneumophila ou à une autre espece de Legionella. Ces cas sont rares, plus de 80% des legionelloses etant dues à Legionella pneumophila serogroupe 1.", ?);
+
+endif;
+
+RETURN yes ;

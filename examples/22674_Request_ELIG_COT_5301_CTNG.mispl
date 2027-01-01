@@ -1,0 +1,28 @@
+/* ID: 22674 | Context: Request | Name: ELIG_COT_5301_CTNG */
+STRING sreturn;
+STRING sDemandes, sItem, sOrderDemandes;
+INTEGER i;
+Integer iInd;
+
+sreturn := "";
+iInd := 0;
+sDemandes := "MG_GENIST_PCR_CTUR_QL,MG_GENIST_PCR_CTVAG_QL,MG_GENIST_PCR_CTGOR_QL,MG_GENIST_PCR_CTANA_QL";
+sOrderDemandes := .Order.Attribute("Propertylist");
+
+i := 1;
+sItem:= Entry(i,sOrderDemandes,",");
+
+WHILE sItem <> ? DO 
+	if LookUp (sItem, sDemandes , ",") > 0 then
+        iInd := iInd + 1;
+	endif;
+	i :=i+1;
+	sItem := Entry(i,sOrderDemandes,",");
+DONE;
+
+
+If iInd =1 THEN
+   Return 1;
+Else
+   Return 0;
+Endif;

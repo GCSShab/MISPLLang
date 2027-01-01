@@ -1,0 +1,18 @@
+/* ID: 16293 | Context: Specimen | Name: MG_ELIG_BK_CQE */
+/* Suppression du LJ pour les cqe INSTAND*/
+
+STRING sVar, sName, sPrenom;
+LOGICAL lRep;
+
+sVar := .Variable("Type de prélèvement").Choice.Mnemonic;
+sName := .Object.Person().LastName;
+sPrenom := .Object.Person().FirstName;
+
+IF sName = "VCQE INSTAND Mycobactéries" AND (sPrenom = "Identification" OR sPrenom ="ATB") THEN
+	lRep := no; 
+	ELSE
+	lRep := yes;
+ENDIF;
+
+
+RETURN lRep ;

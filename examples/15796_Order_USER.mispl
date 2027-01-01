@@ -1,0 +1,2 @@
+/* ID: 15796 | Context: Order | Name: USER */
+RETURN .CreationUser.LoginName;

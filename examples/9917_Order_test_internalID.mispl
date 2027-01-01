@@ -1,0 +1,2 @@
+/* ID: 9917 | Context: Order | Name: test internalID */
+RETURN /*Substr(.InternalId,6,1);*/.InternalId;

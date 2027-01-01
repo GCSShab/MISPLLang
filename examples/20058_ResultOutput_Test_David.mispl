@@ -1,0 +1,14 @@
+/* ID: 20058 | Context: ResultOutput | Name: Test_David */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE"  THEN
+
+.Result.AddExternalComment("Administration discontinue, concentration recommandée inférieure à 80 mg/L", ?);
+
+/*.Action.Order().Issuer.AddReportCopyReceiver.HCProvider().Mnemonic "M5303";*/
+
+
+ENDIF;
+RETURN yes ;

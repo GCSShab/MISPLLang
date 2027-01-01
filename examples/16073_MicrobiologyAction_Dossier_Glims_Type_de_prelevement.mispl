@@ -1,0 +1,24 @@
+/* ID: 16073 | Context: MicrobiologyAction | Name: Dossier Glims|Type de prélèvement */
+/*Affichage statistiques requête SPICMI Denain*/
+
+STRING sDos, sMat;
+
+OBJECT cObj;
+ORDER cOrd;
+
+cObj	:=.Object;
+cOrd	:=.Order;
+
+sMat	:=IfKnownString(.Specimen.Material.Mnemonic);
+sDos	:=IfKnownString(cOrd.InternalId);
+
+
+IF sDos = ? or sDos = "" THEN 
+	sDos :=" - ";
+ENDIF;
+
+	IF sMat = ? or sMat = "" THEN 
+		sMat :=" - ";
+	ENDIF;
+	
+RETURN sDos + "|" + sMat;

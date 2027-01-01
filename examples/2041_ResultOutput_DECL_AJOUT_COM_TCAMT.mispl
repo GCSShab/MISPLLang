@@ -1,0 +1,67 @@
+/* ID: 2041 | Context: ResultOutput | Name: DECL_AJOUT_COM_TCAMT */
+
+/*Ajout commentaires TCA M/T en fonction du traitement*/
+
+fractional fResult;
+string sDi, sTT, sCom, sCom1, sCom2, sRes, sDi2,sListeAna, sPREOP;
+
+
+sCom := .Result.ExternalComment;
+sCom1 := "Cible thérapeutique en traitement curatif sous HNF : 2.5 < ratio (M/T) < 4." +CHR(10)+  "Privilégier une mesure d'activité anti-Xa en cas d'anomalies préexistantes du TCA, chez les malades de réanimation et en cas de syndrome inflammatoire marqué.";
+sCom2 := sCom +CHR(10)+CHR(10)+ sCom1 ;
+
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+sTT := .Result.RelatedResult("HC_CIT_TTTHC_RC").RawValue;
+sPREOP:= .Result.RelatedResult("HC_CIT_RCHC_RC").Attribute("Value");
+sRes := .Result.Attribute("Value");
+
+sDi2		:= .Action.Order().Department.Mnemonic;
+sListeAna	:= .Action.Order().Attribute("Propertylist");
+
+
+
+IF sDi = "D_VALENC"  or sDi = "D_MAUBEU"  or sDi = "D_DENAIN" or sDi = "D_CAMBRA" or sDI = "D_HENIN_" OR sDI = "D_LIEVIN"  OR sDI = "D_DIVION" THEN
+
+  IF (sTT = "HNF" 
+OR sTT = "HNFC" 
+OR sTT = "HNFP"  
+OR sTT = "HNFSAP" 
+OR sTT = "HNFCALC" 
+OR sTT = "HNFSC2" 
+OR sTT = "HNFSC3" 
+OR sTT = "AVKHNF")  THEN
+    
+     IF sCom = ? THEN
+
+   .Result.AddExternalComment("Cible thérapeutique en traitement curatif sous HNF : 2.5 < ratio (M/T) < 4." +CHR(10)+  "Privilégier une mesure d'activité anti-Xa en cas d'anomalies préexistantes du TCA, chez les malades de réanimation et en cas de syndrome inflammatoire marqué.", ?);
+
+   ELSE IF sCom <> sCom1 THEN
+
+.Result.AddExternalComment(sCom2, ?);
+
+       ENDIF;
+    ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+IF sRes = "{<NC}" THEN
+   .Result.AddExternalComment("Prélèvement non-conforme : temps de coagulation très court signant une activation du prélèvement ", ?);
+ENDIF;
+
+
+IF sDi2 = "D_VALENCIENNES" OR sDi2 = "D_DENAIN" OR sDi2 = "D_MAUBEUGE" THEN
+	IF LookUp ("HC_CIT_TP_QT",sListeAna,"," ) > 0 AND LookUp ("HC_CIT_CCOAG6_QL",sListeAna,"," ) = 0 THEN
+		/*.Action.Order().Result("HC_CIT_RTCA_QT", ?, ?).Specimen.AddRequest("HC_CIT_CCOAG6_QL", ?, ?);*/
+		.Action.Order().AddRequest("HC_CIT_CCOAG6_QL", ?, ?);
+	ENDIF;
+ENDIF;
+
+/*Ajout par Cambrai pour connexion MPL*/
+.Result.MarkAsSolicited();
+
+
+RETURN yes;

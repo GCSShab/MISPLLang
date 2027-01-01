@@ -1,0 +1,16 @@
+/* ID: 1679 | Context: ResultOutput | Name: DECL_AJOUT_AUTOMATIQUE_ANALYSE_LHBCALC2 */
+/* si LCHYP% > 0 --> déclenchement LHBCALC  */ 
+fractional fResult;
+
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+
+	IF fResult > 0 THEN
+		.Result.Order.AddRequests("HH_EDTA_LHBCALC_QT", ?);
+	ENDIF;	
+
+/*DECL_AJOUT_AUTOMATIQUE_ANALYSE*/	
+
+.Result.MarkAsSolicited();
+
+RETURN YES;

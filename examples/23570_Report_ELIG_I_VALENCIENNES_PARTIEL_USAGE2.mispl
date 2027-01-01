@@ -1,0 +1,12 @@
+/* ID: 23570 | Context: Report | Name: ELIG_I_VALENCIENNES_PARTIEL_USAGE2 */
+/*FILTRE INSTITUTION VALENCIENNES*/
+String sDi;
+sDi := .Order.Department.Mnemonic;
+
+
+IF .Order.Object.PIN("I_VALENCIENNES") <> ? AND .Usage = 2 THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

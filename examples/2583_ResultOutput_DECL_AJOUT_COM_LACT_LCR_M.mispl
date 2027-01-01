@@ -1,0 +1,12 @@
+/* ID: 2583 | Context: ResultOutput | Name: DECL_AJOUT_COM_LACT_LCR_M */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE" THEN
+
+.Result.AddExternalComment("Des lactates > 3,8 mmol/L sont un argument en faveur d'une étiologie bactérienne.", ?);
+
+
+ENDIF;
+RETURN yes ;

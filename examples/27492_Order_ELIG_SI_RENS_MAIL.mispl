@@ -1,0 +1,10 @@
+/* ID: 27492 | Context: Order | Name: ELIG_SI_RENS_MAIL */
+String sListeAna;
+
+sListeAna:= .Attribute("Propertylist");
+
+IF LookUp ("1_RENS_MAIL",sListeAna,"," ) > 0 OR LookUp ("1_RENS_MAIL_FIX",sListeAna,"," ) > 0 THEN
+	RETURN YES;
+ELSE
+	RETURN NO;
+ENDIF;

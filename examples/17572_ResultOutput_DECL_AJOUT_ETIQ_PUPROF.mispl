@@ -1,0 +1,30 @@
+/* ID: 17572 | Context: ResultOutput | Name: DECL_AJOUT_ETIQ_PUPROF */
+String sRes,sRepNeg,sWasp,sList;
+ORDER cOrd;
+
+cOrd := .Action.Order();
+sRes := .Result.Attribute("Value");
+sRepNeg :=.Action.MicrobiologyAction().ExplicitNegAnswer.Mnemonic;
+sWasp := .Action.SpecimenInput().Specimen.Result("MG_WASP_READ_STAT", ?, ?, cOrd).Attribute("Value");
+sList := .Action.Order().Attribute("PropertyList");
+
+IF sRes = "Positive" THEN
+.Action.MicrobiologyAction().AddCarriers("F_ANA_5", yes, yes, ?, ?);
+ENDIF;
+
+IF sRes = "Négative" AND sRepNeg = "STERILE_NEG" AND .Action.MicrobiologyAction().IsolationCount(?, ?, ?, yes, ?, ?) = 0 AND sWasp = "Final" AND Lookup("MG_PUPROF_ENS",sList,",")>0 THEN
+.Result.RelatedResult("MG_PUPROF_ENS").Action().MicrobiologyAction().SetStatus("Ready", "Stérile");
+	   /*ELSE*/
+	   endif;
+			IF sRes = "Négative" AND sRepNeg = "STERILE_NEG" AND .Action.MicrobiologyAction().IsolationCount(?, ?, ?, yes, ?, ?) = 0 AND sWasp = "Final" AND Lookup("MG_ORL_ENS",sList,",")>0 THEN
+	   		.Result.RelatedResult("MG_ORL_ENS").Action().MicrobiologyAction().SetStatus("Ready", "Stérile");
+			endif;
+			/*ELSE*/
+				IF sRes = "Négative" AND sRepNeg = "STERILE_NEG" AND .Action.MicrobiologyAction().IsolationCount(?, ?, ?, yes, ?, ?) = 0 AND sWasp = "Final" AND Lookup("MG_OEIL_ENS",sList,",")>0 THEN
+	   			.Result.RelatedResult("MG_OEIL_ENS").Action().MicrobiologyAction().SetStatus("Ready", "Stérile");
+			ENDIF;
+	/*ENDIF;*/
+/*ENDIF;*/
+
+Return yes;
+

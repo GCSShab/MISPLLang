@@ -1,0 +1,13 @@
+/* ID: 20312 | Context: Request | Name: DECL_AJOUT_PDF_BESANCON */
+String sDi,sListeAna, sName;
+
+sListeAna := .Order.Attribute("Propertylist");
+
+IF LookUp ("XX_PDF_BESANCON_CHU",sListeAna,",") = 0 THEN
+.Order.AddRequests("XX_PDF_BESANCON_CHU", ?);
+RETURN YES;
+ELSE
+RETURN YES;
+ENDIF;
+
+

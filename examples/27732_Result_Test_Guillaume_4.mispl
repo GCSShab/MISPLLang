@@ -1,0 +1,45 @@
+/* ID: 27732 | Context: Result | Name: Test Guillaume 4 */
+String sSex;
+Fractional fRes,fDFG,fAlb,fCat,fSex,fAge,fResX,fResY,fResZ;
+
+fRes := .NumericValue();
+fDFG := .Order.Result("BG_HEPA_CKDEPI_QT", ?, ?).NumericValue();
+fAlb := .Order.Result("BG_URIECH_MALB_QT", ?, ?).NumericValue();
+sSex := EnumeratedToString("sex",.Object.Person().Sex);
+fAge := .Object.AgeInYears(today());
+
+IF fAlb < 30 THEN
+fCat := 0;
+ELSE
+	IF fAlb >= 30 AND fAlb < 300 THEN
+	fCat := 1;
+	ELSE
+		IF fAlb >= 300 THEN
+		fCat := 2;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+IF sSex = "Male" THEN
+fSex := 1;
+ELSE
+	IF sSex = "Female" THEN
+	fSex := 0;
+	ENDIF;
+ENDIF;
+
+/*KFRE = 1 - exp(-exp(X))*/ /* X = fResX; -exp(X) = fResY; exp(-exp(X)) = fResZ */
+
+fResX := (0.220*fAge)+(0.246*fSex)+(0.451*fDFG)+(0.556*fCat)-1.957;
+fResY := -exp(2.718,fResX);
+fResZ := exp(2.718,fResY);
+
+fRes :=1-fResZ; 
+
+Message(FractionalToString(fResX,"%5.2f"));
+Message(Fractionaltostring(fResY,"%5.2f"));
+Message(Fractionaltostring(fResZ,"%5.2f"));
+
+
+
+RETURN fRes;

@@ -1,0 +1,18 @@
+/* ID: 9776 | Context: Result | Name: CONV_LIAT_V */
+String sRes;
+
+sRes := .RawValue ;
+
+
+If sRes = "Not Detected" THEN  
+   sRes:= "N";
+
+ELSE
+
+IF sRes = "Detected" THEN
+   sRes:= "P";
+
+ENDIF;
+ENDIF;
+
+RETURN sRes;

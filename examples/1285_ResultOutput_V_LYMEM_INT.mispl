@@ -1,0 +1,4 @@
+/* ID: 1285 | Context: ResultOutput | Name: V_LYMEM_INT */
+.Result.AddExternalComment("Négatif < 0.20 - Douteux entre 0.20 et 0.32 - Positif >= 0.32",?);
+
+RETURN YES;

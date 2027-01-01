@@ -1,0 +1,15 @@
+/* ID: 23193 | Context: Result | Name: Dossier|Date de prélèvement */
+/*Affichage date et heure de prélèvement*/
+STRING sDatePvt,sDateRecep,sDossier;
+ORDER cOrd;
+
+cOrd				:=.Action().Order();
+sDatePvt 			:=IfKnownString(datetimetostring(cOrd.LowestObjectTime, "%d/%m/%Y %H:%M"));
+sDossier			:=IfKnownString(cOrd.InternalId);
+
+IF sDatePvt = ? or sDatePvt = "" THEN 
+	sDatePvt :=" - ";
+ENDIF;
+
+
+RETURN sDossier + "|" + sDatePvt;

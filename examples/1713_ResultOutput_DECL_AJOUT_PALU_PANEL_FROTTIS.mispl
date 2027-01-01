@@ -1,0 +1,19 @@
+/* ID: 1713 | Context: ResultOutput | Name: DECL_AJOUT_PALU_PANEL_FROTTIS */
+/* Déclenchement du panel 1 ou 2 en fonction du nombre de parasites */ 
+
+string sDi,sRes;
+
+sRes := .Result.Attribute("Value");
+sDi := .Action.Procedure.Department.Mnemonic;
+
+
+IF sRes = "Positive 1 parasite" THEN
+	 .Result.Order.AddRequests("PALU_FROTTIS", ?);
+ELSE
+	IF sRes = "Positive 2 parasites" THEN
+		.Result.Order.AddRequests("PALU_FROTTIS2", ?);
+	ENDIF;
+ENDIF;
+	
+
+RETURN YES;

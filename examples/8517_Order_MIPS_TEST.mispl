@@ -1,0 +1,3 @@
+/* ID: 8517 | Context: Order | Name: MIPS_TEST */
+IF lookup(Substr(.InternalId,10,1),"6,7",",")>0  THEN message (Substr(.InternalId,10,1));ENDIF;
+RETURN .InternalId;

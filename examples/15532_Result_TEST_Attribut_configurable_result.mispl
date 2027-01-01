@@ -1,0 +1,6 @@
+/* ID: 15532 | Context: Result | Name: TEST_Attribut_configurable_result */
+RETURN GetSiteAttribute("Result", .Id, "Valeur_brute");
+
+
+
+

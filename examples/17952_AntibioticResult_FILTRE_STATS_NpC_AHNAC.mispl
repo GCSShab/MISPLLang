@@ -1,0 +1,35 @@
+/* ID: 17952 | Context: AntibioticResult | Name: FILTRE_STATS_NpC_AHNAC */
+/*Filtre pour la requête épidémiologique du réseau NpC*/
+STRING sIns, sMat, sMicOrg;
+ISOLATION cIsol;
+ORDER cOrd;
+LOGICAL lRep;
+
+cIsol :=.Isolation;
+cOrd :=cIsol.Action.Order;
+
+sIns	:=cOrd.Issuer.Ward().Institution.Mnemonic;
+sMat	:=cIsol.Specimen.Material.Mnemonic;
+sMicOrg	:=cIsol.MicroOrganism.Mnemonic;
+
+lRep :=no;
+
+IF sIns = "I_AHNAC" THEN
+	
+	IF sMat <> "MG_DEPIST" THEN
+	
+		IF sMicOrg = "ESCCOL" OR sMicOrg = "PSEAER" THEN
+	
+			IF cOrd.Issuer.IsGroupMember("V_MG_NpC_AHNAC") THEN
+			
+				lRep :=yes;
+		
+			ENDIF;
+		
+		ENDIF;
+		
+	ENDIF;
+
+ENDIF;
+
+RETURN lRep;

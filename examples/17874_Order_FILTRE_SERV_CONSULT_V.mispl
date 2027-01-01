@@ -1,0 +1,23 @@
+/* ID: 17874 | Context: Order | Name: FILTRE_SERV_CONSULT_V */
+/*UF Consultations CHV CHD */
+
+String sDi, sUF;
+sDi := .Department.Mnemonic;
+sUF := .Issuer.Ward().Mnemonic;
+
+
+
+
+IF sDi ="D_VALENCIENNES" or sDi = "D_DENAIN" then
+    IF  .Issuer.IsGroupMember("ATEL_AMBUL_GCS") AND
+ (sUF <> "FMSCMM" AND sUF <> "FMSCML" AND sUF <> "FULSE" AND  sUF <> "FULSF" AND sUF <> "GHEN001") THEN
+
+
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+    ENDIF ;
+ENDIF ;
+

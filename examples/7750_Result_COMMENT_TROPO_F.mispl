@@ -1,0 +1,4 @@
+/* ID: 7750 | Context: Result | Name: COMMENT_TROPO_F */
+.AddExternalComment(" Seuil de syndrome coronarien aigu: 14 ng/l (Recommandations ESC/ACC/AHA/WHF 2007, 99eme percentile/CV < 10%) Confirmation: redosage à h+3 avec élévation > 30%", YES);
+
+RETURN YES;

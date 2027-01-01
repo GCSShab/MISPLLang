@@ -1,0 +1,24 @@
+/* ID: 6115 | Context: AntibioticResult | Name: Procedure|Microorganisme */
+/*Affichage statistiques SPIADI*/
+
+STRING Proc, Germe; 
+ 
+ISOLATION cIsol; 
+MICROBIOLOGYACTION cMba; 
+
+cIsol	:= .Isolation; 
+cMba	:= cIsol.Action; 
+ 
+Proc	:= cMba.Procedure.Mnemonic; 
+Germe	:= cIsol.MicroOrganism.ShortName; 
+ 
+IF Proc = ? or Proc = ""  THEN
+	Proc :=" - ";
+ENDIF; 
+
+		IF Germe = ? or Germe = ""  THEN
+			Germe :=" - ";
+		ENDIF; 
+
+
+RETURN Proc + "|" + Germe; 

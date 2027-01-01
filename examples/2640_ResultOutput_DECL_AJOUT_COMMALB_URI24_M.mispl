@@ -1,0 +1,12 @@
+/* ID: 2640 | Context: ResultOutput | Name: DECL_AJOUT_COMMALB_URI24_M */
+/*déclenchement commentaire normale MicroAlbumine*/
+string sDi;
+
+
+sDi := .Action.Procedure.Department.Mnemonic;
+
+IF sDI = "D_MAUBEUGE" then
+.Result.AddExternalComment("{<BG_URI24_MALB_M}", ?);
+endif;
+
+RETURN yes;

@@ -1,0 +1,18 @@
+/* ID: 10090 | Context: Request | Name: ELIG_TOUT_SAUF_CAMBRAI_POUR_VAL */
+/*Saisie si VAL DENAIN MAUB FILIERIS*/
+String sSAISIE, sID;
+sSAISIE :=  .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+IF sSAISIE = "D_VALENCIENNES" THEN
+   	IF StringToInteger(Substr(sID, 7, 2)) < 95 THEN
+		RETURN YES;
+	ELSE
+		RETURN NO;
+	ENDIF;
+ELSE
+	IF sSAISIE <> "D_CAMBRAI" then
+  		RETURN YES;
+	ELSE
+		RETURN NO;
+	ENDIF;
+ENDIF;

@@ -1,0 +1,2 @@
+/* ID: 12874 | Context: Order | Name: DATECREATE */
+RETURN DateTimeToString(.CreationTime,"%d/%m/%Y") ;

@@ -1,0 +1,11 @@
+/* ID: 8320 | Context: Result | Name: TEST_TRISTAN_STRING */
+ORDER cOrd;
+
+cOrd	:=.Action().Order();
+/*RETURN .Object.GetResult("MG_DEPIST_EPC_QL", "+", 0, ?).Attribute("Value");*/
+/*RETURN DateTimeToString(.Order.CreationTime, "%d/%m/%Y %H:%M");*/
+/*RETURN DateTimeToString(.CreationTime, "%d/%m/%Y %H:%M");*/
+/*RETURN .Specimen.Attribute("ProcedureCodeList");*/
+/*RETURN DateTimeToString(.CreationTime, "%d/%m/%Y %H:%M");*/
+/*RETURN .Specimen.LastRequest(?).RequestedCode.Code;*/
+RETURN .Action().Order().Result("MG_URI_MYCO_ACC", ?, ?).Specimen.InternalId;

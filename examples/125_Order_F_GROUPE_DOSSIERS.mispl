@@ -1,0 +1,91 @@
+/* ID: 125 | Context: Order | Name: F_GROUPE_DOSSIERS */
+/*  Return value syntax:
+Return value    = Label=<LabelString>\PartyType=<PartyType>
+                  [\Dispatcher=<ExternalLabMnemonic>]
+                  [\Receiver=<InternalLabMnemonic>]
+                  [\Agent=<CorrespondentInternalId>]
+                  [\SpecificParty=<CorrespondentId>]  
+                  [\Financing=<AgreementList>]
+<LabelString>   = String value for os_Label
+<PartyType>     = Object person|Issuer|Order agent|Object owner|
+                  Object supplier|Institution
+<AgreementList> = Comma seperated list of applicable paymentagreement id's 
+*/
+
+
+STRING  PartyType, ObjectType, IssuerType, OrdAgentType; 
+STRING  Label, OSAgent, Receiver, Dispatcher, Financing, DefaultList;
+STRING  Intoxicatie, SpecificParty, Demandeur;
+DATE    ValD;
+LOGICAL Hospitalise,Ambulatoire,AccidentTravail;
+INTEGER Gratuit;
+
+/*MESSAGE("Os defaults");*/
+ObjectType := EnumeratedToString("ObjectType", .Object.Type);
+IssuerType := EnumeratedToString("CorrespondentType", .Issuer.Type);
+Demandeur := .Issuer.InternalId;
+
+IF .Issuer = ? 
+THEN 
+  RETURN "";
+ENDIF;
+
+Label        := ?;
+PartyType    := ?;
+Dispatcher   := ?;
+Receiver     := ?;
+Financing    := ?;
+OSAgent      := ?;
+
+ValD         := DateTimeToDate(.ReceiptTime);
+OrdAgentType := EnumeratedToString("CorrespondentType", .Agent.Type);
+Hospitalise  := EnumeratedToString("ResidenceType",.Encounter.Type.ResidenceType) = "Hospitalized";
+Ambulatoire  := EnumeratedToString("ResidenceType",.Encounter.Type.ResidenceType) = "Ambulatory";
+
+AccidentTravail := NO ; /* pas utiliser */
+   
+Label := .InternalId;
+PartyType := "Object person";
+  
+IF ObjectType = "Animal" OR ObjectType = "Lot"
+THEN 
+  Label := .InternalId;
+  PartyType := "Issuer";
+ENDIF;
+
+
+IF PartyType = "Object person"
+THEN 
+  IF IssuerType = "Ward"
+  THEN
+  if .Encounter <> ? THEN 
+    Financing := PaymentAgreements("HOSPITAL", ?, ?, ValD); /* Police pour HOSPITALIER */
+	ELSE
+	Financing := PaymentAgreements("SANS_VISIT", ?, ?, ValD); /* Police pour SANS_VISITE */
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+IF  IssuerType <> "Ward" then        
+       Financing := PaymentAgreements("EXTERNE", ?, ?, ValD); /* Police pour EXTERNE */
+	   /*Dispatcher:=IfknownString(.Issuer.Lab().Mnemonic);*/ /* laboratoire expéditeur */
+ENDIF;
+
+/******************************************************************************************************************/
+/* ATTENTION, la sélection ci-desssus est simpliste et necessite une mise à jour sur site en fonction du contexte */
+/* Vous devez trouver le "pointeur" qui va permettre à Glims de déterminer avec précision, si le dossier est      */
+/* un HOSPITALIER ( IPP + hospitalisé ou en consultation (ambulatoire) ou un EXTERNE (sans IPP en ambulatoire     */
+/******************************************************************************************************************/
+
+IF (PartyType = ?) OR (Label = ?)
+THEN DefaultList := ""; 
+ELSE DefaultList := "Label=" + Label + "\PartyType=" + PartyType +
+  (IF Dispatcher    <> ? THEN ("\Dispatcher="    + Dispatcher)    ELSE "") +
+  (IF Receiver      <> ? THEN ("\Receiver="      + Receiver)      ELSE "") +
+  (IF OSAgent       <> ? THEN ("\Agent="         + OSAgent)       ELSE "") +
+  (IF SpecificParty <> ? THEN ("\SpecificParty=" + SpecificParty) ELSE "") + 
+  (IF Financing     <> ? THEN ("\Financing="     + Financing)     ELSE "");
+ENDIF; 
+
+RETURN DefaultList;

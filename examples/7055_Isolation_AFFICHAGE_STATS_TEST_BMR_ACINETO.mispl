@@ -1,0 +1,7 @@
+/* ID: 7055 | Context: Isolation | Name: AFFICHAGE_STATS_TEST_BMR_ACINETO */
+/*Afffichage du test BMR_ACINETO sur statistiques*/
+STRING sTest;
+
+sTest	:=.Test("BMR_ACINETO").Choice.Mnemonic;
+
+RETURN sTest;

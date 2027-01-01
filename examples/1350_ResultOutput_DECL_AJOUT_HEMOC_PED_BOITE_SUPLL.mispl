@@ -1,0 +1,26 @@
+/* ID: 1350 | Context: ResultOutput | Name: DECL_AJOUT_HEMOC_PED_BOITE_SUPLL */
+/*Ajout Géloses selon le gram*/
+STRING sDiscipline;
+RESULT cRes;
+SPECIMEN cSPE;
+
+sDiscipline :=.Action.Order().Department.Mnemonic;
+cRes :=.Result;
+cSPE := cRes.Specimen;
+
+IF sDiscipline = "D_CAMBRAI" THEN
+
+	IF cRes.Choice.Mnemonic = "BGN" THEN
+	cSPE.AddCarriers("HEMOCPED", "G_BCP_O2_2", Yes, yes, yes, "vu BGN à Gram");
+	ENDIF;
+IF cRes.Choice.Mnemonic = "LEV" THEN
+	cSPE.AddCarriers("HEMOCANA", "G_SAB_O2_2", Yes, yes, yes, "vu levures à Gram");
+	ENDIF;
+	
+	IF cRes.Choice.Mnemonic = "CGN" THEN
+	cSPE.AddCarriers("HEMOCANA", "G_CHOC_CO2_2", Yes, yes, yes, "vu CGN à Gram");
+	ENDIF;
+	cRes.RelatedResult("MG_HEMOC_PED_MIC").Action().MicrobiologyAction().SetStatus("Readconfirmed", "Examen direct confirmé");
+ENDIF;
+
+RETURN Yes;

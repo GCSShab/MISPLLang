@@ -1,0 +1,118 @@
+/* ID: 25675 | Context: Order | Name: FILTRE_ATEL_SERO */
+String sSex,sListeAna,sRPR,sBRUCE,sPVHEANT,sSRP,sSRPANT,sACMDA5,sACMDA5ANT,sLC1,sLC1ANT,sLKM1,sLKM1ANT,sSLA,sSLAANT,sACTIN,sACTINANT,sAPLA,sListRes;
+Fractional fVHA,fAGHBS,fAGHBSANT,fAge,fVHC,fVHCANT,fVHE,fHIV,fHIVANT,fCMV,fCMVANT,fPB19,fPB19ANT,fHTLV,fTOXO,fTOXOANT,fBDGLU,fBDGLUANT,fSY,fMYP,fMYPANT,fSYTT,fSYTTANT,fPVIH,fPVIHANT,fPVHB,fPVHBANT,fPVHC,fPVHCANT,fPVHE,fPVHEANT,fLHSV1,fLHSV2,fLVZV,fLCMV,fECHSV1,fECHSV2,fECVZV,fMPO,fMPOANT,fMPOALL,fMPOALLANT,fPR3,fPR3ANT,fPR3ALL,fPR3ALLANT,fGBM,fGBMANT,fAPLA2R,fAPLA2RANT;
+Logical lRep ;
+
+sListeAna:= .Attribute("Propertylist");
+sListRes := "Recherche positive,Positif faible,Résultat douteux. A contrôler sur un nouveau prélèvement.,Résultat douteux,POS+,POS++,POS+++";
+sSex:= .Object.GetData("Sex");
+sRPR:= .Result("IS_ROUGE_SYPHTNT_QT", ?, ?).Attribute("Value");
+sBRUCE:= .Result("IS_ROUGE_BRUCEROSE_QL", ?, ?).Attribute("Value");
+fAge:= .Object.AgeInYears(Today());
+fVHA := .Result("IS_ROUGE_VHAMI_QT", ?, ?).NumericValue();
+fAGHBS := .Result("IS_ROUGE_AGHBS_QT", ?, ?).NumericValue();
+fAGHBSANT := .Result("IS_ROUGE_AGHBS_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fVHC:= .Result("IS_ROUGE_VHC_QT", ?, ?).NumericValue();
+fVHCANT:= .Result("IS_ROUGE_VHC_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fVHE:= .Result("IS_ROUGE_VHEM_QT", ?, ?).NumericValue();
+fHIV:= .Result("IS_ROUGE_HIVDI_QT", ?, ?).NumericValue();
+fHIVANT:= .Result("IS_ROUGE_HIVDI_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fCMV:= .Result("IS_JAUNE_CMVM_QT", ?, ?).NumericValue();
+fCMVANT:= .Result("IS_JAUNE_CMVM_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fPB19:= .Result("IS_ROUGE_PARV19M2_QT", ?, ?).NumericValue();
+fPB19ANT:= .Result("IS_ROUGE_PARV19M2_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fHTLV:= .Result("IS_ROUGE_HTLV_QT", ?, ?).NumericValue();
+fTOXO:= .Result("IS_ROUGE_TOXOM_XL_QT", ?, ?).NumericValue();
+fTOXOANT:= .Result("IS_ROUGE_TOXOM_XL_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fBDGLU:= .Result("IS_ROUGE_BDGLU_QT", ?, ?).NumericValue();
+fBDGLUANT:= .Result("IS_ROUGE_BDGLU_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fSY:= .Result("IS_ROUGE_SYPHTT_QT", ?, ?).NumericValue();
+fMYP:= .Result("IS_ROUGE_MYPM_QT", ?, ?).NumericValue();
+fMYPANT:= .Result("IS_ROUGE_MYPM_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+fSYTT:= .Result("IS_ROUGE_SYPHTT_QT", ?, ?).NumericValue();
+fSYTTANT:= .Result("IS_ROUGE_SYPHTT_QT", ?, ?).GetPriorResult(1, ?).NumericValue();
+
+lRep:= No;
+
+IF fVHA >= 0.4 THEN
+lRep:= yes;
+ENDIF;
+
+IF fAGHBS >= 0.9 and 
+((fAGHBSANT<0.9) or (fAGHBSANT=?)) and 
+((sSex = "F" and fAge >=16 and fAge <=50) or LookUp ("IS_ROUGE_AEVS",sListeAna,"," ) > 0) THEN
+lRep:= yes;
+ENDIF;
+
+IF fVHC >=0.9 and
+LookUp ("IS_ROUGE_AEVS",sListeAna,"," ) > 0 and
+((fVHCANT<0.9) or (fVHCANT=?)) THEN
+lRep:= yes;
+ENDIF;
+
+IF fVHE >= 1 THEN
+lRep:= yes;
+ENDIF;
+
+IF fHIV >=0.9 and 
+((fHIVANT<0.9) or (fHIVANT=?)) THEN
+lRep:= yes;
+ENDIF;
+
+IF fCMV >=18 and
+((fCMVANT<6) or (fCMVANT=?)) and
+(sSex = "F" and fAge >=16 and fAge <=50) THEN
+lRep:= yes;
+ENDIF;
+
+IF fCMV >=18 AND (fAge >=0 and fAge <=3) THEN
+lRep:= Yes;
+ENDIF;
+
+IF fPB19 >=0.9 and
+((fPB19ANT<0.9) or (fPB19ANT=?)) and
+(sSex = "F" and fAge >=16 and fAge <=50) THEN
+lRep:= yes;
+ENDIF;
+
+IF fHTLV >=0.9 THEN
+lRep:= yes;
+ENDIF;
+
+IF fTOXO >= 6 and
+((fTOXOANT<0.9) or (fTOXOANT=?)) and
+(sSex = "F" and fAge >=16 and fAge <=50) THEN
+lRep:= yes;
+ENDIF;
+
+IF fBDGLU >=6 and 
+((fBDGLUANT<6) or (fBDGLUANT=?)) THEN
+lRep:= yes;
+ENDIF;
+
+IF fSY >=0.9 and
+sRPR <> "Négatif au pur" and
+sRPR <> ? THEN
+lRep:= yes;
+ENDIF;
+
+IF fMYP >=10 and 
+((fMYPANT<10) or (fMYPANT=?)) THEN
+lRep:= yes;
+ENDIF;
+
+IF ((sBRUCE = "Positif") or
+	(sBRUCE = "Positif faible") or
+	(sBRUCE = "Recherche positive faible.") or
+	(sBRUCE = "Recherche positive.") or
+	(sBRUCE = "Très positif")) THEN
+lRep:= yes;
+ENDIF;
+
+IF fSYTT >= 0.9 and
+((fSYTTANT <0.9) or (fSYTTANT=?)) and
+(sSex = "F" and fAge >=15 and fAge <=50) THEN
+lRep:= yes;
+ENDIF;
+
+RETURN lRep;

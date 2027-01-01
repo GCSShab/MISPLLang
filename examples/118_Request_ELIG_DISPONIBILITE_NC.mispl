@@ -1,0 +1,31 @@
+/* ID: 118 | Context: Request | Name: ELIG_DISPONIBILITE_NC */
+LOGICAL lVal,lRq;
+STRING slRq;
+INTEGER iSA;
+
+lVal := yes;
+
+slRq := .Order.Attribute("Requestlist");
+lRq := Lookup("NC1",slRq,",") = 0 AND Lookup("NC2",slRq,",") = 0 AND Lookup("NC3",slRq,",") = 0;
+
+If Not(lRq) Then
+	If Lookup("NC1",slRq,",") > 0 AND lVal  Then
+		iSA := .Order.Result("NC_MOTIF_TX_01", "Available", ?).Severity;
+		lVal := iSA = 0;
+	Endif; 
+	If Lookup("NC2",slRq,",") > 0 AND lVal  Then
+		iSA := .Order.Result("NC_MOTIF_TX_02", "Available", ?).Severity;
+		lVal := iSA = 0;
+	Endif;
+	If Lookup("NC3",slRq,",") > 0 AND lVal  Then
+		iSA := .Order.Result("xx_NC_MOTIF_TX_03", "Available", ?).Severity;
+		lVal := iSA = 0;
+	Endif;
+	
+Endif;
+/*
+IF .Order.CreationUser.LoginName ="vpresco" or .Order.CreationUser.LoginName ="cyberlab" THEN
+lVal:= no;
+ENDIF;
+*/
+RETURN lVal;

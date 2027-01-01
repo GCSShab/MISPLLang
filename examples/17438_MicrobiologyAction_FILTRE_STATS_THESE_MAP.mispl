@@ -1,0 +1,20 @@
+/* ID: 17438 | Context: MicrobiologyAction | Name: FILTRE_STATS_THESE_MAP */
+STRING sDepartement, sProc; 
+LOGICAL lRep;
+
+sDepartement 	:= .Order.Encounter.Institution.Mnemonic;
+sProc			:=.Procedure.Mnemonic;
+
+lRep :=no;
+
+IF sProc = "IOA" OR sProc = "IOA_AE" OR sProc = "IOA_ANA" THEN
+
+	IF sDepartement = "I_VALENCIENNES" THEN
+
+		lRep :=yes;
+
+	ENDIF;
+	
+ENDIF;
+
+RETURN lRep;

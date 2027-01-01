@@ -1,0 +1,30 @@
+/* ID: 17665 | Context: Result | Name: COND_CONSULT_ATEL_NTBNP_M75_V */
+/*ATEL pour NT-proBNP Patients entre 50 et 75 ans */
+
+Fractional fRes, fAnt;
+
+fRes := .NumericValue();
+fAnt := .GetPriorResult(1, ?).NumericValue();
+
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+     IF fAnt < 900 or (.GetPriorResult(1, ?).NumericValue() = ?) THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+   ENDIF ;
+ENDIF ;
+
+
+
+
+
+
+
+
+
+
+
+
+

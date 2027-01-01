@@ -1,0 +1,14 @@
+/* ID: 24812 | Context: Result | Name: ZZ_FILTRE_UF_HC_TEPNEU */
+String sUF;
+
+sUF  := .Order.Issuer.Ward().Mnemonic;
+
+If (sUF= "V1451"  OR sUF="V1452" OR sUF="ATE61" OR sUF="ATE62") Then
+
+Return YES;
+
+Else
+
+Return NO;
+
+EndIf;

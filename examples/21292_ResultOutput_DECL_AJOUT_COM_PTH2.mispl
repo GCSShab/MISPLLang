@@ -1,0 +1,24 @@
+/* ID: 21292 | Context: ResultOutput | Name: DECL_AJOUT_COM_PTH2 */
+String sCom, sCom1, sVal, sListeAuto, sAuto,sDi;
+
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+sVal := "Réactif sans interférence à la biotine utilisé à compter du 11/03/2024.";
+sCom := .Result.ExternalComment;
+sCom1 := sCom +CHR(10)+CHR(10)+ sVal;
+sDi := .Action.Procedure.Department.Mnemonic;
+
+
+IF sDi <> "D_VALENCIENNES" THEN
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+  IF sCom = ? THEN
+.Result.AddExternalComment("Réactif sans interférence à la biotine utilisé à compter du 11/03/2024.", ?);
+  ELSE IF sCom <> sVal THEN
+.Result.AddExternalComment(sCom1, ?);
+  ENDIF;
+  ENDIF;
+ ENDIF;
+ENDIF;
+
+RETURN yes ;

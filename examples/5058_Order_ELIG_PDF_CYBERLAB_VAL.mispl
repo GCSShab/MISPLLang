@@ -1,0 +1,19 @@
+/* ID: 5058 | Context: Order | Name: ELIG_PDF_CYBERLAB_VAL */
+/*IF .Object.PIN("I_VALENCIENNES") <> ? THEN*/ /*MODIF PAR KH LE 26022021*/
+STRING sUF,sSupInf;
+LOGICAL lRep;
+
+sUF := .Issuer.Ward().Mnemonic;
+sSupInf := Substr(sUF,1,1);
+
+IF .Encounter.Institution.Mnemonic = "I_VALENCIENNES" OR .Encounter.Institution.Mnemonic = "I_DENAIN" OR .Encounter.Institution.Mnemonic = "I_AHNAC" OR .Encounter.Institution.Mnemonic = "I_QUESNOY" OR .Encounter.Institution.Mnemonic = "I_GCS" OR .Encounter.Institution.Mnemonic = "I_FILIERIS" OR sSupInf = "F" THEN
+lRep :=yes;
+
+	/*IF .Issuer.GroupMembership(?, ?).Group.Name = "V_UF_IVG_MEDT" THEN */
+
+	IF sUF = "LQCAUMT" OR SUF = "LQVAUBMT" OR sUF = "LQSOLEMT" or sUF = "LQMEDTRA" OR sUF = "LQLANDMT" OR sUF = "V0265" OR sUF = "V3009" OR sUF = "V3024" OR sUF = "V3025" OR sUF = "V3026" OR sUF = "V3027" OR sUF = "V3028" OR sUF = "V0265" OR sUF = "DE4310" OR sUF = "DE4311" OR sUF = "DE4543" OR sUF = "DE1210" OR sUF = "TEMEDTRA" OR sUF ="M9032" OR sUF = "C3020" OR sUF = "C3025" OR sUF = "C5004" OR sUF = "C0054" OR sUF = "V8091" OR sUF = "EVAFC" OR sUF = "ECLUBHANDBALL" OR sUF = "ECLUBHAND" OR sUF = "EJEUVA" OR sUF = "LQLABO" OR sUF = "ETOYOTAMP" OR sUF = "ETOYOTAMT" /* OR sUF = "V8029"*/ THEN /* pas editions pour IVG et Med travail */
+	lRep :=no;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

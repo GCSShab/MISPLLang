@@ -1,0 +1,2 @@
+/* ID: 17558 | Context: Result | Name: TEST_CREATIONTIME */
+RETURN /*.Order.CreationTime*/.PropertyOutput.AssessmentMethod.Id;

@@ -1,0 +1,6 @@
+/* ID: 27815 | Context: Action | Name: Filtre_Valenciennes_Insitution */
+ If .Order().Object.PIN("I_VALENCIENNES") <> ?   THEN 
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

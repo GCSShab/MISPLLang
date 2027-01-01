@@ -1,0 +1,19 @@
+/* ID: 27974 | Context: ResultOutput | Name: AJOUT_CMVG_VIDAS */
+STRING sSex, sListeAna;
+FRACTIONAL fAge, fRes;
+
+fRes := .Result.NumericValue();
+fAge := .Action.Order().Object.AgeInYears(Today());
+sSex := .Action.Order().Object.GetData("Sex");
+sListeAna := .Action.Attribute("PropertyList");
+
+If LookUp ("IS_ROUGE_CMVGVID_QT",sListeAna,"," ) = 0 and LookUp ("IS_ROUGE_CMVGVID_INT",sListeAna,"," ) = 0 THEN
+If (fRes >= 10 and fRes <= 28) and sSex = "F" and (fAge >= 15 and fAge <= 50) THEN
+.Action.Order().AddRequest("IS_PANEL_CMVG_VIDAS", ?, ?);
+Endif;
+Endif;
+
+
+RETURN yes ;
+
+

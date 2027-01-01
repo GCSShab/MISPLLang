@@ -1,0 +1,25 @@
+/* ID: 27012 | Context: Specimen | Name: FILTRE_BILANS_PRESCO_NON_ACQUITES_NON_PRELEVES */
+STRING sNPD, sSCAN;
+
+
+sNPD  := Substr(.InternalId,6,1);
+sSCAN := IfKnownString(Substr(.LastLocation,2,8));
+
+
+
+
+IF
+ (sNPD = "0") AND
+(.Status < 3)  AND
+(sSCAN <> "#_SCAN_A") AND
+(Substr(sSCAN,1,2) <> "V_") AND
+.Sampled = no
+THEN
+
+    RETURN YES;
+  ELSE
+    RETURN NO;
+  ENDIF;
+
+
+

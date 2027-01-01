@@ -1,0 +1,22 @@
+/* ID: 19052 | Context: Result | Name: Dossier|IPP */
+/*Affichage statistiques*/
+
+STRING sIPP,  sDos;
+
+OBJECT cObj;
+ORDER cOrd;
+
+cObj	:=.Object;
+cOrd	:=.Order;
+
+sIPP	:=IfKnownString(cObj.PIN(cOrd.Encounter.Institution.Mnemonic));
+sDos	:=IfKnownString(cOrd.ShortId);
+
+IF sIPP = ? or sIPP = "" THEN 
+	sIPP :=" - ";
+ENDIF;
+IF sDos = ? or sDos = "" THEN 
+	sDos :=" - ";
+ENDIF;
+
+RETURN sDos + "|" + sIPP;

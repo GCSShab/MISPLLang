@@ -1,0 +1,10 @@
+/* ID: 26293 | Context: Result | Name: Analyse|Discriminateur */
+/*Affichage analyse + libellé sur statistiques*/
+STRING sDisc, sDescription;
+
+
+
+sDescription :=.Property.Description();
+sDisc :=.LastRequest(?).Discriminator;
+
+RETURN sDescription + "|" + sDisc ;

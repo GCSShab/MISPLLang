@@ -1,0 +1,9 @@
+/* ID: 5044 | Context: Report | Name: ELIG_PDF_MAUBEUGE */
+/*FILTRE INSTITUTION MAUBEUGE*/
+
+IF .Order.Object.PIN("I_MAUBEUGE") <> ? OR .Order.Object.PIN("I_HAUTMONT") <> ? OR .Order.Object.PIN("I_JEUMONT") <> ? THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

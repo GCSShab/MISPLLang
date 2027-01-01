@@ -1,0 +1,10 @@
+/* ID: 15913 | Context: Result | Name: TEST_DATE_ATCD */
+Date dResANT, dRes;
+Fractional  fDel;
+
+dResANT := DateTimeToDate(.GetPriorResult(1, ?).ValidationTime);
+dRes := DateTimeToDate(.Order.CreationTime);
+
+fDel := DateDiffInYears(dRes,dResANT) * 365;
+
+RETURN fDel;

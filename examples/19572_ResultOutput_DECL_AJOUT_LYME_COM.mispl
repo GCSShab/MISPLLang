@@ -1,0 +1,20 @@
+/* ID: 19572 | Context: ResultOutput | Name: DECL_AJOUT_LYME_COM */
+/*Declenchement IS_ROUGE_LYMECOM_QL*/
+
+STRING sRES;
+sRES :=  .Result.RawValue;
+
+
+
+If (sRES  = "LYPRINRE" or
+sRES  = "LYPRINAC" or
+sRES  = "LYPRO2" or
+sRES  = "LYPRO3") then
+
+.CascadeRequest("IS_ROUGE_LYMECOM_QL");
+endif ;
+
+
+
+
+RETURN yes ;

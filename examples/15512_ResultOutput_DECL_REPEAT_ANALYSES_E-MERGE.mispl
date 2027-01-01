@@ -1,0 +1,16 @@
+/* ID: 15512 | Context: ResultOutput | Name: DECL_REPEAT_ANALYSES_E-MERGE */
+String sDep, sVal, ListAna; 
+Integer i; 
+ 
+sDep:= .Result.Order.Department.Mnemonic; 
+sVal:= .Result.Attribute("Value"); 
+ListAna:= "HH_EDTA_PNEPC_QT,HH_EDTA_PNEVA_QT,HH_EDTA_PNBPC_QT,HH_EDTA_PNBVA_QT,HH_EDTA_MONOPC_QT,HH_EDTA_MONOVA_QT"; 
+i:= 1; 
+   If sVal = "{<E-MERGE_SUIVI}" then 
+   While Entry(i,ListAna,",") <> ? Do 
+    If .Result.Order.Result(Entry(i,ListAna,","), "Available", "Validated").Id <> ? and .Result.Order.Result(Entry(i,ListAna,","), "Available", "Validated").Attribute("Value") <> "Protocole E-merge" then 
+     .Result.Order.Result(Entry(i,ListAna,","), ?, "Validated").Cancel("Repeat", "Protocole E-merge");     Endif; 
+     i:= i+1; 
+  Done; 
+   Endif; 
+Return Yes; 

@@ -1,0 +1,21 @@
+/* ID: 15138 | Context: Isolation | Name: test alexandra */
+STRING  sMat, sRes1, sRes2, sRes3;
+
+sMat := .Specimen.Material.Mnemonic;
+sRes1 := .MicroOrganism.Parent.Parent.Mnemonic;
+sRes2 := .MicroOrganism.Parent.Mnemonic;
+sRes3 := .Action.Order.Result("MG_GENIST_MYCO_QL", ?, ?).Attribute("Value");
+
+Message ("test");
+IF .Action.Order.Department.Mnemonic = "D_CAMBRAI" THEN
+Message ("test2");
+
+/*	IF (sRes1 = "LEVURE" OR sRes2 ="LEVURE") AND sMat = "MG_GENIST" THEN
+Message ("test3");*/
+
+		sRes3:= "+" ; 
+Message ("Test 4");
+/*ENDIF;*/
+ENDIF;
+
+RETURN yes;

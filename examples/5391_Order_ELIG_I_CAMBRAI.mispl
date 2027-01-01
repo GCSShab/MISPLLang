@@ -1,0 +1,2 @@
+/* ID: 5391 | Context: Order | Name: ELIG_I_CAMBRAI */
+RETURN .Encounter.Institution.Mnemonic = "I_CAMBRAI";

@@ -1,0 +1,2 @@
+/* ID: 421 | Context: Order | Name: BrunoDum3 Date création et Discipline saisie */
+RETURN DateTimeToString(.CreationTime,"%a %d %b %Y") + "   " + .Department.Name;

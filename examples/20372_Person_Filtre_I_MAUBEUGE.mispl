@@ -1,0 +1,19 @@
+/* ID: 20372 | Context: Person | Name: Filtre_I_MAUBEUGE */
+String sGet;
+
+
+sGet := .Department.Mnemonic;
+
+Message (sGet);
+
+If sGet = "D_MAUBEUGE" then
+
+Return 1;
+
+Else
+
+Return 0;
+
+endif;
+
+

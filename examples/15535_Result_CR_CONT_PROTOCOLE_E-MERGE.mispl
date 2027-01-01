@@ -1,0 +1,35 @@
+/* ID: 15535 | Context: Result | Name: CR_CONT_PROTOCOLE_E-MERGE */
+String sVal, sRes, pList, sList, pMnemo, sMnemo, sAna; Integer n, p; 
+ 
+plist:= .Order.Attribute("propertyList"); 
+pMnemo:= .Property.Mnemonic; 
+sMnemo:= replace(.Property.Description(),CHR(10),""); 
+sList:= "HH_EDTA_PNEPC_QT,HH_EDTA_PNEVA_QT,HH_EDTA_PNBPC_QT,HH_EDTA_PNBVA_QT,HH_EDTA_MONOPC_QT,HH_EDTA_MONOVA_QT"; 
+sVal:= .RawValue; 
+n:= Len(sMnemo); 
+p:= 40 - n; 
+sAna:= IfKnownString(sMnemo) + Fill(" ",p); 
+If .Order.Result("PROTO_HC", ?, "Validated").Attribute("Value") = "{<E-MERGE_SUIVI}" then 
+  If Lookup(pMnemo,sList,",") > 0 then     If sVal <> ? then 
+    /* sRes:= sAna +  Replace(Replace(IfKnownString(GetSiteAttribute("Result",.Id, "Valeur_Brute")),"%",""),"x10*9/L","") + " " + .Property.Unit.Description(); */
+	sRes:= Replace(Replace(IfKnownString(GetSiteAttribute("Result",.Id, "Valeur_Brute")),"%",""),"x10*9/L","") + " " + .Property.Unit.Description();
+     Else 
+     sRes:= sAna+ "En cours"; 
+     Endif; 
+   Else 
+    If sVal <> ? then 
+  /* sRes:= sAna+  sVal;    Else 
+   sRes:= sAna+ "En cours"; */
+    sRes:=  sVal;    Else 
+   sRes:=  "En cours"; 
+   Endif; 
+   Endif;   
+Else 
+ If sVal <> ? then 
+  /* sRes:= sAna +  sVal;    Else 
+  sRes:= sAna + "En cours"; */
+  sRes:=  sVal;    Else 
+   sRes:=  "En cours"; 
+ Endif; 
+Endif; 
+Return sRes; 

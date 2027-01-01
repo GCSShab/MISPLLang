@@ -1,0 +1,6 @@
+/* ID: 19414 | Context: Request | Name: TEST Logical */
+IF .Result.Department.Mnemonic = "X_IVRY_BIOMNIS" THEN
+	RETURN YES;
+ELSE
+	RETURN NO;
+ENDIF;

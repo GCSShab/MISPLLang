@@ -1,0 +1,2 @@
+/* ID: 158 | Context: w_BillingDocumentLine | Name: VALEUR B */
+RETURN "UserFractional1="+FractionalToString(.Tariff.BaseValue,"%8.2") ;

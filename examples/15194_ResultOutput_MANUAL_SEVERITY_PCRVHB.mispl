@@ -1,0 +1,23 @@
+/* ID: 15194 | Context: ResultOutput | Name: MANUAL_SEVERITY_PCRVHB */
+String sRes;
+
+sRes:= .Result.Attribute("Value");
+
+IF sRes ="ADN du VHB détecté à taux très faible (< 10 UI/mL)" OR
+sRes = "Charge virale positive, présence d'ADN du VHB à taux faible" OR
+sRes = "Charge virale positive, présence d'ADN du VHB à taux modéré" OR
+sRes ="Charge virale positive, présence d'ADN du VHB à taux élevé" OR
+sRes = "ADN du VHB détecté à taux très élevé" THEN 
+
+         .Result.SetManualSeverity(1);
+else
+         .Result.SetManualSeverity(0);
+Endif;
+
+
+RETURN Yes;
+
+
+
+              
+                

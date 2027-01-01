@@ -1,0 +1,14 @@
+/* ID: 1554 | Context: Specimen | Name: MG_ELIG_NEONAT_STRB */
+/*Générer Gélose Strepto B si prélèvement néonatal de Cambrai*/
+STRING sDiscipline;
+LOGICAL lReponse; 
+
+sDiscipline  := .LastRequest(?).Order.Department.Mnemonic;
+lReponse     :=  no;
+  
+   
+IF sDiscipline = "D_CAMBRAI" THEN
+          lReponse := yes;
+ENDIF;
+
+Return lReponse ;

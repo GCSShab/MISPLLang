@@ -1,0 +1,28 @@
+/* ID: 15197 | Context: ResultOutput | Name: MANUAL_SEVERITY_LCRHVZV */
+String sRes, sListeAuto, sAuto ;
+
+sRes:= .Result.Attribute("Value");
+sListeAuto:= "MVCALCUL";
+sAuto:= .Action.Procedure.Station.Code;
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+
+.Result.AddExternalComment("Limite de détection : 69 copies/mL"+CHR(10)+"Limite de quantification: 69 à 25 000 000 copies/mL", ?);
+Endif;
+
+
+IF sRes ="Faiblement positif." OR
+    sRes ="Positif" OR
+	sRes ="Très faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." OR
+    sRes ="Positif +++" THEN 
+
+         .Result.SetManualSeverity(10);
+else
+         .Result.SetManualSeverity(0);
+Endif;
+
+
+RETURN Yes;
+
+
+

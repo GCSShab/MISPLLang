@@ -1,0 +1,17 @@
+/* ID: 24292 | Context: Specimen | Name: FILTRE_M_VAL_NON_RECU */
+ STRING sListeAna; 
+ Logical sRep;
+
+sListeAna := .LastRequest(?).Order.Attribute("Propertylist");
+
+  	If LookUp ("1_MAUBEUGE_TRANSMIS",sListeAna,"," )  >0 
+then
+sRep := Yes;
+
+	If LookUp ("1_VALENCIENNES_RECEPTION",sListeAna,"," )  >0
+then
+sRep:= No;
+
+ENDIF;
+ENDIF;
+Return sRep;

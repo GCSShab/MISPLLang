@@ -1,0 +1,8 @@
+/* ID: 28574 | Context: Order | Name: .PrintLabelsECH */
+rp_Printer ThePrinter;
+
+ThePrinter := GetPrinterId("DEST_ETIQ_ECH");
+
+.PrintLabels(NO,NO,?,NO,NO,YES,1,YES,NO, ThePrinter);
+
+RETURN YES;

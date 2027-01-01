@@ -1,0 +1,2 @@
+/* ID: 22830 | Context: Request | Name: DECL_AJOUT_MAT_ACC */
+Return .Order.AddRequest("MG_MAT_ACC", ?, ?);

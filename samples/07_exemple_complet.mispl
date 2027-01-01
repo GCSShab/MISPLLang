@@ -1,0 +1,191 @@
+/* ============================================================================
+ * exemple_complet.mispl — Contrôle qualité d'une demande d'analyses.
+ *
+ * Ce script illustre l'essentiel du langage MISPL : déclarations, types
+ * indicatifs, littéraux, chaînes, opérateurs, conditions, boucle WHILE,
+ * fonctions intégrées, listes, conversions, dates, contexte objet (.Membre),
+ * méthodes, indexation d'énumération et affectation dans le contexte.
+ *
+ * Compilation et exécution depuis la racine du dépôt :
+ *   ./misplc -r exemple_complet.mispl \
+ *     --ctx Id=42 \
+ *     --ctx Order.Issuer=LABO_X \
+ *     --ctx Order.Department.Mnemonic=D_VALENCIENNES \
+ *     --ctx Order.Status=5 \
+ *     --ctx Order.Patient.Name=Lefevre \
+ *     --ctx Issuer.Ward=CARDIO \
+ *     --ctx 'Issuer.IsGroupMember(P1)=Membre' \
+ *     --ctx CurrentDepartment=BIOCHIMIE \
+ *     --ctx CurrentUser=tech01 \
+ *     --ctx DosageUnite=mg/L \
+ *     --ctx 'Result.Attribute(Value)=5.2' \
+ *     --ctx 'Action.CascadeRequest(BG_CRP)=OK'
+ * ==========================================================================*/
+
+/* Commentaire imbriqué : /* cette partie est ignorée */ fin du commentaire. */
+
+/* --- 1. Déclarations (les types sont indicatifs, le typage est dynamique) --- */
+
+INTEGER i, nbAnalyses;
+INTEGER codeRetour, cycle;
+FRACTIONAL montantHT, remise, montantTTC;
+STRING analyses, analyse, rapport, nomPatient, chemin, statut;
+STRING motif, messageFinal;
+LOGICAL valide, prioritaire, urgence;
+DATE dateControle;
+ENUMERATED priorite;
+ORDER cOrder;
+RESULT cResult;
+DOSAGE dosage;                 /* nom de type métier libre, accepté par la grammaire */
+
+/* --- 2. Littéraux, chaînes, concaténation et caractères spéciaux --- */
+
+nomPatient := "Lefevre";
+chemin := "C:\labo\dossiers\" + nomPatient + ".txt";
+Message("Patient : " + nomPatient + " | Chemin : " + chemin);
+Message("Citation : " + "Le technicien a dit ""Urgent"".");
+Message("Ligne 1" + Chr(10) + "Ligne 2");
+
+/* Booléens et valeur inconnue ? */
+Message("Booleens : " + YES + " / " + NO + " / " + TRUE + " / " + FALSE);
+codeRetour := ?;
+Message("Code inconnu ? " + (codeRetour = ?) + " / different de 0 ? " + (codeRetour <> 0));
+
+/* --- 3. Arithmétique, priorité et conditionnelle en ligne --- */
+
+/* Priorité : (120 + 80) * 2 - 50 / 2 = 400 - 25 = 375 */
+montantHT := (120 + 80) * 2 - 50 / 2;
+remise := IF montantHT >= 300 THEN montantHT * 0.10 ELSE 0;
+montantTTC := (montantHT - remise) * 1.2;
+Message("Montant HT=" + FractionalToString(montantHT)
+        + " remise=" + FractionalToString(remise)
+        + " TTC=" + FractionalToString(montantTTC));
+
+/* Opérateurs unaires, comparaisons et logique combinée */
+Message("Calculs : " + (-5 + +2) + " | " + (7 / 2) + " | "
+        + ("A" <> "a") + " | " + (5 = "5"));
+Message("Logique : " + (1 < 2 AND NOT (3 > 4)) + " | " + (! (1 = 2)));
+
+/* Test sûr grâce à l'évaluation court-circuitée de AND */
+statut := ?;
+IF statut <> ? AND Len(statut) > 0 THEN
+    Message("Statut renseigne : " + statut);
+ELSE
+    Message("Statut absent ou vide");
+ENDIF;
+
+/* --- 4. Boucle WHILE, IF imbriqués et IF en ligne --- */
+
+analyses := "NFS|CRP|Ionogramme|Glycemie";
+nbAnalyses := NumEntries(analyses, "|");
+rapport := "";
+prioritaire := NO;
+urgence := NO;
+cycle := 0;
+i := 1;
+
+WHILE i <= nbAnalyses DO
+    analyse := Entry(i, analyses, "|");
+
+    /* Compteur cyclique 1, 2, 0, 1, 2, 0... sans opérateur modulo */
+    cycle := cycle + 1;
+    IF cycle = 3 THEN
+        cycle := 0;
+    ENDIF;
+
+    /* IF imbriqués (il n'existe pas de ELSIF) */
+    IF Upper(analyse) = "CRP" THEN
+        prioritaire := YES;
+        Message("  " + i + ". " + analyse + " -> prioritaire");
+    ELSE
+        IF Len(analyse) > 10 THEN
+            Message("  " + i + ". " + analyse + " -> libelle long");
+        ELSE
+            Message("  " + i + ". " + analyse + " -> standard");
+        ENDIF;
+    ENDIF;
+
+    /* IF en expression utilisé comme opérande */
+    rapport := rapport + (IF i = 1 THEN "" ELSE ", ") + analyse;
+    i := i + 1;
+DONE;
+
+urgence := prioritaire AND (Lower(statut) <> "annule");
+Message("Rapport : " + rapport + " (nb=" + nbAnalyses + ", cycle=" + cycle + ")");
+Message("Prioritaire=" + prioritaire + " urgence=" + urgence);
+
+/* --- 5. Fonctions de texte, conversions et listes --- */
+
+motif := "  NFS  ";
+Message("Len=" + Len(motif) + " Trim=[" + Trim(motif) + "]");
+Message("SubStr=" + SubStr("Bonjour", 2, 4) + " Index=" + Index("Bonjour", "jour"));
+Message("Replace=" + Replace("2027/01/01", "/", "-"));
+Message("Lower/Upper=" + Lower("MISPL") + "/" + Upper("mispl"));
+Message("IfKnownString=[" + IfKnownString(?) + "]");
+Message("Conversions=" + StringToInteger("42") + "/" + StringToFractional("3.5")
+        + "/" + IntegerToString(7) + "/" + ToString(YES)
+        + "/" + FractionalToString(3.14159));
+Message("Conversion invalide -> ? : " + (StringToInteger("12.5") = ?));
+
+Message("Liste : nb=" + NumEntries("Alpha,Beta,Gamma")
+        + " entry(2)=" + Entry(2, "Alpha,Beta,Gamma")
+        + " lookup(beta)=" + Lookup("beta", "Alpha,Beta,Gamma"));
+Message("RemoveEntry=" + RemoveEntry("a,b,c,d", ",", 2, 2));
+
+/* Énumérations et indexation (pas des tableaux) */
+priorite := MailPriority["High"];
+Message("Priorite=" + priorite + " texte=" + EnumeratedToString(MailPriority, priorite)
+        + " index=" + TransactionType["Invoice summary"]);
+
+/* --- 6. Contexte objet, méthodes et écriture dans le contexte --- */
+
+cOrder := .Order;
+Message("Dossier #" + .Id + " emetteur=" + cOrder.Issuer);
+Message("Departement=" + cOrder.Department.Mnemonic + " statut=" + cOrder.Status);
+Message("Patient=" + cOrder.Patient.Name);
+Message("Service=" + .Issuer.Ward() + " groupe=" + .Issuer.IsGroupMember("P1"));
+Message("Fonction externe=" + CurrentDepartment());
+Message("Unite=" + GetSiteAttribute("Dosage", "Result", "DosageUnite"));
+
+/* Écriture d'un membre du contexte */
+.Counter := 10;
+.Counter := .Counter + 5;
+Message("Counter=" + .Counter);
+
+/* Appels de méthodes sur le contexte (résolues par --ctx) */
+cResult := .Result;
+Message("Valeur resultat=[" + IfKnownString(cResult.Attribute("Value")) + "]");
+Message("Cascade=" + .Action.CascadeRequest("BG_CRP"));
+
+IF .Order.Status = 5 AND .Order.Department.Mnemonic = "D_VALENCIENNES" THEN
+    Message("Regle d'eligibilite : demande validee");
+    .Action.Order().Result("1_URI_VOLUME_QT", ?, ?).Attribute("Value");
+ELSE
+    Message("Regle d'eligibilite : demande ignoree");
+ENDIF;
+
+/* --- 7. Dates (déterminisme : on évite d'afficher l'horodatage courant) --- */
+
+dateControle := DateToString();
+Message("Date=" + StringToDate("2027-01-01") + " / " + DateTimeToDate("2027-01-01"));
+Message("Horodatage disponible=" + (Today() > 0) + " Now=" + (Now() > 0));
+Message("Formats de date valides=" + (Len(dateControle) = 10)
+        + "/" + (Len(DateToString(Today(), "%d/%m/%Y")) = 10));
+Message("Utilisateur=" + CurrentUser());
+
+/* Instruction vide acceptée par la grammaire */
+;
+
+/* --- 8. Synthèse et valeur de retour --- */
+
+valide := urgence AND (montantHT > 0) AND (.Order.Status = 5);
+IF valide THEN
+    codeRetour := 0;
+    messageFinal := "Dossier conforme";
+ELSE
+    codeRetour := 1;
+    messageFinal := "Dossier a controler";
+ENDIF;
+
+Message(messageFinal + " (code=" + codeRetour + ")");
+RETURN messageFinal + " : " + nbAnalyses + " analyses, TTC=" + FractionalToString(montantTTC);

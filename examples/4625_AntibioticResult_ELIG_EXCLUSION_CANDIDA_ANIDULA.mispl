@@ -1,0 +1,14 @@
+/* ID: 4625 | Context: AntibioticResult | Name: ELIG_EXCLUSION_CANDIDA_ANIDULA */
+/*Exclure les Candida : C. glabrata, S. cerevisiae, C. krusei, C. tropicalis, C. parapsilosis.*/
+STRING sSpecies;
+LOGICAL lRep;
+
+sSpecies	:=.Isolation.MicroOrganism.Mnemonic;
+
+lRep	:=yes;
+
+IF sSpecies ="CANGLA" OR sSpecies ="CANKRU" OR sSpecies ="CANPAR" OR sSpecies ="CANTRO" OR sSpecies ="SACCER" THEN
+	lRep :=no;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,5 @@
+/* ID: 28874 | Context: Order | Name: DECL_SUPPR_1_ETIQ_HEMATO */
+/*.CancelResults("1_ETIQ_HEMATO", ?);*/
+.CancelRequests("1_ETIQ_HEMATO", ?);
+
+RETURN YES;

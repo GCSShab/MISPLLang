@@ -1,0 +1,14 @@
+/* ID: 19313 | Context: ResultOutput | Name: DECL_AJOUT_COM_PCR_DSB */
+/* Déclenchement d'un commentaire si résultat de la PCR DSB est positif */
+
+STRING sRes;
+
+sRes := .Result.Attribute("Value");
+
+IF sRes = "Positif" THEN
+.Action.Order().AddRequests("MG_COMM_GENIST_DSB_TRAITEMENT", ?);
+ENDIF;
+
+
+
+RETURN Yes ;

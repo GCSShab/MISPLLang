@@ -1,0 +1,16 @@
+/* ID: 24652 | Context: ResultOutput | Name: SUP_MUTF5_TUB2_TUB3 */
+String sTub2, sTub3;
+
+sTub2:= .Action.Order().Result("GC_EDTA_MUTF5_TUB2", ?, ?).Attribute("Value");
+sTub3:= .Action.Order().Result("GC_EDTA_MUTF5_TUB3", ?, ?).Attribute("Value");
+
+If sTub2 = ? then
+.Result.RelatedResult("GC_EDTA_MUTF5_TUB2").Cancel("Discontinue", "Non recu");
+Endif;
+
+If sTub3 = ? then
+.Result.RelatedResult("GC_EDTA_MUTF5_TUB3").Cancel("Discontinue", "Non recu");
+Endif;
+
+
+RETURN YES;

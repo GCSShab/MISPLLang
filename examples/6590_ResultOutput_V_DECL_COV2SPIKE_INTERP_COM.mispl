@@ -1,0 +1,59 @@
+/* ID: 6590 | Context: ResultOutput | Name: V_DECL_COV2SPIKE_INTERP_COM */
+/*Ajout Interprétation COV2 IgT*/
+String sDi, sCom, sCom4, sCom5, sFil, sVal;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sFil := "Interprétation"+CHR(10)+"< 0.8 UI/ml : Négatif pour les anticorps anti-proteine S du SARS-CoV-2"+CHR(10)+" >=0.8 UI/ml : Positif pour les anticorps anti-protéine S du SARS-CoV-2";
+
+sVal := "Négatif si < 0.8  - Positif si >= 0.8" + chr(10) + "1 UA/mL équivaut à 0,972 BAU/mL du 1er étalon international de l'OMS pour les immunoglobulines anti-Sars-CoV-2." + chr(10) + "Les tests sérologiques permettent uniquement de déterminer si une personne a produit des anticorps en réponse à une vaccination ou à un contact avec le virus. Ils ne permettent pas de statuer sur le caractère protecteur de ces anticorps  vos-à-vis du Sars-CoV-2 ni sur la contagiosité de la personne.";
+
+sCom := .Result.ExternalComment;
+
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+sCom5 := sCom +CHR(10)+CHR(10)+ sVal;
+
+/*IF sDi = "D_VALENC" THEN
+
+.Result.AddExternalComment("Négatif si < 0.8  - Positif si >= 0.8" + chr(10) + "1 UA/mL équivaut à 0,972 BAU/mL du 1er étalon international de l'OMS pour les immunoglobulines anti-Sars-CoV-2." + chr(10) + "Les tests sérologiques permettent uniquement de déterminer si une personne a produit des anticorps en réponse à une vaccination ou à un contact avec le virus. Ils ne permettent pas de statuer sur le caractère protecteur de ces anticorps  vis-à-vis du Sars-CoV-2 ni sur la contagiosité de la personne.", ?);
+
+ENDIF;*/
+
+IF sDi = "D_VALENC" OR sDi = "D_MAUBEU" OR sDi = "D_DENAIN"  THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Négatif si < 0.8  - Positif si >= 0.8" + chr(10) + "1 UA/mL équivaut à 0,972 BAU/mL du 1er étalon international de l'OMS pour les immunoglobulines anti-Sars-CoV-2." + chr(10) + "Les tests sérologiques permettent uniquement de déterminer si une personne a produit des anticorps en réponse à une vaccination ou à un contact avec le virus. Ils ne permettent pas de statuer sur le caractère protecteur de ces anticorps  vis-à-vis du Sars-CoV-2 ni sur la contagiosité de la personne.", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom5, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+/*IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+.Result.AddExternalComment("Interprétation"+CHR(10)+"< 0.8 UI/ml : Négatif pour les anticorps anti-proteine S du SARS-CoV-2"+CHR(10)+" >=0.8 UI/ml : Positif pour les anticorps anti-protéine S du SARS-CoV-2", ?);
+
+ENDIF;*/
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Interprétation"+CHR(10)+"< 0.8 UI/ml : Négatif pour les anticorps anti-proteine S du SARS-CoV-2"+CHR(10)+" >=0.8 UI/ml : Positif pour les anticorps anti-protéine S du SARS-CoV-2", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+
+RETURN yes ;

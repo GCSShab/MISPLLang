@@ -1,0 +1,19 @@
+/* ID: 1369 | Context: ResultOutput | Name: SUPPR_ANALYSE_SI_VARIABLE_LCR */
+/* Suppression analyse si variable matériel LCR */
+
+String sDi ,sVar;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sVar := .Action.SpecimenInput().Specimen.Variable("Nature du liquide").Choice.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+message (sVar);
+  IF sVar = "LCR" THEN
+ 
+	.Result.Order.CancelRequests("BG_LIQ_GLCLSI_QT", "LCR");
+	
+  ENDIF;
+ENDIF;
+
+RETURN Yes;

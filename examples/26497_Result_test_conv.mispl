@@ -1,0 +1,16 @@
+/* ID: 26497 | Context: Result | Name: test conv */
+STRING sVal,sRes,sRes1,sRes2,sRes3,sRes4;
+
+sVal :=.RawValue;
+sRes1:= Substr(.RawValue,7,2);
+sRes2:= Substr(.RawValue,5,2);
+sRes3:= Substr(.RawValue,1,4);
+sRes4:= sRes1+"/"+sRes2+"/"+sRes3;
+
+IF .Order.CreationUser.LoginName = "cyberlab" THEN
+sRes := sRes4;
+ELSE
+sRes := sVal;
+ENDIF;
+
+RETURN sRes;

@@ -1,0 +1,13 @@
+/* ID: 4323 | Context: MicrobiologyAction | Name: FILTRE_M_D_MAUBEUGE */
+/*Enregistré à Maubeuge*/
+STRING sDepartement; 
+
+sDepartement := .Order.Department.Mnemonic;
+
+
+If sDepartement = "D_MAUBEUGE" THEN
+RETURN yes;
+
+ELSE
+RETURN NO;
+ENDIF;

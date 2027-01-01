@@ -1,0 +1,25 @@
+/* ID: 23893 | Context: ResultOutput | Name: CANCEL_REPEAT_PROT_TUB */
+STRING sRes, sA1U, sRBP, sB2U;
+
+
+sA1U:= .Action.Order().Result("BG_URIECH_UP_POTA1U_QL", ?, ?).Attribute("Value");
+sRBP:= .Action.Order().Result("BG_URIECH_UP_POTRBP_QL", ?, ?).Attribute("Value");
+sB2U:= .Action.Order().Result("BG_URIECH_UP_POTB2U_QL", ?, ?).Attribute("Value");
+
+
+sRes:= .Result.Attribute("Value");
+
+/*If ((sRes = "Oui") AND (sA1U<> ? OR sRBP<> ? OR sB2U<> ?))
+or (sRes="Non") OR (sRes="Traces")  then
+
+
+.Action.Order().Result("BG_URIECH_UP_POTA1U_QL", ?, ?).Cancel("Discontinue", "Repeat");
+.Action.Order().Result("BG_URIECH_UP_POTRBP_QL", ?, ?).Cancel("Discontinue", "Repeat");
+.Action.Order().Result("BG_URIECH_UP_POTB2U_QL", ?, ?).Cancel("Discontinue", "Repeat");
+
+.CascadeRequest("BG_URIECH_UP_POTA1U_QL,BG_URIECH_UP_POTRBP_QL,BG_URIECH_UP_POTB2U_QL,BG_URIECH_UP_RES1_QL,BG_URIECH_UP_RES2_QL,BG_URIECH_UP_RES3_QL,BG_URIECH_UP_RES4_QL,BG_URIECH_UP_RES5_QL,BG_URIECH_UP_RES6_QL");
+
+endif;*/
+
+Return YES;
+

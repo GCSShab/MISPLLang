@@ -1,0 +1,22 @@
+/* ID: 8894 | Context: Order | Name: FILTRE_VALIDATION_SousTraites_MICROBIO */
+/*Filtre pour sélectionner les analyses sous traitées de Microbiologie*/
+STRING sDis;
+LOGICAL lRep;
+
+sDis	:=.Department.Mnemonic;
+
+lRep 	:=no;
+
+IF sDis = "D_VALENCIENNES" THEN
+	IF .PropertyList(1, 4, ?, "RESPONSABILITE ENVOI MICROBIOLOGIE", no) <> "" THEN
+		lRep :=yes;
+	ENDIF;
+ENDIF;
+
+IF sDis <> "D_VALENCIENNES" THEN
+	IF .PropertyList(1, 4, ?, "V_CLASSIFICATION_VALIDATION_SousTraites_MICROBIO_CNR", no) <> "" THEN
+		lRep :=yes;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

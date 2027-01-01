@@ -1,0 +1,52 @@
+/* ID: 3620 | Context: Specimen | Name: TEST BOUCLE */
+
+STRING sTitre1,sTitre2,sNom,sNN,sPrenom,sSex,sDDN,sADD,sNum,sDPrel,sListeInitiale,sListeFinale,sListeClassification,Output,sXML,sUF;
+Integer i;
+
+
+PERSON cPers;
+CORRESPONDENT cCor;
+cPers		:= .Object.Person(); 
+cCor		:= cPers.Correspondent;
+
+sTitre1     := "<TITRE1> NON TERMINES </TITRE1>";
+sTitre2	:= "<TITRE2> LABORATOIRE </TITRE2>";
+sNom		:= IfKnownString("<NDN>" + cPers.LastName + "</NDN>");
+sNN		:= IfKnownString("<NM>"  + cPers.SpouseLastName + "</NM>");
+sPrenom	:= IfKnownString("<PRN>" + cPers.FirstName + "</PRN>");
+sSex		:= IfKnownString("<SEX>" + Substr(EnumeratedToString("Sex", cPers.Sex),1,1) + "</SEX>");
+sDDN		:= IfKnownString("<DDN>Né(e) le : " + DateToString(cPers.BirthDate, "%d/%m/%Y") + "</DDN>");
+sUF         := IfKnownString("<UF>UF : " + .LastRequest(?).order.Issuer.Ward().Mnemonic + "</UF>");
+sADD		:= IfKnownString("<ADD>Adresse : " + IfKnownString(cCor.AddressLine1) + " " + IfKnownString(cCor.AddressLine2) + " " + IfKnownString(cCor.Municipality.PostalCode) + " " + IfKnownString(cCor.Municipality.Name) + "</ADD>");
+sNum		:= IfKnownString("<NUMORDER>" + .InternalId + "</NUMORDER>");
+sDPrel	:= IfKnownString("<DATEPREL>" +  DateTimeToString(.LastRequest(?).order.LowestObjectTime,"Date prél : %d/%m/%Y %H:%M") + "</DATEPREL>");
+
+
+i := 1;
+sListeInitiale       :=  substr(.Attribute("PropertyList"),3,-1);   /*liste de toutes les analyses présentes sur l'échantillon*/ 
+sListeClassification := .LastRequest(?).order.PropertyList(1, 4, "mnemonic", "C_CLASSIFICATION_B2", YES);
+sListeFinale := "";
+
+/*message("INITIALE   " + sListeInitiale );
+message("Liste globale  " + sListeClassification);*/
+
+While Entry(i,sListeinitiale,",") <> ? DO 
+message(sListeClassification);
+message(Entry(i,sListeinitiale,","));
+ If Index(slisteClassification,Entry(i,sListeinitiale,",")) > 0 THEN
+ message("test");
+    sListeFinale := sListeFinale + Entry(i,sListeinitiale,",");
+
+ ENDIF;
+
+i := i+1;
+DONE;
+
+/*sListAna	 := "<LISTEANA>" + IfKnownString(.LastRequest(?).order.PropertyList(1, 4, "ShortName", "C_CLASSIFICATION_B2", YES))+ "</LISTEANA>";*/
+
+
+
+sListeFinale	 := 	"<LISTEANA>" + sListeFinale + "</LISTEANA>";
+
+
+Return sListeFinale;

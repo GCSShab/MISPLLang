@@ -1,0 +1,16 @@
+/* ID: 1372 | Context: ResultOutput | Name: DECL_AJOUT_LYVA_LCR */
+/* si %LY > 0 --> déclenchement Val abs LY  */ 
+fractional fResult;
+string sDi;
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+sDi := .Action.Procedure.Department.Mnemonic;
+
+
+IF sDi <> "D_CAMBRAI" THEN
+	IF fResult > 0 THEN
+		.Result.Order.AddRequests("MG_LCR_LYVA_QT", ?);
+	ENDIF;		
+ENDIF;
+
+RETURN YES;

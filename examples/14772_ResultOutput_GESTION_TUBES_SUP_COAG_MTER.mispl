@@ -1,0 +1,18 @@
+/* ID: 14772 | Context: ResultOutput | Name: GESTION_TUBES_SUP_COAG_MTER */
+
+String sACCT2, sMTERT3, sMTERT4;
+
+sACCT2:= .Action.Order().Result("HC_CIT_ACCTUBE2_QT", ?, ?).Attribute("Value");
+sMTERT3:= .Action.Order().Result("HC_CIT_MTERTUBE3_QT", ?, ?).Attribute("Value");
+sMTERT4:= .Action.Order().Result("HC_CIT_MTERTUBE4_QT", ?, ?).Attribute("Value");
+
+
+IF sMTERT3 <> "OK" and sMTERT3 <> "TUBE3" THEN
+.Action.Order().CancelResults("HC_CIT_MTERTUBE3_QT", "Non recu");
+Endif;
+
+IF sMTERT4 <> "OK" and sMTERT4 <> "TUBE4" THEN
+.Action.Order().CancelResults("HC_CIT_MTERTUBE4_QT", "Non recu");
+Endif;
+
+RETURN yes;

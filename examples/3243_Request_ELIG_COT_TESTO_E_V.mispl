@@ -1,0 +1,14 @@
+/* ID: 3243 | Context: Request | Name: ELIG_COT_TESTO_E_V */
+/* Facturation Testostérone si enfant < 15 ans */
+STRING sR1;
+FRACTIONAL fR1;
+
+
+sR1 := .Order.Object.Age(Today());
+fR1 := .Order.Object.AgeInYears(Today());
+
+IF fR1 < 15 THEN
+  RETURN 1;
+ELSE
+  RETURN 0;
+ENDIF;

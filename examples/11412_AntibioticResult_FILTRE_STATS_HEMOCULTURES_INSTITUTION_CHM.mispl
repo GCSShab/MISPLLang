@@ -1,0 +1,14 @@
+/* ID: 11412 | Context: AntibioticResult | Name: FILTRE_STATS_HEMOCULTURES_INSTITUTION_CHM */
+/*Filtre pour sélectionner les UFs du CHM uniquement*/
+STRING sIns, sMat;
+LOGICAL lRep;
+
+sIns	:=.Isolation.Action.Order.Issuer.Ward().Institution.Mnemonic;
+sMat	:=.Isolation.Specimen.Material.Mnemonic;
+lRep :=no;
+
+IF sIns = "I_MAUBEUGE" THEN
+	lRep :=yes;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,12 @@
+/* ID: 14939 | Context: ResultOutput | Name: DECL_AJOUT_COM_MULTIPLEX_VESICULE */
+String sRes;
+
+sRes := .Result.Attribute("Value");
+
+IF sRes <> ? THEN
+
+.Result.AddExternalComment("Pathogènes recherchés : Monkeypox virus clade 1/2 (MPXV1/MPXV2), Herpes simplex virus 1 (HSV-1), Herpes simplex virus 2 (HSV-2), Human herpesvirus 6 (HHV-6), Human entérovirus (HEV), Varicelle-Zona virus (VZV)", ?);
+	ENDIF;
+
+
+RETURN yes;

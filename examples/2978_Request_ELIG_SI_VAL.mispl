@@ -1,0 +1,10 @@
+/* ID: 2978 | Context: Request | Name: ELIG_SI_VAL */
+STRING sID;
+sID := .Order.InternalId;
+IF .Order.Department.Mnemonic = "D_VALENCIENNES" 
+AND StringToInteger(Substr(sID, 7, 2)) < 95
+THEN
+  RETURN YES;
+ELSE
+  RETURN NO;
+ENDIF;

@@ -1,0 +1,13 @@
+/* ID: 15006 | Context: AntibioticResult | Name: IEP */
+/*Affichage statistiques Epidémiologie CHM*/
+
+STRING sSejour;
+
+sSejour	:=IfKnownString(.Isolation.Action.Order.Encounter.ExternalId);
+
+	
+	IF sSejour = ? or sSejour = "" THEN 
+	sSejour:=" - ";
+	ENDIF;
+
+RETURN sSejour ;

@@ -1,0 +1,49 @@
+/* ID: 10532 | Context: ResultOutput | Name: DECL_HI_RH_dossier_patient */
+/*Ajout du groupe RH dans dossier patient + concordance/antériorité*/
+STRING sRes,sPheno,sResJour,sResAnt, sListeAna;
+
+
+	
+sRes := .Result.Attribute("value");
+sResJour := .Result.Attribute("value");
+sResAnt := .Result.GetPriorResult(1, ?).Attribute("value");
+sListeAna := .Action.Order().Attribute("Propertylist");
+
+
+/*vérif concordance/antériorité*/
+IF sResAnt <> ? THEN
+	IF sResjour <> sResAnt THEN
+
+message("Attention !!!!!!!!!!!!!!!!!!! Discordance entre le résultat saisi et le dernier résultat connu. Analyse à resaisir");
+
+.Result.Cancel("repeat", "erreur concordance");
+
+ENDIF;
+	ENDIF;
+
+/*remplace le résultat sRes pour être identique au code résultat rhésus non modifiable */
+	IF sRes = "+" THEN	
+	sPheno := Replace(sRes,"+","pos");
+	
+	ELSE
+
+	IF sRes = "-" THEN
+	sPheno := Replace(sRes,"-","nég");
+	
+	ELSE
+	
+	IF sPheno <> "pos" or sPheno <> "nég" THEN
+	sPheno := "?";
+	Message ("Rhésus non mise à jour sur dossier patient");
+	
+	endif;
+	endif;
+	endif;
+		
+	/* Désactivation le 21/04/2022 BD	
+	/*MAJ du dossier patient sur le rhésus*/	
+	.Result.Object.Person().SetMedicalRecord("Rhesus", sPheno);
+	*/
+ 	
+
+RETURN YES ;

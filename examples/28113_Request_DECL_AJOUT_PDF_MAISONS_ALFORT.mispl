@@ -1,0 +1,20 @@
+/* ID: 28113 | Context: Request | Name: DECL_AJOUT_PDF_MAISONS_ALFORT */
+String sDi,sListeAna, sName;
+
+sListeAna := .Order.Attribute("Propertylist");
+sName := .Order.Object.Person().LastName;
+
+/*IF sName <> "CHVDSI" then
+RETURN NO;
+ELSE*/
+
+
+IF LookUp ("XX_PDF_MAISONS_ALFORT_LNR_ZOONOSES",sListeAna,",") = 0 THEN
+.Order.AddRequests("XX_PDF_MAISONS_ALFORT_LNR_ZOONOSES", ?);
+RETURN YES;
+ELSE
+RETURN YES;
+ENDIF;
+
+/*ENDIF;*/
+

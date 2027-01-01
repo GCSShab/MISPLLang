@@ -1,0 +1,11 @@
+/* ID: 1464 | Context: ResultOutput | Name: DECL_AJOUT_COMBILCSI */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE" THEN
+
+.Result.AddExternalComment("La détermination des fractions libre et conjuguée est réalisée en cas de concentration en bilirubine totale supérieure à 12 mg/L.", yes);
+
+ENDIF;
+RETURN yes ;

@@ -1,0 +1,21 @@
+/* ID: 6250 | Context: Order | Name: DECL_AJOUT_STATUS_COMPLET_SILLAGE */
+/*VERIFICATION PRESENCE ANALYSE STATUS COMPLET MICROBIOLOGIE*/
+
+
+STRING sListeAnalyse, sInstIssuer, sListeInst;
+
+sListeAnalyse := .Attribute("propertylist");
+sInstIssuer := .Issuer.Ward().Institution.Mnemonic;
+sListeInst := "I_MAUBEUGE,I_VALENCIENNES,I_FILIERIS,I_AHNAC,I_ARRAS,I_DENAIN";
+
+
+IF INDEX(sListeInst,sInstIssuer) > 0 THEN
+	IF .Status > 3  THEN
+    	IF INDEX(sListeAnalyse,"1_SERVEUR_STATUT_CMP") = 0  THEN
+        	.AddRequest("1_SERVEUR_STATUT_CMP", ?, ?); 
+        ENDIF;
+    ENDIF;
+	RETURN YES;
+	ELSE
+	RETURN NO;
+ENDIF;

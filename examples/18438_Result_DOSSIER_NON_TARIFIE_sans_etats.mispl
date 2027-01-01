@@ -1,0 +1,6 @@
+/* ID: 18438 | Context: Result | Name: DOSSIER_NON_TARIFIE_sans_etats */
+if (.Order.TariffingStatus<3) then
+	return yes;
+else
+	RETURN no;
+endif;

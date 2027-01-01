@@ -1,0 +1,22 @@
+/* ID: 18034 | Context: Order | Name: ELIG_CR_MAUBEUGE_PATIENTS_COURRIER_ENVOIS */
+String sDi,sListeAna,sResCRP;
+
+sDi       := .Department.Mnemonic;
+sListeAna := .Attribute("Propertylist");
+sResCRP	  := .Result("1_CR_PORTAIL_PATIENT", ?, ?).Attribute("Value");
+
+IF sResCRP = "NON" THEN
+	RETURN NO;
+ENDIF;
+
+IF  sDi = "D_MAUBEUGE" THEN
+	IF LookUp ("1_CR_ENVOIS",sListeAna,"," ) > 0 THEN
+		IF LookUp ("1_CR_PATIENT_NON",sListeAna,"," ) = 0 AND LookUp ("1_CR_PORTAIL_PATIENT",sListeAna,"," ) > 0 AND sResCRP <> "INTERNET" THEN
+			RETURN YES;
+		ELSE
+			RETURN NO;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN NO;

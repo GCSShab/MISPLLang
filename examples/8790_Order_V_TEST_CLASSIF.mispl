@@ -1,0 +1,11 @@
+/* ID: 8790 | Context: Order | Name: V_TEST_CLASSIF */
+String sListana, sNom;
+
+/*sListAna	:= IfKnownString(.PropertyList(1, 2, "Mnemonic", "V_BECKMAN_BIOCHIMIE", YES));*/
+
+sListAna	:= IfKnownString(.PropertyList(3, 5, "ShortName", "V_BECKMAN_BIOCHIMIE", YES));   
+
+
+
+
+RETURN sListana ;

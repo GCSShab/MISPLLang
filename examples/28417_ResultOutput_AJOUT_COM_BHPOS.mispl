@@ -1,0 +1,7 @@
+/* ID: 28417 | Context: ResultOutput | Name: AJOUT_COM_BHPOS */
+IF .Result.RawValue = "POS" THEN
+.Action.Order().AddRequest("MG_ECBC_PCR_BORD_COM", ?, ?);
+ENDIF;
+
+RETURN yes;
+

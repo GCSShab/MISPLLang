@@ -1,0 +1,6 @@
+/* ID: 27836 | Context: Action | Name: Filtre_Jeumont_Insitution */
+ If .Order().Object.PIN("I_JEUMONT") <> ? THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

@@ -1,0 +1,31 @@
+/* ID: 24795 | Context: Result | Name: Value | External comment */
+String sVal, sEC;
+String sHIV, sHIVlog, R0, R1;
+Fractional fHIV, fHIVlog;
+String sRHIV, sRHIVlog;
+
+sVal:= .Action().Order().Result("1_ATEL_BM", ?, ?).Attribute("Value");
+sEC:= .Action().Order().Result("1_ATEL_BM", ?, ?).ExternalComment;
+sHIV:= IfKnownString(.Action().Order().Result("MV_EDTA_QHIVS2_QT", ?, ?).Attribute("Value"));
+sHIVlog:= IfKnownString(.Action().Order().Result("MV_EDTA_QHIVSL2_QT", ?, ?).Attribute("Value"));
+fHIV:= StringToFractional (sHIV);
+fHIVlog:= StringToFractional (sHIVlog);
+
+/*pour test affichage*/
+/*IF fHIV > 40 THEN
+	R0:= " (HIV= " + sHIV + " copies/mL)";
+ELSE
+	R0:="";
+ENDIF;
+
+IF fHIVlog > 40 THEN
+	R1:= " (HIVlog= " + sHIVlog + " log10)";
+ELSE
+	R1:="";
+ENDIF;
+
+RETURN sVal + "|" + sEC + "|" + R0 + " " + R1 ;*/
+
+
+RETURN sVal + "|" + sEC;
+

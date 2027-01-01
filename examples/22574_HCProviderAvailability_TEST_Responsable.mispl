@@ -1,0 +1,2 @@
+/* ID: 22574 | Context: HCProviderAvailability | Name: TEST Responsable */
+RETURN .HCProvider.Mnemonic = "VCANFRE" AND .StartDate  >= Today() - 30 AND .EndDate  <= Today() + 40;

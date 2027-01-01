@@ -1,0 +1,9 @@
+/* ID: 8314 | Context: Order | Name: TEST GUILLAUME */
+rp_Printer ThePrinter;
+
+ThePrinter := GetPrinterId("NotePad");
+
+.PrintLabels(NO,NO,?,NO,NO,YES,1,YES,NO, ThePrinter);
+
+
+RETURN YES;

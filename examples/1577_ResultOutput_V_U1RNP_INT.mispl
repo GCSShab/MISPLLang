@@ -1,0 +1,4 @@
+/* ID: 1577 | Context: ResultOutput | Name: V_U1RNP_INT */
+.Result.AddExternalComment("Négatif < 5 U EliA/ml, Equivoque 5-10 U EliA/ml, Positif >= 10 U EliA/ml",?);
+
+RETURN YES;

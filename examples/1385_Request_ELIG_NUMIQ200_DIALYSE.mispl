@@ -1,0 +1,2 @@
+/* ID: 1385 | Context: Request | Name: ELIG_NUMIQ200_DIALYSE */
+RETURN LOOKUP("NUMMAN_DIALYSE_V", .Order.Attribute("RequestList"),",")=0 ;

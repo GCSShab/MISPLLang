@@ -1,0 +1,18 @@
+/* ID: 3242 | Context: Request | Name: ELIG_COT_TESTO_F_V */
+/* Facturation Testostérone si femme > 15 ans */
+
+STRING sR1,sR2;
+FRACTIONAL fR2;
+
+
+sR1 := EnumeratedToString ("sex", .Order.Object.Person().Sex);
+fR2 := .Order.Object.AgeInYears(Today());
+
+
+IF sR1 = "Female" AND fR2 > 15 THEN
+  RETURN 1;
+ELSE
+  RETURN 0;
+ENDIF;
+	
+	

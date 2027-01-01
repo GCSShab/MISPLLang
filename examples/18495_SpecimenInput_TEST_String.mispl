@@ -1,0 +1,48 @@
+/* ID: 18495 | Context: SpecimenInput | Name: TEST String */
+/*String sReturn;
+
+sReturn := GetSiteAttribute("SpecimenInput",.Id,"SpecificLabelPrinted");
+
+SetSiteAttribute("SpecimenInput",.Id,"SpecificLabelPrinted","YES");
+
+sReturn := sReturn + " - " + GetSiteAttribute("SpecimenInput",.Id,"SpecificLabelPrinted");
+
+
+RETURN sReturn;
+*/
+
+
+STRING		sCab, sNb,sNom,sPrenom,sDdnSex,sNum,sDatePrelv,sNomUsuel;
+LOGICAL		lIsSpecLabelPrinted;
+SPECIMEN	oSpecimen;
+PERSON		oPerson;
+
+oSpecimen	:= .Specimen;
+oPerson		:= oSpecimen.Object.Person();
+lIsSpecLabelPrinted := IfKnownString(GetSiteAttribute("Specimen",oSpecimen.Id,"SpecificLabelPrinted")) = "YES";
+
+/***************VARIABLES***********/
+sNum		:= oSpecimen.InternalId;
+sNom		:= IfKnownString(LPAD(oPerson.LastName + " " +   IfKnownString(oPerson.FirstName),27, " ")) ;
+sNomUsuel	:= IfKnownString(oPerson.DisplayLastName);
+sDdnSex		:= IfKnownString(DateToString(oPerson.BirthDate, "%d/%m/%Y")) + " " + IFKnownString("(" + Substr(EnumeratedToString("Sex", oPerson.Sex), 1, 1) + ")") ;
+sDatePrelv	:= IfKnownString(DateTimeToString(oSpecimen.SamplingTime, "%d/%m/%y %H:%M"));
+/*AND lIsSpecLabelPrinted = NO */
+IF CurrentUser() = "v_zeb1" OR CurrentUser() = "VTRUPHI" THEN
+	/**** ETIQUETTE ZEBRA*****/
+	sCab := "";
+	sCab := sCab + "^XA^LL0240^LH90,25^LT0^MTT^MD05"+chr(10);
+	
+	sCab := sCab + "^FT10,10^A0N,30,30^FH\^FD" 			+	sNum 		+ "^FS"+chr(10);/*num échantillon*/
+	sCab := sCab + "^FT10,40^A0N,20,20^FH\^FD" 			+	sNom 		+ "^FS"+chr(10);/*Nom Prénom Patient*/
+	sCab := sCab + "^FT10,60^A0N,20,20^FH\^FDUS : " 		+	sNomUsuel 	+ "^FS"+chr(10);/*Nom usuel*/
+	sCab := sCab + "^FT10,80^A0N,20,20^FH\^FDDDN : " 		+	sDdnSex 	+ "^FS"+chr(10);/*Date de naissance et sexe*/
+	
+	sCab := sCab + "^FO10,100^B2N,40,N,N,N^BY2,2.5,40^FD" +	sNum  		+ "^FS"+chr(10);/*code à barre*/
+
+	sCab := sCab + "^FT10,160^A0N,20,20^FH\^FD" 			+	sDatePrelv	+ "^FS"+chr(10);/*Date de prélèvement*/
+	
+	sCab := sCab + "^PQ1,0,0,Y^XZ"+chr(10)+chr(10);
+	
+ENDIF; 
+RETURN sCab;

@@ -1,0 +1,2 @@
+/* ID: 27996 | Context: bt_ActualFunctionParameter | Name: Valeur Paramètre formel */
+RETURN .FormalParameter.Value;

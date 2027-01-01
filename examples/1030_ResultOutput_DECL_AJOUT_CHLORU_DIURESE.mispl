@@ -1,0 +1,19 @@
+/* ID: 1030 | Context: ResultOutput | Name: DECL_AJOUT_CHLORU_DIURESE */
+/* Déclenchement analyse selon diurèse si Vol et Tps de recueil renseignés */
+
+String sDi ,sVol,sTps, sVal, sListeAna;
+sDi  := .Action.Procedure.Department.Mnemonic;
+sVol := .Action.Order().Result("1_URI_VOLUME_QT", ?, ?).Attribute("Value");
+sTps := .Action.Order().Result("1_URI_TPSRECUEIL_QT", ?, ?).Attribute("Value");
+sVal := .Result.Attribute("Value");
+sListeAna:= .Action.Order().Attribute("Propertylist");
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_MAUBEUGE" THEN
+  IF (LookUp ("1_URI_VOLUME_QT",sListeAna,"," ) > 0 and LookUp ("1_URI_TPSRECUEIL_QT",sListeAna,"," ) > 0 ) THEN
+    IF sVol <> "{<NR}" and sVol <> "{<ECH}" AND  sTps <> "{<NR}" AND  sTps <> ? AND  sTps <> ""  and sTps <> "{<ECH}" AND sVal <> "" AND sVol <> ? AND sVol <> "" THEN
+    .CascadeRequest("BG_URI_CHLORE_QT");
+    ENDIF;
+  ENDIF;
+ENDIF;
+
+RETURN Yes;

@@ -1,0 +1,7 @@
+/* ID: 7051 | Context: Isolation | Name: AFFICHAGE_STATS_TEST_BMR_EPC */
+/*Afffichage du test BMR_EPC sur statistiques*/
+STRING sTest;
+
+sTest	:=.Test("BMR_EPC").Choice.Mnemonic;
+
+RETURN sTest;

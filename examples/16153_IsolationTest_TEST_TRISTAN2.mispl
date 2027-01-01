@@ -1,0 +1,23 @@
+/* ID: 16153 | Context: IsolationTest | Name: TEST_TRISTAN2 */
+/*Envoi du numéro de rang en plus du numéro d'échantillon pour code barre Sensititre*/
+STRING sEch,sRang,sNum;
+INTEGER iRAng;
+
+sEch	:=.Isolation.Specimen.InternalId;
+iRang	:=.Isolation.InternalSequencer;
+
+/*Numéro de rang avec un Zéro devant pour les chiffres de 1 à 9*/
+
+IF iRang < 10 THEN
+	sRang := "0" + IntegerToString(.Isolation.InternalSequencer,"%d");
+
+	ELSE IF iRang >= 10 THEN
+		sRang := IntegerToString(.Isolation.InternalSequencer,"%d");
+		ENDIF;
+
+ENDIF;
+
+
+sNum	:=sEch + sRang;
+
+RETURN sNum;

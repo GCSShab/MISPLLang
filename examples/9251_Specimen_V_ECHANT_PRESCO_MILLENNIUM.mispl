@@ -1,0 +1,7 @@
+/* ID: 9251 | Context: Specimen | Name: V_ECHANT_PRESCO_MILLENNIUM */
+/*.CreationUser.Id = "vpresco";*/
+IF .CreationUser.LoginName = "vpresco" THEN
+  RETURN YES;
+ELSE
+  RETURN NO;
+ENDIF;

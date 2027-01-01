@@ -1,0 +1,2 @@
+/* ID: 29512 | Context: Order | Name: Z_V_OBJECT_ATTRIBUTELIST */
+RETURN .Object.AttributeList(?, ?, ?, yes, yes, ",") ; 

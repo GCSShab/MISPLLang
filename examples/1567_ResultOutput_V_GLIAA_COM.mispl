@@ -1,0 +1,4 @@
+/* ID: 1567 | Context: ResultOutput | Name: V_GLIAA_COM */
+.Result.AddExternalComment("Résultat ininterprétable en cas de déficit en IgA." + Chr(13) + "Négatif < 7 U EliA/ml, Equivoque 7-10 U EliA/ml, Positif >= 10 U EliA/ml.",?);
+
+RETURN YES;

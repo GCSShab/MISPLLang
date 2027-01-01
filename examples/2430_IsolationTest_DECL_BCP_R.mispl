@@ -1,0 +1,14 @@
+/* ID: 2430 | Context: IsolationTest | Name: DECL_BCP_R */
+STRING sRg;
+
+sRg	:= "Rang " +IntegerToString(.Isolation.InternalSequencer,"%d");
+
+IF .Value = "Oui" THEN
+.Isolation.Carrier.AddSubCarrier("G_BCP_O2_R", yes, ?, ?, sRg);
+ENDIF;
+
+RETURN Yes;
+
+
+
+

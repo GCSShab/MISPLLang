@@ -1,0 +1,2 @@
+/* ID: 22798 | Context: Request | Name: DECL_AJOUT_CATHETER_ACC */
+Return .Order.AddRequest("MG_CATHETER_ACC", ?, ?);

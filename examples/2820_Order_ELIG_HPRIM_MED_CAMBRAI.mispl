@@ -1,0 +1,2 @@
+/* ID: 2820 | Context: Order | Name: ELIG_HPRIM_MED_CAMBRAI */
+RETURN .Issuer.IsGroupMember("HPRIM_MED") and .Department.Mnemonic="D_CAMBRAI"; 

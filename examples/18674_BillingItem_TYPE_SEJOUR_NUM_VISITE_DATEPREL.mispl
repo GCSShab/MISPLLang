@@ -1,0 +1,14 @@
+/* ID: 18674 | Context: BillingItem | Name: TYPE SEJOUR|NUM VISITE|DATEPREL */
+String Stype;
+
+IF .Order.Encounter.Type.ResidenceType = 1 THEN
+      Stype:= "Hospitalisé";
+ENDIF;
+
+IF .Order.Encounter.Type.ResidenceType = 2 THEN
+      Stype:= "Ambulatoire";
+
+ENDIF;
+
+
+RETURN Stype +"|" +.Order.Encounter.ExternalId + "|" + + DateTimeToString(.Order.LowestObjectTime,"%d/%m/%Y %H %M");;

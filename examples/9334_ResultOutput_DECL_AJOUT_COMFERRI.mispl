@@ -1,0 +1,57 @@
+/* ID: 9334 | Context: ResultOutput | Name: DECL_AJOUT_COMFERRI */
+String sDi, sCom, sCom1, sVal, sCom4, sFil, sListeAuto, sAuto;
+
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sFil := "En cas de suspicion de carence martiale, cette analyse se substitue à l'initiative du biologiste médical au dosage sanguin du fer ou du couple fer + ferritine (JO du 22 juin 2017)";
+sVal := "En cas de traitement par biotine (dose supérieure à 5 mg/j), le résultat du dosage de la ferritine peut être faussement abaissé."+CHR(10)+"Il est donc recommandé d'effectuer le prélèvement au moins 8 heures après la dernière prise de biotine.";
+
+
+sCom := .Result.ExternalComment;
+sCom1 := sCom +CHR(10)+CHR(10)+ sVal;
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+/*IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+.Result.AddExternalComment("En cas de suspicion de carence martiale, cette analyse se substitue à l'initiative du biologiste médical au dosage sanguin du fer ou du couple fer + ferritine (JO du 22 juin 2017)", ?);
+
+ENDIF;*/
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("En cas de suspicion de carence martiale, cette analyse se substitue à l'initiative du biologiste médical au dosage sanguin du fer ou du couple fer + ferritine (JO du 22 juin 2017", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+/*IF sDi = "D_VALENC"  OR  sDi = "D_DENAIN" OR sDi = "D_MAUBEU" THEN*/
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("En cas de traitement par biotine (dose supérieure à 5 mg/j), le résultat du dosage de la ferritine peut être faussement abaissé."+CHR(10)+"Il est donc recommandé d'effectuer le prélèvement au moins 8 heures après la dernière prise de biotine.", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom1, ?);
+
+  ENDIF;
+  ENDIF;
+ ENDIF;
+
+
+RETURN yes ;
+

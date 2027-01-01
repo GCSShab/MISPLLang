@@ -1,0 +1,26 @@
+/* ID: 14673 | Context: Order | Name: ELIG_CR_MEDECIN_FILIERIS_copieV3 */
+/* TEST MIPS */
+
+LOGICAL lReturn;
+STRING sDepartment;
+CORRESPONDENT oReportCopyReceiver;
+
+lReturn := NO;
+
+/*********************************************/
+sDepartment := .Department.Mnemonic;
+oReportCopyReceiver := .ReportCopyReceiver;
+
+IF ((sDepartment = "D_LIEVIN" OR sDepartment = "D_DIVION" OR sDepartment = "D_HENIN_BEAUMONT")
+	AND oReportCopyReceiver <> ? AND oReportCopyReceiver .HCProvider().Mnemonic <> "MEDUNITE") THEN
+		IF CurrentUser() = "MIPS" THEN Message ("Condition 1 ok");
+		ENDIF; 
+
+	IF  .Issuer.IsGroupMember("F_CR_MED_ET_CR_UF") OR ((!.Issuer.IsGroupMember("F_PAS_CR_MED_POUR_UF")) AND (!.Issuer.IsGroupMember("F_PASCRPAPIER_MEDECIN")) AND (!.Issuer.IsGroupMember("F_CRPAPIER_UF"))) THEN
+		IF CurrentUser() = "MIPS" THEN Message ("Condition 2 ok");
+		ENDIF; 
+		lReturn := YES; 
+	ENDIF;
+ENDIF;
+
+RETURN lReturn;  

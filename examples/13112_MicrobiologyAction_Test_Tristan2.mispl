@@ -1,0 +1,84 @@
+/* ID: 13112 | Context: MicrobiologyAction | Name: Test_Tristan2 */
+/*IF .Specimen.Variable("1").Choice.Mnemonic = "PLACHRO" THEN*/
+STRING sListeGeloses,sInstitution,sUF,sAnaSpe;
+LOGICAL lRep;
+ORDER cOrd;
+SPECIMEN cSpe;
+
+sListeGeloses :=.CarrierList(?);
+cOrd			:=.Order;
+cSpe	:=.Specimen;
+sInstitution	:=cOrd.Encounter.Institution.Mnemonic;
+sUF :="V3551,V3552,V3553,V3554";
+sAnaSpe	:=.Specimen.Attribute("PropertyList");
+lRep	:=no;
+
+
+			IF .IsolationCount(?, ?, ?, yes, ?, ?) = 0 THEN
+	
+				IF Index(.Specimen.Attribute("PropertyList"),"EN_SURFACE_FLORE_F_QT") > 0 AND Index(sAnaSpe,"EN_SURFACE_MYCO_QT") = 0 THEN
+			
+					IF cSpe.Result("EN_SURFACE_FLORE_F_QT", ?, ?, cOrd).Attribute("Value") = "Absence" THEN
+		
+						lRep :=yes;
+						
+					ENDIF;
+				ENDIF;
+
+				/*IF Index(sAnaSpe,"EN_SURFACE_FLORE_F_QT") = 1 AND Index(sAnaSpe,"EN_SURFACE_MYCO_QT") = 1 THEN
+	
+					IF cSpe.Result("EN_SURFACE_FLORE_F_QT", ?, ?, cOrd).Attribute("Value") = "Absence" AND cSpe.Result("EN_SURFACE_MYCO_QT", ?, ?, cOrd).NumericValue() = 0 THEN
+		
+						lRep :=yes;
+	
+					ENDIF;
+				ENDIF;
+
+				IF Index(sAnaSpe,"EN_SURFACE_FLORE_F_25CM2_QT") = 1 AND Index(sAnaSpe,"EN_SURFACE_MYCO_25CM2_QT") = 0 THEN
+	
+					IF cSpe.Result("EN_SURFACE_FLORE_F_25CM2_QT", ?, ?, cOrd).NumericValue() = 0 THEN
+		
+						lRep :=yes;
+						
+					ENDIF;
+				ENDIF;
+
+				IF Index(sAnaSpe,"EN_SURFACE_FLORE_F_25CM2_QT") = 1 AND Index(sAnaSpe,"EN_SURFACE_MYCO_25CM2_QT") = 1 THEN
+	
+					IF cSpe.Result("EN_SURFACE_FLORE_F_25CM2_QT", ?, ?, cOrd).NumericValue() = 0 AND cSpe.Result("EN_SURFACE_MYCO_25CM2_QT", ?, ?, cOrd).NumericValue() = 0 THEN
+		
+						lRep :=yes;
+	
+					ENDIF;
+				ENDIF;*/
+
+			ENDIF;
+
+
+
+/*IF Lookup("G_CHOC_CO2_10",.CarrierList(?),",") >0 THEN
+lRep :=yes;
+ELSE lRep :=no;
+ENDIF;
+*/
+
+/*lrep :=no;
+
+IF sInstitution = "I_VALENCIENNES" THEN
+	lRep :=yes;
+ENDIF;*/
+
+/*IF .Specimen.Variable("1").Choice.Mnemonic = "ENF" THEN
+	IF Lookup("EN_EAUX_EAUNONFI_LECT24_100_QT",.Specimen.Attribute("PropertyList"),",") > 0 THEN
+		lRep := yes;
+	ENDIF;
+ENDIF;*/
+
+/*Filtre pour sélectionner les cultures EPC*/
+/*IF /*Lookup("B_ERG_1",sListeGeloses,",") >0 AND*/  Lookup("sUF",.Order.Issuer.Ward().Mnemonic,",") >0 THEN
+	lRep:=yes;
+	
+	ELSE lRep :=no;
+ENDIF;*/
+
+RETURN lRep;

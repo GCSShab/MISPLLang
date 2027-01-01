@@ -1,0 +1,8 @@
+/* ID: 13594 | Context: Result | Name: COND_LIEVIN */
+IF .Order.Department.Mnemonic ="D_LIEVIN"
+THEN
+RETURN YES;
+ELSE
+RETURN NO;
+
+ENDIF;

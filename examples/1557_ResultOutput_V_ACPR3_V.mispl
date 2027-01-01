@@ -1,0 +1,4 @@
+/* ID: 1557 | Context: ResultOutput | Name: V_ACPR3_V */
+.Result.AddExternalComment("Négatif <= 2 UI/ml  - 2 <Douteux< 3 UI/ml  -  Positif >= 3 UI/ml",?);
+
+RETURN YES;

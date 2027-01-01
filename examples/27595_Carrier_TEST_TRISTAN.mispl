@@ -1,0 +1,2 @@
+/* ID: 27595 | Context: Carrier | Name: TEST_TRISTAN */
+RETURN integertostring(.SeqNo,"%d");

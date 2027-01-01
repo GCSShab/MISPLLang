@@ -1,0 +1,35 @@
+/* ID: 20038 | Context: AntibioticResult | Name: Echantillon|Nom|Prénom|DDN */
+/*Affichage statistiques*/
+
+STRING sEch, sNom, sPrenom, sDDN;
+
+OBJECT cObj;
+PERSON cPerson;
+SPECIMEN cSpe;
+
+cObj	:=.Isolation.Object;
+cPerson	:=cObj.Person();
+cSpe	:=.Isolation.Specimen;
+
+sEch	:=IfKnownString(cSpe.InternalId);
+sNom	:=IfKnownString(cPerson.LastName);
+sPrenom	:=IfKnownString(cPerson.FirstName);
+sDDN	:=IfKnownString(ToString(cPerson.BirthDate,"%d/%m/%Y")); 
+
+IF sEch = ? or sEch = "" THEN
+	sEch := " - ";
+ENDIF; 
+
+	IF sNom = ? or sNom = "" THEN
+		sNom := " - ";
+	ENDIF; 
+
+		IF sPrenom = ? or sPrenom = "" THEN
+			sPrenom := " - ";
+		ENDIF;
+		
+			IF sDDN = ? or sDDN = "" THEN
+				sDDN := " - ";
+			ENDIF;
+
+RETURN sEch + "|" + sNom + "|" + sPrenom + "|" + sDDN;

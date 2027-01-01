@@ -1,0 +1,44 @@
+/* ID: 12914 | Context: AntibioticResult | Name: ELIG_EXCLUSION_PKPD_AMXC */
+/*Exclure les bactéries possédant un Cutt-Off pour l'Amoxicilline : Entérobactéries - Enterococcus spp - Streptococcus pneumoniae - Autres streptocoques - Aerococcus spp - Haemophilus spp - Neisseria meningitidis - Pasteurella spp - Kingella spp - Anaérobies - Corynebacterium diphetriae complex*/
+/*CASFM - 2023*/
+
+STRING sSpecies,sParent1,sParent2, sParent3;
+LOGICAL lRep;
+MICROORGANISM cMicOrg;
+
+cMicOrg :=.Isolation.MicroOrganism;
+
+sSpecies	:=cMicOrg.Mnemonic;
+sParent1	:=cMicOrg.Parent.Mnemonic;
+sParent2	:=cMicOrg.Parent.Parent.Mnemonic;
+sParent3	:=cMicOrg.Parent.Parent.Parent.Mnemonic;
+
+lRep	:=yes;
+
+IF sParent1 ="ENTEROB" OR sParent2 ="ENTEROB" OR sParent3 ="ENTEROB" OR
+sParent1 ="ENCSPE" OR
+sSpecies ="STRPNE" OR
+sParent1 ="STRBOG" OR sSpecies ="STRBOG" OR
+sParent1 ="STRMIG" OR sSpecies ="STRMIG" OR
+sParent1 ="STRMLL" OR sSpecies ="STRMLL" OR
+sParent1 ="STRMUG" OR sSpecies ="STRMUG" OR
+sParent1 ="STRSAG" OR sSpecies ="STRSAG" OR
+sParent1 ="STRGSG" OR sSpecies ="STRGSG" OR
+sParent1 ="AECSPE" OR
+sSpecies ="HAESPE" OR sParent1 ="HAESPE" OR
+sSpecies ="NEIMEN" OR
+sParent1 ="PASSPE" OR
+sParent1 ="KINSPE" OR
+sSpecies ="CORDCX" OR sParent1 ="CORDCX" THEN
+lRep :=no;
+ENDIF;
+									
+	IF sParent1 ="ANAGP" OR sParent2 ="ANAGP" OR sParent1 ="ANAGN" OR sParent2 ="ANAGN" THEN
+		IF sSpecies <> "BCTSPE" AND sSpecies <> "PARSPE" AND sParent1 <> "BCTSPE" AND sParent1 <> "PARSPE" THEN
+			lRep :=no;
+		ENDIF;
+	ENDIF;
+														
+
+
+RETURN lRep;

@@ -1,0 +1,10 @@
+/* ID: 12292 | Context: Result | Name: Date_heure_prélèvement */
+/*Date et heure de prélèvement stat*/
+STRING sDate;
+Order cOrd;
+
+cOrd	:=.Action().Order();
+
+sDate	:=IfKnownString(ToString(cOrd.LowestObjectTime,"%x %X "));
+
+RETURN sDate;

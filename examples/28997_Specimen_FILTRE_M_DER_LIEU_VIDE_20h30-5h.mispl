@@ -1,0 +1,17 @@
+/* ID: 28997 | Context: Specimen | Name: FILTRE_M_DER_LIEU_VIDE_20h30-5h */
+/*Filtre dernier lieu vide CHM entre 20h30 et 5h*/
+String sDl,sInst ;
+
+sDl := IfKnownString (.LastLocation) ;
+sInst := .LastRequest(?).Order.Encounter.Institution.Mnemonic ;
+
+  if sDl = ""
+then
+  RETURN Yes;
+
+Else 
+Return No;
+
+ENDIF;
+/*endif;*/
+

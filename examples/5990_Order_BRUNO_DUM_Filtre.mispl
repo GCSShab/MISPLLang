@@ -1,0 +1,31 @@
+/* ID: 5990 | Context: Order | Name: BRUNO_DUM_Filtre */
+String sIns;
+
+sIns := .Encounter.Institution.Mnemonic;
+
+/*STRING sMat,sProc,sInst, sService;
+LOGICAL lRep;
+
+sMat	:=.Attribute("MaterialList");
+sProc	:=.Attribute("MicrobiologyProcedureCodeList");
+sInst	:=.Encounter.Institution.Mnemonic;
+sService :=.Issuer.Name;
+lRep :=no;
+
+IF sMat = "MG_BK" OR Substr("sProc",1,4)= "NOCA" OR Substr("sProc",1,6)= "ACTINO" THEN
+	IF sService = "CH VAL - CONSULTATIONS EXTERNES BIOLOGIE CLINIQUE" THEN
+	lRep :=yes;
+
+ENDIF;
+
+RETURN lRep;*/
+
+IF sIns = "I_CAMBRAI" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;
+
+
+
+

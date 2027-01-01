@@ -1,0 +1,17 @@
+/* ID: 24237 | Context: Result | Name: ELIG_CR_ATB_HEMOC MYCO */
+/*Affichage de l'antibiogramme si Procédure = TT HEMOC MYCO*/
+STRING sProc;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd :=.Action().Order();
+
+sProc :=.Specimen.Attribute("ProcedureCodeList");
+
+lRep :=no;
+
+IF Lookup("TT HEMOC MYCO",sProc,",") > 0 THEN
+ lRep :=yes;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,28 @@
+/* ID: 16394 | Context: ResultOutput | Name: AJOUT_COMM_CALPROTECTINE */
+string sDi, sCom, sCom1, sComAuto;
+
+
+sDi := .Action.Procedure.Department.Mnemonic;
+sCom := .Result.ExternalComment;
+sComAuto := "Interprétation: <50 ug/g : Négatif"+CHR(10)+"                       >= 50 ug/g à <120 ug/g : Indéterminé"+CHR(10)+"                       >= 120 ug/g : Positif";
+sCom1 := sCom +CHR(10)+CHR(10)+ sComAuto;
+
+
+
+  IF sCom = ? THEN
+
+.Result.AddExternalComment(sComAuto, ?);
+
+  ELSE IF sCom <> sComAuto THEN
+
+.Result.AddExternalComment(sCom1, ?);
+
+  ENDIF;
+  ENDIF;
+
+
+
+Return yes;
+
+
+

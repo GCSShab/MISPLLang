@@ -1,0 +1,21 @@
+/* ID: 23632 | Context: Order | Name: ELIG_COT_VIH_AVEC_ORDO */
+STRING sOrdo,sList;
+Integer  fres;
+
+sOrdo := .Result("ORDONNANCE_COT_VIH", ?, ?).Attribute("Value");
+sList := .Attribute("Propertylist");
+
+
+If DateTimeToDate(.LowestObjectTime) >= StringToDate("02/08/2024") THEN
+	IF sOrdo = "OUI" THEN
+	fres := 1;
+	ELSE 
+	fres := 0;
+	ENDIF;
+ENDIF;
+	
+IF LookUp ("ORDONNANCE_COT_VIH",sList,",") = 0 THEN
+fres := 1;
+ENDIF;
+
+RETURN fres;

@@ -1,0 +1,16 @@
+/* ID: 1644 | Context: Specimen | Name: MG_ELIG_HAEM_VAR */
+/*Générer une gélose HAEM si Valenciennes et Variable = VAG ou VAGRPM ou VAGMAP ou VAGLAMN URETRAL ou ENDOCER ou AUTRE et si Cambrai et variable = VAGRPM ou VAGMAP*/
+STRING sVariable,sDiscipline;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+
+IF sVariable = "VAG" OR sVariable = "VAGRPM" OR sVariable = "VAGMAP" OR sVariable = "VAGLAMN" OR sVariable = "URETRAL" OR sVariable = "ENDOCER" OR sVariable = "AUTRE" THEN 
+	lReponse := yes;
+ENDIF;
+
+
+Return lReponse ;

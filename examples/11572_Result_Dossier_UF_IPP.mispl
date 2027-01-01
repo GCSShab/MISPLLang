@@ -1,0 +1,29 @@
+/* ID: 11572 | Context: Result | Name: Dossier|UF|IPP */
+/*Affichage statistiques requête SPARES FILIERIS*/
+
+STRING sIPP, sUF, sDos;
+
+OBJECT cObj;
+ORDER cOrd;
+
+cObj	:=.Object;
+cOrd	:=.Order;
+
+
+sIPP	:=IfKnownString(cObj.PIN(cOrd.Encounter.Institution.Mnemonic));
+sUF		:=IfKnownString(cOrd.Issuer.Ward().Mnemonic);
+sDos	:=IfKnownString(cOrd.InternalId);
+
+IF sIPP = ? or sIPP = "" THEN 
+	sIPP :=" - ";
+ENDIF;
+	
+		IF sUF = ? or sUF = "" THEN 
+			sUF :=" - ";
+		ENDIF;
+
+			IF sDos = ? or sDos = "" THEN 
+				sDos :=" - ";
+			ENDIF;
+
+RETURN sDos + "|" + sUF + "|" + sIPP;

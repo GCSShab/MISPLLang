@@ -1,0 +1,43 @@
+/* ID: 9472 | Context: ResultOutput | Name: DECL_AJOUT_COMMENT_COVID_FV */
+String sDi,sR,sRes;
+
+
+sR := .Result.RawValue ;
+sRes := .Result.Attribute("Value");
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+IF sDi = "D_HENIN_" OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+IF sR = "N" THEN
+
+.Result.AddExternalComment("Un résultat négatif n'exclut pas une infection à COVID19."+CHR(10)+"Un nouveau prélèvement nasopharyngé peut être envisagé en cas de contexte clinique évocateur", ?);
+
+ELSE
+
+IF sR = "P" THEN
+
+.Result.AddExternalComment("La détection d'ARN viral est compatible avec une excrétion virale significative" +CHR(10)+ "Si le résultat du test est positif:" +CHR(10)+ "_Je contacte mon médecin traitant," +CHR(10)+"_Je reste isolé et respecte les gestes barrières" +CHR(10)+ "Je liste les personnes que j'aurais pu contaminer: entourage familial,amical ou professionnel avec qui j'ai été en contact au cours des 48 heures avant l'apparition des signes cliniques." +CHR(10)+ "_Je surveille ma santé:"+CHR(10)+ "     -prise de température 2 fois par jour"+CHR(10)+ "     -Si j'ai un traitement chronique je continue à le prendre, je téléphone à mon médecin"+CHR(10)+ "     -si j'ai des doutes ou des symptomes inhabituels et si j'ai des difficultés à respirer, j'appelle le 15", ?);
+
+
+
+ENDIF;
+ENDIF;
+ENDIF;
+
+IF sDi = "D_VALENC" OR sDi = "D_DENAIN" THEN
+  IF sRes = "Très faiblement positif. A confronter au contexte clinique." THEN
+
+         .Result.AddExternalComment("En cas d'antériorité positive, ce résultat est probablement en relation avec une infection ancienne."+CHR(10)+"En l'absence d'antériorité, une infection débutante n'est pas à exclure.", ?);
+
+  ENDIF;
+ENDIF;
+
+
+
+
+RETURN yes ;
+
+
+
+
+

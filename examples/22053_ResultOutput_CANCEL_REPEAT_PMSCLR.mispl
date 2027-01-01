@@ -1,0 +1,4 @@
+/* ID: 22053 | Context: ResultOutput | Name: CANCEL_REPEAT_PMSCLR */
+.Action.Order().Result("II_ROUGE_PMSCLR_QL", ?, ?).Cancel("Repeat", "calc");
+
+RETURN yes ;

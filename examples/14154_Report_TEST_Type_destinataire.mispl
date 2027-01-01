@@ -1,0 +1,2 @@
+/* ID: 14154 | Context: Report | Name: TEST Type destinataire */
+RETURN .Target.Type;

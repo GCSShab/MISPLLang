@@ -1,0 +1,14 @@
+/* ID: 13474 | Context: InvoiceSummary | Name: TEST PTR */
+ORDER oOrder; ENCOUNTER oEncounter ;
+oOrder := .FirstInvoice().Order;
+oEncounter := oOrder.Encounter;
+
+RETURN oEncounter.ExternalId;
+RETURN oEncounter.FindStay(oEncounter.EndTime).Ward.mnemonic;
+
+IF oOrder.Encounter.HasStay(?,"V3007") THEN
+RETURN "OUI";
+ELSE
+RETURN "NON";
+ENDIF;
+RETURN DateTimeToString(oOrder.LowestObjectTime,"%x" );

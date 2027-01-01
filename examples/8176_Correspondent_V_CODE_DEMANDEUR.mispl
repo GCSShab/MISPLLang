@@ -1,0 +1,2 @@
+/* ID: 8176 | Context: Correspondent | Name: V_CODE_DEMANDEUR */
+RETURN .Ward().Mnemonic + " " + .Ward().Name ;

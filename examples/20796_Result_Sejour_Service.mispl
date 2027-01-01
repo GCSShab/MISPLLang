@@ -1,0 +1,14 @@
+/* ID: 20796 | Context: Result | Name: Sejour|Service */
+STRING sSejour, sUF, sDossier;
+CORRESPONDENT cIssuer;
+
+cIssuer	:=.Action().Order().Issuer;
+
+sUF	:=IfKnownString(Substr(cIssuer.Ward().Name, 1, 35));
+sSejour :=IfKnownString(.Order.Encounter.ExternalId);
+
+
+
+
+RETURN sSejour + "|" + sUF ;
+

@@ -1,0 +1,15 @@
+/* ID: 30253 | Context: Result | Name: Dossier|Nom|Prénom|Prélèvement|Date de Prelt */
+STRING sDatePvt,sDossier,sNom, Sprenom,sVar;
+ORDER cOrd;
+PERSON cPerson;
+
+cPerson	:=.Action().Object.Person();
+cOrd	:=.Action().Order();
+sDatePvt:=IfKnownString(datetimetostring(cOrd.LowestObjectTime, "%d/%m/%Y"));
+sDossier:=IfKnownString(.Specimen.InternalId);
+sNom	:=cPerson.LastName;
+sPrenom	:=cPerson.FirstName;
+sVar := .Specimen.Variable(?).Choice.Mnemonic;
+
+
+RETURN sDossier + "|" + sNom + "|" + sPrenom + "|" + sVar + "|" + sDatePvt;

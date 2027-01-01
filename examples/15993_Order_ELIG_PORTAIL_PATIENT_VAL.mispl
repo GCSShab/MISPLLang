@@ -1,0 +1,18 @@
+/* ID: 15993 | Context: Order | Name: ELIG_PORTAIL_PATIENT_VAL */
+/* mispl présent sur le compte rendu par défaut du portail patient online. Si l'analyse est dans le dossier, alors il y a planification du CR PP vers CYberlab */ 
+
+STRING sListeAna,sResPP;
+
+sListeAna	:= .Attribute("propertylist");
+sResPP		:= .Result("1_CR_PORTAIL_PATIENT", ?, ?).Attribute("Value");
+
+IF sResPP = "NON" THEN
+	RETURN NO;
+ENDIF;
+
+
+IF LOOKUP("1_CR_PORTAIL_PATIENT",sListeAna,",") > 0 AND sResPP = "INTERNET" THEN /*MODIF KH 07/12/2022*/
+	RETURN YES;
+ELSE
+	RETURN NO;
+ENDIF;

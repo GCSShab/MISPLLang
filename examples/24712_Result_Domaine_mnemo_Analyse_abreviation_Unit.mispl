@@ -1,0 +1,13 @@
+/* ID: 24712 | Context: Result | Name: Domaine|mnémo|Analyse|abréviation|Unit */
+/*Affichage analyse + libellé sur statistiques*/
+STRING sMnemo, sAbr, sDescription, sDom, sUnit;
+
+
+sDescription :=.Property.Description();
+sMnemo	:=.Property.Mnemonic;
+sAbr :=.Property.ShortName;
+sUnit := .Property.Unit.Name ;
+sDom := .Property.Class.Mnemonic;
+
+RETURN sDom + "|" + sMnemo + "|" + sDescription + "|" + sAbr+ "|" + sUnit;
+ 

@@ -1,0 +1,80 @@
+/* ID: 23953 | Context: Specimen | Name: MPL_ModeDegrade_HB */
+/* MISPL MODE DEGRADE POUR MPL HENIN BEAUMONT */
+
+STRING Material, Object, OrderExternalId, Issuer, Department, RequestList, sDathPrel;
+
+STRING IntC, Patient, Specimen, SpecimenId, MapTypeMaterial, Physician, NewCode, InstitutionList, Institution;
+
+/* Variables */
+
+RequestList:=?;
+Department := "D_HENIN_BEAUMONT";
+
+/*MapTypeMaterial := "Pl EDTA=1_EDTA_01|Pl HEP=1_HEPAGEL_01|SEC=1_ROUGE_01|SEC GEL=1_JAUNEGEL_01|Pl FLUOR=1_FLUORE_01|EDTA=1_EDTA_01|Pl CIT=1_CITRATE_01|URINE=1_URIECH_01|LCR=1_LCR_01|CIT=1_CITRATE_01|URINE24=1_URI24_01|COVID=MV_RESPI|HEP=1_HEPA_01|GDS=BG_SERHEPART_01|BG_SERHEPART_01=BG_SERHEPART_01|BG_CAP_01=BG_CAP_01|BG_SERHEPVEIN_01=BG_SERHEPVEIN_01";
+*/
+MapTypeMaterial := "PLASMA=1_HEPA_01|GLYF=1_FLUORE_01|HEMATO=1_EDTA_01|TUBE SEC=1_JAUNEGEL_01|COAG=1_CITRATE_01|URINE=1_URIECH_01|GAZO=1_BG_SERHEPART_01|EDTA=MP_EDTA|TUBE ROUGE=1_ROUGE_01";
+
+InstitutionList := "V=I_VALENCIENNES|D=I_DENAIN|Q=I_QUESNOY|G=I_GCS|A=I_AHNAC|M=I_MAUBEUGE|H=I_HAUTMONT|J=I_JEUMONT";
+
+IntC := .InternalComment;
+Message("-> Internalcomment: " + IntC);
+/*Exemple Internalcomment: \Purpose=results\Purpose=results\Message=~\Sender=080383~\Time=202410211636\Patient=~\Id1=$$$67134300000012\Specimen=~\Id=130000001204~\Type=PLASMA~\Physician=AHBS0~\Instrument=25\Result=~\Operator=CESC~\TimeStarted=202410211636\Station=FH_BG_COBASPURE\Context=Instrumentresults*/
+/******** Test sur la récupération de l'InternalId **********/
+Patient := ExtractTag("Patient",IntC,"\");
+Specimen := ExtractTag("Specimen",IntC,"\");
+SpecimenId := ExtractTag("Id",Specimen,"\");
+Physician := ExtractTag("Physician",Specimen,"\");
+
+/**************************************************************/
+Message("Material: " + Department);
+
+/* L'Id echantillon MPL stocké" en ID externe */
+Message("--> SpecimenId: " + SpecimenId);
+OrderExternalId := Substr(SpecimenId, 1, 10);
+Message("---> OrderExternalId: " + OrderExternalId);
+
+/* L'Id du patient */
+Message("--> Patient: " + Patient);
+Patient := ExtractTag("Id1",Patient,"\");
+
+Institution := Substr(Patient,1,1);
+/*	Recherche de la combinaison Institution->N°Séjour	ex: V69511549	*/
+IF (Index("VDQGAMHJ",Institution)>0) THEN
+	Institution := ExtractTag(Institution, InstitutionList,"|");
+	Object := Substr(Patient,2,-1);
+	Object := "Encounter," + IfKnownString(Institution) + "," + IfKnownString(Object) + ",DaysOutdated=120,AllowCreation";
+	/*	Patient créé dans MPL - autocréation sur la discipline de saisie	*/
+	ELSE IF Institution = "$" THEN
+		Object := "PIN," + Department + "," + Patient + ",AllowCreation";
+		ELSE IF Len(Patient) = 14 THEN 
+			Object := Patient;
+		ENDIF;
+	ENDIF;
+ENDIF;
+Message("---> Object: " + Object);
+
+/* Le materiel champ 3*/
+Message("--> Specimen: " + Specimen);
+Material := ExtractTag("Type",Specimen,"\");
+Message("---> Material: " + Material);
+
+Material := IfKnownString(ExtractTag(Material,MapTypeMaterial,"|"));
+Message("----> Material: " + Material);
+
+/* Heure de référence de la demande */
+sDathPrel := ExtractTag("CollectionTime",Specimen,"\");
+IF IfKnownString(sDathPrel) <> "" THEN
+	RequestList:="OBJECTTIME:"+sDathPrel;
+ENDIF;
+Message("---> RequestList : " + RequestList);
+
+/* Le prescripteur et l'agent */ 
+Message("--> Physician: " + Physician);
+Issuer := Physician + ",MEDUNITE";
+/*Issuer := ",MEDUNITE";*/
+Message("---> Issuer: " + Issuer);
+
+NewCode := CreateSpecimenOrder("InternalId," + SpecimenId,Material,Object,OrderExternalId,?,?,Issuer,Department,RequestList);
+Message("----> NewCode: " + NewCode);
+
+RETURN NewCode;

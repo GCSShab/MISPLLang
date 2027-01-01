@@ -1,0 +1,20 @@
+/* ID: 17416 | Context: Order | Name: ELIG_CR_PARTIEL_BACTERIO */
+Logical lReturn;
+String sDi,sLAna;
+
+lReturn := NO;
+
+sDi := .Department.Mnemonic;
+sLAna := .Attribute("PropertyList");
+
+IF  sDi = "D_VALENCIENNES" OR sDi  = "D_DENAIN" THEN
+  IF .Agent.Name <> "MEDECIN UNITE" THEN
+  	IF lookup("MG_BK_CULT",sLAna,",") > 0 THEN
+  		IF LookUp ("MG_ECBC_ACTINO_CULT",sLAna,"," ) > 0 OR LookUp ("MG_ECBC_LEGIO_CULT",sLAna,"," ) > 0 OR LookUp ("MG_ECBC_MYCO_CULT",sLAna,"," ) > 0 OR LookUp ("MG_ECBC_NOCA_CULT",sLAna,"," ) > 0 OR LookUp ("MG_ECBC_CULT",sLAna,"," ) > 0 THEN
+    		lReturn := YES;
+		ENDIF;
+  	ENDIF;
+  ENDIF;
+ENDIF;
+
+RETURN lReturn;

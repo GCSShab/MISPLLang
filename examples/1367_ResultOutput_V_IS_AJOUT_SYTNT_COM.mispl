@@ -1,0 +1,17 @@
+/* ID: 1367 | Context: ResultOutput | Name: V_IS_AJOUT_SYTNT_COM */
+/*Déclenchement com SYPHTNT test non tréponimique titrage SYPH 27/02/2020*/
+/* Ajout de la condition si différent de cambrai */
+
+Fractional fR;
+STRING sRES, sDi;
+
+sRES := .Result.RawValue;  
+sDi := .Action.Procedure.Department.Mnemonic; 
+
+IF sDI <> "D_CAMBRAI" then
+  if sRES <> " ? " then
+  .Action.Order().AddRequests("IS_ROUGE_SYPHTNT_COM",?);
+  endif;
+endif ;
+
+RETURN yes ;

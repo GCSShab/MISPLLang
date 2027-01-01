@@ -1,0 +1,24 @@
+/* ID: 1443 | Context: Result | Name: V_CALCUL_BIOCH_LDL */
+
+FRACTIONAL fValeur,fResTg,fResHdl,fResChol;
+STRING sValeur,sListe,sSubTg,sSubHdl,sSubChol;
+
+
+sValeur  := .RawValue;
+fValeur  := StringToFractional(sValeur);
+fResTg   := .order.Result("BG_MIX_TRIGLY_QT", ?, ?).NumericValue();
+fResHdl  := .order.Result("BG_MIX_HDL_QT", ?, ?).NumericValue();
+fResChol := .order.Result("BG_MIX_CHOLTOT_QT", ?, ?).NumericValue();
+sSubTg   := Substr(.order.Result("BG_MIX_TRIGLY_QT", ?, ?).Attribute("Value"),1,1);
+sSubHdl  := Substr(.order.Result("BG_MIX_HDL_QT", ?, ?).Attribute("Value"),1,1);
+sSubChol := Substr(.order.Result("BG_MIX_CHOLTOT_QT", ?, ?).Attribute("Value"),1,1);
+sListe   := "0,1,2,3,4,5,6,7,8,9";
+
+
+IF Lookup(sSubTg,sListe,",") > 0 AND Lookup(sSubHdl,sListe,",") > 0 AND Lookup(sSubChol,sListe,",") > 0 AND fResTg <= 3.4 AND (fResChol - (( fResTg / 5 ) -  fResHdl )) >= 0  THEN
+   sValeur := Fractionaltostring (( fResChol - (( fResTg / 5 ) -  fResHdl)),"%5.2f");
+
+
+ENDIF;
+
+RETURN sValeur;

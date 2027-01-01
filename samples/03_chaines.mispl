@@ -1,0 +1,25 @@
+/* ============================================================================
+ * 03_chaines.mispl — Bibliothèque de fonctions chaînes / listes du runtime.
+ * Toutes les fonctions sont indexées à partir de 1 (comme en MISPL).
+ * ==========================================================================*/
+
+STRING phrase;
+STRING liste;
+
+phrase := "  Laboratoire MISPL  ";
+liste := "Resultat,Ordre,Prelevement,Dossier";
+
+Message("Longueur brute = " + Len(phrase));
+Message("Trim = [" + Trim(phrase) + "]");
+Message("Majuscules = " + Upper("mispl"));
+Message("Minuscules = " + Lower("MISPL"));
+Message("SubStr = " + SubStr("Bonjour", 2, 4));
+Message("Index de 'jour' = " + Index("Bonjour", "jour"));
+Message("Remplacement = " + Replace("2026/01/01", "/", "-"));
+Message("Nombre d'entrees = " + NumEntries(liste, ","));
+Message("Entree n°2 = " + Entry(2, liste, ","));
+Message("Position de 'Ordre' = " + Lookup("Ordre", liste, ","));
+Message("Suppression = " + RemoveEntry("a,b,c,d", ",", 2, 1));
+Message("Caractere 65 = " + Chr(65));
+
+RETURN ?;

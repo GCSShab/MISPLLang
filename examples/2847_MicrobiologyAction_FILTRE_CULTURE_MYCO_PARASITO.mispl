@@ -1,0 +1,19 @@
+/* ID: 2847 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_MYCO_PARASITO */
+/*Filtre pour sélectionner les dossiers de Mycologie et  Parasitologie avec "culture"*/
+
+STRING sProcedure;
+LOGICAL lReponse;
+
+sProcedure := .Procedure.Mnemonic;
+lReponse := NO;
+
+IF SUBSTR(sProcedure,1,4) = "MYCO" THEN
+RETURN YES;
+
+	ELSE	IF sProcedure = "BILHA" OR sProcedure = "OXYUR" OR sProcedure = "PARA" OR sProcedure = "PARA_SANG" OR sProcedure = "PCOP" OR sProcedure = "PITYR" OR sProcedure = "PNEUMOCYSTIS" THEN 
+RETURN YES;
+
+			ENDIF;
+ENDIF;
+
+Return lReponse;

@@ -1,0 +1,28 @@
+/* ID: 12961 | Context: AntibioticResult | Name: ELIG_EXCLUSION_PKPD_TGCC */
+/*Exclure les bactéries possédant un Cutt-Off pour la Tigecycline : E. coli - C. koseri - Staphylococcus spp - Enterococcus faecalis - Enterococcus faecium - Streptocoques A,B,C,G - Anaérobies*/
+/*CASFM - 2023*/
+
+STRING sSpecies,sParent1,sParent2,sParent3;
+LOGICAL lRep;
+MICROORGANISM cMicOrg;
+
+cMicOrg :=.Isolation.MicroOrganism;
+
+sSpecies	:=cMicOrg.Mnemonic;
+sParent1	:=cMicOrg.Parent.Mnemonic;
+sParent2	:=cMicOrg.Parent.Parent.Mnemonic;
+sParent3	:=cMicOrg.Parent.Parent.Parent.Mnemonic;
+
+lRep	:=yes;
+
+IF sSpecies ="ESCCOL" OR
+sSpecies ="CITKOS" OR
+sParent1 ="STASPE" OR
+sSpecies ="ENCFCL" OR
+sSpecies ="ENCFCM" OR
+sSpecies ="STRGPA" OR sSpecies ="STRGPB" OR sSpecies ="STRGPC" OR sSpecies ="STRGPG" OR sSpecies ="STRAGA" OR sSpecies ="STRCAN" OR sSpecies ="STRDYS" OR sSpecies ="STREQU" OR sSpecies ="STRPYO" OR
+sParent1 ="ANAER" OR sParent2 ="ANAER" OR sParent3 ="ANAER" THEN
+lRep :=no;
+ENDIF;
+
+RETURN lRep;

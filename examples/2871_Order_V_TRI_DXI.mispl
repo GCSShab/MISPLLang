@@ -1,0 +1,10 @@
+/* ID: 2871 | Context: Order | Name: V_TRI_DXI */
+String sAuto;
+
+sAuto := .Attribute("stationcodelist");
+
+IF lookup ("DXI30",sAuto,"") >0 OR lookup ("DXI35",sAuto,"") >0 THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

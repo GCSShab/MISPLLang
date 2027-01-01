@@ -1,0 +1,15 @@
+/* ID: 15473 | Context: Result | Name: V_CONV_FIB */
+FRACTIONAL fAge,fValeur;
+STRING sValeur;
+
+
+sValeur :=.Attribute("Value");
+
+
+IF sValeur = ">12" THEN
+	sValeur := ">=12";
+	
+
+ENDIF;
+
+RETURN sValeur;

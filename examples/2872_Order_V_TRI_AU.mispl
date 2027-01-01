@@ -1,0 +1,12 @@
+/* ID: 2872 | Context: Order | Name: V_TRI_AU */
+String sAuto;
+
+sAuto := .Attribute("stationcodelist");
+
+IF lookup ("AU5800A",sAuto,"") >0 OR lookup ("AU5800B",sAuto,"") >0 THEN
+IF .GetSpecimen(?, ?).Status = 3 THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;
+ENDIF;

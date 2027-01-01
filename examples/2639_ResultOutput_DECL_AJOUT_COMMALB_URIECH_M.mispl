@@ -1,0 +1,11 @@
+/* ID: 2639 | Context: ResultOutput | Name: DECL_AJOUT_COMMALB_URIECH_M */
+/*déclenchement commentaire normale MicroAlbumine*/
+string sDi;
+
+sDi := .Action.Procedure.Department.Mnemonic;
+
+IF sDI = "D_MAUBEUGE" then
+  .Result.AddExternalComment("{<BG_URIECH_MALB_M}", ?);
+endif;
+
+RETURN yes;

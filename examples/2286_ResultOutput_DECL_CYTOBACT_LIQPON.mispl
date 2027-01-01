@@ -1,0 +1,13 @@
+/* ID: 2286 | Context: ResultOutput | Name: DECL_CYTOBACT_LIQPON */
+/*** Ajout panel cytologie pour liquide avec bactério seule***/
+STRING sRes;
+
+sRes := .Result.Attribute("Value");
+
+
+IF sRes = "Oui" THEN
+.Action.SpecimenInput().Specimen.AddRequest("CYTOBACT_LIQPON_V", ?, ?);
+
+ENDIF;
+
+RETURN yes;

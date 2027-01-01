@@ -1,0 +1,22 @@
+/* ID: 20232 | Context: Result | Name: Sejour|UFheb|UFpresc|DatePvt */
+STRING sSejour, sUFh, sUFp, sDossier, sDate;
+CORRESPONDENT cIssuer;
+
+cIssuer	:=.Action().Order().Issuer;
+
+sUFh := IfKnownString(.Order.Issuer.Ward().Mnemonic);
+sUFp := IfKnownString(.Order.Issuer.InternalId);
+sSejour :=IfKnownString(.Order.Encounter.ExternalId);
+sDate	:=IfKnownString(ToString(.Action().Order().LowestObjectTime,"%d/%m/%Y  %H:%M"));
+
+
+
+RETURN sSejour + "|" + sUFh +  "|" + sUFp + "|" + sDate;
+
+
+
+
+
+
+
+

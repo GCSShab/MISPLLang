@@ -1,0 +1,16 @@
+/* ID: 3981 | Context: Request | Name: Si 9006 */
+INTEGER Nbre;
+
+Nbre := 0;
+IF DateTimeToDate(.Order.ReceiptTime) < StringTodate("13/05/2020")  THEN
+Nbre := 1;
+ELSE
+
+/* REMPLACER CI DESSOUS MNEMO_ANA_9006 PAR LE MNEMONIQUE DE L'ANALYSE DE TRAITEMENT DES DONNEES 9006 */
+
+IF .Order.Result("MNEMO_ANA_9006", "Validated", "Validated").Attribute("Value") = "Oui" THEN   
+Nbre := 1;
+ENDIF;
+ENDIF;
+
+RETURN Nbre;

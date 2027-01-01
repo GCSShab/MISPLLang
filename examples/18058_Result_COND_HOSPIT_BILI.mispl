@@ -1,0 +1,11 @@
+/* ID: 18058 | Context: Result | Name: COND_HOSPIT_BILI */
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+RETURN NO;
+ELSE
+IF  .Order.Issuer.IsGroupMember("V_MG_NEONAT") or .Action().Order().Issuer.Ward().Mnemonic = "V3001" THEN
+RETURN YES;
+ELSE 
+RETURN NO;
+
+ENDIF;
+ENDIF;

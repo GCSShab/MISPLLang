@@ -1,0 +1,7 @@
+/* ID: 21012 | Context: IsolationTest | Name: DECL_AJOUT_ATB_EC */
+/* Ajout Test ATB_X et création antibiotique ATB En Cours*/
+
+.AddSubtest("ATB_X")
+.Isolation.SetRIS("0ATBEC", "V", yes);
+
+RETURN yes;

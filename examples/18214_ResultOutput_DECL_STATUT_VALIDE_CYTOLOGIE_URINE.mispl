@@ -1,0 +1,14 @@
+/* ID: 18214 | Context: ResultOutput | Name: DECL_STATUT_VALIDE_CYTOLOGIE_URINE */
+/* Validation automatique des cytologie urinaires */
+
+STRING sRes;
+
+sRes := .Result.Attribute("Value");
+
+IF sRes <> "?" AND sRes <> "" THEN
+	
+	.Result.Validate ();
+
+ENDIF;
+
+RETURN yes;

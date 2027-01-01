@@ -1,0 +1,10 @@
+/* ID: 324 | Context: Order | Name: KARIM */
+Person cPatient;
+String sNom,  sPrenom, sNomep;
+
+Cpatient := .Object.Person();
+sNom := IfKnownString(cPatient.FirstName);
+sPrenom := IfKnownString(cPatient.LastName);
+sNomep := IfKnownString(cPatient.SpouseLastName);
+
+RETURN sNom +"   "+ sPrenom +"   "+ sNomep;

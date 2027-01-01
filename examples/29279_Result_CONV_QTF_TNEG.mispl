@@ -1,0 +1,18 @@
+/* ID: 29279 | Context: Result | Name: CONV_QTF_TNEG */
+STRING sResB, sResC;
+
+/*Convertir résultats bruts*/
+
+sResB:=.RawValue;
+
+
+IF sResB= "<0" THEN
+sResC:="0";
+ELSE
+sResC:= sResB;
+ENDIF;
+
+
+
+RETURN sResC;
+

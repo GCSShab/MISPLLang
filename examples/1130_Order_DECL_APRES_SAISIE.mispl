@@ -1,0 +1,214 @@
+/* ID: 1130 | Context: Order | Name: DECL_APRES_SAISIE */
+/****** NC 
+STRING	slNC,sNC,sAna,sListeAna, sDi;
+LOGICAL	lCond,ldb;
+INTEGER	i;
+RESULT	oRES;
+
+sDi := .Department.Mnemonic;
+sListeAna := .Attribute("Propertylist");
+
+
+
+/* Le dossier a-t-il une NC ? */
+slNC  := .PropertyList(1, 1, ?, "xx_NC", ?);
+lCond := NumEntries(slNC,",") > 0;
+/* Si le dossier présente des analyses NC à l'état Initial */
+If lCond Then
+	i := 1;
+	sNC := Entry(i,slNC,",");
+	While sNC <> ? Do
+		oRES := .Result(sNC,"Initial", "Initial");
+		If oRES <> ? Then
+			oRES.Specimen.Confirm();
+		Endif;
+		i := 1 + i;
+		sNC := Entry(i,slNC,",");
+	Done;
+Endif;
+*/
+STRING	slNC,sNC,sAna,sListeAna, sDi,sUF,sListeServCons;
+Fractional fAge, fAgeM;
+
+fAgeM:= .Object.AgeInMonths(Today());
+sDi := .Department.Mnemonic;
+sListeAna := .Attribute("Propertylist");
+
+/*AJOUT NFP*/
+IF lookup("HF_EDTA_CD34S2GB_QT",.Attribute("PropertyList"),",") > 0 THEN
+.AddRequests("NFP", ?);
+ENDIF;
+
+IF lookup("HF_EDTA_EMAMFIP_QT",.Attribute("PropertyList"),",") > 0 THEN
+.AddRequests("NFP", ?);
+ENDIF;
+
+
+
+/*AJOUT F EN FONCTION SERVICE  -  ESSAI*/
+
+IF lookup("HH_EDTA_GB_QT",.Attribute("PropertyList"),",") > 0 AND  .Encounter.Type.Mnemonic = "V8004" THEN
+.AddRequests("NFP", ?);
+ENDIF;
+
+
+/*AJOUT INTERPRETATION IGE*/
+/*IF lookup("IA_ROUGE_D1_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_D2_QT",.Attribute("PropertyList"),",") > 0 THEN
+.AddRequests("IA_ROUGE_IGES_QT", ?);
+ENDIF;*/
+
+
+
+IF lookup("IA_ROUGE_D1_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_D2_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_E1_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_E5_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_G3_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_G6_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_G12_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_W6_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_W9_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_T3_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_T9_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_T25_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_T209_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_M1_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_M2_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_M3_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_M5_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_M6_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF4_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF5_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF6_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF7_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF8_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF10_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF13_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF14_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F25_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F31_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF84_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F85_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF89_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F92_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F96_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F218_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF17_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F256_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF1_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F75_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F233_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF2_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF76_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF77_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF3_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF24_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF27_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_RF78_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_I6_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_C1_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_IGEC2_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_C5_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_C260_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_K82_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_T215_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_T216_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_T220_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_T224_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_T213_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_T214_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_D205_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_ARAH1_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_ARAH2_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_ARAH3_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_ARAH8_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_ARAH9_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F351_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F428_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_F425_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_K215_QT",.Attribute("PropertyList"),",") > 0 OR lookup("IA_ROUGE_K218_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_F234_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_D202_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_D203_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_G205_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_F79_QT",.Attribute("PropertyList"),",") > 0 
+OR lookup("IA_ROUGE_K221_QT",.Attribute("PropertyList"),",") > 0 THEN
+.AddRequests("IA_ROUGE_IGES_QL", ?);
+ENDIF;
+
+
+/*AJOUT TECHNIQUE IGE*/
+
+IF lookup("IA_ROUGE_IGES_QL",.Attribute("PropertyList"),",") > 0 THEN
+.AddRequests("IA_ROUGE_IGEST_QL", ?);
+ENDIF;
+
+
+/* Ajout Analyses Hprim Image CH de LILLE */
+IF Lookup("XLILLE", .Attribute("PropertyClassMnemonicList"),",") > 0 THEN
+.AddRequests("XX_PDF_LILLE_CBP", Yes);
+ENDIF;
+
+
+/* Ajout Analyses Hprim Image CH d'ARRAS */
+IF Lookup("XARRAS", .Attribute("PropertyClassMnemonicList"),",") > 0 THEN
+.AddRequests("XX_PDF_ARRAS_CH", Yes);
+ENDIF;
+
+/*Ajout analyse commentaire Hémostase*/
+
+IF sDi = "D_VALENCIENNES" THEN
+  IF LookUp ("HC_CIT_TP_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("HC_CIT_CCOAGC_QL", true);
+  ELSE
+
+  IF LookUp ("HC_CIT_TCAM_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("HC_CIT_CCOAGC_QL", true);
+  ELSE
+
+  IF LookUp ("HC_CIT_FV_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("HC_CIT_CCOAGC_QL", true);
+  ELSE
+
+  IF LookUp ("HC_CIT_FVIII_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("HC_CIT_CCOAGC_QL", true);
+        ENDIF;
+      ENDIF;
+    ENDIF;
+  ENDIF;
+ ENDIF;
+  
+  
+  /*Ajout TP,TCA,FIB si ACC Hémostase*/
+  
+  IF sDi = "D_VALENCIENNES" THEN
+    IF LookUp ("HC_CIT_ACCTCKM_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("V_HC_PANEL_COAG", true);		   
+     ENDIF;
+  ENDIF;
+  
+  
+  /*Ajout NF si CMF*/
+
+
+
+
+ /*IF LookUp ("HH_EDTA_GB_QT",sListeAna,"," ) = 0 THEN*/
+
+      IF LookUp ("HF_EDTA_ILAS2CD34_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("NFP", true);
+      ELSE
+      IF LookUp ("HF_EDTA_ILSS2CD19_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("NFP", true);
+     ELSE
+      IF LookUp ("HF_EDTA_LMMCS2MO1_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("NFP", true);
+      ELSE
+      IF LookUp ("HF_EDTA_IPLAS1CD19_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("NFP", true);
+      ELSE
+      IF LookUp ("HF_EDTA_ISEZ1CD3+_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("NFP", true);
+      ELSE
+      IF LookUp ("HF_EDTA_SLPS2CD3_QT",sListeAna,"," ) > 0 THEN
+           .AddRequests("NFP", true);
+      ELSE
+        IF LookUp ("HF_EDTA_ITBNK2CD3+_QT",sListeAna,"," ) > 0 THEN
+              .AddRequests("NFP", true);
+     ELSE
+        IF LookUp ("HF_EDTA_CMFS_QL",sListeAna,"," ) > 0 THEN
+              .AddRequests("NFP", true);
+
+ /* ENDIF;*/
+  ENDIF;
+  ENDIF;
+  ENDIF;
+  ENDIF;
+  ENDIF;
+  ENDIF;
+  ENDIF;
+  ENDIF;
+  
+  
+  
+  /* Discipline = D_VALENCIENNES,  si  Patient<6mois et service de consult  alors remplacer TP par F2, F5, F7, F10*/
+
+IF sDI = "D_VALENCIENNES"  THEN 
+
+  IF fAgeM <6  AND  LookUp(sUF,sListeServCons,",") > 0 THEN
+    
+      IF LookUp ("HC_CIT_TP_QT",sListeAna,"," ) > 0 THEN
+
+
+.CancelResults("HC_CIT_TP_QT", "Age<6mois, voir dosage facteurs");
+.CancelResults("HC_CIT_TQ_QT", "Age<6mois, voir dosage facteurs");
+.CancelResults("HC_CIT_TQT_QT", "Age<6mois, voir dosage facteurs");
+.CancelResults("HC_CIT_INR_QT", "Age<6mois, voir dosage facteurs");
+.CancelResults("HC_CIT_INRC_VN", "Age<6mois, voir dosage facteurs");
+
+.AddRequests("CPRO", true);
+
+
+  ENDIF;
+  ENDIF;
+  ENDIF;
+
+/* Discipline = D_VALENCIENNES,  si  Patient<6mois et service de consult  alors remplacer TCA par F8, F9, F11*/
+
+IF sDI = "D_VALENCIENNES"  THEN 
+
+  IF fAgeM <6  AND  LookUp(sUF,sListeServCons,",") > 0 THEN
+    
+      IF LookUp ("HC_CIT_TCAM_QT",sListeAna,"," ) > 0 THEN
+
+
+.CancelResults("HC_CIT_TCAM_QT", "Age<6mois, voir dosage facteurs");
+.CancelResults("HC_CIT_TCAT_QT", "Age<6mois, voir dosage facteurs");
+.CancelResults("HC_CIT_RTCA_QT", "Age<6mois, voir dosage facteurs");
+
+
+.AddRequests("BATCA", true);
+
+
+  ENDIF;
+  ENDIF;
+  ENDIF;
+
+  
+
+
+
+RETURN yes;

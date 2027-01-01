@@ -1,0 +1,29 @@
+/* ID: 11190 | Context: ResultOutput | Name: DECL_TAB_PROG */
+/*Déclenchement  Tableau Progestérone*/
+
+String sRes, sSex, sDi, sListeAuto, sAuto;
+
+Fractional fAge;
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+sRes :=  .Result.RawValue;
+fAge := .Action.Order().Object.AgeInYears(Today());
+sSex := .Action.Order().Object.GetData("Sex");
+sDi := .Result.Order.Department.Mnemonic;
+
+
+/*IF sDi = "D_VALENCIENNES" THEN*/
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+IF sSex = "F" then
+IF fAge>=10 then
+
+.CascadeRequest("BG_JAUNE_PROG_VN");
+
+endif ;
+endif ;
+endif ;
+
+RETURN yes ;

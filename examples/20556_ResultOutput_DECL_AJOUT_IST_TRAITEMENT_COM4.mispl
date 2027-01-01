@@ -1,0 +1,13 @@
+/* ID: 20556 | Context: ResultOutput | Name: DECL_AJOUT_IST_TRAITEMENT_COM4 */
+STRING sRes;
+
+sRes := .Result.Attribute("Value");
+
+
+IF sRes = "Présence d'ADN de Mycoplasma genitalium" THEN
+.CascadeRequest("MG_COMM_GENIST_IST_TRAITEMENT_4");
+.CascadeRequest("MG_COMM_GENIST_IST_TRAITEMENT_5");
+
+ENDIF;
+
+RETURN yes;

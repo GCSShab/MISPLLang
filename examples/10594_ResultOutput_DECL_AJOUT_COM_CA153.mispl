@@ -1,0 +1,38 @@
+/* ID: 10594 | Context: ResultOutput | Name: DECL_AJOUT_COM_CA153 */
+String sDi, sCom, sCom1, sVal, sListeAuto, sAuto;
+
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+
+sVal := "En cas de traitement par biotine (dose supérieure à 5 mg/j), le résultat du dosage du CA 15-3 peut être faussement abaissé."+CHR(10)+"Il est donc recommandé d'effectuer le prélèvement au moins 8 heures après la dernière prise de biotine. ";
+
+sCom := .Result.ExternalComment;
+
+
+sCom1 := sCom +CHR(10)+CHR(10)+ sVal;
+
+
+
+/*IF sDi = "D_VALENC"  OR  sDi = "D_DENAIN" OR sDi = "D_MAUBEU" THEN*/
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("En cas de traitement par biotine (dose supérieure à 5 mg/j), le résultat du dosage du CA 15-3 peut être faussement abaissé."+CHR(10)+"Il est donc recommandé d'effectuer le prélèvement au moins 8 heures après la dernière prise de biotine. ", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom1, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+
+RETURN yes ;

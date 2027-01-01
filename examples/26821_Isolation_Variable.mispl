@@ -1,0 +1,2 @@
+/* ID: 26821 | Context: Isolation | Name: Variable */
+RETURN .Specimen.Variable(?).Choice.Value();

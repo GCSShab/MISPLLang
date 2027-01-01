@@ -1,0 +1,15 @@
+/* ID: 28373 | Context: Request | Name: ELIG_SI_SAISIE_VAL_DENAIN_LIQ */
+/*Saisie si VAL DENAIN MAUB*/
+
+String sSAISIE, sID;
+sSAISIE :=  .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+
+If (sSAISIE = "D_VALENCIENNES" or sSAISIE = "D_DENAIN") AND Lookup("MG_LIQPON_CULT",.Order.Attribute("PropertyList"),",")=0  THEN
+              Return yes;
+Else
+              Return no;
+Endif;
+
+
+

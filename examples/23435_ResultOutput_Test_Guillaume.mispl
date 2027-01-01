@@ -1,0 +1,23 @@
+/* ID: 23435 | Context: ResultOutput | Name: Test Guillaume */
+String sRes,sCryo;
+Fractional fRes;
+
+sRes := .Result.Attribute("Value");
+fRes := StringtoFractional(sRes);
+
+IF sRes <> ? THEN
+/*Message("1");
+IF fRes < 35 OR fRes > 39 THEN*/
+/*.Action.Order().CancelResults("II_ROUGE_CRYOGR_QL", "NC");*/.Action.Order().Result("II_ROUGE_CRYOGR_QL", ?, ?).Cancel("Discontinue", "NC");
+/*.CascadeRequest("1_RENS_CRYONC_QL");*/
+/*.Action.Order().Result("1_RENS_CRYONC_QL", ?, ?).validate();*/
+ENDIF;
+
+/*Message("2");*/
+
+/*IF .Result.Status > 5 THEN
+.Action.Order().Result("1_RENS_CRYONC_QL", ?, ?).Specimen.AddRequest("II_ROUGE_CRYOGR_QL", ?, ?);
+ENDIF;
+Message("3");*/
+
+Return Yes;

@@ -1,0 +1,10 @@
+/* ID: 27532 | Context: Order | Name: V_LISTES_ANALYSES_DU_DOSSIER */
+/*Filtre_analyses*/
+String     sListeAna, sDi ;
+
+
+
+sListeAna:= .Attribute("Propertylist");
+
+
+RETURN sListeAna;

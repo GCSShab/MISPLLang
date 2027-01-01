@@ -1,0 +1,13 @@
+/* ID: 9792 | Context: IsolationTest | Name: DECL_AJOUT_ID_ESCULINE */
+/* Remplacement de 0IDENT par ENCSPE pour les esculines + pour les urines*/
+
+STRING sMat,sTest;
+
+sMat := .Isolation.Specimen.Material.Mnemonic;
+sTest := .Value;
+
+IF sMat = "MG_URI" AND sTest = "+" THEN
+.Isolation.SetOrganism("ENCSPE");
+ENDIF;
+
+RETURN yes;

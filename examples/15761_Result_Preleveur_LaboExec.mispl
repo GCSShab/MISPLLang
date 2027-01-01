@@ -1,0 +1,10 @@
+/* ID: 15761 | Context: Result | Name: Preleveur|LaboExec */
+HCProvider cSam;
+STRING slaboExec;
+
+cSam := .Order.Sampler;
+
+
+
+
+RETURN IfKnownString(cSam.LastName) + " " + IfKnownString(cSam.FirstName) +"|"+IfKnownString(.Order.Department.Name);

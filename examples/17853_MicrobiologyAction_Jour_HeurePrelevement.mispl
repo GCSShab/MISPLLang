@@ -1,0 +1,25 @@
+/* ID: 17853 | Context: MicrobiologyAction | Name: Jour|HeurePrelevement */
+/*Jour/Heure de prélèvement*/
+
+STRING sHeure, sJour;
+
+
+ORDER cOrd;
+
+cOrd	:=.Order;
+
+
+sHeure	:=IfKnownString(ToString(cOrd.LowestObjectTime,"%H:%M"));
+sJour	:=IfKnownString(ToString(cOrd.CreationTime,"%d:%m:%y"));
+
+
+
+IF sHeure = ? or sHeure = "" THEN 
+	sHeure :=" - ";
+ENDIF;
+
+	IF sJour = ? or sJour = "" THEN 
+		sJour :=" - ";
+	ENDIF;
+	
+RETURN sJour + "|" + sHeure;

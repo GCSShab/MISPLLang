@@ -1,0 +1,12 @@
+/* ID: 25532 | Context: Result | Name: Z_V_DOUSSAVIENT */
+String sD1, sD2 , sD3;
+
+sD1 := .Order.Department.Mnemonic;
+sD2 := .Department.Mnemonic;
+sD3 := .Order.Issuer.InternalId;
+/*.Order.CreationUser.Domain.Name;*/ 
+/* .CreationUser.Domain.Name;*/
+
+message (".Order.Department.Mnemonic  " + sD1 + " Department.Mnemonic " + sD2  + "  .Order.Issuer.InternalId;   " + sD3) ;
+
+RETURN sD1 ;

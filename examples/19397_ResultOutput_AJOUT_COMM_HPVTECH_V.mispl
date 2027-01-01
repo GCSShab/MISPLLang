@@ -1,0 +1,12 @@
+/* ID: 19397 | Context: ResultOutput | Name: AJOUT_COMM_HPVTECH_V */
+String sRes;
+sRes := .Result.Attribute("Value");
+
+
+IF sRes = "Anyplex II HPV HR Dectection" OR sRes = "Cobas® HPV" THEN
+.Result.AddExternalComment("(Recherche de 14 HPV HR par PCR: 16,18,31,33,35,39,45,51,52,56,58,59,66 et 68)", ?);
+ENDIF;
+
+
+RETURN YES ;
+

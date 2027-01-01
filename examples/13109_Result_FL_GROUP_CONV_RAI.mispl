@@ -1,0 +1,20 @@
+/* ID: 13109 | Context: Result | Name: FL_GROUP_CONV_RAI? */
+STRING sVal,sVal1;
+
+sVal := .RawValue;
+sVal1:=Substr(sVal,1,3);
+
+IF sVal1 = "DSC" THEN
+    sVal := "{<ININT}";
+
+   ELSE IF sVal1 = "POS" THEN
+    sVal := "{<CTL}";
+
+
+  ELSE sVal := .RawValue;
+
+ENDIF;
+ENDIF;
+
+
+RETURN sVal;

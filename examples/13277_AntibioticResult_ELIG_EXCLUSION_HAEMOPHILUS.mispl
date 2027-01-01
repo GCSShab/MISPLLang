@@ -1,0 +1,14 @@
+/* ID: 13277 | Context: AntibioticResult | Name: ELIG_EXCLUSION_HAEMOPHILUS */
+/*CASFM 2021 Exclure les haemophilus spp.*/
+STRING sSpecies;
+LOGICAL lRep;
+
+sSpecies	:=.Isolation.MicroOrganism.Parent.Mnemonic;
+
+lRep	:=yes;
+
+IF sSpecies ="HAESPE" THEN
+	lRep :=no;
+ENDIF;
+
+RETURN lRep;

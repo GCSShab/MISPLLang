@@ -1,0 +1,13 @@
+/* ID: 26994 | Context: Order | Name: ELIG_HPRIM_HPV_anapath_copie */
+STRING sUf;
+
+sUf := .ReportCopyReceiver.Ward().Mnemonic;
+
+IF sUf = "V8091" OR sUf = "GCHV003" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;
+
+
+

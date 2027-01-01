@@ -1,0 +1,17 @@
+/* ID: 3639 | Context: ResultOutput | Name: V_SUPP_HEPCCL_SI_AGHBS_NEG */
+/* Suppression HEP CCL si Ag HBs NEG .Result("BG_HEPA_CREAT_QT", ?, ?).NumericValue();*/
+
+String sDi;
+Fractional fR; 
+message ("Je passe V_SUPP_HEPCCL_SI_AGHBS_NEG 1");
+sDi  := .Action.Procedure.Department.Mnemonic;
+fR := .Action.Order().Result("IS_ROUGE_AGHBS_QT", ?, ?).NumericValue();
+message ("Je passe V_SUPP_HEPCCL_SI_AGHBS_NEG");
+
+IF sDi = "D_VALENCIENNES" THEN
+  IF fR < 0.9 then
+  .Result.Order.CancelRequests("IS_ROUGE_HEPATITEB_CCL1", " ");
+  ENDIF;
+ENDIF;
+
+RETURN Yes;

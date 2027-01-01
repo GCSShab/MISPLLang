@@ -1,0 +1,2 @@
+/* ID: 18312 | Context: Result | Name: LaboExec|Dossier */
+RETURN .Order.InternalId +"|"+IfKnownString(.Order.Department.Name);

@@ -1,0 +1,9 @@
+/* ID: 15359 | Context: Result | Name: COND_M_SERVICE */
+IF .Order.Department.Mnemonic = "D_MAUBEUGE"  AND .Order.Issuer.Ward().Mnemonic = "M1021"
+THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+ENDIF ;

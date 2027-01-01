@@ -1,0 +1,26 @@
+/* ID: 26834 | Context: MicrobiologyAction | Name: IPP|IEP */
+/*Affichage statistiques Culture CH Fourmies*/
+
+STRING sIEP,sIPP;
+
+ORDER cOrd;
+OBJECT cObj;
+
+cOrd	:=.Order;
+cObj	:=.Object;
+
+sIPP	:=IfKnownString("IPP" + cObj.PIN("I_FOURMIES"));
+sIEP	:=IfKnownString(cOrd.Encounter.ExternalId);
+
+
+IF sIPP = ? or sIPP = "" THEN
+	sIPP := " - ";
+ENDIF;
+	
+	IF sIEP = ? or sIEP = "" THEN
+		sIEP := " - ";
+	ENDIF;
+		
+
+		
+RETURN sIPP + "|" + sIEP;

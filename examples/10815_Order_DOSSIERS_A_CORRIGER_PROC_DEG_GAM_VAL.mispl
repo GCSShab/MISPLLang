@@ -1,0 +1,11 @@
+/* ID: 10815 | Context: Order | Name: DOSSIERS_A_CORRIGER_PROC_DEG_GAM_VAL */
+IF .Issuer.Ward().Institution.Mnemonic = "I_VALENCIENNES" THEN
+  IF .Encounter.Institution.Mnemonic = "I_VALENCIENNES" THEN
+    IF .Encounter.ExternalId = ? THEN
+      IF NOT(.Issuer.Ward().Correspondent.IsGroupMember("V_UF_SANS_VISITE")) THEN
+        RETURN yes;
+      ENDIF;
+    ENDIF;
+  ENDIF;
+ENDIF;
+RETURN no;

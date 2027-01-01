@@ -1,0 +1,29 @@
+/* ID: 18354 | Context: AntibioticResult | Name: Dossier|Service */
+/*Affichage statistiques Epidémiologie CHM*/
+
+STRING sDos,sUF,sSejour;
+ISOLATION cIsol; 
+MICROBIOLOGYACTION cMba; 
+ORDER cOrd;
+
+cIsol	:= .Isolation;
+cMba	:= cIsol.Action;
+cOrd	:= cMba.Order; 
+
+sDos 	:=IfKnownString(cOrd.InternalId);
+sUF		:=IfKnownString(cOrd.Issuer.Ward().Name);
+sSejour	:=IfKnownString(cOrd.ExternalId);
+
+	IF sDos = ? or sDos = "" THEN 
+		sDos :=" - ";
+	ENDIF;
+
+	IF sUF = ? or sUF = "" THEN 
+		sUF :=" - ";
+	ENDIF;
+	
+	IF sSejour = ? or sSejour = "" THEN 
+	sSejour:=" - ";
+	ENDIF;
+
+RETURN sDos + "|" + sUF ; 

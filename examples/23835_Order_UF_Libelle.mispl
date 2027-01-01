@@ -1,0 +1,8 @@
+/* ID: 23835 | Context: Order | Name: UF|Libelle */
+STRING sUf,sLib;
+
+sUf:=IfKnownString(.Issuer.Ward().Mnemonic);
+sLib:=IfKnownString(.Issuer.Ward().Name);
+
+RETURN sUf + "|" + sLib;
+

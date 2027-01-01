@@ -1,0 +1,2 @@
+/* ID: 12072 | Context: BillingItem | Name: Code Cotation */
+return .Tariff.BillingCode.Code;

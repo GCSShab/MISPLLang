@@ -1,0 +1,3 @@
+/* ID: 3401 | Context: MicrobiologyAction | Name: NE_JAMAIS_TARIFIER_LA_PROCEDURE_MICROBIO */
+/*Afin que la procédure Microbio soit "à tarifier" mais sans aucun code NABM, car tous les codes NABM sont prévus dans les analyses de l'automate Microscopie, ou dans les tests isolements.... Si on met "Ne pas tarifer" dans la Procédure, alors les codes NABM des  analyses/tests sur isolements/ATB... ne se déclencheront jamais car ils sont sous la Procédure Microbio     TDiedrich et B.Dumoulard*/
+RETURN 0;

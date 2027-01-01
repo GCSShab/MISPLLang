@@ -1,0 +1,8 @@
+/* ID: 13818 | Context: ResultOutput | Name: Déclenchement HBA1C_VN */
+STRING sRES;
+sRES :=  .Result.RawValue;
+
+.CascadeRequest("II_EDTA_HBA1_VN");
+
+
+RETURN yes ;

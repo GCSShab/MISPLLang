@@ -1,0 +1,17 @@
+/* ID: 22861 | Context: Specimen | Name: ELIG_REV_ECH_CPB_FIL_CHM_BILANS_NON_ACQUITES */
+STRING sNPD, sSCAN;
+
+sNPD  := Substr(.InternalId,6,1);
+sSCAN := IfKnownString(Substr(.LastLocation,2,8));
+
+
+
+IF (sNPD = "2" and (.Status <= 2)) THEN
+  RETURN YES;
+ELSE
+IF (((sNPD = "6") or (sNPD = "4")) and (sSCAN <> "#_SCAN_A") and (Substr(sSCAN,1,2) <> "V_"))  THEN
+ RETURN YES;
+  ELSE
+    RETURN NO;
+  ENDIF;
+ENDIF;

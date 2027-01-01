@@ -1,0 +1,10 @@
+/* ID: 26012 | Context: Order | Name: Analyse_microbio_dans_dossier */
+/*Affichage code de demande sur statistiques*/
+STRING sListeCode;
+
+sListeCode := .Attribute("PropertyList");
+if (Lookup("1_SERVEUR_STATUT_INI", sListeCode, ",") > 0) THEN
+  RETURN "MICRO";
+ELSE
+  RETURN "AUTRE";
+ENDIF;

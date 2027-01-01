@@ -1,0 +1,25 @@
+/* ID: 10870 | Context: ResultOutput | Name: DECL_TAB_LH */
+/*Declenchement  Tableau LH*/
+
+STRING sRES, sSex, sDi, sListeAuto, sAuto;
+FRACTIONAL fAge;
+
+sRES :=  .Result.RawValue;
+fAge := .Action.Order().Object.AgeInYears(Today());
+sSex := .Action.Order().Object.GetData("Sex");
+sDi := .Result.Order.Department.Mnemonic;
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+/*IF sDi = "D_VALENCIENNES" OR sDi = "D_DENAIN" or sDi = "D_MAUBEUGE" THEN*/
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+    IF sSex = "F" then
+        IF fAge>= 11  then
+             .CascadeRequest("BG_ROUGE_LH_VN");
+      endif ;
+    endif ;
+endif ;
+
+
+RETURN yes ;

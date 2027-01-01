@@ -1,0 +1,11 @@
+/* ID: 11894 | Context: Result | Name: FL_GROUP_CONV_RAI_NEW */
+String result;
+If .AvailabilityUser.LoginName <> "batch" then
+result := ?;
+Message("Opération Interdite, veuillez discontinuer le résultat et utiliser la méthode manuelle");
+Return result;
+ELSE
+IF .RawValue = "RAINE" THEN RETURN "négative";
+ELSE RETURN .RawValue;
+ENDIF;
+ENDIF;

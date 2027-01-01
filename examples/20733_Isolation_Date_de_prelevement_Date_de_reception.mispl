@@ -1,0 +1,28 @@
+/* ID: 20733 | Context: Isolation | Name: Date de prélèvement|Date de réception */
+/*Affichage statistiques : WaspLab*/
+
+STRING dPrlvt,dRecep;
+
+MICROBIOLOGYACTION cMba;
+ORDER cOrd;
+OBJECT cObj;
+SPECIMEN cSpe;
+
+cSpe	:=.Specimen;
+cMba	:=.Action;
+cOrd	:=cMba.Order;
+
+dPrlvt	:=IfKnownString(ToString(cOrd.LowestObjectTime, "%d/%m/%Y %H:%M"));
+dRecep	:=IfKnownString(ToString(cOrd.ReceiptTime, "%d/%m/%Y %H:%M"));
+	
+IF dPrlvt = ? or dPrlvt = "" THEN
+	dPrlvt := " - ";
+ENDIF;
+
+	IF dRecep = ? or dRecep = "" THEN
+		dRecep := " - ";
+	ENDIF;
+
+
+
+RETURN dPrlvt + "|" + dRecep;

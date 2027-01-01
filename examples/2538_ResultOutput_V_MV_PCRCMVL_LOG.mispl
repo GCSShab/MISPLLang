@@ -1,0 +1,32 @@
+/* ID: 2538 | Context: ResultOutput | Name: V_MV_PCRCMVL_LOG */
+/*Déclenchement Log PCRCMVL 21/07/2020*/
+
+Fractional fR;
+STRING sRES, sV1;
+sRES := .Result.RawValue ;
+fR := .Result.NumericValue();  
+
+
+/*if fR >109 AND fR <15000000 then
+  sV1 := "V";
+endif;*/
+
+/*maj 21/03/2023*/
+if fR >109 AND fR <100000000 then
+  sV1 := "V";
+endif;
+
+
+
+If sV1 = "V" then
+
+    .Action.Order().AddRequests("MV_LCR_PCRCMV_QTLOG",?);
+	 else
+	  if sV1 <> "V" then
+	  .Action.Order().CancelRequests("MV_LCR_PCRCMV_QTLOG", "PCRCMV log pas besoin") ;	  
+	  endif;
+
+endif ;
+
+
+RETURN yes ;

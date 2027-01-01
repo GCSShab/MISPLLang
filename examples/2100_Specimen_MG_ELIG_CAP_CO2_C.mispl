@@ -1,0 +1,14 @@
+/* ID: 2100 | Context: Specimen | Name: MG_ELIG_CAP_CO2_C */
+/*Générer CAP CO2 2j OEIL si CAMBRAI */
+STRING sDiscipline;
+LOGICAL lReponse; 
+
+
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+	IF sDiscipline = "D_CAMBRAI" THEN
+ 
+			   	lReponse := yes;
+		ENDIF;
+RETURN lReponse;

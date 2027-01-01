@@ -1,0 +1,2 @@
+/* ID: 18395 | Context: Order | Name: RETURN UF QUESNOY */
+RETURN substr(.Issuer.InternalId,1,2);

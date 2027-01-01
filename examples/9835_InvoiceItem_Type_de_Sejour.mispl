@@ -1,0 +1,11 @@
+/* ID: 9835 | Context: InvoiceItem | Name: Type de Séjour */
+IF .BillingItem.Order.Encounter.Type.ResidenceType = 1 THEN
+      RETURN "Hospitalisé";
+ENDIF;
+
+IF .BillingItem.Order.Encounter.Type.ResidenceType = 2 THEN
+      RETURN "Ambulatoire";
+
+ENDIF;
+
+RETURN "";

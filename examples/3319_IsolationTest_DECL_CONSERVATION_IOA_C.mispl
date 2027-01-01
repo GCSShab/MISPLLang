@@ -1,0 +1,25 @@
+/* ID: 3319 | Context: IsolationTest | Name: DECL_CONSERVATION_IOA_C */
+/*MISPL pour avoir choix de la boite en fonction de la réponse IOA ou HORS IOA, puis un message qui indique la boite et la position*/
+
+
+
+STRING sRes;
+
+sRes :=.Choice.Mnemonic;
+
+
+	IF sRes = "IOA"  THEN
+.Isolation.SetStorage(?, "C_CONGEL_BAC", ?, "C_IOA*", "souche");
+Message ((.Isolation.GetStorage("C_CONGEL_BAC",?).Rack.Code)+ "   Position:" + IntegerToString (.Isolation.GetStorage("C_CONGEL_BAC",?).Position,"%4d"));
+	ENDIF;
+
+
+	IF sRes = "HORS_IOA"  THEN
+.Isolation.SetStorage(?, "C_CONGEL_BAC", ?, "C_HORS_IOA*", "souche");
+Message ((.Isolation.GetStorage("C_CONGEL_BAC",?).Rack.Code)+ "   Position:" + IntegerToString (.Isolation.GetStorage("C_CONGEL_BAC",?).Position,"%4d"));
+	ENDIF;
+
+RETURN yes;
+
+
+

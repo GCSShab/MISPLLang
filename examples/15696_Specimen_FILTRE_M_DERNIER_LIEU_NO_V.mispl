@@ -1,0 +1,21 @@
+/* ID: 15696 | Context: Specimen | Name: FILTRE_M_DERNIER_LIEU_NO_V */
+/*Filtre dernier lieu*/
+String sDl, Sdl2, sInst;
+sDl := .LastLocation ;
+sDl2 := substr (sDl,2,1);
+sInst := .Object.Person().Correspondent.Institution().Mnemonic ;
+
+
+
+ If  sInst = "I_MAUBEUGE" or
+ sInst = "I_JEUMONT" or
+ sInst = "I_HAUTMONT" and
+ sDl2 <> "V" or sDl2 <> "#"   
+ THEN
+  RETURN Yes;
+  
+else
+return No ;
+
+ENDIF;
+

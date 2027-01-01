@@ -1,0 +1,35 @@
+/* ID: 16997 | Context: AntibioticResult | Name: Echantillon|IPP|Sex */
+/*Affichage statistiques Echantillon - IPP - Sex : Requête Réseau microbiologistes NpC*/
+
+STRING sEch,sIPP,sSex;
+
+ISOLATION cIsol;
+SPECIMEN cSpec;
+MICROBIOLOGYACTION cMba;
+ORDER cOrd;
+OBJECT cObj;
+
+cIsol	:=.Isolation;
+cSpec	:= cIsol.Specimen;
+cMba	:=cIsol.Action;
+cOrd	:=cMba.Order;
+cObj	:=cMba.Object;
+
+sEch		:=IfKnownString(cSpec.InternalId);
+sIPP		:=IfKnownString(cObj.PIN(cOrd.Encounter.Institution.Mnemonic));
+sSex		:=IfKnownString(EnumeratedToString("sex", cObj.Person().Sex));
+
+
+IF sEch = ? or sEch = "" THEN 
+	sEch :=" - ";
+ENDIF;
+
+	IF sIPP = ? or sIPP = "" THEN 
+	sIPP :=" - ";
+	ENDIF;
+	
+		IF sSex = ? or sSex = "" THEN 
+		sSex :=" - ";
+		ENDIF;
+
+RETURN sEch + "|" + sIPP + "|" + sSex;

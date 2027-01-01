@@ -1,0 +1,34 @@
+/* ID: 1001 | Context: ResultOutput | Name: DECL_AJOUT_PRU_DIURESE */
+/* Déclenchement analyse selon diurèse si Vol et Tps de recueil renseignés */
+
+String sDi ,sVol,sTps,sRes, sL, sListeAna;
+Fractional fRes;
+
+/*fRes := .Result.NumericValue();*/
+sDi  := .Action.Procedure.Department.Mnemonic;
+sVol := .Action.Order().Result("1_URI_VOLUME_QT", ?, ?).Attribute("Value");
+sTps := .Action.Order().Result("1_URI_TPSRECUEIL_QT", ?, ?).Attribute("Value");
+sRes := .Result.Attribute("Value");
+sL := .Action.Order().PropertyList(?,?,?,?,?);
+sListeAna:= .Action.Order().Attribute("Propertylist");
+
+/*If .Action.Order().CreationUser.LoginName ="VSZLBER" then
+  message  ( "SVol = " + sVol);
+endif;*/
+
+/*.Result.AddExternalComment("La présence de phénazopyridine peut fausser les résultats des protéines en les rendant artificiellement bas, lorsqu'elle est présente à un niveau thérapeutique du médicament", yes);*/
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_MAUBEUGE" or sDi = "D_DENAIN" THEN
+  IF (LookUp ("1_URI_VOLUME_QT",sListeAna,"," ) > 0 and LookUp ("1_URI_TPSRECUEIL_QT",sListeAna,"," ) > 0 ) THEN
+     IF sVol <> "{<NR}" and sVol <> "{<ECH}" AND sVol <> "" AND sVol <> ? AND  sTps <> "{<NR}"  and sTps <> "{<ECH}" AND  sTps <> "" AND  sTps <> ? AND sRes <> "Négative" AND sRes <> "<0.04" and sRes <> "" THEN
+    .CascadeRequest("BG_URI_PROT_QT");
+	  ENDIF;
+   ENDIF;
+
+ /*IF LookUp ("BG_URIECH_CREATG_QT",sL,"," ) > 0 then*/
+IF LookUp ("BG_URIECH_CREATG_QT",sListeAna,"," ) > 0 THEN
+ .CascadeRequest("BG_CALC_RAPPORT_PRU_CRU_QT,BG_CALC_RAPP2_PRU_CRU_QT");
+endif;
+ENDIF;
+
+RETURN Yes;

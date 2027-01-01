@@ -1,0 +1,41 @@
+/* ID: 12314 | Context: Result | Name: COND_PAS_DE_BORNE_TESTO */
+/*Testosterone pas de borne si âge patient M7-18a ou F8-18a*/
+
+STRING sDi, sSex;
+FRACTIONAL fAge;
+
+fAge := .Action().Order().Object.AgeInYears(Today());
+sSex := .Action().Order().Object.GetData("Sex");
+sDi := .Action().Order().Department.Mnemonic;
+
+
+
+/*If sDi = "D_VALENCIENNES" THEN*/
+  If sSex = "M" then
+         If (fAge>=7 AND fAge <=18) then
+                    Return No;
+         ELSE
+                   Return Yes;
+        Endif;
+  Endif;
+
+
+  If sSex = "F" then
+        If (fAge>=8 AND fAge <=18) then
+                  Return No;
+          ELSE
+                 Return Yes;
+        Endif;
+  Endif;
+    
+
+/*Endif;*/
+
+
+
+
+
+
+
+
+

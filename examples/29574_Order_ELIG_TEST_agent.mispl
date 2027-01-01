@@ -1,0 +1,2 @@
+/* ID: 29574 | Context: Order | Name: ELIG_TEST_agent */
+RETURN .Agent.Type = 3 and .Agent.IsGroupMember("TEST_PTR");

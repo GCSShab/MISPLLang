@@ -1,0 +1,15 @@
+/* ID: 15952 | Context: Result | Name: CONV_PCR_PNEUMOCYSTIS */
+/*Conversion des valeurs <97 copies/mL en inférieur à la limite de détection*/
+INTEGER iVal;
+FRACTIONAL fVal;
+STRING sVal;
+
+fVal :=StringToFractional(.RawValue);
+
+IF fVal < 97 THEN
+	sVal :="INF";
+ELSE
+sVal := .RawValue;
+ENDIF;
+
+RETURN sVal;

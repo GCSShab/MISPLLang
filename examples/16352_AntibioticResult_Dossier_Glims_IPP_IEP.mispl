@@ -1,0 +1,29 @@
+/* ID: 16352 | Context: AntibioticResult | Name: Dossier Glims|IPP|IEP */
+/*Affichage statistiques requête Taux Résistance Réanimation*/
+
+STRING sDos,sUF,sIPP,sSejour;
+ISOLATION cIsol;
+MICROBIOLOGYACTION cMba;
+ORDER cOrd;
+OBJECT cObj;
+
+cIsol	:=.Isolation;
+cMba	:=cIsol.Action;
+cOrd	:=cMba.Order;
+cObj	:=cMba.Object;
+
+sDos		:=IfKnownString(cOrd.InternalId);
+sUF			:=IfKnownString(cOrd.Issuer.Ward().Name);
+sIPP		:=IfKnownString(cObj.PIN(cOrd.Encounter.Institution.Mnemonic));
+sSejour		:=IfKnownString(cOrd.Encounter.ExternalId);
+
+
+IF sDos = ? or sDos = "" THEN 
+	sDos :=" - ";
+ENDIF;
+
+	IF sIPP = ? or sIPP = "" THEN 
+		sIPP :=" - ";
+	ENDIF;
+
+RETURN sDos + "|" + sIPP + "|" + sSejour;

@@ -1,0 +1,6 @@
+/* ID: 16078 | Context: Isolation | Name: DECL_MESSAGE_DECLARATION_OBLIGATOIRE */
+/*Déclenchement d'un message si maladie à déclaration obligatoire*/
+
+message("MALADIE A DECLARATION OBLIGATOIRE - MERCI D'INFORMER LE SERVICE - INFORMER IMPERATIVEMENT L'EOH");
+
+RETURN yes;

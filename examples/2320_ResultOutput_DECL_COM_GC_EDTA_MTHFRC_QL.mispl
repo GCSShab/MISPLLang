@@ -1,0 +1,13 @@
+/* ID: 2320 | Context: ResultOutput | Name: DECL_COM_GC_EDTA_MTHFRC_QL */
+/*DECL_COM_GC_EDTA_MTHFRC_QL
+Declenchement commentaire GC_EDTA_MTHFRC_QL*/
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "Oui" then
+.CascadeRequest("GC_EDTA_MTHFRC_QL");
+ENDIF;
+
+
+RETURN yes ;

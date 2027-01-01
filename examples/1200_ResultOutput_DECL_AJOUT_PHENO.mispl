@@ -1,0 +1,25 @@
+/* ID: 1200 | Context: ResultOutput | Name: DECL_AJOUT_PHENO */
+/* Déclenchement analyse dosage Pheno */
+
+String sDi ,sRes;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sRes := .Result.RawValue;
+
+IF sDi = "D_VALENCIENNES" THEN
+
+.Result.AddExternalComment("Equivalent Phénobarbital, seuil de positivité : 5mg/l", ?); 
+
+  ENDIF;
+
+  IF sRes = "BT_SUP" THEN
+  
+	/*.Result.Order.AddRequests("BT_ROUGE_BARBI_QT", True);*/
+
+.Action.Order().Result("BT_ROUGE_BARBI_QL", ?, ?).Specimen.AddRequest("BT_ROUGE_BARBI_QT", ?, ?);
+
+
+
+ENDIF;
+
+RETURN Yes;

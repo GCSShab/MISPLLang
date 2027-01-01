@@ -1,0 +1,14 @@
+/* ID: 24086 | Context: Result | Name: FILTRE_UFS_CEGGID */
+String sUF;
+
+sUF  := .Order.Issuer.Ward().Mnemonic;
+
+If (sUF= "V1226"  OR sUF="V1227" OR sUF="CEGGIDVAL") Then
+
+Return YES;
+
+Else
+
+Return NO;
+
+EndIf;

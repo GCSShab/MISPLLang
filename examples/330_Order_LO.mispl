@@ -1,0 +1,8 @@
+/* ID: 330 | Context: Order | Name: LO */
+String sPrenom,sNom,sEpousenom;
+
+sPrenom := .Object.Person().FirstName;
+sNom := .Object.Person().LastName;
+sEpousenom := .Object.Person().SpouseLastName;
+
+RETURN sPrenom +" "+sNom+" "+sEpousenom;

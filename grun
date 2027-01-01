@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+JAR="$SCRIPT_DIR/antlr-4.13.0-complete.jar"
+
+if [[ ! -f "$JAR" ]]; then
+    echo "Erreur : jar ANTLR4 introuvable : $JAR" >&2
+    exit 1
+fi
+
+CP=".:$JAR"
+if [[ -n "${CLASSPATH:-}" ]]; then
+    CP="$CP:$CLASSPATH"
+fi
+
+exec java -Xmx500M -cp "$CP" org.antlr.v4.gui.TestRig "$@"

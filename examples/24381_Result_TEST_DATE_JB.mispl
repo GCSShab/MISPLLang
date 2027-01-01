@@ -1,0 +1,15 @@
+/* ID: 24381 | Context: Result | Name: TEST_DATE_JB */
+
+fractional fAge;
+
+fAge:= .Order.Object.AgeInYears(Today());
+/*IF (DateDiffInYears(Today(),DateTimeToDate(.Order.CompletionTime)) *365) >2 THEN*/
+
+IF fAge > 75 then
+
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;
+

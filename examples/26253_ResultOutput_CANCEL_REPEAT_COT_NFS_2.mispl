@@ -1,0 +1,12 @@
+/* ID: 26253 | Context: ResultOutput | Name: CANCEL_REPEAT_COT_NFS_2 */
+String sRes, sCOT;
+
+sRes:= .Result.RawValue;
+sCOT:= .Action.Order().Result("1_RENS_COT_NFS", ?, ?).RawValue;
+
+If sRes <> "Non fait" THEN
+.Action.Order().Result("1_RENS_COT_NFS", ?, ?).Cancel("Repeat", "Repeat");
+ENDIF;
+
+RETURN YES;
+

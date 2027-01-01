@@ -1,0 +1,12 @@
+/* ID: 26272 | Context: Result | Name: V_STATUS_DISCONT */
+Logical lREP;
+
+lREP := YES;
+
+If .Status = 6 then
+  lREP := No;
+Endif;
+
+
+
+RETURN lREP ;

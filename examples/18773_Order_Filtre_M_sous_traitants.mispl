@@ -1,0 +1,12 @@
+/* ID: 18773 | Context: Order | Name: Filtre_M_sous_traitants */
+/*Filtre sous-traitants*/
+
+If  INDEX(.Attribute("DepartmentMnemonicList"),"X") > 0 THEN
+
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;
+
+ 
+ 

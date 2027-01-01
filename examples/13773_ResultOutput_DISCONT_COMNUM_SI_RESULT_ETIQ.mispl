@@ -1,0 +1,16 @@
+/* ID: 13773 | Context: ResultOutput | Name: DISCONT_COMNUM_SI_RESULT_ETIQ */
+fractional fResult;
+String sListeAna, sRes ;
+
+sListeAna      := .Action.Order().Attribute("Propertylist");
+fResult := StringToFractional(.Result.Attribute("Value"));
+sRes := .Result.Attribute("Value");
+
+If sRes = "ETIQ" THEN
+
+.Action.Order().CancelResults("HH_EDTA_COMNUM_QL", "");
+
+ENDIF;	
+
+
+RETURN YES;

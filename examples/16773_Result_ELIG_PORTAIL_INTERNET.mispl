@@ -1,0 +1,6 @@
+/* ID: 16773 | Context: Result | Name: ELIG_PORTAIL_INTERNET */
+IF .Order.Result("1_CR_PORTAIL_PATIENT", ?, ?).Attribute("Value") = "COURRIER" /*AND .Order.Status > 3*/ THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

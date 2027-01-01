@@ -1,0 +1,18 @@
+/* ID: 1289 | Context: ResultOutput | Name: DECL_AJOUT_MAU_DIURESE */
+/* Déclenchement analyse selon diurèse si Vol et Tps de recueil renseignés */
+
+String sDi ,sVol,sTps, sVal, sLanaVT;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sLanaVT := .Action.Order().Attribute("Propertylist");
+sVol := .Action.Order().Result("1_URI_VOLUME_QT", ?, ?).Attribute("Value");
+sTps := .Action.Order().Result("1_URI_TPSRECUEIL_QT", ?, ?).Attribute("Value");
+sVal := .Result.Attribute("Value");
+
+IF sDi = "D_VALENCIENNES" and LookUp ("1_URI_VOLUME_QT",sLanaVT,"," ) > 0 and LookUp ("1_URI_TPSRECUEIL_QT",sLanaVT,"," ) > 0  THEN
+  IF sVol <> "{<NR}" and sVol <> "{<ECH}" AND  sTps <> "{<NR}"  and sTps <> "{<ECH}" and sTps <> "" and sTps <> ? AND sVol <> "" AND sVol <> ? THEN
+    .CascadeRequest("BG_URI_MALB_QT,BG_URI_MALBMIN_QT");
+  ENDIF;
+ENDIF;
+
+RETURN Yes;

@@ -1,0 +1,18 @@
+/* ID: 23634 | Context: Order | Name: ELIG_COT_VIH_SANS_ORDO */
+STRING sOrdo,sList;
+Integer  fres;
+
+sOrdo := IfKnownString(.Result("ORDONNANCE_COT_VIH", ?, ?).Attribute("ExpandedValue"));
+sList := .Attribute("Propertylist");
+
+If DateTimeToDate(.LowestObjectTime) >= StringToDate("02/08/2024") THEN
+	IF sordo = "NON" THEN
+	fres := 1;
+	ELSE 
+	fres := 0;
+	ENDIF;
+	ELSE
+	fres := 0;
+ENDIF;
+
+RETURN fres;

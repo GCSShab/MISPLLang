@@ -1,0 +1,27 @@
+/* ID: 6790 | Context: Isolation | Name: TypePvt|Origine */
+/*Affichage statistiques SPIADI CHV - CHD - CHLQ - AHNAC - FILIERIS - Fourmies*/
+
+
+STRING sMat, sVar, sNum; 
+ 
+MICROBIOLOGYACTION cMba; 
+ORDER cOrd; 
+SPECIMEN cSpe;
+
+cMba	:= .Action;
+cOrd	:= cMba.Order; 
+cSpe	:=.Specimen;
+
+sMat	:=IfKnownString(cSpe.Material.Description());
+sVar	:=IfKnownString(cSpe.Variable("1").Choice.Value());
+sNum	:=cSpe.InternalId;
+
+IF sMat = ? or sMat = "" THEN
+	sMat := " - ";
+ENDIF;
+
+	IF sVar = ? or sVar = "" THEN
+		sVar := " - ";
+	ENDIF;
+
+RETURN sMat + "|" + sVar; 

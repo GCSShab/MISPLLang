@@ -1,0 +1,17 @@
+/* ID: 22232 | Context: ResultOutput | Name: REPEAT_IFS_CCL_EN_COURS */
+String sRes;
+
+sRes := .Result.Attribute("Value");
+
+IF sRes = "EN_COURS" THEN
+
+       .Action.Order().Result("BG_ROUGE_IFSC1_QL", ?, ?).Cancel("repeat", "En cours");
+       .Action.Order().Result("BG_ROUGE_IFSC2_QL", ?, ?).Cancel("repeat", "En cours");
+       .Action.Order().Result("BG_ROUGE_IFSC3_QL", ?, ?).Cancel("repeat", "En cours");
+       .Action.Order().Result("BG_ROUGE_IFSC4_QL", ?, ?).Cancel("repeat", "En cours");
+
+Endif;
+
+
+
+RETURN YES;

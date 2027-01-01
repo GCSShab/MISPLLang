@@ -1,0 +1,16 @@
+/* ID: 1405 | Context: ResultOutput | Name: DECL_AJOUT_CX_LIQPON */
+/* Declaration des variables */ 
+
+string sDi,sResult;
+
+sResult := .Result.Attribute("Value");
+sDi := .Action.Procedure.Department.Mnemonic;
+
+/* si recherche de cristaux positive alors ajouter PANEL d'analyses  */ 
+
+IF sResult = "Positive" THEN
+	 .Result.Order.AddRequests("MG_LIQPON_ARTIC_CX", ?);
+		
+ENDIF;
+	
+RETURN YES;

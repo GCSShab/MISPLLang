@@ -1,0 +1,11 @@
+/* ID: 21493 | Context: Order | Name: Filtre_SAUF_NC */
+/*Filtre sauf NC*/
+
+ If INDEX(.Attribute("PropertyList"),"NC_MOTIF_TX") > 0 THEN
+
+ 
+  RETURN NO;
+ELSE
+ RETURN Yes;
+
+ENDIF;

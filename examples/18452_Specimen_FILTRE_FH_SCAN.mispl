@@ -1,0 +1,16 @@
+/* ID: 18452 | Context: Specimen | Name: FILTRE_FH_SCAN */
+/*Filtre FH scanné*/
+String sDl, sDl2, sMat;
+sDl := IfKnownString (.LastLocation) ;
+sMat := IfKnownString (.Material.Mnemonic) ;
+sDl2 := substr (sDl,2,9);
+
+ If Index (sDl,"FH_SCAN_E") >0 and sMat <> "XX_HIMG"
+then
+  RETURN Yes;
+
+Else 
+Return No;
+
+ENDIF;
+

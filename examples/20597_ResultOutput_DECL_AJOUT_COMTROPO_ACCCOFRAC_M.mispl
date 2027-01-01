@@ -1,0 +1,36 @@
+/* ID: 20597 | Context: ResultOutput | Name: DECL_AJOUT_COMTROPO_ACCCOFRAC_M */
+String sDi;
+STRING sAna, sListAna;
+DATE dateRes, dateAcc;
+RESULT cRes;
+ORDER cOrd;
+
+cRes := .Result;
+
+/**********************************************************/
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE" THEN
+	cRes.AddExternalComment("Une élévation de la troponine est toujours d'origine cardiaque mais pas forcément d'origine coronaire." + CHR (10)+ "Mesure cinétique à 3h entre 2 dosages.", ?);
+ENDIF;
+
+/**********************************************************/
+/* gestion du flag accrédité sur le résultat et stockage de l¿analyse sur l¿attribut « ListAcc » de Order */
+
+cOrd := cRes.Order;
+sAna := cRes.Property.Mnemonic + ",";
+sListAna := IfKnownString(GetSiteAttribute("Order", cOrd.Id, "ListAcc"));
+dateRes := DateTimeToDate(cRes.AvailabilityTime);
+dateAcc := StringToDate(GetSiteAttribute("AssessmentMethod",.PropertyOutput.AssessmentMethod.Id, "DateAcc"));
+IF dateRes >= dateAcc THEN
+	SetSiteAttribute("Result", cRes.Id, "FlagAcc", "yes");
+	sListAna := sListAna + sAna;
+	SetSiteAttribute("Order", cOrd.Id, "ListAcc", sListAna);
+ELSE
+	SetSiteAttribute("Result", cRes.Id, "FlagAcc", "no");
+ENDIF;
+
+/* sortie */
+/**********************************************************/
+
+RETURN yes ;

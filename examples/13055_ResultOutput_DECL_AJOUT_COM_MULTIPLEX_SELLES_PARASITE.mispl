@@ -1,0 +1,24 @@
+/* ID: 13055 | Context: ResultOutput | Name: DECL_AJOUT_COM_MULTIPLEX_SELLES_PARASITE */
+String sRes, sAna1, sAna2;
+ORDER cOrd;
+
+cOrd	:=.Action.Order();
+
+sAna1 := .Action.Order().Result("MP_SELLES_MPXSELLES_HELMINTH_QL", ?, ?).Attribute("Value");
+sAna2 := .Action.Order().Result("MP_SELLES_MPXSELLES_PARASITE_QL", ?, ?).Attribute("Value");
+
+sRes := .Result.Attribute("Value");
+
+IF sRes <> ? THEN
+
+/*.Result.AddExternalComment("Recherche par PCR en temps réel de Blastocystis hominis, Cryptosporidium spp, Cyclospora cayetanensis, Dientamoeba fragilis, Entamoeba histolytica et Giardia intestinalis", ?);*/
+	
+	.Action.Order().AddRequests("MP_SELLES_MPXSELLES_PARASITE_CIBLES_QL", yes);
+
+ENDIF;
+
+/*IF sAna1 <> ? AND sAna1 <> "En cours" AND sAna2  <> ? AND sAna2 <> "En cours" THEN
+.Action.Order().Result("MP_COMM_SELLES_MPX", ?, ?).Cancel("Repeat", "Calcul");
+ENDIF;*/
+
+RETURN yes;

@@ -1,0 +1,11 @@
+/* ID: 22092 | Context: Result | Name: Date de prélèvement courte */
+/*Affichage date et heure de prélèvement sur statistiques*/
+STRING sDate;
+
+sDate 			:=IfKnownString(datetimetostring(.Order.LowestObjectTime, "%m/%Y"));
+
+IF sDate = ? or sDate = "" THEN 
+	sDate :=" - ";
+ENDIF;
+
+RETURN sDate ;

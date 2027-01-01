@@ -1,0 +1,15 @@
+/* ID: 14753 | Context: Result | Name: FILTRE DERNIERE LOCALISATION HORS PRESCO */
+STRING sNPD, sSCAN;
+
+sNPD  := Substr(.Specimen.InternalId,6,1);
+sSCAN := IfKnownString(Substr(.Specimen.LastLocation,2,8));
+
+IF sNPD = "2" THEN
+  RETURN YES;
+ELSE
+  IF sSCAN = "#_SCAN_A"  or Substr(sSCAN,1,2) = "V_" THEN
+    RETURN YES;
+  ELSE
+    RETURN NO;
+  ENDIF;
+ENDIF;

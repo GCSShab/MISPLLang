@@ -1,0 +1,10 @@
+/* ID: 1966 | Context: Result | Name: COND_VALENCIENNES_PLQ_V */
+IF .Order.Department.Mnemonic = "D_VALENCIENNES" 
+or .Order.Department.Mnemonic = "D_MAUBEUGE"
+AND .GetPriorResult(1, ?).NumericValue() > 50 OR .GetPriorResult(1, ?).NumericValue() = ? THEN
+
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

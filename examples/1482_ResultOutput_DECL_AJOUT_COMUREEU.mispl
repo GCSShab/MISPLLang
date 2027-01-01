@@ -1,0 +1,11 @@
+/* ID: 1482 | Context: ResultOutput | Name: DECL_AJOUT_COMUREEU */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+
+.Result.AddExternalComment("Valeurs de référence: 15 à 34.2 g/24h (250 à 570 mmol/24h)", ?);
+
+ENDIF;
+RETURN yes ;

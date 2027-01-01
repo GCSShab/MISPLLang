@@ -1,0 +1,2 @@
+/* ID: 429 | Context: Order | Name: zz-rechercher-analyse-dans dossier */
+RETURN  lookup (Substr("B_",1,1),.Attribute("PropertyList"),",") ;

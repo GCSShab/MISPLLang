@@ -1,0 +1,32 @@
+/* ID: 226 | Context: Result | Name: V_CALC_CRYOG_INTERPRE */
+/*Calcul des CRYOG */
+
+FRACTIONAL fRes ;
+STRING sRes ;
+
+fRes := .Order.Result("II_ROUGE_CRYOD_QT", ?, ?).NumericValue() ;
+sRes :=.Attribute("Value") ;
+
+IF fRes >= 0.01 or fRes < 0.1 THEN
+  sRes :=" à taux peu significatif " ;
+Endif;
+
+IF fRes >= 0.1 or fRes < 0.5 THEN
+  sRes :=" à taux faible " ;
+ENDIF ;
+
+IF fRes >= 0.5 or fRes < 1 THEN
+  sRes :=" à taux moyen " ;
+ENDIF ;
+
+IF fRes >= 1 or fRes < 5 THEN
+  sRes :=" à taux important " ;
+ENDIF ;
+
+IF fRes >= 5 THEN
+  sRes :=" à taux très important " ;
+ENDIF ;
+
+
+RETURN sRes ;
+

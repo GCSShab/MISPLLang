@@ -1,0 +1,17 @@
+/* ID: 11812 | Context: Order | Name: Filtre_M_MAUBEUGE_I */
+/*Filtre institution Maubeuge*/
+
+ STRING sInstitution; 
+
+
+sInstitution := .Issuer.Ward().Institution.Mnemonic;
+
+If 	sInstitution = "I_MAUBEUGE" 
+	
+THEN
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;
+ 
+ 

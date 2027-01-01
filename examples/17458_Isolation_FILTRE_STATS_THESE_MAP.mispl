@@ -1,0 +1,24 @@
+/* ID: 17458 | Context: Isolation | Name: FILTRE_STATS_THESE_MAP */
+/*Filtre pour statistiques : Thèse MAP*/
+STRING sIns, sProc;
+LOGICAL lRep;
+MICROBIOLOGYACTION cMba;
+
+cMba	:=.Action;
+
+sIns	:=.Action.Order.Encounter.Institution.Mnemonic;
+sProc	:=.Action.Procedure.Mnemonic;
+
+lRep	:=no;
+
+IF sIns = "I_VALENCIENNES" THEN
+
+	IF sProc = "IOA" OR sProc = "IOA_AE" OR sProc = "IOA_ANA" THEN
+
+			lRep :=yes;
+
+	ENDIF;
+	
+ENDIF;
+
+RETURN lRep;

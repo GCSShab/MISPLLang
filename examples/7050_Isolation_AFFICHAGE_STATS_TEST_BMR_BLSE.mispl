@@ -1,0 +1,7 @@
+/* ID: 7050 | Context: Isolation | Name: AFFICHAGE_STATS_TEST_BMR_BLSE */
+/*Afffichage du test BMR_BLSE sur statistiques*/
+STRING sTest;
+
+sTest	:=.Test("BMR_BLSE").Choice.Mnemonic;
+
+RETURN sTest;

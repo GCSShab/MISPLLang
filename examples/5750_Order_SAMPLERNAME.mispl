@@ -1,0 +1,13 @@
+/* ID: 5750 | Context: Order | Name: SAMPLERNAME */
+STRING sInfo;
+
+sInfo := .ReportInformation;
+
+IF .Sampler.Mnemonic = "?" THEN
+
+/*sInfo := "Préleveur non renseigné";*/
+sInfo := "{<PLVRNR}";
+
+ENDIF;
+RETURN sInfo ;
+

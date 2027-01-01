@@ -1,0 +1,19 @@
+/* ID: 18032 | Context: Order | Name: FILTRE_DOSSIER_SANS_ENVOIS */
+Fractional fAge, fAgeM, fVol, fTPSR, fRMYP, fIndXX;
+String     sListeAna, sDi,sUF,sListeServCons,sListeServRea,sListeServPed,sListeServNephro,sListeVarNephro,sVarEch,sListeServdialyse,sAge,sListeServUrg, sTOXOM, sRMYPINT, sIndXX, sIndIA;
+String     sIndMG,sIndMP,sIndEN,sInfo,sGrpFILIERIS,sInst, sRMYP,sCode, sN, sSex, sSAISIE, sID,sGroup,sUFi;
+Integer    iIndMG,iIndMP,iIndEN,SpecimenId, iIndXX, iIndIA;
+Fractional fIndMG,fIndMP,fIndEN,fIndIA;
+
+
+sListeAna         := .Attribute("Propertylist");
+iIndXX            := index (sListeAna,"XX_");
+sIndXX            := integertostring (iIndXX,"%d");
+fIndXX            := stringtofractional (sIndXX);
+
+
+IF fIndXX > 0 THEN
+RETURN NO;
+ELSE
+RETURN YES;
+ENDIF;

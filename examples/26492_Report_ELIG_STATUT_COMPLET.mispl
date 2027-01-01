@@ -1,0 +1,6 @@
+/* ID: 26492 | Context: Report | Name: ELIG_STATUT_COMPLET */
+IF .Order.Status = 4 THEN
+Return Yes;
+Else
+Return No;
+ENDIF;

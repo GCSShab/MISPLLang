@@ -1,0 +1,15 @@
+/* ID: 5550 | Context: Specimen | Name: MG_ELIG_CQ_WASP_VAR */
+/*Gélose CQ*/
+STRING sVariable,sDiscipline;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("Type de souche").Choice.Mnemonic;
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  yes;
+
+
+	IF sVariable = "CQ_WASP_HAE" THEN  
+		lReponse := no;
+	ENDIF;
+
+Return lReponse ;

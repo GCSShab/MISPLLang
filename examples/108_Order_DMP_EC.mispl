@@ -1,0 +1,2 @@
+/* ID: 108 | Context: Order | Name: DMP_EC */
+RETURN .Result("DMP_AJOUT_RETOUR_STATUS", "Validated", "Validated").Attribute("expandedValue") = ? AND .Object.PIN("INS-C") <> ? AND .Result("DMP_TEST_EXISTENCE_RETOUR_STATUS", "Validated", "Validated").Attribute("expandedValue") = ? AND .ReportList(1, "DMP", ?, ?, ?)<> "" ;

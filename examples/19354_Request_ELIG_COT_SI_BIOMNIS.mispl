@@ -1,0 +1,6 @@
+/* ID: 19354 | Context: Request | Name: ELIG_COT_SI_BIOMNIS */
+IF .Result.Department.Mnemonic = "X_IVRY_BIOMNIS" THEN
+	RETURN 1;
+ELSE
+	RETURN 0;
+ENDIF;

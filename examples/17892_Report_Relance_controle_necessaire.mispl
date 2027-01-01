@@ -1,0 +1,8 @@
+/* ID: 17892 | Context: Report | Name: Relance_controle_necessaire */
+
+if .NeedsChecking = No
+then 
+return .NeedsChecking ;
+
+
+endif;

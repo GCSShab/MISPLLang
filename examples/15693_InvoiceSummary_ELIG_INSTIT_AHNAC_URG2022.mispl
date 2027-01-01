@@ -1,0 +1,41 @@
+/* ID: 15693 | Context: InvoiceSummary | Name: ELIG_INSTIT_AHNAC_URG2022 */
+LOGICAL lReturn;
+DATE dDateDebutSejour, dDateDebutDiv, dDateDebutHB,dDateDebutLI;
+STRING sInstitution, sListeUFUrgDiv, sListeUFUrgHB,sListeUFUrgLI;
+ORDER oOrder;
+ENCOUNTER oEncounter;
+
+lReturn := FALSE;
+
+/****************************/
+sInstitution := "I_AHNAC";
+dDateDebutDiv := StringToDate("10/02/2023");
+sListeUFUrgDiv := "ADIS0,ADIS1";
+dDateDebutHB := StringToDate("23/10/2023");
+sListeUFUrgHB := "AHBS0,AHBS1";
+dDateDebutLI := StringToDate("18/03/2024");
+sListeUFUrgLI := "ARCS0,ARCS1";
+
+oOrder := .FirstInvoice().Order;
+oEncounter := oOrder.Encounter;
+/****************************/
+
+dDateDebutSejour := DateTimeToDate(oEncounter.StartTime);
+
+IF oEncounter.Type.ResidenceType = 2 AND oEncounter.Institution.Mnemonic = sInstitution AND oEncounter.ExternalId <> ? THEN
+	/* Divion */
+	IF dDateDebutSejour >= dDateDebutDiv AND Lookup(oOrder.Issuer.Ward().Mnemonic, sListeUFUrgDiv, ",") > 0 THEN
+		lReturn := TRUE;
+	/* HB & LI */
+	ELSE
+		IF dDateDebutSejour >= dDateDebutHB AND Lookup(oOrder.Issuer.Ward().Mnemonic, sListeUFUrgHB, ",") > 0 THEN
+			lReturn := TRUE;
+		ENDIF;
+		/* LI */
+		IF dDateDebutSejour >= dDateDebutLI AND Lookup(oOrder.Issuer.Ward().Mnemonic, sListeUFUrgLI, ",") > 0 THEN
+			lReturn := TRUE;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN lReturn;

@@ -1,0 +1,12 @@
+/* ID: 13852 | Context: ResultOutput | Name: DECL_AJOUT_SERO_F */
+string sDi;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+
+IF sDi = "D_LIEVIN" or sDi = "D_DIVION" THEN
+.Result.Order.AddRequests("1_ROUGE_SEROTEC_F", ?);
+
+ENDIF;
+
+RETURN yes;

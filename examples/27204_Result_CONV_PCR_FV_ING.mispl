@@ -1,0 +1,25 @@
+/* ID: 27204 | Context: Result | Name: CONV_PCR_FV_ING */
+STRING sResB, sResC;
+
+/*Convertir résultats bruts*/
+
+sResB:=.RawValue;
+
+
+IF sResB= "Wild-type for Factor V" THEN
+sResC:="ABSMUT";
+ELSE
+IF sResB= "Heterozygous for Factor V Leiden" THEN
+sResC:="HETEROZYG";
+ELSE
+IF sResB= "Homozygous for Factor V Leiden" THEN
+sResC:="HOMOZYG";
+ELSE
+sResC:= sResB;
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+RETURN sResC;
+

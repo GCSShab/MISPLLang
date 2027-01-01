@@ -1,0 +1,20 @@
+/* ID: 1698 | Context: Carrier | Name: Ajout gélose chromogène salmonelle */
+/* Ajout de la gélose chromogène salmonelle lorsque l'on met en commentaire "R" pour signifier le repiquage ou Statut d'ensemencement 1 = S (Succès) si Wasp*/
+STRING sDiscipline;
+
+sDiscipline	:=.Action.Order.Department.Mnemonic;
+
+IF sDiscipline = "D_CAMBRAI" THEN
+	IF .Comment = "R" THEN
+		.AddSubCarrier("G_SMCHR_O2_2", yes, Yes, Yes, "Rep bouillon");
+	ENDIF;
+ENDIF;
+
+IF sDiscipline <> "D_CAMBRAI" THEN
+	IF .GraftingResult = 1 THEN
+		.AddSubCarrier("G_HECKT_O2_2", yes, Yes, yes, "Rep bouillon");
+	ENDIF; 
+ENDIF;
+
+RETURN Yes;
+

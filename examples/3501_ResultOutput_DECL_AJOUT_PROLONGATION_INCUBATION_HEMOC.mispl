@@ -1,0 +1,16 @@
+/* ID: 3501 | Context: ResultOutput | Name: DECL_AJOUT_PROLONGATION_INCUBATION_HEMOC */
+/*Ajout des analyses prolongation d'incubation si analyse suspicion d'endocardite est saisie*/
+
+STRING sRes,sPanel;
+
+sRes	:=.Result.Attribute("Value");
+sPanel  := .Result.Specimen.LastRequest(?).RequestedCode.Code;
+
+IF sRes <> "?" AND sPanel = "HEMOC_PERIPH_V" THEN	
+	/*.Action.SpecimenInput().Specimen.AddRequest("MG_HEMOC_AE_PROLO_QL", ?, ?);
+	.Action.SpecimenInput().Specimen.AddRequest("MG_HEMOC_ANA_PROLO_QL", ?, ?);*/
+	.Action.Order().AddRequest("MG_HEMOC_AE_PROL_QT", ?, ?);
+	.Action.Order().AddRequest("MG_HEMOC_ANA_PROL_QT", ?, ?);
+ENDIF;
+
+RETURN yes;

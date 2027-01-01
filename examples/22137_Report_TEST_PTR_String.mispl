@@ -1,0 +1,103 @@
+/* ID: 22137 | Context: Report | Name: TEST PTR String */
+STRING sRes;
+STRING sOrderExternalId;
+STRING sObjectDisplayLastname;
+STRING sObjectFirstname;
+ORDER oOrder;
+PERSON oPerson;
+
+oOrder := .Order;
+oPerson := oOrder.Object.Person();
+
+sOrderExternalId := ifknownstring(oOrder.ShortId);
+sObjectFirstname :=  ifknownstring(oPerson.FirstName);
+sObjectDisplayLastname :=  oPerson.DisplayLastName;
+IF (sObjectDisplayLastname = ?) THEN
+	sObjectDisplayLastname :=  ifknownstring(oPerson.LastName);
+ENDIF;
+
+sRes := sOrderExternalId + "_" + sObjectDisplayLastname + "_" + sObjectFirstname;
+Return Sres;
+
+/*
+
+PERSON prs ;
+STRING P81,P82,P83,P84,P85,P86,P87,P88,P89,P810,P811,P812_834,SEGP,SEGP2,sep ;
+STRING institution ;
+STRING finess;
+STRING departement;
+STRING sejour ;
+INTEGER lMax,lTot,lPos ;
+sep := chr(126) + chr(126) ;
+lMax := 220 ;
+prs  := .Order.Object.Person() ;
+
+P81  := "P|" ;  /* Type de segment = P  */
+P82  := "1|" ;  /* Rang du segment = 1  */
+
+/*Ajuster selon le demandeur du flux I_MAUBEUGE, I_HAUTMONT, I_JEUMONT, I_GCS*/
+/*rechercher l'institution demandeur*/ 
+institution := .Order.Encounter.Institution.Mnemonic ;
+
+/* recuperer le numero finess du departement */
+departement := .Order.Department.Mnemonic ;
+finess  := "590065256" ;
+if departement="D_MAUBEUGE" 
+THEN
+finess  := "590065256" ;
+ENDIF ;
+if departement="D_DIVION" OR departement="D_DIVION_IMMUNOHEMATO"
+THEN
+finess  := "620035386" ;
+ENDIF ;
+if departement="D_HENIN_BEAUMONT" OR departement="D_HENIN_BEAUMONT_IMMUNOHEMATO" OR departement="D_LIEVIN"
+THEN
+finess  := "620035378" ;
+ENDIF ;
+
+/* recuperer numero de sejour si existe */
+sejour := IfKnownString(.Order.Encounter.ExternalId);
+
+/* P83 :=  IfKnownString(.Order.Object.Person().Correspondent.Identification("I_MAUBEUGE"))+ "|"; */ /* N° FINESS etab. + IPP*/
+P83 :=  finess + sep + IfKnownString(.Order.Object.Person().Correspondent.Identification(institution)) + sep + sejour + "|"; /* N° FINESS etab. + IPP + sejour*/
+
+
+P84  := IfKnownString(.Order.InternalId) + "|" ; /* N° demande GLIMS*/
+P85  := sejour + sep + "1|" ; /* N° visite*/
+
+
+	If IfKnownString(prs.SpouseLastName) <> ""
+	Then
+	P86  := IfKnownString(prs.LastName) + sep + IfKnownString(prs.FirstName) + sep + IfKnownString(prs.MiddleName) + sep + IfKnownString(prs.SpouseLastName) + sep + IfKnownString(prs.Title) + sep + "|" ;
+	Else
+
+P86  := IfKnownString(prs.LastName) + sep + IfKnownString(prs.FirstName) + sep + IfKnownString(prs.MiddleName) + sep + IfKnownString(prs.DisplayLastName) + sep + IfKnownString(prs.Title)+ sep + "|" ;
+	EndIf ; 
+/* Nom JF~Prénom~2ème Prénom~Nom marital~civilité~non utilisé   (ATTENTION SpouseLastName = Nom marital) */
+
+P87  := institution + "|" ;   /* Non-utilisé EFS      */
+P88  := IfKnownString(DateToString(prs.BirthDate, "%Y%m%d")) + "0000" + "|" ; /* Date de naissance */
+P89  := Entry(LookUp(IfknownString(EnumeratedToString("SEX", .Object.Person().Sex)),"Male,Female",",")+1,"U,M,F",",") + "|" ;  /* Sexe : F, M ou U */
+P810 := "|" ;   /* Non-utilisé EFS      */
+
+P811 := IfKnownString(prs.Correspondent.AddressLine1)+ sep + IfKnownString(prs.Correspondent.AddressLine2) + sep + IfKnownString(prs.Correspondent.Municipality.Name) + sep + sep + IfKnownString(prs.Correspondent.Municipality.PostalCode) + sep + IfKnownString(ExtractTag(prs.Correspondent.Municipality.Country.Name(),"ALLEMAGNE=49|Autriche=43|Belgique=32|Danemark=45|Espagne=349|Finlande=358|France=33|Grèce=30|Irlande=353|Islande=354|Italie=390|Luxembourg=352|Monaco=377|Norvège=47|Pays-Bas=31|Pologne=48|Portugal=351|Royaume-Uni=44|Suède=46|Suisse=41","|")) + "|" ;
+
+/*ALLEMAGNE=49|AUTRICHE=43|BELGIQUE=32|DANEMARK=45|ESPAGNE=349|FINLANDE=358|FRANCE=33|GRèCE=30|IRLANDE=353|ISLANDE=354|ITALIE=390|LUXEMBOURG=352|MONACO=377|NORVèGE=47|PAYS-BAS=31|POLOGNE=48|PORTUGAL=351|ROYAUME-UNI=44|SUèDE=46|SUISSE=41
+ALLEMAGNE=49|AUTRICHE=43|BELGIQUE=32|DANEMARK=45|ESPAGNE=349|FINLANDE=358|FRANCE=33|GRECE=30|IRLANDE=353|ISLANDE=354|ITALIE=390|LUXEMBOURG=352|MONACO=377|NORVEGE=47|PAYS-BAS=31|POLOGNE=48|PORTUGAL=351|ROYAUME-UNI=44|SUEDE=46|SUISSE=41*/
+/* Adr1~Adr2~Ville~non utilisé~CP~code pays = 33*/
+
+P812_834 := "||||||||||||||||||||||" ;
+
+SEGP := P81 + P82 + P83 + P84 + P85 + P86 + P87 + P88 + P89 + P810 + P811 + P812_834 ;
+lTot := len (SEGP) ;
+IF lTot > lMax
+THEN
+  SEGP2:= Substr(SEGP,1,lMax) ;
+  lPos := lMax + 1 ;
+  WHILE lPos < lTot DO
+    SEGP2 := SEGP2 + chr(13) + chr(10) + "A|" + Substr(SEGP, lPos, lMax) ;
+    lPos  := lPos + lMax ;
+  DONE ;
+  SEGP := SEGP2 ;
+ENDIF ;
+Return SEGP ;*/

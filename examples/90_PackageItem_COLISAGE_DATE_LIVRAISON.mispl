@@ -1,0 +1,2 @@
+/* ID: 90 | Context: PackageItem | Name: COLISAGE_DATE_LIVRAISON */
+RETURN IfKnownString(DateTimeToString(.Package.DeliveryTime,"%d/%m/%y %H:%M")) ;

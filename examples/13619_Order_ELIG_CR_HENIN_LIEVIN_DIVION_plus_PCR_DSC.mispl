@@ -1,0 +1,13 @@
+/* ID: 13619 | Context: Order | Name: ELIG_CR_HENIN_LIEVIN_DIVION + PCR DSC */
+STRING sDi;
+
+sDi :=  .Department.Mnemonic;
+
+IF (sDi = "D_HENIN_BEAUMONT" OR sDi = "D_DIVION"  OR sDi = "D_LIEVIN")
+AND
+.Result("MV_RESPI_COV2R_RC", ?, ?).Status= 6
+THEN
+  RETURN  Yes;
+Else
+  RETURN  No;
+Endif;

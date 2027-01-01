@@ -1,0 +1,26 @@
+/* ID: 23572 | Context: Result | Name: 1_COND_AFFICHAGE_ENCOURS_VALIDER_parasito */
+STRING sRes,sRes2,sRes3;
+LOGICAL lRep;
+
+sRes := .Specimen.LastRequest(?).RequestedCode.Code;
+lRep := NO;
+
+
+IF .Status < 3 THEN
+	lRep := YES;
+ENDIF;
+
+/*IF .Status > 4 THEN
+	lRep := YES;
+ENDIF;*/
+
+IF sRes = "PARA_SELLES_PCOP_V" then
+lRep := NO;
+ELSE
+IF .Status > 4 THEN
+lRep := YES;
+ENDIF;
+ENDIF;
+
+
+RETURN lRep;

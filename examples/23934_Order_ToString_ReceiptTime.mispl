@@ -1,0 +1,2 @@
+/* ID: 23934 | Context: Order | Name: (ToString(.ReceiptTime */
+RETURN (ToString(.ReceiptTime,"%d/%m/%Y ")); ;

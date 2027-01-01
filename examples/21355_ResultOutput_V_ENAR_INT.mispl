@@ -1,0 +1,10 @@
+/* ID: 21355 | Context: ResultOutput | Name: V_ENAR_INT */
+
+.Result.AddExternalComment("Nouveau réactif depuis le 18/03/2024",?);
+
+
+RETURN YES;
+
+
+
+

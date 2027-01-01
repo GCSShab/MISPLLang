@@ -1,0 +1,31 @@
+/* ID: 13560 | Context: Isolation | Name: Echantillon|Date de prélèvement|Variable */
+/*Pour tests Tristan modifiable*/
+
+STRING sEch,dPrlvt,sVar;
+
+MICROBIOLOGYACTION cMba;
+SPECIMEN cSpe;
+ORDER cOrd;
+OBJECT cObj;
+
+cMba	:=.Action;
+cSpe	:=. Specimen;
+cOrd	:=cMba.Order;
+
+sEch 	:=IfKnownString(cSpe.InternalId);
+dPrlvt	:=IfKnownString(ToString(cOrd.LowestObjectTime, "%d/%m/%Y "));
+sVar	:=IfKnownString(cSpe.Variable("1").Choice.Value());
+
+IF sEch = ? or sEch = "" THEN
+	sEch := " - ";
+ENDIF;
+	
+	IF dPrlvt = ? or dPrlvt = "" THEN
+	dPrlvt := " - ";
+	ENDIF;
+	
+		IF sVar = ? or sVar = "" THEN
+		sVar := " - ";
+		ENDIF;
+
+RETURN sEch + "|" + dPrlvt + "|" + sVar;

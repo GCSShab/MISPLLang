@@ -1,0 +1,9 @@
+/* ID: 5087 | Context: MicrobiologyAction | Name: CANDIDA_F028 */
+IF (.IsolationCount(?, ?, "CAN", ?, ?, ?)) > 0 THEN
+
+
+RETURN 1;
+
+ELSE RETURN 0;
+
+ENDIF;

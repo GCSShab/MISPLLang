@@ -1,0 +1,2 @@
+/* ID: 89 | Context: PackageItem | Name: COLISAGE_DATE_DEBALLAGE */
+RETURN IfKnownString(DateTimeToString(.Package.UnpackTime,"%d/%m/%y %H:%M")) ;

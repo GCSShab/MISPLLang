@@ -1,0 +1,13 @@
+/* ID: 3700 | Context: ResultOutput | Name: DECL_AJOUT_LTM_TOTAL3 */
+/* LTM total*/
+
+STRING sRes,sAna;
+
+sRes := .Result.Attribute("Value");
+
+IF sRes = "pur" OR sRes = "10*1" OR sRes = "10*3" THEN
+.Result.Action().Order().AddRequests("MG_LTM_TOTAL3_QT", ?);
+ENDIF;
+
+
+Return yes;

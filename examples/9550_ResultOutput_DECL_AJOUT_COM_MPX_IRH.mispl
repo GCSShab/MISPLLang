@@ -1,0 +1,4 @@
+/* ID: 9550 | Context: ResultOutput | Name: DECL_AJOUT_COM_MPX_IRH */
+.Result.AddExternalComment("{<MV_COV2_LISTE_MPX_IRH}", ?);
+
+RETURN yes;

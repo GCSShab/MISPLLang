@@ -1,0 +1,7 @@
+/* ID: 29654 | Context: Specimen | Name: V_CONSULT_CHV_CHD */
+IF .LastRequest(?).Order.Issuer.IsGroupMember("V_CONSUT_CHV_CHD") THEN
+
+RETURN yes ;
+ELSE
+RETURN No ;
+ENDIF;

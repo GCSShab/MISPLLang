@@ -1,0 +1,17 @@
+/* ID: 28772 | Context: ResultOutput | Name: COM_OGATA_CD34 */
+Fractional fRes;
+
+fRes:= .Result.NumericValue();
+
+IF fRes < 2 then
+.Result.AddExternalComment("(N < 2)  Score = 0", ?);
+else
+.Result.AddExternalComment("(N < 2)  Score = 1", ?);
+Endif;
+
+
+
+
+RETURN yes;
+
+

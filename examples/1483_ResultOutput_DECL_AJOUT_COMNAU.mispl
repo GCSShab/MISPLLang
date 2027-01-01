@@ -1,0 +1,11 @@
+/* ID: 1483 | Context: ResultOutput | Name: DECL_AJOUT_COMNAU */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_DENAIN" THEN
+
+.Result.AddExternalComment("Valeurs de référence: 40 à 220 mmol/24h", ?);
+
+ENDIF;
+RETURN yes ;

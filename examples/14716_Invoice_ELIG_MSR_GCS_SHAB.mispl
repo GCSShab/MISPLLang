@@ -1,0 +1,31 @@
+/* ID: 14716 | Context: Invoice | Name: ELIG_MSR_GCS_SHAB */
+LOGICAL lReturn;
+STRING sListeInstitution, sListeUFUrg, sListeExcluUFFactuGCS;
+STRING sUFFactuPrescripteur;
+ORDER oOrder;
+ENCOUNTER oVisite;
+WARD oPrescripteur;
+
+lReturn := NO;
+
+sListeInstitution := "I_VALENCIENNES,I_GCS,I_MAUBEUGE,I_DENAIN,I_AHNAC";
+sListeUFUrg := "V0991,V0998,V3102,V3113,V3114,M5300,M5310,DE4400,DE6030,ADIS0,ADIS1,AHBS0,AHBS1,ARCS0,ARCS1,V1226";
+sListeExcluUFFactuGCS := "GADM,GHOSPIT";
+
+oOrder := .Order;
+oVisite := oOrder.Encounter;
+oPrescripteur := oOrder.Issuer.Ward();
+sUFFactuPrescripteur := IfKnownString(GetSiteAttribute("Ward", oPrescripteur.Id, "_WardInvoice.Mnemonic"));
+
+/*	Filtre Institution, Amubulatoire avec numéro de de séjour	*/
+IF (Lookup(oVisite.Institution.Mnemonic, sListeInstitution, ",") > 0 AND oVisite.Type.ResidenceType = 2 AND oVisite.ExternalId <> ?) THEN
+/*	Filtre les UF prescriptrices Urgences	*/
+	IF Lookup(oPrescripteur.Mnemonic, sListeUFUrg, ",") = 0 THEN
+/*	Filtre les UF de facturation GCS qui  sont naturellement des UF Hospitalisation ou Administratives	*/
+  		IF (sUFFactuPrescripteur = ? OR Lookup(sUFFactuPrescripteur, sListeExcluUFFactuGCS, ",") = 0) THEN
+    		lReturn := YES;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN lReturn;

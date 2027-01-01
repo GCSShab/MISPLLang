@@ -1,0 +1,2 @@
+/* ID: 1107 | Context: Result | Name: TEST NUMERIC VALUE */
+RETURN .NumericValue();

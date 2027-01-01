@@ -1,0 +1,18 @@
+/* ID: 1501 | Context: ResultOutput | Name: DECL_AJOUT_COMFRUCT */
+String sListeAuto, sAuto, sCom, sCom1, sVal;
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+sCom:= .Result.ExternalComment;
+sCom1:= sCom +CHR(10)+CHR(10)+ sVal;
+sVal:= "(Cible thérapeutique dans le traitement du diabète < 396 µmol/L)";
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+   If sCom = ? Then
+   .Result.AddExternalComment(sVal, ?);
+   Else If sCom <> sVal Then
+   .Result.AddExternalComment(sCom1, ?);
+   EndIf;
+   EndIf;
+ENDIF;
+Return Yes;

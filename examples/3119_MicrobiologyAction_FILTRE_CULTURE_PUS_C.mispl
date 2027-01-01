@@ -1,0 +1,13 @@
+/* ID: 3119 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_PUS_C */
+/*Filtre pour sélectionner les cultures des matériels ECOUOP - PUSSUP - PUSPROF - ORL - OEIL - NEON - GREFFON  */
+
+STRING sMateriel;
+
+sMateriel := .Specimen.Material.Mnemonic;
+
+IF sMateriel = "MG_ECOUOP" OR sMateriel ="MG_PUSSUP" OR sMateriel ="MG_PUPROF" OR sMateriel = "MG_OEIL" OR sMateriel ="MG_ORL" OR sMateriel ="MG_GREFFON"THEN 
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

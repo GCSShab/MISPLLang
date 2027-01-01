@@ -1,0 +1,11 @@
+/* ID: 6350 | Context: Result | Name: C_TRANSMI_TOUT */
+STRING sDi1 , sDi2 ;
+
+sDi1 := .Action().Order().Department.Mnemonic ;
+sDi2 := .Action().Procedure.Department.Mnemonic ; 
+
+If sDi1 = "D_CAMBRAI" AND sDi2 <> sDi1 AND sDi2 <> "D_CLIENT" THEN
+	RETURN YES ;
+ELSE
+	RETURN NO;
+ENDIF; 

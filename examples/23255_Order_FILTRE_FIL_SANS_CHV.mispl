@@ -1,0 +1,21 @@
+/* ID: 23255 | Context: Order | Name: FILTRE_FIL_SANS_CHV */
+String sListeDep;
+
+sListeDep := .Attribute("DepartmentList");
+
+
+/*IF .PropertyList(1, 5, "mnemonic", "F_ANALYSES_REALISEES", NO) <> .PropertyList(1, 5, "mnemonic", "CLASSIFICATION GENERALE", NO) THEN*/
+
+If lookup ("D_VALENCIENNES", sListeDep,"," ) > 0 then
+
+RETURN NO ;
+Else
+RETURN YES;
+
+Endif;
+
+
+
+
+
+

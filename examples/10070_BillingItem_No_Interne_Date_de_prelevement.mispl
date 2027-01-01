@@ -1,0 +1,4 @@
+/* ID: 10070 | Context: BillingItem | Name: No Interne|Date de prélévement */
+RETURN .Order.InternalId
++ "|"
++ DateTimeToString(.Order.LowestObjectTime,"%d/%m/%Y");

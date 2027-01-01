@@ -1,0 +1,2 @@
+/* ID: 26793 | Context: Order | Name: ELIG_CR_DPI_FOURMIES */
+RETURN .Encounter.Institution.Mnemonic = "I_FOURMIES";

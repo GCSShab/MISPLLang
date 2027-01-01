@@ -1,0 +1,780 @@
+/* ID: 17660 | Context: AntibioticResult | Name: Affichage_ValeursRIS_V2 */
+/****VERSION CASFM 2021****/
+/***Formulatype: 1= CMI, 2= AGAR , 3=E_TEST***/
+STRING sValue, sResu, sMicOrg, sParent1, sParent2, sParent3, sParent4, sStreptoAutres, sStreptoABCG;
+MICROORGANISM cMicOrg;
+cMicOrg			:=.Isolation.MicroOrganism;
+sMicOrg			:=cMicOrg.Mnemonic;
+sParent1		:=cMicOrg.Parent.Mnemonic;
+sParent2		:=cMicOrg.Parent.Parent.Mnemonic;
+sParent3		:=cMicOrg.Parent.Parent.Parent.Mnemonic;
+sParent4		:=cMicOrg.Parent.Parent.Parent.Parent.Mnemonic;
+sStreptoAutres	:= "STRACI,STRALA,STRANG,STRAUS,STRBOG,STRBOV,STRCAB,STRCAS,STRCCO,STRCON,STRCPH,STRCRC,STRCRI,STRDEN,STRDEV,STRDID,STRDOW,STRENT,STREPTO,STREQN,STRFER,STRGAG,STRGAL,STRGLN,STRGOR,STRGSG,STRGSM,STRHAL,STRHEN,STRHYO,STRHYV,STRINA,STRINF,STRINI,STRINN,STRINT,STRLTT,STRLUT,STRMAC,STRMAR,STRMAS,STRMER,STRMIG,STRMIN,STRMIT,STRMLL,STRMON,STRMUG,STRMUT,STRNG,STRNHM,STRORA,STRORI,STRORS,STROVI,STRPAA,STRPAR,STRPAS,STRPER,STRPHO,STRPLE,STRPLU,STRPLX,STRPOC,STRPOI,STRPOR,STRPSA,STRPSE,STRRAT,STRSAG,STRSAL,STRSAN,STRSIB,STRSIN,STRSLV,STRSOB,STRSPE,STRSUI,STRTHE,STRTHO,STRUBE,STRURI,STRVES,STRVIR" ;
+sStreptoABCG	:="STRAGA, STRCAN, STRDYS, STREQU, STRPYO, STRGPA, STRGPB, STRGPC, STRGPG" ;
+			/****MYCOBACTERIES****/
+IF sParent1 = "MYCSPE" THEN
+		IF .RISReportValue = 1 THEN sValue := .ETestRawValue + " mg/l Résistant";
+	 ENDIF;	
+		IF .RISReportValue = 2 THEN sValue := .ETestRawValue + " mg/l Intermédiaire";
+	 ENDIF;
+		IF .RISReportValue = 3 THEN sValue := .ETestRawValue + " mg/l Sensible";
+	 ENDIF;
+		IF .RISReportValue = 4 THEN sValue := "En cours";
+	 ENDIF;
+		IF .RISReportValue = 5 THEN sValue := "En cours";
+	 ENDIF;
+		IF .RISReportValue = 6 THEN sValue := "En cours";
+	 ENDIF;
+		IF .RISReportValue = ? THEN sValue := "En cours";
+	 ENDIF;
+ELSE
+			/****LEVURES => Candida sp****/
+IF sParent1 = "LEVURE" OR sParent2 = "LEVURE" THEN
+		IF .RISReportValue = 1 THEN
+			sValue := .ETestRawValue + " mg/l Résistant";
+		ENDIF;
+		
+			IF .RISReportValue = 2 THEN
+				sValue := .ETestRawValue + " mg/l Sensible à forte posologie";
+			ENDIF;
+		
+				IF .RISReportValue = 3 THEN 
+					sValue := .ETestRawValue + " mg/l Sensible";
+	  			ENDIF;
+		
+		IF .RISReportValue = 4 THEN sValue := "En cours";
+	 	ENDIF;
+		IF .RISReportValue = 5 THEN sValue := "En cours";
+	 	ENDIF;
+		IF .RISReportValue = 6 THEN sValue := "En cours";
+	 	ENDIF;
+	 	IF .RISReportValue = 7 THEN sValue := .ETestRawValue + " mg/l Absence d'interprétation";
+	 	ENDIF;
+		IF .RISReportValue = ? THEN sValue := "En cours";
+	 	ENDIF;
+ELSE
+			/****BACTERIES****/
+IF (sParent1 = "BACTERIE" OR sParent2 = "BACTERIE" OR sParent3 = "BACTERIE" OR sParent4 = "BACTERIE") AND sParent1 <> "MYCSPE" THEN
+/***************************************************************************************
+ Antibiogramme diffusion ou Vitek
+***************************************************************************************/
+IF .FormulaType = 1 OR .FormulaType = 2 THEN
+		IF .RISReportValue = 1 THEN sValue := "Résistant";
+	 ENDIF;	
+		IF .RISReportValue = 2 THEN sValue := "Sensible à forte posologie";
+	 ENDIF;
+		IF .RISReportValue = 3 THEN sValue := "Sensible";
+	 ENDIF;
+		IF .RISReportValue = 4 THEN sValue := "En cours";
+	 ENDIF;
+		IF .RISReportValue = 5 THEN sValue := "En cours";
+	 ENDIF;
+		IF .RISReportValue = 6 THEN sValue := "En cours";
+	 ENDIF;
+		IF .RISReportValue = ? THEN sValue := "En cours";
+	 ENDIF;
+ELSE
+/***************************************************************************************
+ Antibiogramme E-Test : Recommandations CASFM 2020 V.1.2 Octobre															
+***************************************************************************************/
+IF .FormulaType = 3 THEN
+		IF .RISReportValue = 1 THEN sValue := .ETestRawValue + " mg/l Résistant";
+	 ENDIF;
+	 	IF .RISReportValue = 2 THEN 
+/*CMI PK/PD : Benzylpénicilline (pénicilline G)*/ IF	(lookup (.Antibiotic.Mnemonic,"PC",",") >0 AND 
+(sParent1 <> "STASPE" AND 
+sParent1 <> "STRSPE" AND 
+sParent2 <> "STRSPE" AND 
+sMicOrg <> "LISMON" AND 
+sParent1 <> "CORSPE" AND 
+sParent1 <> "AECSPE" AND 
+sMicOrg <> "NEIGON" AND 
+sMicOrg <> "NEIMEN" AND 
+sParent1 <> "PASSPE" AND 
+sParent1 <> "KINSPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER"))
+
+/*CMI PK/PD : Ampicilline*/ OR (lookup (.Antibiotic.Mnemonic,"AMPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "ENCSPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sMicOrg <> "LISMON" AND 
+sParent1 <> "AECSPE" AND 
+sParent1 <> "HAESPE" AND 
+sParent1 <> "PASSPE" AND 
+sParent1 <> "CAMSPE" AND 
+sParent1 <> "KINSPE")) 
+
+/*CMI PK/PD : Amoxicilline*/ OR (lookup (.Antibiotic.Mnemonic,"AMXC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "ENCSPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "NEIGON" AND 
+sMicOrg <> "NEIMEN" AND 
+sParent1 <> "PASSPE" AND 
+sMicOrg <> "HELPYL" AND 
+sParent1 <> "KINSPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Amoxicilline-acide clavulanique*/ OR (lookup (.Antibiotic.Mnemonic,"AMCC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sMicOrg <> "BURPSE" AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND 
+sParent1 <> "PASSPE" AND 
+sParent1 <> "CAMSPE" AND 
+sParent1 <> "KINSPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER"))
+
+/*CMI PK/PD : Pipéracilline-tazobactam*/ OR (lookup (.Antibiotic.Mnemonic,"TZPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "ACHXYL" AND 
+sParent1 <> "HAESPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Ticarcilline*/ OR (lookup (.Antibiotic.Mnemonic,"TICC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE")) 
+
+/*CMI PK/PD : Ticarcilline-acide clavulanique*/ OR (lookup (.Antibiotic.Mnemonic,"TCCC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STEMAL" AND 
+sMicOrg <> "BURCEP" AND 
+sMicOrg <> "BURCEG")) 
+
+/*CMI PK/PD : Céfépime*/ OR (lookup (.Antibiotic.Mnemonic,"FEPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND 
+sParent1 <> "AERSPE")) 
+
+/*CMI PK/PD : Céfidérocol (uniquement BGN)*/ OR (lookup (.Antibiotic.Mnemonic,"CFDC",",") >0 AND
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE")) 
+
+/*CMI PK/PD : Céfotaxime*/ OR (lookup (.Antibiotic.Mnemonic,"CTXC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "NEIGON" AND 
+sMicOrg <> "NEIMEN" AND
+sMicOrg <> "MOXCAT" AND
+sParent1 <> "PASSPE" AND 
+sParent1 <> "KINSPE")) 
+
+/*CMI PK/PD : Ceftaroline (uniquement BGN)*/ OR (lookup (.Antibiotic.Mnemonic,"CTRC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sMicOrg <> "STASPE" AND 
+sMicOrg <> "STRPNE"AND 
+sParent1 <> "HAESPE")) 
+
+/*CMI PK/PD : Ceftazidime*/ OR (lookup (.Antibiotic.Mnemonic,"CAZC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STEMAL" AND 
+sMicOrg <> "BURCEP" AND 
+sMicOrg <> "BURCEG" AND 
+sMicOrg <> "BURPSE" AND 
+sParent1 <> "AERSPE")) 
+
+/*CMI PK/PD : Ceftazidime-avibactam*/ OR (lookup (.Antibiotic.Mnemonic,"CAVC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE"))
+
+/*CMI PK/PD : Ceftobiprole*/ OR (lookup (.Antibiotic.Mnemonic,"CBPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sMicOrg <> "STASPE" AND
+sMicOrg <> "STRPNE")) 
+
+/*CMI PK/PD : Ceftolozane-tazobactam*/ OR (lookup (.Antibiotic.Mnemonic,"CTZC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND
+sParent1 <> "PSESPE" AND 
+sParent1 <> "HAESPE")) 
+ 
+/*CMI PK/PD : Ceftriaxone*/ OR (lookup (.Antibiotic.Mnemonic,"CROC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "NEIGON" AND 
+sMicOrg <> "NEIMEN" AND
+sMicOrg <> "MOXCAT" AND 
+sParent1 <> "KINSPE")) 
+
+/*CMI PK/PD : Ertapénème*/ OR (lookup (.Antibiotic.Mnemonic,"ETPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND
+sParent1 <> "CAMSPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Imipénème*/ OR (lookup (.Antibiotic.Mnemonic,"IMPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "BURPSE"AND 
+sParent1 <> "ENCSPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND  
+sParent1 <> "BACSPE" AND
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER"))
+
+/*CMI PK/PD : Imipénème-Relebactam*/ OR (lookup (.Antibiotic.Mnemonic,"IMRC",",") >0 AND
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE"))
+
+/*CMI PK/PD : Méropénème*/ OR (lookup (.Antibiotic.Mnemonic,"MERC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "BURCEP" AND 
+sMicOrg <> "BURCEG" AND 
+sMicOrg <> "BURPSE" AND 
+sMicOrg <> "ACHXYL" AND
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND  
+sMicOrg <> "LISMON" AND
+sParent1 <> "BACSPE" AND
+sParent1 <> "AECSPE" AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "NEIMEN" AND 
+sMicOrg <> "MOXCAT" AND 
+sParent1 <> "KINSPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Méropénème-vaborbactam*/ OR (lookup (.Antibiotic.Mnemonic,"MEVC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE")) 
+
+/*CMI PK/PD : Aztréonam*/ OR (lookup (.Antibiotic.Mnemonic,"ATMC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "AERSPE")) 
+
+/*CMI PK/PD : Ciprofloxacine*/ OR (lookup (.Antibiotic.Mnemonic,"CIPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sParent1 <> "STASPE" AND 
+sParent1 <> "CORSPE" AND 
+sParent1 <> "BACSPE" AND
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "NEIGON"AND 
+sMicOrg <> "NEIMEN"AND 
+sMicOrg <> "MOXCAT" AND
+sParent1 <> "PASSPE" AND 
+sParent1 <> "CAMSPE" AND 
+sParent1 <> "KINSPE" AND 
+sParent1 <> "AERSPE")) 
+
+/*CMI PK/PD : Lévofloxacine*/ OR (lookup (.Antibiotic.Mnemonic,"LEVC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STEMAL" AND 
+sMicOrg <> "BURCEP" AND 
+sMicOrg <> "BURCEG" AND 
+sParent1 <> "STASPE" AND
+sParent1 <> "ENCSPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND
+sParent1 <> "BACSPE" AND
+sParent1 <> "AECSPE" AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND
+sParent1 <> "PASSPE" AND
+sMicOrg <> "HELPYL" AND
+sParent1 <> "KINSPE" AND 
+sParent1 <> "AERSPE")) 
+
+/*CMI PK/PD : Moxifloxacine*/ OR (lookup (.Antibiotic.Mnemonic,"MFXC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "STASPE" AND
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND 
+sParent1 <> "CORSPE" AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Ofloxacine*/ OR (lookup (.Antibiotic.Mnemonic,"OFXC",",") >0 AND
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND
+sParent1 <> "HAESPE" AND
+sParent1 <> "HAESPE"))
+
+/*CMI PK/PD : Amikacine*/ OR (lookup (.Antibiotic.Mnemonic,"AKC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND
+lookup(sMicOrg,"sStreptoAutres",",") = 0)) 
+
+/*CMI PK/PD : Gentamicine*/ OR (lookup (.Antibiotic.Mnemonic,"GMC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "ACISPE" AND 
+sParent1 <> "STASPE" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND
+sParent1 <> "HAESPE" AND 
+sParent1 <> "CAMSPE")) 
+
+/*CMI PK/PD : Tobramycine*/ OR (lookup (.Antibiotic.Mnemonic,"TOBC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sParent1 <> "STASPE" AND
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND
+lookup(sMicOrg,"sStreptoAutres",",") = 0))
+
+/*CMI PK/PD : Dalbavancine*/ OR (lookup (.Antibiotic.Mnemonic,"DLBC",",") >0 AND 
+(sParent1 <> "STASPE" AND
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND
+sMicOrg <> "STRANG" AND 
+sMicOrg <> "STRCON" AND 
+sMicOrg <> "STRINT")) 
+
+/*CMI PK/PD : Oritavancine*/ OR (lookup (.Antibiotic.Mnemonic,"ORIC",",") >0 AND 
+(sMicOrg <> "STAAUR" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND 
+sMicOrg <> "STRANG" AND 
+sMicOrg <> "STRCON" AND 
+sMicOrg <> "STRINT")) 
+
+/*CMI PK/PD : Tigécycline*/ OR (lookup (.Antibiotic.Mnemonic,"TGCC",",") >0 AND 
+(sMicOrg <> "ESCCOL" AND 
+sMicOrg <> "CITKOS" AND 
+sParent1 <> "STASPE" AND
+sMicOrg <> "ENCFCL" AND 
+sMicOrg <> "ENCFCM" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Linézolide*/ OR (lookup (.Antibiotic.Mnemonic,"LZDC",",") >0 AND 
+(sParent1 <> "STASPE" AND 
+sParent1 <> "ENCSPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND  
+sParent1 <> "CORSPE" AND
+sParent1 <> "BACSPE" AND
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+THEN sValue := .ETestRawValue + " mg/l Utilisable avec précaution à forte posologie (Interprétation selon PK/PD)";
+ELSE sValue := .ETestRawValue + " mg/l Sensible à forte posologie"; 
+		ENDIF;
+	ENDIF;
+		IF .RISReportValue = 3 THEN 
+/*CMI PK/PD : Benzylpénicilline (pénicilline G)*/ IF	(lookup (.Antibiotic.Mnemonic,"PC",",") >0 AND 
+(sParent1 <> "STASPE" AND 
+sParent1 <> "STRSPE" AND 
+sParent2 <> "STRSPE" AND 
+sMicOrg <> "LISMON" AND 
+sParent1 <> "CORSPE" AND 
+sParent1 <> "AECSPE" AND 
+sMicOrg <> "NEIGON" AND 
+sMicOrg <> "NEIMEN" AND 
+sParent1 <> "PASSPE" AND 
+sParent1 <> "KINSPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER"))
+
+/*CMI PK/PD : Ampicilline*/ OR (lookup (.Antibiotic.Mnemonic,"AMPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "ENCSPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sMicOrg <> "LISMON" AND 
+sParent1 <> "AECSPE" AND 
+sParent1 <> "HAESPE" AND 
+sParent1 <> "PASSPE" AND 
+sParent1 <> "CAMSPE" AND 
+sParent1 <> "KINSPE")) 
+
+/*CMI PK/PD : Amoxicilline*/ OR (lookup (.Antibiotic.Mnemonic,"AMXC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "ENCSPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "NEIGON" AND 
+sMicOrg <> "NEIMEN" AND 
+sParent1 <> "PASSPE" AND 
+sMicOrg <> "HELPYL" AND 
+sParent1 <> "KINSPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Amoxicilline-acide clavulanique*/ OR (lookup (.Antibiotic.Mnemonic,"AMCC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sMicOrg <> "BURPSE" AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND 
+sParent1 <> "PASSPE" AND 
+sParent1 <> "CAMSPE" AND 
+sParent1 <> "KINSPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER"))
+
+/*CMI PK/PD : Pipéracilline-tazobactam*/ OR (lookup (.Antibiotic.Mnemonic,"TZPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "ACHXYL" AND 
+sParent1 <> "HAESPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Ticarcilline*/ OR (lookup (.Antibiotic.Mnemonic,"TICC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE")) 
+
+/*CMI PK/PD : Ticarcilline-acide clavulanique*/ OR (lookup (.Antibiotic.Mnemonic,"TCCC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STEMAL" AND 
+sMicOrg <> "BURCEP" AND 
+sMicOrg <> "BURCEG")) 
+
+/*CMI PK/PD : Céfépime*/ OR (lookup (.Antibiotic.Mnemonic,"FEPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND 
+sParent1 <> "AERSPE")) 
+
+/*CMI PK/PD : Céfidérocol (uniquement BGN)*/ OR (lookup (.Antibiotic.Mnemonic,"CFDC",",") >0 AND
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE")) 
+
+/*CMI PK/PD : Céfotaxime*/ OR (lookup (.Antibiotic.Mnemonic,"CTXC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "NEIGON" AND 
+sMicOrg <> "NEIMEN" AND
+sMicOrg <> "MOXCAT" AND
+sParent1 <> "PASSPE" AND 
+sParent1 <> "KINSPE")) 
+
+/*CMI PK/PD : Ceftaroline (uniquement BGN)*/ OR (lookup (.Antibiotic.Mnemonic,"CTRC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sMicOrg <> "STASPE" AND 
+sMicOrg <> "STRPNE"AND 
+sParent1 <> "HAESPE")) 
+
+/*CMI PK/PD : Ceftazidime*/ OR (lookup (.Antibiotic.Mnemonic,"CAZC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STEMAL" AND 
+sMicOrg <> "BURCEP" AND 
+sMicOrg <> "BURCEG" AND 
+sMicOrg <> "BURPSE" AND 
+sParent1 <> "AERSPE")) 
+
+/*CMI PK/PD : Ceftazidime-avibactam*/ OR (lookup (.Antibiotic.Mnemonic,"CAVC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE"))
+
+/*CMI PK/PD : Ceftobiprole*/ OR (lookup (.Antibiotic.Mnemonic,"CBPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sMicOrg <> "STASPE" AND
+sMicOrg <> "STRPNE")) 
+
+/*CMI PK/PD : Ceftolozane-tazobactam*/ OR (lookup (.Antibiotic.Mnemonic,"CTZC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND
+sParent1 <> "PSESPE" AND 
+sParent1 <> "HAESPE")) 
+ 
+/*CMI PK/PD : Ceftriaxone*/ OR (lookup (.Antibiotic.Mnemonic,"CROC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "NEIGON" AND 
+sMicOrg <> "NEIMEN" AND
+sMicOrg <> "MOXCAT" AND 
+sParent1 <> "KINSPE")) 
+
+/*CMI PK/PD : Ertapénème*/ OR (lookup (.Antibiotic.Mnemonic,"ETPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND
+sParent1 <> "CAMSPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Imipénème*/ OR (lookup (.Antibiotic.Mnemonic,"IMPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "BURPSE"AND 
+sParent1 <> "ENCSPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND  
+sParent1 <> "BACSPE" AND
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER"))
+
+/*CMI PK/PD : Imipénème-Relebactam*/ OR (lookup (.Antibiotic.Mnemonic,"IMRC",",") >0 AND
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE"))
+
+/*CMI PK/PD : Méropénème*/ OR (lookup (.Antibiotic.Mnemonic,"MERC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "BURCEP" AND 
+sMicOrg <> "BURCEG" AND 
+sMicOrg <> "BURPSE" AND 
+sMicOrg <> "ACHXYL" AND
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND  
+sMicOrg <> "LISMON" AND
+sParent1 <> "BACSPE" AND
+sParent1 <> "AECSPE" AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "NEIMEN" AND 
+sMicOrg <> "MOXCAT" AND 
+sParent1 <> "KINSPE" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Méropénème-vaborbactam*/ OR (lookup (.Antibiotic.Mnemonic,"MEVC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE")) 
+
+/*CMI PK/PD : Aztréonam*/ OR (lookup (.Antibiotic.Mnemonic,"ATMC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "AERSPE")) 
+
+/*CMI PK/PD : Ciprofloxacine*/ OR (lookup (.Antibiotic.Mnemonic,"CIPC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sParent1 <> "STASPE" AND 
+sParent1 <> "CORSPE" AND 
+sParent1 <> "BACSPE" AND
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "NEIGON"AND 
+sMicOrg <> "NEIMEN"AND 
+sMicOrg <> "MOXCAT" AND
+sParent1 <> "PASSPE" AND 
+sParent1 <> "CAMSPE" AND 
+sParent1 <> "KINSPE" AND 
+sParent1 <> "AERSPE")) 
+
+/*CMI PK/PD : Lévofloxacine*/ OR (lookup (.Antibiotic.Mnemonic,"LEVC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sMicOrg <> "STEMAL" AND 
+sMicOrg <> "BURCEP" AND 
+sMicOrg <> "BURCEG" AND 
+sParent1 <> "STASPE" AND
+sParent1 <> "ENCSPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND
+sParent1 <> "BACSPE" AND
+sParent1 <> "AECSPE" AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND
+sParent1 <> "PASSPE" AND
+sMicOrg <> "HELPYL" AND
+sParent1 <> "KINSPE" AND 
+sParent1 <> "AERSPE")) 
+
+/*CMI PK/PD : Moxifloxacine*/ OR (lookup (.Antibiotic.Mnemonic,"MFXC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "STASPE" AND
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND 
+sParent1 <> "CORSPE" AND 
+sParent1 <> "HAESPE" AND 
+sMicOrg <> "MOXCAT" AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Ofloxacine*/ OR (lookup (.Antibiotic.Mnemonic,"OFXC",",") >0 AND
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND
+sParent1 <> "HAESPE" AND
+sParent1 <> "HAESPE"))
+
+/*CMI PK/PD : Amikacine*/ OR (lookup (.Antibiotic.Mnemonic,"AKC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND
+lookup(sMicOrg,"sStreptoAutres",",") = 0)) 
+
+/*CMI PK/PD : Gentamicine*/ OR (lookup (.Antibiotic.Mnemonic,"GMC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "ACISPE" AND 
+sParent1 <> "STASPE" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND
+lookup(sMicOrg,"sStreptoAutres",",") = 0 AND
+sParent1 <> "HAESPE" AND 
+sParent1 <> "CAMSPE")) 
+
+/*CMI PK/PD : Tobramycine*/ OR (lookup (.Antibiotic.Mnemonic,"TOBC",",") >0 AND 
+(sParent1 <> "ENTEROB" AND 
+sParent2 <> "ENTEROB" AND 
+sParent1 <> "PSESPE" AND 
+sParent1 <> "ACISPE" AND 
+sParent1 <> "STASPE" AND
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND
+lookup(sMicOrg,"sStreptoAutres",",") = 0))
+
+/*CMI PK/PD : Dalbavancine*/ OR (lookup (.Antibiotic.Mnemonic,"DLBC",",") >0 AND 
+(sParent1 <> "STASPE" AND
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND
+sMicOrg <> "STRANG" AND 
+sMicOrg <> "STRCON" AND 
+sMicOrg <> "STRINT")) 
+
+/*CMI PK/PD : Oritavancine*/ OR (lookup (.Antibiotic.Mnemonic,"ORIC",",") >0 AND 
+(sMicOrg <> "STAAUR" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND 
+sMicOrg <> "STRANG" AND 
+sMicOrg <> "STRCON" AND 
+sMicOrg <> "STRINT")) 
+
+/*CMI PK/PD : Tigécycline*/ OR (lookup (.Antibiotic.Mnemonic,"TGCC",",") >0 AND 
+(sMicOrg <> "ESCCOL" AND 
+sMicOrg <> "CITKOS" AND 
+sParent1 <> "STASPE" AND
+sMicOrg <> "ENCFCL" AND 
+sMicOrg <> "ENCFCM" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND 
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER")) 
+
+/*CMI PK/PD : Linézolide*/ OR (lookup (.Antibiotic.Mnemonic,"LZDC",",") >0 AND 
+(sParent1 <> "STASPE" AND 
+sParent1 <> "ENCSPE" AND 
+sMicOrg <> "STRPNE" AND 
+lookup(sMicOrg,"sStreptoABCG",",") = 0 AND  
+sParent1 <> "CORSPE" AND
+sParent1 <> "BACSPE" AND
+sParent1 <> "ANAER" AND 
+sParent2 <> "ANAER"))  
+THEN sValue := .ETestRawValue + " mg/l Utilisable avec précaution (Interprétation selon PK/PD)"; 
+ELSE	sValue := .ETestRawValue + " mg/l Sensible";
+	 		ENDIF;
+		ENDIF;
+		
+		IF .RISReportValue = 4 THEN sValue := "En cours"; 
+	 ENDIF;
+		IF .RISReportValue = 5 THEN sValue := "En cours";
+	 ENDIF;
+		IF .RISReportValue = 6 THEN sValue := "En cours";
+	 ENDIF;
+		/****Eléments de preuve insuffisante****/		
+		IF .RISReportValue = 7 THEN sValue := .ETestRawValue + " mg/l Absence d'interprétation";
+	 ENDIF;
+		IF .RISReportValue = ? THEN sValue := "En cours";
+	 ENDIF;
+
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+
+RETURN sValue;

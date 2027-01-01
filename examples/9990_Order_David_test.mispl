@@ -1,0 +1,11 @@
+/* ID: 9990 | Context: Order | Name: David_test */
+String sQes;
+
+sQes := .ReportInformation ;
+
+Return sQes;
+
+
+
+
+

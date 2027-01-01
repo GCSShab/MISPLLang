@@ -1,0 +1,15 @@
+/* ID: 2591 | Context: ResultOutput | Name: V_MV_COM_PCRHSVL1 */
+String sListeAuto, sAuto, sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sListeAuto:= "MVCALCUL";
+sAuto:= .Action.Procedure.Station.Code;
+
+/*IF sDi = "D_VALENCIENNES" THEN*/
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+
+.Result.AddExternalComment("Limite de détection : 250 copies/mL"+CHR(10)+"Limite de quantification: 250 à 25 000 000 copies/mL", ?);
+
+ENDIF;
+RETURN yes ;
+

@@ -1,0 +1,6 @@
+/* ID: 28192 | Context: ResultOutput | Name: VALID_AUTO_CCL_TRIM */
+IF .Result.Attribute("Value") = "{<TRIMCCL1}" THEN
+.Action.Order().Result("II_ROUGE_TRIMCCL_QT", ?, ?).Validate();
+ENDIF;
+
+Return yes;

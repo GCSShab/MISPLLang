@@ -1,0 +1,21 @@
+/* ID: 18019 | Context: Order | Name: ELIG_CR_PATIENT_FILIERIS_NEW_ENVOIS */
+String sListeAna, sDi, sResCRP;
+
+sListeAna 	:= .Attribute("Propertylist");
+sResCRP		:= IfKnownString(.Result("1_CR_PORTAIL_PATIENT", ?, ?).Attribute("Value"));
+sDi 		:= .Department.Mnemonic;
+
+IF LookUp ("1_CR_PATIENT_NON",sListeAna,"," ) > 0 OR sResCRP = "NON" THEN
+RETURN NO;
+ENDIF;
+
+
+IF sDi = "D_LIEVIN" or sDi = "D_DIVION" or sDi = "D_HENIN_BEAUMONT" THEN
+	IF LookUp ("1_CR_ENVOIS",sListeAna,"," ) > 0 THEN
+		IF sResCRP = "COURRIER" THEN
+    	RETURN YES;
+		ELSE
+		RETURN NO;
+		ENDIF;
+	ENDIF;
+ENDIF;

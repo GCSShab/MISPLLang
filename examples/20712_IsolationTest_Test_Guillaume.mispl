@@ -1,0 +1,12 @@
+/* ID: 20712 | Context: IsolationTest | Name: Test Guillaume */
+STRING sRes;
+
+
+sRes := .Isolation.Action.Procedure.Mnemonic;
+
+Message(sRes);
+
+
+
+
+RETURN yes;

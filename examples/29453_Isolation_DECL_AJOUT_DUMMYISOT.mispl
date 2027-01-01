@@ -1,0 +1,3 @@
+/* ID: 29453 | Context: Isolation | Name: DECL_AJOUT_DUMMYISOT */
+.AddTest("DUMMYISOT");
+RETURN yes;

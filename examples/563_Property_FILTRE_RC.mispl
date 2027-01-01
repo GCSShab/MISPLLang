@@ -1,0 +1,9 @@
+/* ID: 563 | Context: Property | Name: FILTRE RC */
+STRING sMnemonic;
+INTEGER iTaille;
+
+sMnemonic := .Mnemonic;
+
+Itaille := len(sMnemonic); 
+
+Return  Substr(sMnemonic,Itaille-1,-1) ;

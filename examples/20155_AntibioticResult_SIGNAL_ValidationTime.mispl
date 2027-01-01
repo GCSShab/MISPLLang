@@ -1,0 +1,12 @@
+/* ID: 20155 | Context: AntibioticResult | Name: SIGNAL_ValidationTime */
+STRING sSignalAE, sSignalANA;
+ORDER cOrd;
+SPECIMEN cSpe;
+
+cOrd	:=.Isolation.Action.Order;
+cSpe	:=.Isolation.Specimen;
+
+sSignalAE	:=IfKnownString(DateTimeToString(cSpe.Result("MG_HEMOC_AE_SIGNAL_QL", ?, ?, cOrd).ValidationTime,"%d/%m/%Y * %H:%M"));
+sSignalANA	:=IfKnownString(DateTimeToString(cSpe.Result("MG_HEMOC_ANA_SIGNAL_QL", ?, ?, cOrd).ValidationTime,"%d/%m/%Y * %H:%M"));
+
+RETURN sSignalAE + " " + sSignalANA;

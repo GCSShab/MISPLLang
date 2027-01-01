@@ -1,0 +1,32 @@
+/* ID: 1573 | Context: ResultOutput | Name: DECL_AJOUT_GRAM_GREFFON_PED */
+/* Ajout du gram et des géloses lorsque résultat = positif */
+String sSignal,sDi;
+ORDER cOrd;
+SPECIMEN cSpe,cSpe2;
+
+
+cOrd  := .Action.Order();
+cSpe  :=.Action.SpecimenInput().Specimen;
+cSpe2 :=.Result.Specimen;
+
+sSignal     := cSpe2.Result("MG_GREFFON_PED_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sDi := cOrd.Department.Mnemonic;
+
+IF sSignal = "Positif" THEN
+	/*IF sDiscipline= "D_CAMBRAI" THEN
+		cSpe.AddRequest("MG_IOA_PED_GRAM1_QL", ?, ?);
+		cSpe2.AddCarriers("IOA_PED", "G_GS_O2_2", yes, yes, yes, ?);
+ 		ELSE*/
+		
+	IF sDi <> "D_CAMBRAI" THEN
+		cSpe.AddRequest("MG_GREFFON_PED_GRAM1_QL", ?, ?);
+		/*cSpe2.AddCarriers("GREFFON_PED", "G_GS_CO2_1", yes, yes, yes, "");
+		cSpe2.AddCarriers("GREFFON_PED", "G_URI_O2_1", yes, yes, yes, "");*/
+ 	ENDIF;
+ENDIF;
+
+
+IF sSignal = "Négatif" THEN .Result.RelatedResult("MG_GREFFON_PED_ENS").Action().MicrobiologyAction().SetStatus("Ready", "Test");
+ENDIF;
+
+RETURN Yes;

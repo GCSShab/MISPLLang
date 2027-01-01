@@ -1,0 +1,16 @@
+/* ID: 1799 | Context: Specimen | Name: MP_ELIG_PCOP_MIF */
+/*Générer ce milieux si recherche d'amibes*/
+
+STRING sListeAna;
+LOGICAL lRep;
+ORDER cORD;
+
+lRep := no;
+cORD := .LastRequest(?).Order;
+sListeAna := cORD.Attribute("PropertyList");
+
+	IF Lookup("MP_SELLES_PCOP_AMIBES_QL",sListeAna,",") > 0 THEN
+		lRep := yes;
+	ENDIF;
+
+RETURN lRep;

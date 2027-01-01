@@ -1,0 +1,19 @@
+/* ID: 15215 | Context: Result | Name: Matériel|Variable */
+/*Affichage Matériel et Variable sur statistiques activité bactériologie*/
+STRING sMat, SVar;
+SPECIMEN cSpe;
+
+cSpe	:=.Specimen;
+
+sMat	:=cSpe.Material.Mnemonic;
+sVar 	:=cSpe.Variable("1").Choice.Mnemonic;
+
+IF sMat = ? or sMat = "" THEN
+	sMat := " - ";
+ENDIF; 
+
+	IF sVar = ? or sVar = "" THEN
+	sVar := " - ";
+	ENDIF;
+		
+RETURN sMat + "|" + sVar;

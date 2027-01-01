@@ -1,0 +1,16 @@
+/* ID: 281 | Context: Result | Name: V_CONV_IGE */
+/*Conversion pour édition*/
+FRACTIONAL fValue;
+STRING rValue;
+ 
+rValue := .RawValue;
+fValue := StringToFractional(rValue);
+ 
+IF fValue < 0.10
+THEN rValue :="<0.10" ;
+ENDIF ;
+IF fValue > 100
+THEN rValue :=">100" ;
+ENDIF ;
+ 
+RETURN rValue ;

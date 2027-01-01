@@ -1,0 +1,2 @@
+/* ID: 22811 | Context: Request | Name: DECL_AJOUT_SELLES_HELI_ACC */
+Return .Order.AddRequest("MG_SELLES_HELI_ACC", ?, ?);

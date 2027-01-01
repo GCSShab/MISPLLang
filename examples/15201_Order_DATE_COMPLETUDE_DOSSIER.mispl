@@ -1,0 +1,2 @@
+/* ID: 15201 | Context: Order | Name: DATE_COMPLETUDE_DOSSIER */
+RETURN DateTimeToString(.CompletionTime,"%d/%m/%Y");

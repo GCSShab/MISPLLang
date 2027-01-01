@@ -1,0 +1,10 @@
+/* ID: 20572 | Context: ResultOutput | Name: DECL_AJOUT_COM_RES_ROPHYLAC */
+String sRes;
+
+sRes :=.Result.RawValue;
+
+.Result.AddInternalComment(sRes, ?);
+
+
+
+RETURN yes ;

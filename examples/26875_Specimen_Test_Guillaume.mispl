@@ -1,0 +1,6 @@
+/* ID: 26875 | Context: Specimen | Name: Test_Guillaume */
+IF .CreationUser.LoginName = "VRENGUI" THEN
+Return yes;
+else
+return no;
+endif;

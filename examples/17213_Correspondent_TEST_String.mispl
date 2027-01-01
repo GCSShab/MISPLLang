@@ -1,0 +1,8 @@
+/* ID: 17213 | Context: Correspondent | Name: TEST String */
+STRING sReturn;
+
+sReturn := .InternalId;
+sReturn := Substr(sReturn, 1,10);
+sReturn := Lpad(sReturn, 10, " ");
+
+RETURN  .InternalId + "|" + sReturn + "|" + .InternalId;

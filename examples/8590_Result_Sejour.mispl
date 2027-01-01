@@ -1,0 +1,8 @@
+/* ID: 8590 | Context: Result | Name: Sejour */
+/*Affichage Séjour sur statistiques : DIM Infections Respiratoires*/
+STRING sSejour;
+
+
+sSejour :=IfKnownString(.Order.Encounter.ExternalId);
+
+RETURN sSejour;

@@ -1,0 +1,7 @@
+/* ID: 2900 | Context: Action | Name: Filtre_M_CHR_REF */
+ If  .Order().Department.Mnemonic = "D_MAUBEUGE"  and 
+ .Procedure.SpecimenScope = "X_REF" THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

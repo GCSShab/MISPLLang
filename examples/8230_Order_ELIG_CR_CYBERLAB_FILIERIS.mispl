@@ -1,0 +1,18 @@
+/* ID: 8230 | Context: Order | Name: ELIG_CR_CYBERLAB_FILIERIS */
+STRING sUF,sSupInf, sINS;
+
+sUF     := .Issuer.Ward().Mnemonic;
+sINS := .Encounter.Institution.Mnemonic;
+
+sSupInf := Substr(sUF,1,1);
+
+
+IF sSupInf = "F" THEN
+  IF sINS <> "I_GCS" THEN
+    RETURN YES;
+  ELSE
+    RETURN NO;
+  ENDIF;
+ELSE
+  RETURN NO;
+ENDIF;

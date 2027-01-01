@@ -1,0 +1,17 @@
+/* ID: 21572 | Context: Result | Name: FILTRE_ATTRIBUT_RAI */
+/*Filtre RAI attribut*/
+String sObj,sInd;
+Integer iInd;
+Fractional fInd;
+
+sObj := .Object.AttributeList(?, ?, ?, ?, ?, ?);
+
+iInd := index (sOBJ,"RAI");
+fInd := stringtofractional (sInd);
+
+ IF fInd > 0 THEN 
+  RETURN YES;
+ELSE
+ RETURN NO;
+
+ENDIF;

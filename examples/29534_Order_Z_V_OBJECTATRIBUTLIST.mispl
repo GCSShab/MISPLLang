@@ -1,0 +1,13 @@
+/* ID: 29534 | Context: Order | Name: Z_V_OBJECTATRIBUTLIST */
+String sATTRIB;
+
+sATTRIB := .Object.AttributeList(?, "M,L,R,G", ?, Yes, ?, ?);
+
+/*message ("ATTR: " + sATTRIB);*/
+
+IF sATTRIB <> ? then
+
+RETURN yes;
+else
+return no;
+endif;

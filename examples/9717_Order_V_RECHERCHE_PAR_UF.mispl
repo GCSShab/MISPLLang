@@ -1,0 +1,11 @@
+/* ID: 9717 | Context: Order | Name: V_RECHERCHE_PAR_UF */
+/*Recherche par UF */
+
+STRING sUF;
+sUF :=  .Issuer.InternalId;
+IF sUF =  "ADI69" then	
+   RETURN YES;
+ELSE
+
+RETURN NO;
+ENDIF;

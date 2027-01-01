@@ -1,0 +1,16 @@
+/* ID: 8952 | Context: Request | Name: ELIG_MALDI_TEST */
+/*Planification de la procédure sur MALDI_TEST si patient = TEST TRISTAN*/
+STRING sNom,sPrenom;
+LOGICAL lRep;
+OBJECT cObj;
+
+cObj	:=.Order.Object;
+sNom	:=cObj.Person().LastName;
+sPrenom	:=cObj.Person().FirstName;
+lRep	:=no;
+
+IF sNom ="TEST" AND sPrenom ="TRISTAN" THEN
+	lRep :=yes;
+ENDIF;
+
+RETURN lRep;

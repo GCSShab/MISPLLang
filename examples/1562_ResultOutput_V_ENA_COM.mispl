@@ -1,0 +1,4 @@
+/* ID: 1562 | Context: ResultOutput | Name: V_ENA_COM */
+.Result.AddExternalComment("(Antigènes: Protéines recombinantes humaines: TRIM21/SSA 52 kDa, SSA 60kDa, SSB, RNP-70, RNP-A, NRP-C, protéine centromérique B, Scl70, Jo-1 et peptides synthétique SmD3)"+CHR(10)+"Changement de réactif depuis le 18/03/2024",?);
+
+RETURN YES;

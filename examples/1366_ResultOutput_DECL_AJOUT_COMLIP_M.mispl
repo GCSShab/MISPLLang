@@ -1,0 +1,15 @@
+/* ID: 1366 | Context: ResultOutput | Name: DECL_AJOUT_COMLIP_M */
+/*déclenchement commentaire bilan lipidique*/
+string sDi;
+Fractional fResult;
+
+sDi := .Action.Procedure.Department.Mnemonic;
+fResult := .Result.NumericValue();
+/*
+IF sDI = "D_MAUBEUGE" 
+
+AND fResult > 12 then
+	.Result.Order.AddRequests("BG_BILIC,BG_BILIL", ?);
+endif;*/
+
+RETURN yes;

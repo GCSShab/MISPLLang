@@ -1,0 +1,14 @@
+/* ID: 12994 | Context: ResultOutput | Name: V_HSVG_INT */
+STRING  sCODE,sComMPL,sComLXL,sCom2LXL ;
+sCODE := .Result.Action().Procedure.Code;
+sComMPL := .Result.ExternalComment;
+sComLXL := "Interprétation : Négatif < 0.9 - Douteux >=0.9 et <1.1 - Positif >= 1.1";
+sCom2LXL := sComMPL+CHR(10)+CHR(10)+sComLXL;
+IF sCODE= "LIAISONMPL" then
+  IF sComMPL = ? THEN
+  .Result.AddExternalComment(sComLXL,?);
+  ELSE
+  .Result.AddExternalComment(sCom2LXL,?);
+  ENDIF;
+ENDIF;
+RETURN YES;

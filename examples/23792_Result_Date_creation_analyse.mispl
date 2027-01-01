@@ -1,0 +1,11 @@
+/* ID: 23792 | Context: Result | Name: Date creation analyse */
+/*Affichage date de confirmation*/
+STRING sDate;
+
+sDate :=IfKnownString(datetimetostring(.CreationTime, "%d/%m/%Y %H:%M"));
+
+IF sDate = ? or sDate = "" THEN 
+	sDate :=" - ";
+ENDIF;
+
+RETURN sDate ;

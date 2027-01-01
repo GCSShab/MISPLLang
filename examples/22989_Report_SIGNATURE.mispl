@@ -1,0 +1,2 @@
+/* ID: 22989 | Context: Report | Name: SIGNATURE */
+RETURN "Dr " + .ResponsibleHCProvider.LastName + " " + .ResponsibleHCProvider.FirstName;

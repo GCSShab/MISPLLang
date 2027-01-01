@@ -1,0 +1,2 @@
+/* ID: 22841 | Context: Request | Name: DECL_AJOUT_PUPROF_ACC */
+Return .Order.AddRequest("MG_PUPROF_ACC", ?, ?);

@@ -1,0 +1,6 @@
+/* ID: 19635 | Context: Request | Name: ELIG_GENERIQUE_BIOMNIS */
+IF .Order.Result("1_DECL_PDF_ST", ?, ?).Attribute("Value") = "BIOMNIS" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

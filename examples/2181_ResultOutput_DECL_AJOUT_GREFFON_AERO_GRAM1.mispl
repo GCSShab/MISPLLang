@@ -1,0 +1,32 @@
+/* ID: 2181 | Context: ResultOutput | Name: DECL_AJOUT_GREFFON_AERO_GRAM1 */
+/* Ajout du gram et des géloses lorsque résultat = positif */
+String sSignal,sDi;
+ORDER cOrd;
+SPECIMEN cSpe,cSpe2;
+
+
+cOrd  := .Action.Order();
+cSpe  :=.Action.SpecimenInput().Specimen;
+cSpe2 :=.Result.Specimen;
+
+sSignal     := cSpe2.Result("MG_GREFFON_AE_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sDi := cOrd.Department.Mnemonic;
+
+IF sSignal = "Positif" THEN
+	IF sDi= "D_CAMBRAI" THEN
+		cSpe.AddRequest("MG_GREFFON_AE_GRAM_CONFIRM", ?, ?);
+				cSpe2.AddCarriers("GREFFON_AE", "G_GS_O2_2", yes, yes, yes, " signal Pos");
+ 		
+	ENDIF;
+		
+	IF sDi <> "D_CAMBRAI" THEN
+		cSpe.AddRequest("MG_GREFFON_AE_GRAM1_QL", ?, ?);
+ 	ENDIF;
+ENDIF;
+
+IF sDi= "D_CAMBRAI" THEN
+	IF sSignal = "Négatif" THEN .Result.RelatedResult("MG_GREFFON_AE_ENS").Action().MicrobiologyAction().SetStatus("Closed", "Validé");
+	ENDIF;
+ENDIF;
+
+RETURN Yes;

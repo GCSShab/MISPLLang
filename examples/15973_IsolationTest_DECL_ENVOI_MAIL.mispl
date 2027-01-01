@@ -1,0 +1,11 @@
+/* ID: 15973 | Context: IsolationTest | Name: DECL_ENVOI_MAIL */
+/*Envoi de mail si test BMR/BHRe validé*/
+STRING sVal;
+
+sVal :=.Value;
+
+IF sVal <> ? THEN
+	SendMail("gcs-shab@ch-valenciennes.fr", "diedrich-t@ch-valenciennes.fr", "BMR blablabla", "BMR isolée sur dépistage rectal", 2);
+ENDIF;
+
+RETURN yes;

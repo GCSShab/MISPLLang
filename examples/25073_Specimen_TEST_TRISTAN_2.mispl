@@ -1,0 +1,6 @@
+/* ID: 25073 | Context: Specimen | Name: TEST_TRISTAN_2 */
+STRING sVariable,sDiscipline,sAnalyse,sMat,sMat2,sDis;
+LOGICAL lRep;
+ORDER cOrd;
+/*RETURN .SpecimenOutput().Action.RequestedCode.Code; */
+RETURN DateTimeToString(.ReceiptTime, "%d/%m/%Y %H:%M");

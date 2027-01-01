@@ -1,0 +1,17 @@
+/* ID: 1025 | Context: ResultOutput | Name: DECL_AJOUT_CIT_DIURESE */
+/* Déclenchement analyse selon diurèse si Vol et Tps de recueil renseignés */
+
+String sDi ,sVol,sTps, sVal;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sVol := .Result.Attribute("1_URI_VOLUME_QT");
+sTps := .Result.Attribute("1_URI_TPSRECUEIL_QT");
+sVal := .Result.Attribute("Value");
+
+IF sDi = "D_VALENCIENNES" THEN
+  IF ( sVol <> "NR" OR sVol <> "ECH" ) AND ( sTps <> "NR"  OR sTps <> "ECH" ) AND (sVal <> "") THEN
+    .CascadeRequest("BG_URI_CIT_QT,BG_URI_CITSI_QT");
+  ENDIF;
+ENDIF;
+
+RETURN Yes;

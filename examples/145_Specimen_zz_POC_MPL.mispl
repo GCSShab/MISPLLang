@@ -1,0 +1,34 @@
+/* ID: 145 | Context: Specimen | Name: zz_POC_MPL */
+String POC, NumEch, NumPat, Materiel, Presc, Dept, IssuerId;
+
+POC := .InternalId;	
+
+/*******Récupération des variables*****************/
+/*******Numéro d'échantillon en position 2*********/
+        
+NumEch := Entry(2,POC,",");
+
+/*******Numéro patient en position 3***************/
+/*NumPat := "Identification,I_NIMES," + Entry(3,POC,",");  modification GN le 25 mars 2015*/
+NumPat := "Encounter,I_NIMES," + Entry(3,POC,",");
+        
+/****** Matériel en position 6*********************/
+
+Materiel := Entry(6,POC, ",");
+
+ 
+
+/*********** Conversion des codes matériels reçus de MPL ************/
+
+Materiel := ExtractTag(Materiel,"LCR=LCR|Bain=BAIN|Veineux=EDTA_FOE|IODO=IODO|Serum=SST|HepLi=HEPLI|HEPNA=HEPNA|IODO_AR=IODO_AR|Urine=B_URINES|Liquide=LIQ|SEC=SEC|EDTA=EDTA", "|");
+
+/******UF de saisie de dossier ***/
+IssuerId := Entry(5,POC, ",");
+
+/****** A modifier suivant l'analyseur *****/
+
+Dept := "BIOCHIMIE";
+
+/***** Création Echantillon et demande ****/
+
+RETURN CreateSpecimenOrder("InternalId," + NumEch ,  Materiel, NumPat ,?,?,?,IssuerId,Dept,?);

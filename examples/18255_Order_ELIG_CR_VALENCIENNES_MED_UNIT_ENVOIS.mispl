@@ -1,0 +1,14 @@
+/* ID: 18255 | Context: Order | Name: ELIG_CR_VALENCIENNES_MED_UNIT_ENVOIS */
+String sDi;
+
+sDi := .Department.Mnemonic;
+
+IF  sDi = "D_VALENCIENNES" OR  sDi  = "D_DENAIN" THEN
+  IF .Agent.Name <> "MEDECIN UNITE" THEN
+	IF LookUp ("1_CR_ENVOIS",.Attribute("Propertylist"),"," ) > 0 THEN
+    RETURN YES;
+  ELSE
+    RETURN NO;
+	ENDIF;
+  ENDIF;
+ENDIF;

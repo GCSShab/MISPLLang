@@ -1,0 +1,11 @@
+/* ID: 12953 | Context: MicrobiologyAction | Name: DEPIST_5222 */
+/*DEPIST = 5222 Si ECOUKT*/
+STRING sVariable;
+
+sVariable := .Specimen.Variable("1").Choice.Mnemonic;
+
+IF sVariable = "ECOUKT" THEN
+RETURN 1;
+ELSE
+RETURN 0;
+ENDIF;

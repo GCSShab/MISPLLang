@@ -1,0 +1,44 @@
+/* ID: 30254 | Context: Result | Name: ED|PCR BK|PCR RIF */
+String sED,sPCR,sPCRr,sPCRrif;
+
+sED := .Action().Order().Result("MG_BK_ED_QL", ?, ?).RawValue;
+sPCR := .Action().Order().Result("MG_BK_PCRCCL_QL", ?, ?).RawValue;
+
+IF sED = "R" OR sED = "QQ" OR sED = "AN" OR sED = "NBX" OR sED = "TN" THEN
+sED := "+";
+ELSE
+	IF sED = "N" THEN
+	sED := "-";
+	ELSE
+		IF sED = "QI" THEN
+		sED := "QI";
+		ELSE
+			IF sED = "NR" THEN
+			sED := "NR";
+			ENDIF;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+	
+IF sPCR = "MTB-" THEN
+sPCRr := "-";
+sPCRrif := "/";
+ELSE
+	IF sPCR = "MTB+" THEN
+	sPCRr := "+";
+	sPCRrif := "Indé";
+	ELSE
+		IF sPCR = "MTB+ RF-" THEN
+		sPCRr := "+";
+		sPCRrif := "-";
+		ELSE
+			IF sPCR = "MTB+ RF+" THEN
+			sPCRr := "+";
+			sPCRrif := "+";
+			ENDIF;
+		ENDIF;
+	ENDIF;
+ENDIF;
+		
+RETURN sED + "|" + sPCRr + "|" + sPCRrif;

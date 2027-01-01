@@ -1,0 +1,12 @@
+/* ID: 25614 | Context: Result | Name: V_STAT_UF_NEPH_HEMO */
+String sUF, sLUF;
+
+sUF:= .Order.Issuer.Ward().Mnemonic;
+sLUF := "V1311,V1312,V1314,V1315,V1316,V1317,V1361,V1362,V1363,V1366,V1367";
+
+IF LOOKUP(sUF,sLUF,",") > 0 THEN
+ /* return yes;*/
+/*else 
+  return no;*/
+ RETURN .Order.Issuer.Ward().Mnemonic + "|" + .Order.Issuer.Ward().Name;
+Endif;

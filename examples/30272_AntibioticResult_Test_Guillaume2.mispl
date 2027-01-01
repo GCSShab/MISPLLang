@@ -1,0 +1,2 @@
+/* ID: 30272 | Context: AntibioticResult | Name: Test_Guillaume2 */
+RETURN .Isolation.Action.Order.InternalId;

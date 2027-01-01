@@ -1,0 +1,12 @@
+/* ID: 20852 | Context: Result | Name: Decl alerte délai */
+Fractional fRTime,fSTime;
+String sRTime,sSTime,sRes;
+
+fRTime := .Specimen.ReceiptTime;
+fSTime := .Specimen.SamplingTime;
+
+IF (fRTime - fSTime)>1 THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

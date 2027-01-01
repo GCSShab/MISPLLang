@@ -1,0 +1,16 @@
+/* ID: 13956 | Context: Result | Name: COND_GRIPPE_VRS_SEUIL_ALERTE */
+STRING sDi,sRes;
+LOGICAL lRep;
+
+sDi   := .Department.Mnemonic;
+sRes  := .Attribute("Value");
+
+/*Afficher en rouge avec seuil alerte à 1 si grippe positive*/
+
+IF sDi = "D_VALENCIENNES" THEN
+	IF sRes = "Positive" OR sRes = "Positif" OR sRes = "POSITIF" THEN
+lRep := YES;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

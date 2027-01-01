@@ -1,0 +1,24 @@
+/* ID: 17258 | Context: MicrobiologyAction | Name: FILTRE_STATS_SPARES_HEMOC_LeQuesnoy */
+/*Filtre pour sélectionner les Hémocultures de Le Quesnoy*/
+STRING sInstitution, sProc;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd			:=.Order;
+
+sInstitution	:=cOrd.Encounter.Institution.Mnemonic;
+sProc			:=.Procedure.Mnemonic;
+
+lrep :=no;
+
+IF sInstitution = "I_QUESNOY" THEN
+	
+	IF sProc = "HEMOCAERO" OR sProc = "HEMOCANA" THEN
+	
+		lRep :=yes;
+		
+	ENDIF;
+
+ENDIF;
+
+RETURN lRep;

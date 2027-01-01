@@ -1,0 +1,4 @@
+/* ID: 9270 | Context: Specimen | Name: Utilisateurs */
+/*RETURN .LastRequest(?).Order.CreationUser.LoginName;*/
+
+RETURN .Object.InternalId;

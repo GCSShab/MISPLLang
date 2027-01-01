@@ -1,0 +1,16 @@
+/* ID: 391 | Context: Order | Name: BrunoDum Test J2 chercher age patient */
+/*Chercher age patient par rapport à Aujourd'hui, la DDN en JJ/MM/AA et Sexe traduit en francais, met un popup "C'est un SEXE DU DOSSIER" puis concaténer les 3 variables*/
+String  sSEXE , sAGE, sDDN;
+sSEXE := IfKnownString (EnumeratedToString ("sex", .Object.Person().Sex));
+sAGE := IfKnownString (.Object.Age(Today()));
+sDDN := IfKnownString (DateToString(.Object.BirthDate(),"%d/%m/%Y"));
+IF sSEXE = "Male" THEN sSEXE:= "Homme";
+
+ELSE
+IF sSEXE = "Female" THEN sSEXE:= "Femme";
+Message ("Cest une Femme");
+ELSE sSEXE := "Autre";
+
+ENDIF; 
+ENDIF;
+RETURN sSEXE + "   " + sAGE + "   " + sDDN;

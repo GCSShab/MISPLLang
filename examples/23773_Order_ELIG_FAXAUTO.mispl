@@ -1,0 +1,6 @@
+/* ID: 23773 | Context: Order | Name: ELIG_FAXAUTO */
+STRING sListeAna;
+
+sListeAna := .Attribute("Propertylist");
+
+RETURN LookUp("SCAN_FAX_F",sListeAna,"," ) > 0;

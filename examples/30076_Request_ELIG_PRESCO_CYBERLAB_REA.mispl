@@ -1,0 +1,6 @@
+/* ID: 30076 | Context: Request | Name: ELIG_PRESCO_CYBERLAB_REA */
+IF .Order.Issuer.IsGroupMember("V_REA_ICCA") AND .Order.CreationUser.LoginName = "cyberlab" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

@@ -1,0 +1,16 @@
+/* ID: 9512 | Context: Specimen | Name: V_DATE_AFFICHE_STAT */
+String sD1, sR;                                      /*  DateToString(Today(),"%d/%m/%Y"); */
+DATE Date1,Date2;
+Fractional fD, fR;
+
+Date1 := DateTimeToDate(.CreationTime);
+
+Date2 := Today();
+sD1 := DateToString(DateTimeToDate(.CreationTime),"%d/%m/%Y"); 
+fD := Stringtofractional (sD1);
+fR := fD;
+sR:= FractionalToString(fR,"%6.2f");
+/* par defaut un an/365 jours = 1 
+1 mois = 0.082 1 jour = 0.005*/ 
+
+Return sD1;

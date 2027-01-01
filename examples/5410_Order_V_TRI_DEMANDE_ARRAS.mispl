@@ -1,0 +1,13 @@
+/* ID: 5410 | Context: Order | Name: V_TRI_DEMANDE_ARRAS */
+
+STRING sUF;
+
+
+sUF := .Issuer.Ward().Mnemonic;
+
+/*IF .Encounter.Institution.Mnemonic = "I_ARRAS" THEN*/
+IF .Issuer.Ward().Institution.Mnemonic = "I_ARRAS" THEN
+  Return yes;
+else
+  return no;
+endif;

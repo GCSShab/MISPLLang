@@ -1,0 +1,29 @@
+/* ID: 2906 | Context: ResultOutput | Name: DECL_AJOUT_COM_PLQ */
+/*déclenchement commentaire PLQ*/
+string sDi, sRes, sResVPM;
+
+sDi := .Action.Procedure.Department.Mnemonic;
+
+
+sRes := .Result.RawValue;
+sResVPM := .Action.Order().Result("HH_EDTA_VPM_QT", ?, ?).RawValue;
+
+IF sDi ="D_MAUBEUGE" and 
+ sRes = "{<AGG1}"  then
+.Result.AddExternalComment("Présence d'agrégats plaquettaires",Yes);
+Endif;
+
+IF sDi ="D_MAUBEUGE" and 
+ sRes = "{<AGG2}"  then
+.Result.AddExternalComment("Présence d'agrégats plaquettaires",Yes);
+Endif;
+
+IF sRes = "{<HH_COMPLQ_1}" then
+.Result.AddExternalComment("Ininterprétable, présence d'agrégats plaquettaires" + CHR(10) + "Voir numération des plaquettes sur citrate", ?);
+Endif;
+
+
+RETURN yes;
+
+
+

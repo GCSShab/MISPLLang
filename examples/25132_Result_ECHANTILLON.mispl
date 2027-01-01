@@ -1,0 +1,12 @@
+/* ID: 25132 | Context: Result | Name: ECHANTILLON */
+/*Affichage échantillon sur statistiques*/
+STRING sEch, sVar;
+
+sEch		:=IfKnownString(.Specimen.InternalId);
+sVar		:=IfKnownString(.Specimen.Variable("1").Choice.Value());
+
+IF sEch = ? or sEch = "" THEN 
+	sEch :=" - ";
+ENDIF;
+
+RETURN sEch;

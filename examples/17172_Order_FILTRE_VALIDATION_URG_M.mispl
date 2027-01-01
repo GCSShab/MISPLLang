@@ -1,0 +1,12 @@
+/* ID: 17172 | Context: Order | Name: FILTRE_VALIDATION_URG_M */
+/*Filtre dossiers urgents*/
+
+
+IF .Urgency =2 or
+
+.Issuer.IsGroupMember("M_URGENCE")THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ ENDIF; 

@@ -1,0 +1,16 @@
+/* ID: 2001 | Context: ResultOutput | Name: Declenchement  AT3 Commentaire */
+/*Declenchement  AT3 Commentaire*/
+
+STRING sRES;
+sRES :=  .Result.RawValue;
+
+
+
+If sRES  = "Oui" then
+.CascadeRequest("HC_CIT_AT3C_QL");
+endif ;
+
+
+
+
+RETURN yes ;

@@ -1,0 +1,19 @@
+/* ID: 13618 | Context: Request | Name: ELIG_SAISIE_VAL_DENAIN_MAUB + PCR NON CALCULE */
+/*Saisie si VAL DENAIN MAUB*/
+/* Ajout de l'expertise de la présence la l'analyse recherche COVID dans le dossier*/
+String sSAISIE, sID;
+Integer iP;
+
+iP:=LOOKUP ("MV_RESPI_COV2R_RC",.Order.Attribute("PropertyList"),",");
+sSAISIE :=  .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+
+
+If ((sSAISIE = "D_VALENCIENNES" AND StringToInteger(Substr(sID, 7, 2)) < 95 AND ip<>0) or (sSAISIE = "D_MAUBEUGE" AND ip<>0) or (sSAISIE = "D_DENAIN" and StringToInteger(Substr(sID, 8, 1)) < 5 AND ip<>0) /*or sSAISIE = "D_DIVION" or sSAISIE = "D_HENIN_BEAUMONT" or sSAISIE = "D_LIEVIN"*/) then
+              Return yes;
+Else
+              Return no;
+Endif;
+
+
+

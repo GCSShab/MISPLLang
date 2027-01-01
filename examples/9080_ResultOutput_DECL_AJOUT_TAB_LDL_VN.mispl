@@ -1,0 +1,41 @@
+/* ID: 9080 | Context: ResultOutput | Name: DECL_AJOUT_TAB_LDL_VN */
+String sDi, sRes, sListeAuto, sAuto, sProc, sListeProc;
+fractional fRes;
+
+
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sListeProc:= "LDLCALC";
+sAuto:= .Action.Procedure.Station.Code;
+sProc:= .Action.Procedure.Code;
+
+
+sRes := .Result.Attribute("Value");
+sDi  := .Action.Procedure.Department.Mnemonic;
+fRes := StringToFractional(.Result.Attribute("Value"));
+
+/*IF sDi = "D_MAUBEUGE" THEN*/
+IF (LookUp(sAuto,sListeAuto,",") > 0) or (LookUp(sProc,sListeProc,",") > 0) THEN
+
+ IF sRes  <>  "Non calculable" THEN
+
+  .Action.Order().AddRequests("BG_MIX_LDLTVN_IMG",?);
+
+ENDIF;
+ENDIF;
+
+IF sDi = "D_DIVION_IMMUNOCHIMIE" OR sDi = "D_LIEVIN_IMMUNOCHIMIE" OR sDi = "D_HENIN_BEAUMONT_IMMUNOCHIMIE" THEN
+
+
+ IF sRes  <>  "Non calculable" THEN
+
+  .Action.Order().AddRequests("BG_MIX_LDLTVN_IMG",?);
+
+
+ENDIF;
+ENDIF;
+
+
+
+RETURN yes ;
+

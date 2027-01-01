@@ -1,0 +1,30 @@
+/* ID: 26172 | Context: Result | Name: CONV_POSNEG_CMF_10 */
+/*Conversion % en pos/neg CMF Seuil 10%*/
+
+String sRes, pList; 
+fractional fRes;
+
+pList:= .Order.Attribute("PropertyList"); 
+sRes:= .RawValue; 
+fRes := StringToFractional(sRes);
+
+
+/*If .Action().Order().Object.Person().LastName = "JBTEST" THEN
+	If fRes < 10 or Substr(sRes, 2, 1)= "," then
+ 		SetSiteAttribute("Result",.Id,"Valeur_brute",.RawValue);
+ 		sRes:= "Négatif";
+ 	else
+ 	If fRes >= 10 then
+ 		SetSiteAttribute("Result",.Id,"Valeur_brute",.RawValue);
+ 		sRes:= "Positif";
+ 	else
+ 		SetSiteAttribute("Result",.Id,"Valeur_brute",.RawValue);
+ 		sRes:= "Erreur - saisir un %";
+	Endif; 
+	Endif; 
+Endif; */
+ 
+Return sRes; 
+
+
+

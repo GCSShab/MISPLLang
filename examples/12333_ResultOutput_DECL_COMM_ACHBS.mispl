@@ -1,0 +1,17 @@
+/* ID: 12333 | Context: ResultOutput | Name: DECL_COMM_ACHBS */
+String sDi, sR, sLa, sListeAuto, sAuto;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+.Result.AddExternalComment("< 10 : négatif; > ou = 10 : positif", ?);
+ENDIF;
+
+
+RETURN yes ;
+
+

@@ -1,0 +1,9 @@
+/* ID: 104 | Context: ResultOutput | Name: DMP_ajout_alimentation */
+/* A ajouter, déclencher l'alimentation si le test d'existence est ok. (pour utilisation en routine
+
+If result = success
+.Result.Order.AddRequest("DMP_AJOUT", ?, ?);
+
+*/
+message("OK");
+RETURN yes;

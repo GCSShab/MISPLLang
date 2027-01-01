@@ -1,0 +1,6 @@
+/* ID: 19032 | Context: Result | Name: I_ARRAS */
+IF .Order.Encounter.Institution.Mnemonic = "I_ARRAS" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

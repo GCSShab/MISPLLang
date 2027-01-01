@@ -1,0 +1,15 @@
+/* ID: 16716 | Context: Order | Name: BLOCAGE UF PORTAIL PATIENTS */
+STRING sUF;
+LOGICAL lRep;
+
+sUF := .Issuer.InternalId;
+
+.AddRequests("1_CR_PORTAIL_PATIENT", ?);
+
+IF sUF = "V3009" OR sUF = "V3024" OR sUF = "V3025" OR sUF = "V3026" OR sUF = "V3027" OR sUF = "V3028" OR sUF = "V0265" OR sUF = "V8091" OR sUF = "EVAFC" OR sUF = "ECLUBHANDBALL" OR sUF = "ECLUBHAND"  OR sUF = "EJEUVA" OR sUF = "EBIOPAJQUESNOY" THEN
+	lRep := NO;
+ELSE
+	lRep := YES;
+ENDIF;
+
+RETURN lRep;

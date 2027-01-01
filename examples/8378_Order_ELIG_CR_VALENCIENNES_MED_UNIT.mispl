@@ -1,0 +1,17 @@
+/* ID: 8378 | Context: Order | Name: ELIG_CR_VALENCIENNES_MED_UNIT */
+Logical lReturn;
+String sDi;
+
+lReturn := NO;
+
+sDi := .Department.Mnemonic;
+
+IF  sDi = "D_VALENCIENNES" OR  sDi  = "D_DENAIN" THEN
+	IF .Agent.Name <> "MEDECIN UNITE" THEN
+		IF .Agent.InternalId <> "DETOUJEAN_" THEN
+			lReturn := YES;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN lReturn;

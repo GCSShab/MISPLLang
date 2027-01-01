@@ -1,0 +1,19 @@
+/* ID: 17703 | Context: Specimen | Name: Test david */
+Return .LastRequest(?).Specimen.Attribute("LabMnemonicList");
+
+
+
+/*Time t1, t2, tC;
+
+tC := DateTimeToTime(.CreationTime);
+
+t1 := stringtotime ("20:30:00");
+t2 := stringtotime ("05:00:00");
+
+IF tC >t1 or tC < t2 then message ("oui");
+
+endif;*/
+
+
+
+

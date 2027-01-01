@@ -1,0 +1,15 @@
+/* ID: 5370 | Context: Order | Name: V_TROUVER_MG_MIL_CR */
+String sL, sE;
+
+sL := .Attribute("Propertylist");
+sE := .Encounter.Institution.Mnemonic ;
+
+if sE = ("I_MAUBEUGE") then
+  
+   RETURN YES;
+  
+
+ELSE
+RETURN NO;
+   
+ENDIF;

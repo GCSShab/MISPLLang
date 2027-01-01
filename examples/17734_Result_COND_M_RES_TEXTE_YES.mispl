@@ -1,0 +1,12 @@
+/* ID: 17734 | Context: Result | Name: COND_M_RES_TEXTE_YES */
+If Index (.RawValue,"{")>0 then
+.SetManualSeverity(50);
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+endif;
+
+
+

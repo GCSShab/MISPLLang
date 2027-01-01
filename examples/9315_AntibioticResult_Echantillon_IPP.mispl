@@ -1,0 +1,31 @@
+/* ID: 9315 | Context: AntibioticResult | Name: Echantillon|IPP */
+/*Affichage statistiques requête SPARES  Denain - Hautmont - CHV - Le Quesnoy ; Taux Résistance Réanimation*/
+
+STRING sEch,sUF,sIPP,sSejour;
+ISOLATION cIsol;
+SPECIMEN cSpec;
+MICROBIOLOGYACTION cMba;
+ORDER cOrd;
+OBJECT cObj;
+
+cIsol	:=.Isolation;
+cSpec	:= cIsol.Specimen;
+cMba	:=cIsol.Action;
+cOrd	:=cMba.Order;
+cObj	:=cMba.Object;
+
+sEch		:=IfKnownString(cSpec.InternalId);
+sUF			:=IfKnownString(cOrd.Issuer.Ward().Name);
+sIPP		:=IfKnownString(cObj.PIN(cOrd.Encounter.Institution.Mnemonic));
+sSejour		:=IfKnownString(cOrd.Encounter.ExternalId);
+
+
+IF sEch = ? or sEch = "" THEN 
+	sEch :=" - ";
+ENDIF;
+
+	IF sIPP = ? or sIPP = "" THEN 
+		sIPP :=" - ";
+	ENDIF;
+
+RETURN sEch + "|" + sIPP;

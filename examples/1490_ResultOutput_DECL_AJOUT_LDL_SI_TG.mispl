@@ -1,0 +1,20 @@
+/* ID: 1490 | Context: ResultOutput | Name: DECL_AJOUT_LDL_SI_TG */
+/* Ajout analyse si valeur TG */
+
+String sDi ,sTG,sCHOL,sHDL;
+
+
+sDi   := .Action.Procedure.Department.Mnemonic;
+sTG   := .Result.Attribute("BG_MIX_TRIGLY_QT");
+sCHOL := .Result.Attribute("BG_MIX_CHOLTOT_QT");
+sHDL  := .Result.Attribute("BG_MIX_HDL_QT");
+message(.Result.Attribute("Value"));
+IF sDi = "D_VALENCIENNES" THEN
+
+    IF sTG <> "?" AND sCHOL <> "?" AND sHDL <> "?" THEN
+
+.CascadeRequest("BG_MIX_LDLSI_QT,BG_MIX_LDL_QT");
+    ENDIF;
+ENDIF;
+
+RETURN Yes;

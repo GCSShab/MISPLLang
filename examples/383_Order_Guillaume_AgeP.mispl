@@ -1,0 +1,2 @@
+/* ID: 383 | Context: Order | Name: Guillaume_AgeP */
+Return Lookup("IOA_3PVTS_V",.Attribute("RequestList"),",");

@@ -1,0 +1,13 @@
+/* ID: 14515 | Context: Isolation | Name: FILTRE_INSTITUTION_CHV */
+/*Filtre pour statistiques Gestion Contaminations*/
+STRING sIns;
+LOGICAL lRep;
+
+sIns	:=.Action.Order.Encounter.Institution.Mnemonic;
+
+IF sIns = "I_VALENCIENNES" THEN
+	lRep := yes;
+		ELSE lRep :=no;
+ENDIF;
+
+RETURN lRep;

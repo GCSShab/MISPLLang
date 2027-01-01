@@ -1,0 +1,20 @@
+/* ID: 9033 | Context: BillingItem | Name: Groupe */
+STRING sListPoles, sItemPole, sResult;
+INTEGER i;
+Correspondent issuer;
+
+sResult := ?;
+issuer := .Order.Issuer;
+sListPoles := "V_POLE_01,V_POLE_02,V_POLE_03,V_POLE_04,V_POLE_05,V_POLE_05";
+i := 1;
+sItemPole:= Entry(i,sListPoles,",");
+
+WHILE sItemPole <> ? AND sResult = ? DO 
+	IF issuer.IsGroupMember(sItemPole) THEN
+		sResult :=  IfKnownString(issuer.GroupMembership(?, sItemPole).Group.Description);
+	ENDIF; 
+
+	i :=i+1;
+	sItemPole := Entry(i,sListPoles,",");
+DONE;
+RETURN sResult;

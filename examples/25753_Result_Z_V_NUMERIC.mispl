@@ -1,0 +1,2 @@
+/* ID: 25753 | Context: Result | Name: Z_V_NUMERIC */
+RETURN .NumericValue() ;

@@ -1,0 +1,20 @@
+/* ID: 9381 | Context: ResultOutput | Name: DECL_AJOUT_COMMENT_CLOSD_F */
+
+
+
+String sDi;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+
+
+
+IF sDi = "D_HENIN_" OR  sDi = "D_LIEVIN" OR  sDi = "D_DIVION"  THEN
+
+.Result.AddExternalComment("Interprétation (recommandations HAS 2016):"+CHR(10)+"- Le diagnostic d'une infection à Clostridium difficile s'inscrit dans le cadre d'une diarrhée chez des patients d'age supérieur à 3 ans, et qui survient le plus souvent après une antibiothérapie ou une hospitalisation."+CHR(10)+"- Il est inutile de répéter les tests avant 7 jours et de réaliser des controles biologiques de fin de traitement.", ?);
+ENDIF;
+
+
+
+RETURN yes ;
+

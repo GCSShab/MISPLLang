@@ -1,0 +1,16 @@
+/* ID: 2258 | Context: Specimen | Name: MG_ELIG_LBA_LAME */
+/*Générer une Gram VALENCIENNES et variable LBA */
+STRING sVariable,sDiscipline;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+IF sDiscipline <> "D_CAMBRAI" THEN
+	IF sVariable = "LBA" THEN 
+		lReponse := yes;
+	ENDIF;
+ENDIF;
+
+RETURN lReponse ;

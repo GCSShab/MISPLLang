@@ -1,0 +1,10 @@
+/* ID: 23571 | Context: ResultOutput | Name: DECL_AJOUT_COMM_SELLES_ANGUIL */
+String sRes;
+
+sRes := .Result.Attribute("Value");
+
+IF sRes <> ? THEN
+.CascadeRequest("MP_COMM_SELLES_ANGUIL");
+ENDIF;
+
+Return yes;

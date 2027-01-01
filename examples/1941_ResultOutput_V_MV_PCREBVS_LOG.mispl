@@ -1,0 +1,30 @@
+/* ID: 1941 | Context: ResultOutput | Name: V_MV_PCREBVS_LOG */
+/*Déclenchement Log PCREBVS 22/04/2020*/
+
+Fractional fR;
+STRING sRES, sV1, sAtt;
+sRES := .Result.RawValue ;
+fR := .Result.NumericValue();  
+sAtt:= IfKnownString(GetSiteAttribute("Result",.Result.Id, "Valeur_Brute"));
+
+.Result.AddInternalComment("Valeur brute=" + sAtt + " UI/mL", no);
+
+
+if sRES = "?" or sRES = "" or sRES = "Charge virale négative ou indétectable" or  sRES = "< 250, détectable mais non quantifiable" or sRES = "Positif +++" or  sRES = "Détectable mais non quantifiable" or  sRES ="<104 UI/mL. Très faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." or  sRES = ">1 000 001 UI/mL" then      
+  sV1 := "V";
+endif;
+
+If sV1 <> "V"  then
+
+      .CascadeRequest("MV_EDTA_PCREBV_QTLOG");
+     else
+	  if sV1 = "V" then
+	  .Action.Order().CancelRequests("MV_EDTA_PCREBV_QTLOG", "PCREBV NEG") ;	  
+	  endif;
+
+endif ;
+
+
+
+RETURN yes ;
+

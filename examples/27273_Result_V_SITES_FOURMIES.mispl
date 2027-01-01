@@ -1,0 +1,11 @@
+/* ID: 27273 | Context: Result | Name: V_SITES_FOURMIES */
+String sETB, sCHV, sETBIN;
+
+sETB := .Order.Encounter.Institution.Name;
+sETBIN := .Order.Encounter.Institution.Mnemonic;
+
+if sETBIN = "I_FOURMIES" then
+  RETURN Yes;
+else 
+Return No;
+endif;

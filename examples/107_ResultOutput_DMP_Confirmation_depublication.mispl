@@ -1,0 +1,5 @@
+/* ID: 107 | Context: ResultOutput | Name: DMP_Confirmation_dépublication */
+If AskyesNo("Etes-vous sûr de vouloir dépublier ce document dans le DMP du patient ?","Confirmation dépublication",yes,no) = no then .Result.Cancel("Discontinue", "Dépublication annulée");
+ENDIF;
+
+RETURN yes;

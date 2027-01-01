@@ -1,0 +1,13 @@
+/* ID: 2489 | Context: Order | Name: WASP_ENVOI_PRESC */
+STRING List;
+STRING sIss;
+STRING Ward3;
+CORRESPONDENT iISS;
+
+iISS := .Agent;
+
+Ward3 := IfKnownString(iISS.InternalId + "-" + iISS.Name);
+
+List := PutTag("Ward3", Ward3,List, "\");
+
+RETURN List;

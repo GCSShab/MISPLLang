@@ -1,0 +1,32 @@
+/* ID: 17656 | Context: Result | Name: COND_CONSULT_ATEL_CR1_V */
+/*ATEL pour Créat mg/L sans ATCD>25 ou +10 la même année */
+
+Fractional fRes, fAnt;
+
+fRes := .NumericValue();
+fAnt := .GetPriorResult(1, ?).NumericValue();
+
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+  IF (.GetPriorResult(1, ?).NumericValue() <= 25)  THEN
+  RETURN YES;
+     ELSE
+  IF (fAnt - fRes >= 10) and (.CreationTime - .GetPriorResult(1, ?).CreationTime < 365) THEN
+  RETURN YES;
+     ELSE
+  IF .GetPriorResult(1, ?).NumericValue() = ?  THEN
+RETURN YES;
+    ELSE 
+RETURN NO;
+
+   ENDIF ;
+   ENDIF ;
+   ENDIF ;
+ENDIF ;
+
+
+
+
+
+
+
+

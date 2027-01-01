@@ -1,0 +1,15 @@
+/* ID: 21277 | Context: ResultOutput | Name: DECL_COM_HF_IPLAL */
+/*Declenchement commentaire IPLAL*/
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "Oui" then
+.CascadeRequest("HF_LIQ_IPLAL1COMM_QL");
+ENDIF;
+
+
+RETURN yes ;
+
+
+

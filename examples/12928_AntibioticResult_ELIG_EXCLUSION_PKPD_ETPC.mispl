@@ -1,0 +1,33 @@
+/* ID: 12928 | Context: AntibioticResult | Name: ELIG_EXCLUSION_PKPD_ETPC */
+/*Exclure les bactéries possédant un Cutt-Off pour l'Ertapénème : Entérobactéries - Streptococcus pneumoniae - Autres streptocoques - Haemophilus spp - Moraxella catarrhalis - Campylobacter spp - Anaérobies*/
+/*CASFM - 2023*/
+
+STRING sSpecies,sParent1,sParent2,sParent3;
+LOGICAL lRep;
+MICROORGANISM cMicOrg;
+
+cMicOrg :=.Isolation.MicroOrganism;
+
+sSpecies	:=cMicOrg.Mnemonic;
+sParent1	:=cMicOrg.Parent.Mnemonic;
+sParent2	:=cMicOrg.Parent.Parent.Mnemonic;
+sParent3	:=cMicOrg.Parent.Parent.Parent.Mnemonic;
+
+lRep	:=yes;
+
+IF sParent1 ="ENTEROB" OR sParent2 ="ENTEROB" OR sParent3 ="ENTEROB" OR
+sSpecies ="STRPNE" OR
+sParent1 ="STRBOG" OR sSpecies ="STRBOG" OR
+sParent1 ="STRMIG" OR sSpecies ="STRMIG" OR
+sParent1 ="STRMLL" OR sSpecies ="STRMLL" OR
+sParent1 ="STRMUG" OR sSpecies ="STRMUG" OR
+sParent1 ="STRSAG" OR sSpecies ="STRSAG" OR
+sParent1 ="STRGSG" OR sSpecies ="STRGSG" OR
+sParent1 ="HAESPE" OR
+sSpecies ="MOXCAT" OR
+sParent1 ="CAMSPE" OR
+sParent1 ="ANAER" OR sParent2 ="ANAER" OR sParent3 ="ANAER" THEN
+lRep :=no;
+ENDIF;
+
+RETURN lRep;

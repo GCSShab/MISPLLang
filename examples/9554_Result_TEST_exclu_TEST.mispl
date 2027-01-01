@@ -1,0 +1,7 @@
+/* ID: 9554 | Context: Result | Name: TEST exclu TEST */
+IF .Order.Object.Person().LastName = "TEST"
+THEN
+RETURN NO;
+ELSE
+RETURN YES;
+ENDIF;

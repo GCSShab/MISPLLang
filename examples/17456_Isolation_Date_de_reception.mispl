@@ -1,0 +1,23 @@
+/* ID: 17456 | Context: Isolation | Name: Date de réception */
+/*Affichage date de réception sur statistiques : Thèse MAP */
+
+STRING sDate;
+
+MICROBIOLOGYACTION cMba;
+ORDER cOrd;
+OBJECT cObj;
+SPECIMEN cSpe;
+
+cSpe	:=.Specimen;
+cMba	:=.Action;
+cOrd	:=cMba.Order;
+
+sDate	:=IfKnownString(ToString(cOrd.ReceiptTime, "%d/%m/%Y %H:%M"));
+	
+IF sDate = ? or sDate = "" THEN
+	sDate := " - ";
+ENDIF;
+
+
+
+RETURN sDate;

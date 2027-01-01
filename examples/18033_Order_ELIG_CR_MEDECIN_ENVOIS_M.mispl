@@ -1,0 +1,18 @@
+/* ID: 18033 | Context: Order | Name: ELIG_CR_MEDECIN_ENVOIS_M */
+Logical lReturn;
+String sDi,sListeAna;
+
+lReturn := NO;
+
+sDi       := .Department.Mnemonic;
+sListeAna := .Attribute("Propertylist");
+
+IF  sDi = "D_MAUBEUGE"  THEN
+	IF LookUp ("1_CR_ENVOIS",sListeAna,"," ) > 0 THEN
+		IF LookUp ("1_CR_MEDECIN",sListeAna,"," ) > 0 OR .Issuer.IsGroupMember("M_EDIT_MED_2") THEN
+			lReturn := YES;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN lReturn;

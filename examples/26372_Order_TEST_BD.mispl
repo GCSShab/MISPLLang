@@ -1,0 +1,2 @@
+/* ID: 26372 | Context: Order | Name: TEST_BD */
+RETURN  .Department.Mnemonic;

@@ -1,0 +1,2 @@
+/* ID: 29455 | Context: Report | Name: TEST PTR Integer */
+RETURN .Target.GroupMembership(?, "TEST_PTR").SeqNo;

@@ -1,0 +1,34 @@
+/* ID: 2436 | Context: IsolationTest | Name: DECL_URI_O2_R */
+STRING sRg, sCom, sCom2, sVal, sMat;
+ISOLATION cIsol;
+
+sRg		:= "Rang " +IntegerToString(.Isolation.InternalSequencer,"%d");
+
+cIsol 	:=.Isolation;
+sVal 	:= "{<MG_METHODE_EVAL_ID_DIRECTE}";
+sCom 	:= cIsol.ExternalComment;
+sCom2 	:= sCom + "  " + sVal;
+sMat	:=cIsol.Specimen.Material.Mnemonic;
+
+
+IF .Value = "Oui" THEN
+.Isolation.Carrier.AddSubCarrier("G_URI_O2_R", yes, ?, ?, sRg);
+ENDIF;
+
+/*Déclenche commentaire externe méthode d'évaluation identification directe sur milieux chromogènes*/
+
+IF sMat = "MG_URI" THEN
+	IF cIsol.MicroOrganism.Mnemonic = "ESCCOL" THEN
+		IF sCom = ? THEN
+			cIsol.SetExternalComment("{<MG_METHODE_EVAL_ID_DIRECTE}");
+			ELSE IF sCom <> sVal THEN
+					IF sMat = "MG_URI" THEN
+						cIsol.SetExternalComment(sCom2);
+					ENDIF;
+				 ENDIF;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+
+RETURN Yes;

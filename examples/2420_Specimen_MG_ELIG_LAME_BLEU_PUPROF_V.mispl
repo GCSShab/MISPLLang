@@ -1,0 +1,14 @@
+/* ID: 2420 | Context: Specimen | Name: MG_ELIG_LAME_BLEU_PUPROF_V */
+/*Générer une lame coloration Bleu pour Valenciennes*/
+STRING sVariable, sDi;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDi	:= .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+IF sDi <> "D_CAMBRAI" THEN	
+		lReponse := yes;
+ENDIF;
+
+RETURN lReponse ;

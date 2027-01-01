@@ -1,0 +1,12 @@
+/* ID: 5310 | Context: Order | Name: Filtre_AR_UF_ARRAS */
+/*Filtre UF fait partie du groupe d'UF Arras*/
+
+/*If .Issuer.Ward().Correspondent.IsGroupMember("V_UF_CH_ARRAS") Then
+	RETURN yes;
+ELSE
+	RETURN NO;
+ENDIF;*/
+
+/* modifié le 18/08/2021 par ASM pour filtrer directement sur l'institution de l'UF */
+
+RETURN .Issuer.Ward().Institution.Mnemonic = "I_ARRAS";

@@ -1,0 +1,37 @@
+/* ID: 25813 | Context: Request | Name: ELIG_COT_TP_0126 */
+STRING sCot, sL;
+Integer  fres;
+
+sCot := IfKnownString(.Order.Result("HC_CIT_TTTHC_RC", ?, ?).Attribute("Value"));
+sL := .Order.Attribute("Propertylist");
+
+IF .Order.Object.Person().LastName = "JBTEST" THEN
+
+
+If LookUp ("HC_CIT_TTTHC_RC",sL,"," ) > 0 THEN
+	IF (sCot <> "AVK" AND 
+		sCot <> "AVK (Coumadine)" AND
+		sCot <> "AVK (Préviscan)" AND
+		sCot <> "AVK (Sintron)_" AND
+		sCot <> "AVK Arrêt" AND
+		sCot <> "Relai HepAVK" AND
+		sCot <> "RelaiHBPMAVK") THEN
+	
+    	fres := 1;
+	else
+		fres := 0;
+	Endif;
+Endif;	
+
+	
+If LookUp ("HC_CIT_TTTHC_RC",sL,"," ) = 0 THEN
+	fres := 1;
+Endif;
+
+Endif;	
+
+IF .Order.Object.Person().LastName <> "JBTEST" THEN
+	fres := 1;
+Endif;
+
+RETURN fres;

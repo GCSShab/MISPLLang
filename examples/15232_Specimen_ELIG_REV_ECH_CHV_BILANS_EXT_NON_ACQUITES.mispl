@@ -1,0 +1,35 @@
+/* ID: 15232 | Context: Specimen | Name: ELIG_REV_ECH_CHV_BILANS_EXT_NON_ACQUITES */
+STRING sNPD, sSCAN;
+
+sNPD  := Substr(.InternalId,6,1);
+sSCAN := IfKnownString(Substr(.LastLocation,2,8));
+
+IF sNPD = "0" or  sNPD = "1" or  sNPD = "2" THEN
+  RETURN NO;
+ELSE
+  IF sSCAN = "#_SCAN_A"  or Substr(sSCAN,1,2) = "V_" THEN
+    RETURN NO;
+  ELSE
+    RETURN YES;
+  ENDIF;
+ENDIF;
+
+
+/*
+Pour essai
+STRING sNPD, sSCAN;
+sNPD  := Substr(.InternalId,6,1);
+sSCAN := IfKnownString(Substr(.LastLocation,2,8));
+IF sNPD = "2" THEN
+  RETURN YES;
+ELSE
+  IF sSCAN = "#_SCAN_A"  or Substr(sSCAN,1,2) = "V_" THEN
+    RETURN YES;
+  ELSE
+    RETURN NO;
+  ENDIF;
+ENDIF;
+IF .LastRequest(?).Order.Result("BG_MIX_FERRIT_QT", ?, ?).Action().Procedure.Department.Mnemonic <> "D_VALENCIENNES" THEN
+RETURN NO;
+ENDIF;*/
+

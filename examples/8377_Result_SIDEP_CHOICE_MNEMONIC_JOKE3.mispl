@@ -1,0 +1,97 @@
+/* ID: 8377 | Context: Result | Name: SIDEP_CHOICE_MNEMONIC_JOKE3 */
+STRING sRes,sListeResN,sListeResP,sListeResI,sVal;
+
+sVal := "";
+sRes := .Attribute("Value");
+
+IF sRes = "Variant indéterminé" THEN
+sVal := "VAR_IND";
+
+ELSE
+IF sRes = "Prélèvement non conforme" THEN
+sVal := "PREL_NC";
+
+ELSE
+IF sRes = "Lignage 20A (méthode WGS)" THEN
+sVal := "WGS_20A";
+
+ELSE
+IF sRes = "Lignage 20B (méthode WGS)" THEN
+sVal := "WGS_20B";
+
+ELSE
+IF sRes = "Lignage 20C (méthode WGS)" THEN
+sVal := "WGS_20B";
+
+ELSE
+IF sRes = "Lignage 20D (méthode WGS)" THEN
+sVal := "WGS_20D";
+
+ELSE
+IF sRes = "Lignage 20E (méthode WGS)" THEN
+sVal := "WGS_20E";
+
+ELSE
+IF sRes = "Lignage 20F (méthode WGS)" THEN
+sVal := "WGS_20F";
+
+ELSE
+IF sRes = "Lignage 20H/501Y.V2  (méthode WGS)" THEN
+sVal := "WGS_20H/501Y.V2";
+
+ELSE
+IF sRes = "Lignage 20I/501Y.V1  (méthode WGS) Variant UK" THEN
+sVal := "WGS_20I/501Y.V1";
+
+ELSE
+IF sRes = "Lignage 20A (méthode SANGER)" THEN
+sVal := "SANGER_20A";
+
+ELSE
+IF sRes = "Lignage 20B (méthode SANGER)" THEN
+sVal := "SANGER_20B";
+
+ELSE
+IF sRes = "Lignage 20C (méthode SANGER)" THEN
+sVal := "SANGER_20C";
+
+ELSE
+IF sRes = "Lignage 20D (méthode SANGER)" THEN
+sVal := "SANGER_20D";
+
+ELSE
+IF sRes = "Lignage 20E (méthode SANGER)" THEN
+sVal := "SANGER_20E";
+
+ELSE
+IF sRes = "Lignage 20F (méthode SANGER)" THEN
+sVal := "SANGER_20F";
+
+ELSE
+IF sRes = "Lignage 20H/501Y.V2 (SANGER) Variant sud africain" THEN
+sVal := "SANGER_20H/501Y.V2";
+
+ELSE
+IF sRes = "Lignage 20I/501Y.V1 (SANGER) Variant UK" THEN
+sVal := "SANGER_20H/501Y.V1";
+
+
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+RETURN sVal ;

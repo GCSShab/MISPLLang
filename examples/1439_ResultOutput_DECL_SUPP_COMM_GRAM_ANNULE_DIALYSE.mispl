@@ -1,0 +1,9 @@
+/* ID: 1439 | Context: ResultOutput | Name: DECL_SUPP_COMM_GRAM_ANNULE_DIALYSE */
+/* Annule le commentaire gram annulé si gram 3 a une réponse */
+
+
+IF .Result.Attribute("Value") <>?
+THEN .Result.RelatedResult("MG_DIALYSE_GRAM_ANNULE_QL").Cancel("Discontinue", "Ajout gram");
+ENDIF;
+
+RETURN yes ;

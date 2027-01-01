@@ -1,0 +1,17 @@
+/* ID: 14995 | Context: ResultOutput | Name: DECL_AJOUT_EXTERNAL_COMMENT_MONO */
+/*DECL_AJOUT_EXTERNAL_COMMENT_MONO*/
+STRING sDi, sCom1, sCom2;
+
+sDi := .Action.Order().Department.Mnemonic;
+sCom1 := .Result.ExternalComment;
+sCom2:= .Action.Order().Result("HH_EDTA_MONOPC_QT", ?, ?).ExternalComment;
+
+
+IF sCom1 = ? then
+
+.Result.AddExternalComment(sCom2,?);
+
+Endif;
+
+
+RETURN yes;

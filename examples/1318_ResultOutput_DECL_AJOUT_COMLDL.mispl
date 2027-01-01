@@ -1,0 +1,32 @@
+/* ID: 1318 | Context: ResultOutput | Name: DECL_AJOUT_COMLDL */
+/*MAJ le 11/03/2020 suite harmonisation*/
+String sDi,sRes,sPROC,sListeAna;
+
+sDi  		:= .Action.Procedure.Department.Mnemonic;
+sRes		:= .Result.RelatedResult("BG_MIX_TRIGLYSI_QT").RawValue;
+sPROC 		:= .Action.Procedure.Code;
+sListeAna	:= .Action.Order().Attribute("Propertylist");
+
+
+/*DECL_AJOUT_AUTOMATIQUE_ANALYSE*/
+
+.Result.MarkAsSolicited();
+
+/*.CascadeRequest("BG_MIX_LDLSI_QT");
+if sDi = "D_MAUBEUGE" and  sRes > "3.9" then
+.Result.AddExternalComment("{<BG_LDL_COMEXT1}", ?);
+
+Endif;
+
+if sDi = "D_MAUBEUGE" and  sRes < "3.9" then
+
+.Result.AddExternalComment("{<BG_LDL_COMEXT2}", ?);
+
+Endif; */
+
+IF sDi <> "D_MAUBEUGE" and sPROC <> "LDLCONV" then
+.Result.AddExternalComment("{<BG_LDL_COMEXT3}", ?);
+
+ENDIF;
+
+RETURN yes ;

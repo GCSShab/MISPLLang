@@ -1,0 +1,11 @@
+/* ID: 1500 | Context: ResultOutput | Name: DECL_AJOUT_COMMGE */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+
+.Result.AddExternalComment("CALMAGITE avec deproteinisation par le tungstate de NA en milieu acide", ?);
+
+ENDIF;
+RETURN yes ;

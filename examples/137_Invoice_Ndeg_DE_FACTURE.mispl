@@ -1,0 +1,7 @@
+/* ID: 137 | Context: Invoice | Name: N° DE FACTURE */
+String ANNEEMOIS, sFirme;
+
+ANNEEMOIS := DateToString(.ExternalDate, "%y%m");
+sFirme := SubStr(.Firm.Mnemonic,3,1); /* premier caractère apres _ */
+
+Return Identifier("FAC_",sFirme +"_"+ ANNEEMOIS +"-", 5);

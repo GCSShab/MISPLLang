@@ -1,0 +1,17 @@
+/* ID: 3178 | Context: Result | Name: CONV_GENEXPERT_MRSA_SPA */
+/*** Conversion des réponses GeneXpert pour les analyses MRSA ***/
+
+STRING sRes;
+
+sRes	:=.RawValue;
+
+IF sRes = "POSITIF" THEN
+		sRes := "Présence d'ADN de Staphylococcus aureus";
+
+		ELSE	IF sRes = "NEGATIF" THEN
+					sRes :="Absence d'ADN de Staphylococcus aureus";
+
+				ENDIF;
+ENDIF;
+
+RETURN sRes;

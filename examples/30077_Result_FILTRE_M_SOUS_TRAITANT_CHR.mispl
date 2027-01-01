@@ -1,0 +1,9 @@
+/* ID: 30077 | Context: Result | Name: FILTRE_M_SOUS_TRAITANT_CHR */
+/* Filtre sous traitant CHR*/
+IF .Department.Group.Mnemonic = "SOUS_TRAITANTS"
+
+then
+ 
+RETURN yes;
+ELSE Return NO;
+ENDIF;

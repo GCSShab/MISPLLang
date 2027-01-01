@@ -1,0 +1,24 @@
+/* ID: 18435 | Context: Specimen | Name: FILTRE_FD_DERNIER_LIEU_NO_HB */
+/*Filtre dernier lieu non CHV*/
+String sDl, Sdl2, sDl3, sInst;
+sDl := IfKnownString (.LastLocation) ;
+sDl2 := substr (sDl,2,1);
+SDl3 := substr (sDl,2,5);
+
+
+
+
+ If  
+ sDl3 = "FD_SC"
+ THEN
+  RETURN No;
+
+
+
+
+else
+return Yes ;
+
+ENDIF;
+
+

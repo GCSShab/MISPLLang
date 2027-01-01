@@ -1,0 +1,13 @@
+/* ID: 14792 | Context: ResultOutput | Name: SUPP_KIT_VARIANT_SI_NON_RECHERCHE */
+String sRes;
+
+sRes := .Result.Attribute("Value");
+
+If sRes = "A9B9C9D9" THEN
+
+.Action.Order().CancelResults("MV_RESPI_COVMUTKIT_QL", "Non utilisé");
+
+Endif;
+
+
+RETURN Yes;

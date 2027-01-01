@@ -1,0 +1,22 @@
+/* ID: 1202 | Context: Carrier | Name: Ajout BCP et CAP à partir du BH (Cambrai) */
+/* Ajout des géloses BCP et CAP à partir du BH lorsque l'on met en commentaire "R" pour signifier le repiquage ou 4 si Wasp*/
+
+STRING sDisc;
+
+
+sDisc:= .Action.Order.Department.Mnemonic;
+
+
+IF .Comment = "R"  THEN
+.AddSubCarrier("G_CAP_O2_2", yes, Yes, Yes, "Rep BH"); 
+.AddSubCarrier("G_BCP_O2_2", yes, Yes, Yes, "Rep BH");
+ENDIF;
+
+IF sDisc <> "D_CAMBRAI" THEN
+	IF .GraftingTime <> ? THEN
+	.SetGrafting(GraftingResult["Success"], ?);
+	ENDIF;
+ENDIF;
+
+
+RETURN Yes;

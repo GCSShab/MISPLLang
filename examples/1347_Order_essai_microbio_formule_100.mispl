@@ -1,0 +1,29 @@
+/* ID: 1347 | Context: Order | Name: essai microbio formule 100 */
+/* TOTAL Formule = 100% */
+
+
+STRING sRes,sR9;
+FRACTIONAL fR1, fR2, fR3, fR4, fR5, fR6, fR7, fR8, fR9;
+
+
+fR1 := .Result("MG_LIQPON_PNNPC_QT", ?, ?).NumericValue() ;
+fR2 := .Result("MG_LIQPON_PNEPC_QT", ?, ?).NumericValue() ;
+fR3 := .Result("MG_LIQPON_PNBPC_QT", ?, ?).NumericValue() ;
+fR4 := .Result("MG_LIQPON_LYPC_QT", ?, ?).NumericValue() ;
+fR5 := .Result("MG_LIQPON_MONOPC_QT", ?, ?).NumericValue() ;
+fR6 := .Result("MG_LIQPON_CSYNPC_QT", ?, ?).NumericValue() ;
+fR7 := .Result("MG_LIQPON_CMESOPC_QT", ?, ?).NumericValue() ;
+fR8 := .Result("MG_LIQPON_HISTPC_QT", ?, ?).NumericValue() ;
+
+message ("avant");
+fR9 := fR1 + fR2 + fR3 + fR4 + fR5 + fR6 + fR7 + fR8;
+
+
+IF fR9 <> 100 THEN
+      sRes := "TOTAL DIFFERENT DE 100%";
+   ELSE
+      sRes := "TOTAL=100%";
+message ("apres");
+ENDIF;
+
+RETURN sRes;

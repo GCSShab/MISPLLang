@@ -1,0 +1,32 @@
+/* ID: 23793 | Context: Specimen | Name: FILTRE_RECEPTION_VAR */
+String sRes, sListeAna, sDi, sVar, sUF;
+
+sListeAna         := .LastRequest(?).Order.Attribute("Propertylist");
+sDi               := .LastRequest(?).Order.Department.Mnemonic;
+sVar              := .Variable(?).Choice.Mnemonic;
+sUF               := .LastRequest(?).Order.Issuer.Ward().Mnemonic;
+
+
+/*IF sDi = "D_VALENCIENNES" AND sVar <> "VAG" THEN
+Return Yes;
+Else
+	IF sDi <> "D_VALENCIENNES" AND LookUp("1_VALENCIENNES_RECEPTION",sListeAna,"," )>0 AND sVar <> "VAG" THEN
+	Return Yes;
+	Else
+	Return No;
+	ENDIF;
+ENDIF;*/
+
+
+IF LookUp("MV_RESPI_COV2R_RC",sListeAna,",")>0 AND (sUF = "V0991" OR sUF = "V0994" OR sUF = "V3112" OR sUF = "V3102" OR sUF = "V3103" OR sUF = "V3014" OR sUF = "V0998") THEN
+Return Yes;
+ENDIF;
+IF sDi = "D_VALENCIENNES" AND sVar <> "VAG" AND (LookUp("MV_RESPI_COV2R_RC",sListeAna,",")=0 OR (LookUp("MV_RESPI_COV2R_RC",sListeAna,",")>0 AND LookUp("MG_ECBC_PCR_MPX_IRH_QL",sListeAna,",")>0)) THEN
+Return Yes;
+Else
+IF sDi <> "D_VALENCIENNES" AND LookUp("1_VALENCIENNES_RECEPTION",sListeAna,"," )>0 AND sVar <> "VAG" AND (LookUp("MV_RESPI_COV2R_RC",sListeAna,",")=0 OR (LookUp("MV_RESPI_COV2R_RC",sListeAna,",")>0 AND LookUp("MG_ECBC_PCR_MPX_IRH_QL",sListeAna,",")>0)) THEN
+Return Yes;
+Else
+Return No;
+ENDIF;
+ENDIF;

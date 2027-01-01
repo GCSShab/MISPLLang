@@ -1,0 +1,15 @@
+/* ID: 1079 | Context: Order | Name: ELIG_CR_VALENCIENNES */
+Logical lReturn;
+String sDi;
+
+lReturn := NO;
+
+sDi := .Department.Mnemonic;
+
+IF  sDi = "D_VALENCIENNES" OR sDi = "D_DENAIN" THEN
+	IF .Encounter.Institution.Mnemonic <> "Y_VALENCIENNES" THEN
+		lReturn := YES;
+	ENDIF;
+ENDIF;
+
+RETURN lReturn;

@@ -1,0 +1,24 @@
+/* ID: 18892 | Context: ResultOutput | Name: MANUAL_SEVERITY_NC_TEST */
+String sRes, sName, sDi;
+
+sRes:= .Result.Attribute("Value");
+sName:= .Action.Order().Object.Person().LastName;
+sDi:= .Action.Order().Department.Mnemonic;
+
+/*IF sName <> "JBTEST" then
+Return no;
+
+ELSE*/
+
+IF sDi= "D_VALENCIENNES" or sDi= "D_DENAIN" then
+IF .Result.Severity > 0 THEN
+
+         .Result.SetManualSeverity(9);
+
+Endif;
+Endif;
+
+
+
+RETURN Yes;
+

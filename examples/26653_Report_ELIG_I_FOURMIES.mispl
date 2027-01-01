@@ -1,0 +1,9 @@
+/* ID: 26653 | Context: Report | Name: ELIG_I_FOURMIES */
+/*FILTRE INSTITUTION FOURMIES*/
+
+IF .Order.Object.PIN("I_FOURMIES") <> ? THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

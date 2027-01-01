@@ -1,0 +1,2 @@
+/* ID: 8174 | Context: Property | Name: Mnemonic | Analyse */
+RETURN .Mnemonic + "|" + .Description() ;

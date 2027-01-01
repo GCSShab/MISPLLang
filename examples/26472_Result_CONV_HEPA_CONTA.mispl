@@ -1,0 +1,19 @@
+/* ID: 26472 | Context: Result | Name: CONV_HEPA_CONTA */
+String sResult, sRes;
+fractional fResult;
+
+sResult := .RawValue;
+fResult := StringToFractional(sResult);
+
+If fResult < 0.1 then
+   sRes:= "NEGATIF";
+ else
+If fResult >= 0.1 then
+   sRes:= "POSITIF";
+else
+   sRes:= sResult;
+Endif;
+Endif;
+
+
+RETURN sRes;

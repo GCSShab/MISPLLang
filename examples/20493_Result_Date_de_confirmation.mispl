@@ -1,0 +1,11 @@
+/* ID: 20493 | Context: Result | Name: Date de confirmation */
+/*Affichage date de confirmation*/
+STRING sDate;
+
+sDate :=IfKnownString(datetimetostring(.ConfirmationTime, "%d/%m/%Y %H:%M"));
+
+IF sDate = ? or sDate = "" THEN 
+	sDate :=" - ";
+ENDIF;
+
+RETURN sDate ;

@@ -1,0 +1,17 @@
+/* ID: 13077 | Context: gp_Preference | Name: ModesCreationDossier */
+STRING val;
+STRING prefList;
+STRING modes;
+INTEGER i;
+
+val := .Value;
+prefList := "ActionSchedulingMode,PostSchedulingMode,ReportSchedulingMode";
+modes := "";
+i := 1;
+
+WHILE Entry(i, prefList, ",") <> ? DO
+     modes := modes  + CHR(10) + entry(i, prefList, ",") + "  :  " + ExtractTag(entry(i, prefList, ","), val, "\");
+     i := i + 1;
+DONE;
+
+RETURN TRIM(Modes, CHR(10));

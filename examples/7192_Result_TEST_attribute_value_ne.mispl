@@ -1,0 +1,10 @@
+/* ID: 7192 | Context: Result | Name: TEST attribute value <> ? */
+String sR;
+
+sR := .Attribute("Value");
+message (sR) ;
+if sR <> ?  then
+ Return yes;
+else
+Return No;
+endif;

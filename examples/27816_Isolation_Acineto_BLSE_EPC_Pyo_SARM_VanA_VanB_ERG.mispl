@@ -1,0 +1,15 @@
+/* ID: 27816 | Context: Isolation | Name: Acineto|BLSE|EPC|Pyo|SARM|VanA|VanB|ERG */
+/*Récupère la valeur des tests sur isolement BMR*/
+
+STRING sACINETO, sBLSE, sEPC, sERG, sPYO, sSARM, sVanA, sVanB;
+
+sACINETO	:=.Test("BMR_ACINETO").Choice.name;
+sBLSE		:=.Test("BMR_BLSE").Choice.name;
+sEPC		:=.Test("BMR_EPC").Choice.name;
+sERG		:=.Test("BMR_ERG").Choice.name;
+sPYO		:=.Test("BMR_PYO").Choice.name;
+sSARM		:=.Test("BMR_SARM").Choice.name;
+sVanA       :=.Test("PCR_VAN_A").Choice.name;
+sVanB       :=.Test("PCR_VAN_B").Choice.name;
+
+RETURN sACINETO +"|"+ sBLSE +"|"+ sEPC +"|"+ sPYO +"|"+ sSARM +"|"+ sVanA +"|"+ sVanB +"|"+ sERG;

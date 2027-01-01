@@ -1,0 +1,4 @@
+/* ID: 7710 | Context: Result | Name: COMMENT_GENTAP_F */
+.AddExternalComment(" Recommandations AFSSAPS 2011: _ prélèvement effectué au pic 30 mn aprés la fin d'une perfusion de 30 mn  _ 30 mg/l < pic gentamicine < 40 mg/l", YES);
+
+RETURN YES;

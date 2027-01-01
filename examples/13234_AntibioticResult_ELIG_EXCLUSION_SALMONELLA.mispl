@@ -1,0 +1,15 @@
+/* ID: 13234 | Context: AntibioticResult | Name: ELIG_EXCLUSION_SALMONELLA */
+/*Exclure les Salmonella spp*/
+
+STRING sSpecies;
+LOGICAL lRep;
+
+sSpecies	:=.Isolation.MicroOrganism.Parent.Mnemonic;
+
+lRep	:=yes;
+
+IF sSpecies ="SALSPE" THEN
+	lRep :=no;
+ENDIF;
+
+RETURN lRep;

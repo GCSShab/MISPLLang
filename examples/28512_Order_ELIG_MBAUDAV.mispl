@@ -1,0 +1,10 @@
+/* ID: 28512 | Context: Order | Name: ELIG MBAUDAV */
+String sUser;
+
+sUser := .CreationUser.LoginName;
+
+IF sUser = "MBAUDAV" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

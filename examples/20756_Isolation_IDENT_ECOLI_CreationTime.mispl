@@ -1,0 +1,2 @@
+/* ID: 20756 | Context: Isolation | Name: IDENT_ECOLI_CreationTime */
+RETURN IfKnownString(ToString(.Test("WASP_IDENT_DIR").CreationTime, "%d/%m/%Y %H:%M")) + " - " + IfKnownString(ToString(.Test("WASP_ATB_ECOLI").CreationTime, "%d/%m/%Y %H:%M"));

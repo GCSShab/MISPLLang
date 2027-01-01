@@ -1,0 +1,10 @@
+/* ID: 3379 | Context: Specimen | Name: C_AUTOIMMUNITE */
+IF
+
+lookup("PHADIA_AUTOIMM",.Attribute("ProcedureCodeList"),",")>0
+
+THEN
+
+RETURN YES;
+ELSE RETURN NO;
+ENDIF;

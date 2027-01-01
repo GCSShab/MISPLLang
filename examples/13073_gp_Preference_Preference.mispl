@@ -1,0 +1,2 @@
+/* ID: 13073 | Context: gp_Preference | Name: Preference */
+RETURN Replace(Trim(.Value, "\"), "\", CHR(10));

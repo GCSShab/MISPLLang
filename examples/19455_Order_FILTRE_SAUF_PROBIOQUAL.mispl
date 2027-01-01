@@ -1,0 +1,18 @@
+/* ID: 19455 | Context: Order | Name: FILTRE_SAUF_PROBIOQUAL */
+STRING sUF;
+sUF:= .Issuer.Ward().Mnemonic;
+
+IF sUF="PROBIO" OR sUF="BIOPROS" THEN
+Return NO;
+Else
+	/*pas de non conformité*/
+	If INDEX(.Attribute("PropertyList"),"NC_MOTIF_TX") > 0 THEN
+	  RETURN NO;
+	ENDIF;
+
+Endif;
+
+/*par defaut*/
+RETURN Yes;
+
+

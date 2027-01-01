@@ -1,0 +1,21 @@
+/* ID: 28872 | Context: ResultOutput | Name: DECL_MESSAGE_ENVOI_CNR_Grippe */
+/*Déclenchement d'un message si : Grippe A Pos en réanimation (CHV/CHM) et Ct < 22*/
+STRING sUF, sUFRea;
+FRACTIONAL fGrippeCt;
+
+sUF			:=.Action.Order().Issuer.Ward().Mnemonic;
+sUFRea		:="V3551,V3552,V3553,V3554,V3555,V3556,M3001";
+fGrippeCt	:=.Result.NumericValue();
+
+
+IF lookup(sUF,sUFRea,",") > 0 THEN
+
+	IF fGrippeCt < 32 THEN
+		
+		message(" GRIPPE A POSITIVE EN REANIMATION : Envoi de l'échantillon au CNR Pasteur Paris");
+			
+	ENDIF;
+
+ENDIF;
+
+RETURN yes;

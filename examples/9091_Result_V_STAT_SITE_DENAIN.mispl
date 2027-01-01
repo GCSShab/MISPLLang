@@ -1,0 +1,13 @@
+/* ID: 9091 | Context: Result | Name: V_STAT_SITE_DENAIN */
+/*SITE DENAIN*/
+String sETB, sCHV, sETBIN;
+
+sETB := .Order.Encounter.Institution.Name;
+sETBIN := .Order.Encounter.Institution.Mnemonic;
+
+if sETBIN <> "I_VALENCIENNES" and sETBIN <> "I_AHNAC" and sETBIN <> "I_ARRAS" and sETBIN <> "I_CAMBRAI"
+  and sETBIN <> "I_HAUTMONT" and sETBIN <> "I_JEUMONT" and sETBIN <> "I_MAUBEUGE" and sETBIN <> "Y_VALENCIENNES"
+  and sETBIN <> "I_QUESNOY" and sETBIN <> "I_CLIENTEXTGCS" and sETBIN <> "I_FILIERIS" and sETBIN <> "FINESS" 
+  and sETBIN <> "I_GCS" and sETBIN <> "I_LIEVIN" and sETBIN <> "I_CLIENT" and sETBIN <> "RPPS" then
+  RETURN .Order.Encounter.Institution.Name;
+endif;

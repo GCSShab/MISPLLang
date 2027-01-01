@@ -1,0 +1,6 @@
+/* ID: 27852 | Context: Action | Name: Filtre_Felleries_Insitution */
+ If .Order().Object.PIN("I_FELLERIES") <> ? THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

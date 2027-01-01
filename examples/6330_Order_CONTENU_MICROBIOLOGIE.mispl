@@ -1,0 +1,7 @@
+/* ID: 6330 | Context: Order | Name: CONTENU MICROBIOLOGIE */
+IF .PropertyList(1, 6, "shortname", "V_MG_MICROBIOLOGIE", YES) <> "" THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

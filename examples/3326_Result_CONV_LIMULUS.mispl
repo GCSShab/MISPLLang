@@ -1,0 +1,18 @@
+/* ID: 3326 | Context: Result | Name: CONV_LIMULUS */
+STRING sResInitial,sResfinal,sVariable;
+
+sResInitial   := .RawValue;  /* ici * en sortie de la procédure */ 
+sVariable    := .Specimen.Variable("1").Choice.Value();
+
+If sResInitial  = "9999" THEN
+
+   sResFinal :=  "??" ;
+ELSE
+
+ sResFinal := sResInitial;
+
+ENDIF;
+
+.AddInternalComment(svariable, yes);
+
+RETURN sResfinal ;

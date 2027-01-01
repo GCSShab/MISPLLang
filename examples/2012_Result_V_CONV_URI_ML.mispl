@@ -1,0 +1,63 @@
+/* ID: 2012 | Context: Result | Name: V_CONV_URI_ML */
+/*** Conversion de mm3 en mL ***/
+
+STRING sRes,sDi;
+FRACTIONAL fRes;
+
+sRes := .RawValue;
+fRes := StringToFractional(sRes);
+sDi := .Action().Order().Department.Mnemonic;
+
+
+IF sRes = "ANINT" THEN
+sRes := "ANINT";
+ELSE
+
+	IF sRes = "ININT" THEN
+	sRes := "Ininterprétable";
+	ELSE
+
+		IF sRes = "INNOM" THEN
+		sRes := "Innombrables";
+		ELSE
+			IF sRes = "INDEN" THEN
+			sRes := "Indénombrable";
+			ELSE
+				IF sRes = "QI" THEN
+				sRes := "Quantité insuffisante";
+				ELSE
+				/*IF sDi = "D_CAMBRAI" AND sRes = "TAPIS_GR" THEN
+				sRes := "TAPIS_GR";
+				ELSE
+				
+					IF sDi = "D_CAMBRAI" AND sRes = "TAPIS_GB" THEN
+					sRes := "TAPIS_GB";
+					ELSE
+					
+						IF sDi = "D_CAMBRAI" AND sRes = ">106" THEN
+						sRes := ">106";
+						ELSE
+						
+							IF sDi = "D_CAMBRAI" AND (sRes = "<1" OR fRes = 0) THEN
+							sRes := "<1000";
+							ELSE*/
+					
+								IF fRes =0 OR sRes ="<1" OR sRes = "ANINFLD" THEN
+								sRes := "<1000";
+								ELSE				
+						
+						fRes := (StringToFractional(sRes)*1000);
+						sRes := FractionalToString(fRes,"%5.0f");
+						
+								ENDIF;
+							ENDIF;
+						/*ENDIF;
+					ENDIF;
+				ENDIF;*/
+			ENDIF;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+
+RETURN sRes;

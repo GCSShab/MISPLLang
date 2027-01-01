@@ -1,0 +1,8 @@
+/* ID: 1981 | Context: Result | Name: COND_CONSULT_ANTERIEUR_PNN_V */
+IF .Order.Department.Mnemonic = "D_VALENCIENNES"  AND .Order.Issuer.Ward().Mnemonic = "V8004" AND .GetPriorResult(1, ?).NumericValue() > 1.5 OR .GetPriorResult(1, ?).NumericValue() = ? THEN
+
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

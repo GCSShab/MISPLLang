@@ -1,0 +1,34 @@
+/* ID: 15206 | Context: ResultOutput | Name: MANUAL_SEVERITY_ECOUVHSV */
+String sRes;
+
+sRes:= .Result.Attribute("Value");
+
+IF sRes ="Positif" OR
+    sRes ="Faiblement positif en HSV1" OR
+    sRes ="Faiblement positif en HSV2" OR
+    sRes ="Faiblement positif en HSV1 et HSV2" OR
+    sRes ="Positif en HSV1" OR
+    sRes ="Positif en HSV2" OR
+    sRes ="Positif +++ en HSV1" OR
+    sRes ="Positif +++ en HSV2" OR
+    sRes ="Positif +++" OR
+    sRes ="Faiblement positif" THEN 
+
+         .Result.SetManualSeverity(1);
+
+else
+         .Result.SetManualSeverity(0);
+Endif;
+
+
+RETURN Yes;
+
+
+
+
+
+
+
+
+
+

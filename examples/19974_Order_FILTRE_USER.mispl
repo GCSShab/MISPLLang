@@ -1,0 +1,2 @@
+/* ID: 19974 | Context: Order | Name: FILTRE_USER */
+RETURN .CreationUser.LoginName = "VLELPAU";

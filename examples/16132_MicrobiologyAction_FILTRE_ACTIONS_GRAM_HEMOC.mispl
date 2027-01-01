@@ -1,0 +1,36 @@
+/* ID: 16132 | Context: MicrobiologyAction | Name: FILTRE_ACTIONS_GRAM_HEMOC */
+/*Filtre pour sélectionner les dossiers de liquides dont le Gram est à lire*/
+
+STRING sAna,sMateriel;
+LOGICAL lRep;
+SPECIMEN cSpe;
+RESULT cENS;
+
+
+cSpe :=.Specimen;
+cENS := .GraftingResult;
+sAna :=cSpe.Attribute("PropertyList");
+sMateriel := .Specimen.Material.Mnemonic;
+
+lRep :=no;
+
+
+
+IF sMateriel = "MG_HEMOC" OR sMateriel ="MG_HEMOC_AE" OR sMateriel ="MG_HEMOC_ANA" OR sMateriel = "MG_HEMOC_PED" OR sMateriel ="MG_HEMOC_MYCO" OR sMateriel ="MG_HEMOC_BK" THEN 
+
+IF LOOKUP("MG_HEMOC_AE_GRAM1_QL",sAna,",") >0 AND cENS.RelatedResult("MG_HEMOC_AE_GRAM1_QL").Status <5 
+
+OR LOOKUP("MG_HEMOC_ANA_GRAM1_QL",sAna,",") >0 AND cENS.RelatedResult("MG_HEMOC_ANA_GRAM1_QL").Status <5
+
+OR LOOKUP("MG_HEMOC_PED_GRAM1_QL",sAna,",") >0 AND cENS.RelatedResult("MG_HEMOC_PED_GRAM1_QL").Status <5
+
+OR LOOKUP("MG_HEMOC_MYCO_GRAM1_QL",sAna,",") >0 AND cENS.RelatedResult("MG_HEMOC_MYCO_GRAM1_QL").Status <5
+
+THEN lRep :=yes;
+
+ENDIF;
+
+ENDIF;
+
+RETURN lRep;
+

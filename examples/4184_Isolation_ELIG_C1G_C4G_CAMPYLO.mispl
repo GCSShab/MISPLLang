@@ -1,0 +1,13 @@
+/* ID: 4184 | Context: Isolation | Name: ELIG_C1G_C4G_CAMPYLO */
+STRING sIsolement;
+LOGICAL lRep;
+
+sIsolement :=.MicroOrganism.Mnemonic;
+lRep :=yes;
+
+IF sIsolement = "CAMURE" THEN
+lRep :=no;
+
+ENDIF;
+
+RETURN lRep;

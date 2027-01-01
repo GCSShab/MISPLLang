@@ -1,0 +1,17 @@
+/* ID: 24634 | Context: Request | Name: QTF_COT_BN */
+STRING sRens,sList;
+Integer  fres;
+
+sRens := IfKnownString(.Order.Result("QTF_RENS", ?, ?).RawValue);
+sList := .Order.Attribute("Propertylist");
+
+
+	IF ((sRens = "QTF_RENS6") or (sRens = "QTF_RENS7") or (sRens = "QTF_RENS8")) THEN
+	fres := 0;
+	ELSE 
+	fres := 1;
+	ENDIF;
+	
+
+
+RETURN fres;

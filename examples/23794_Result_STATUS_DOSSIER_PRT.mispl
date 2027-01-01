@@ -1,0 +1,2 @@
+/* ID: 23794 | Context: Result | Name: STATUS_DOSSIER_PRT */
+RETURN .Order.Status = 4 ;

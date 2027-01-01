@@ -1,0 +1,12 @@
+/* ID: 17913 | Context: ResultOutput | Name: DECL_AJOUT_AUTO_ANA_M_ALERTE_50_VB */
+/*NE PAS MODIFIER DECL_AJOUT_AUTOMATIQUE_ANALYSE + alerte 50 VB*/	
+string sDi;
+sDi := .Action.Procedure.Department.Mnemonic;
+
+If sDi ="D_MAUBEUGE" and Index (.Result.RawValue,"{")>0 then
+.Result.SetManualSeverity(50);
+endif;
+
+.Result.MarkAsSolicited();
+
+RETURN YES;

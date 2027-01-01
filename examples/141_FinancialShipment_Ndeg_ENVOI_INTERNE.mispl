@@ -1,0 +1,6 @@
+/* ID: 141 | Context: FinancialShipment | Name: N° ENVOI INTERNE */
+STRING sFirme;
+
+sFirme :=SubStr(.Firm.Mnemonic,3,1); 
+
+RETURN (Identifier("Fshp_", sFirme+ "_"+DateTimeToString(.CreationTime, "%y%m%d") + "/", 3));

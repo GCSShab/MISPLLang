@@ -1,0 +1,42 @@
+/* ID: 9457 | Context: Result | Name: V_CONV_MG_PCR_IST_UREAPLASMA_UREALYTICUM */
+/*Conversion de la valeur du Ct en UCC/mL pour Ureaplasma urealyticum*/
+STRING sRes, sSex, sVar;
+FRACTIONAL fRes;
+
+sRes	:=.RawValue;
+fRes	:=StringToFractional(sRes);
+sSex	:=.Object.GetData("Sex");
+sVar	:=.Specimen.Variable("1").Choice.Mnemonic;
+
+IF sSex = "F" THEN
+  IF fRes <=31 THEN
+    sRes :="Présence d'Ureaplasma urealyticum >= 10.3 UCC/mL. Absence de seuils d'interprétation, Ureaplasma sp. est présent à l'état physiologique chez 30% des femmes";
+  ELSE
+    IF fRes >31 THEN
+      sRes :="Présence d'Ureaplasma urealyticum < 10.3 UCC/mL. Absence de seuils d'interprétation, Ureaplasma sp. est présent à l'état physiologique chez 30% des femmes";
+    ENDIF;
+  ENDIF;
+ENDIF;
+IF sSex = "M" THEN
+  IF sVar = "URETRAL" THEN
+    IF fRes <=28 THEN
+      sRes :="Présence d'Ureaplasma urealyticum à taux élevé : >= 10.4 UCC/mL. Résultat en faveur d'une infection après élimination des autres étiologies.";
+    ELSE
+      IF fRes >28 THEN
+        sRes :="Présence d'Ureaplasma urealyticum à taux faible : < 10.4 UCC/mL. Résultat inférieur au seuil significatif.";
+      ENDIF;
+    ENDIF;
+  ELSE
+    IF sVar = "1J" THEN
+      IF fRes <=31 THEN
+        sRes :="Présence d'Ureaplasma urealyticum à taux élevé : >= 10.3 UCC/mL. Résultat en faveur d'une infection après élimination des autres étiologies.";
+      ELSE
+        IF fRes >31 THEN
+          sRes :="Présence d'Ureaplasma urealyticum à taux faible : < 10.3 UCC/mL. Résultat inférieur au seuil significatif.";
+        ENDIF;
+      ENDIF;
+    ENDIF;
+  ENDIF;
+ENDIF;
+
+RETURN sRes;

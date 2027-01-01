@@ -1,0 +1,52 @@
+/* ID: 9134 | Context: ResultOutput | Name: DECL_AJOUT_COMPROCAT */
+String sDi,sListeAuto,sAuto,sCom,sCom4,sFil;
+Fractional fRes;
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+fRes := .Result.NumericValue();
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+sFil := "- PCT < 0.5 ng/ml   Faible risque de sepsis sévère ou de choc septique"+CHR(10)+"- PCT: comprise entre 0.5 et 2 ng/ml Infection systémique (sepsis) possible"+CHR(10)+"- PCT > 2.0 ng/ml   Risque élevé de sepsis sévère ou de choc septique";
+sCom := .Result.ExternalComment;
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+
+
+
+
+/*IF sDi = "D_VALENC" THEN
+	/*.Result.AddExternalComment("Valeurs de référence:  Matin: 6.7 - 22.6 µg/dl"+CHR(10)+"Valeurs plus basses l'après-midi."+CHR(10)+"Des concentrations élevées en cortisol peuvent apparaître chez des patients ayant reçu de la Prednisolone ou de la Prednisone (qui se transforme en Prednisolone in vivo) : présence d'une réactivité croisée avec la Prednisolone.", ?);*/
+	RETURN no;
+ELSE*/
+
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+	/*IF sDi = "D_MAUBEU" THEN*/
+		IF fRes > 0.05 and fRes <0.5 THEN
+			.Result.AddExternalComment("Faible risque de sepsis sévère ou de choc septique.", ?);
+		ELSE 
+			IF fRes >= 0.5 and fRes <2 THEN
+				.Result.AddExternalComment("Risque modéré de sepsis sévère ou de choc septique.", ?);
+			ELSE 
+				IF fRes >=2  THEN
+					.Result.AddExternalComment("Risque élevé de sepsis sévère ou de choc septique.", ?);
+				ENDIF;
+			ENDIF;
+		ENDIF;
+	ENDIF;
+	
+	
+	
+		IF sDi = "D_HENIN_" OR sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+			 IF sCom = ? THEN
+		.Result.AddExternalComment("- PCT < 0.5 ng/ml   Faible risque de sepsis sévère ou de choc septique"+CHR(10)+"- PCT: comprise entre 0.5 et 2 ng/ml Infection systémique (sepsis) possible"+CHR(10)+"- PCT > 2.0 ng/ml   Risque élevé de sepsis sévère ou de choc septique", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+			
+
+		ENDIF;
+		ENDIF;	
+		ENDIF;
+RETURN yes ;

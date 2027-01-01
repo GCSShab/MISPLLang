@@ -1,0 +1,17 @@
+/* ID: 11556 | Context: AntibioticResult | Name: TEST_MECANISME_RESISTANCE */
+/*Récupère la valeur des tests sur isolement BLSE*/
+
+STRING sACINETO, sBLSE, sEPC, sERG, sPYO, sSARM, sMeca;
+ISOLATION cIsol;
+
+cIsol		:=.Isolation;
+
+sACINETO	:=cIsol.Test("BMR_ACINETO").Value;
+sBLSE		:=cIsol.Test("BMR_BLSE").Value;
+sEPC		:=cIsol.Test("BMR_EPC").Value;
+sERG		:=cIsol.Test("BMR_ERG").Value;
+sPYO		:=cIsol.Test("BMR_PYO").Value;
+sSARM		:=cIsol.Test("BMR_SARM").Value;
+sMeca		:=cIsol.Test("BLSE").Value;
+
+RETURN sMeca;

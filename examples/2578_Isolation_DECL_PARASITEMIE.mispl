@@ -1,0 +1,11 @@
+/* ID: 2578 | Context: Isolation | Name: DECL_PARASITEMIE */
+/*Ajout d'un test sur isolement "parasitémie" lorsque l'isolement est confirmé*/
+STRING sDiscipline;
+
+sDiscipline := .Action.Order.Department.Mnemonic;
+
+IF sDiscipline <> "D_CAMBRAI" THEN 
+.AddTest("PARASITEMIE");
+ENDIF;
+
+RETURN yes;

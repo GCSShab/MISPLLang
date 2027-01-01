@@ -1,0 +1,8 @@
+/* ID: 5570 | Context: Order | Name: ELIG_CR_MAUBEUGE_CONSULT */
+
+   IF .Issuer.IsGroupMember("M_EDIT_MED_2 ") THEN
+  return YES;
+ELSE 
+  return NO;
+
+ENDIF;

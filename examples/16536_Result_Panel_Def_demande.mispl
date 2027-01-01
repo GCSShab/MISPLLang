@@ -1,0 +1,5 @@
+/* ID: 16536 | Context: Result | Name: Panel_Def_demande */
+RETURN .LastRequest(?).Requestable.RequestCode.Name ;
+
+
+

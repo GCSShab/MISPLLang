@@ -1,0 +1,16 @@
+/* ID: 8777 | Context: Order | Name: TEST ORDER STATUS */
+STRING sListeAnalyse, sDi;
+
+sDi           := .Department.Mnemonic;
+sListeAnalyse := .Attribute("propertylist");
+message(.Object.PIN("I_VALENCIENNES"));
+IF sDi = "D_VALENCIENNES" AND .Object.PIN("I_VALENCIENNES") <> ? AND lookup(Substr(.InternalId,10,1),"8,9",",")>0  THEN 
+  message("Disc OK, IPP OK, InternalID ok");
+    IF INDEX(sListeAnalyse,"1_SERVEUR_STATUT_INI") > 0  AND INDEX(sListeAnalyse,"1_SERVEUR_STATUT_CMP") = 0  THEN
+       message("BLA");
+       If .Status > 3  THEN
+         message("BLA2");
+       ENDIF;
+	ENDIF;
+ENDIF;
+RETURN .Status;

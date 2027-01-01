@@ -1,0 +1,9 @@
+/* ID: 452 | Context: Result | Name: CONV_Guillaume_Test */
+STRING sRes;
+FRACTIONAL fRes;
+
+IF fRes > 0 THEN
+Message("test");
+ENDIF;
+
+Return sRes;

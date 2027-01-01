@@ -1,0 +1,90 @@
+/* ID: 4143 | Context: Order | Name: TEST Ajout tech IGE */
+String sIGE, sListeAna, sR;
+
+
+
+sListeAna :=  .Attribute("propertylist");
+
+IF lookup("IA_ROUGE_D1_QT",sListeAna,",") > 0
+ OR lookup("IA_ROUGE_D2_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_E1_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_E5_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_G3_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_G6_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_G12_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_W6_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_W9_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_T3_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_T9_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_T25_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_T209_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_M1_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_M2_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_M3_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_M5_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_M6_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF4_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF5_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF6_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF7_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF8_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF10_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF13_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF14_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_F25_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_F31_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF84_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_F85_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_RF89_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_F92_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_F96_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_F218_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF17_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_F256_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF1_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_F75_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_F233_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF2_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF76_QT",sListeAna,",") > 0 
+ OR lookup("IA_ROUGE_RF77_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_RF3_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_RF24_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_RF27_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_RF78_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_I6_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_C1_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_IGEC2_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_C5_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_C260_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_K82_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_T215_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_T216_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_T220_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_T224_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_T213_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_T214_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_D205_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_ARAH1_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_ARAH2_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_ARAH3_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_ARAH8_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_ARAH9_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_F351_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_F428_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_F425_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_K215_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_K218_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_F234_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_D202_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_D203_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_G205_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_F79_QT",.Attribute("PropertyList"),",") > 0 
+ OR lookup("IA_ROUGE_K221_QT",.Attribute("PropertyList"),",") > 0 THEN
+
+sR := "OK";
+.AddRequests("IA_ROUGE_IGES_QL", ?);
+else 
+ sR := "NOK";
+ENDIF;
+
+RETURN sR;

@@ -1,0 +1,2 @@
+/* ID: 13132 | Context: gp_EventHandler | Name: FiltreNom */
+RETURN Index(.Name, "V_IS_LIA") > 0;

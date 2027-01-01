@@ -1,0 +1,2 @@
+/* ID: 9096 | Context: Result | Name: V_STAT_DENAIN */
+RETURN .Order.Agent.Department().Correspondent.Institution().Mnemonic;

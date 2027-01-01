@@ -1,0 +1,3 @@
+/* ID: 29634 | Context: Carrier | Name: TEST_TRISTAN2 */
+.Action.Order.AddRequests("MYCO_URI_V", yes);
+RETURN yes;

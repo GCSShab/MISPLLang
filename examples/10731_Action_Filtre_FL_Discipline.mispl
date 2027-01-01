@@ -1,0 +1,8 @@
+/* ID: 10731 | Context: Action | Name: Filtre_FL_Discipline */
+ If .Order().Department.Mnemonic = "D_LIEVIN"
+ 
+THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

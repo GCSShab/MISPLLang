@@ -1,0 +1,5 @@
+/* ID: 9211 | Context: Order | Name: TEST_ACTION_PROC_DEPRTEMENT */
+/*sDisExec 	:=.Action().Procedure.Department.Mnemonic;*/
+
+
+RETURN .Department.Mnemonic ;

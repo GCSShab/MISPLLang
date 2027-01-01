@@ -1,0 +1,35 @@
+/* ID: 17012 | Context: AntibioticResult | Name: Echantillon|IPP|IPPGlims */
+/*Affichage statistiques requête SPARES AHNAC - FILIERIS*/
+
+STRING sEch,sUF,sIPP,sIPPGlims,sSejour;
+ISOLATION cIsol;
+SPECIMEN cSpec;
+MICROBIOLOGYACTION cMba;
+ORDER cOrd;
+OBJECT cObj;
+
+cIsol	:=.Isolation;
+cSpec	:= cIsol.Specimen;
+cMba	:=cIsol.Action;
+cOrd	:=cMba.Order;
+cObj	:=cMba.Object;
+
+sEch		:=IfKnownString(cSpec.InternalId);
+sUF			:=IfKnownString(cOrd.Issuer.Ward().Name);
+sIPP		:=IfKnownString(cObj.PIN(cOrd.Encounter.Institution.Mnemonic));
+sSejour		:=IfKnownString(cOrd.Encounter.ExternalId);
+sIPPGlims	:=IfKnownString(cObj.InternalId);
+
+IF sEch = ? or sEch = "" THEN 
+	sEch :=" - ";
+ENDIF;
+
+	IF sIPP = ? or sIPP = "" THEN 
+	sIPP :=" - ";
+	ENDIF;
+	
+		IF sIPPGlims = ? or sIPPGlims = "" THEN 
+		sIPPGlims :=" - ";
+		ENDIF;
+
+RETURN sEch + "|" + sIPP + "|" + sIPPGlims;

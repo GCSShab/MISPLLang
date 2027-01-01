@@ -1,0 +1,26 @@
+/* ID: 21294 | Context: AntibioticResult | Name: Test Guillaume */
+/*Affichage ATB*/
+/*STRING sCMI, sEtest, sSIR,sDia;
+FRACTIONAL fCMI, fEtest,fDia;
+
+
+sCMI := IfKnownString(.MICRawValue);
+
+sEtest	:=IfKnownString(.ETestRawValue);
+
+sSIR	:=EnumeratedToString("AntibioticResistance", .RISRawValue);
+sSIR	:=Substr(sSIR,1,1);
+
+
+sDia := IfKnownString(.AgarDiffusionRawValue);
+
+RETURN sCMI + "/"  + sDia + "/" + sEtest + "/" + sSIR;*/
+
+
+return .InstrumentComment;
+
+
+
+
+
+

@@ -1,0 +1,16 @@
+/* ID: 13914 | Context: Result | Name: COND_COVID_SEUIL_ALERTE */
+STRING sDi,sRes;
+LOGICAL lRep;
+
+sDi   := .Department.Mnemonic;
+sRes  := .Attribute("Value");
+
+/*Afficher en rouge avec seuil alerte à 1 si Covid positif*/
+
+IF sDi = "D_VALENCIENNES" THEN
+	IF sRes = "Positive" OR sRes = "Positive faible" OR sRes = "Très faiblement positif. A confronter au contexte clinique." OR sRes = "Très faiblement positif. Suivi de la maladie." OR sRes = "Très faiblement pos. A ctrl éventuellement nv échantillon" OR sRes = "Très faiblement pos. A conf contexte clinique" OR sRes = "Faiblement pos sur une des 2 cibles. ACRTL" THEN
+lRep := YES;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

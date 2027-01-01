@@ -1,0 +1,24 @@
+/* ID: 9210 | Context: IsolationTest | Name: DECL_AJOUT_COM_IDLEV_COP */
+/* Remplacement de 0IDENT par LEVURE pour les levures copro <> de réa + conclusion automatique*/
+
+STRING sMat,sTest,sConc;
+
+sMat := .Isolation.Specimen.Material.Mnemonic;
+sTest := .Value;
+sConc := .Isolation.Action.ConclusionResult.Attribute("Value");
+
+sMat := .Isolation.Specimen.Material.Mnemonic;
+sTest := .Value;
+
+IF sMat = "MG_SELLES" AND sTest = "Oui" THEN
+.Isolation.SetOrganism("LEVURE");
+ENDIF;
+
+
+IF Index(sConc,"{<MP_CONCLUSION_SELLES_CANDIDA}")=0 OR Index(sConc,"{<MP_CONCLUSION_SELLES_CANDIDA}")=? THEN
+.Isolation.Action.SetConclusion("{<MP_CONCLUSION_SELLES_CANDIDA}", yes);
+ENDIF;
+
+
+
+RETURN yes;

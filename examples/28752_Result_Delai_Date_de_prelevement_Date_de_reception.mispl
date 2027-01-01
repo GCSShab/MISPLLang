@@ -1,0 +1,18 @@
+/* ID: 28752 | Context: Result | Name: Délai_Date de prélèvement_Date de réception */
+/*Délai prélèvemement/réception*/
+STRING  sDate, sDateR,sDateP ;
+Datetime dDateR, dDateP,dDate ;
+Integer iDateR, iDateP, iDate;
+
+dDateR := .Order.ReceiptTime ;
+dDateP := .Order.LowestObjectTime ;
+
+sDateR := DateTimeToString (dDateR,"%X");
+sDateP := DateTimeToString (dDateP,"%X");
+
+iDateR := StringToInteger (sDateR);
+iDateP := StringToInteger (sDateP);
+
+sDate := ToString((iDateR - iDateP),"%X");
+
+RETURN sDate ;

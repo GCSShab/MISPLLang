@@ -1,0 +1,14 @@
+/* ID: 14575 | Context: Request | Name: ELIG_COT_1247_IGM_SANS_ITERATIF */
+/* Cotation si IgM seul sans dosage itératif  */ 
+
+STRING sL;
+
+sL := .Order.Attribute("propertylist"); 
+
+IF LookUp ("IS_ROUGE_MYPM_QT",sL,"," ) > 0 and LookUp ("IS_ROUGE_CMYPM_QT",sL,"," ) = 0 then
+
+ RETURN 1;
+ else
+ RETURN 0;
+endif;
+

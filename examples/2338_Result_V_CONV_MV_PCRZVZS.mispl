@@ -1,0 +1,27 @@
+/* ID: 2338 | Context: Result | Name: V_CONV_MV_PCRZVZS */
+/* Conversion pour édition */
+FRACTIONAL fValeur;
+STRING sValeur;
+
+/* attribution des valeurs aux variables */
+sValeur :=.RawValue;
+fValeur := StringToFractional(sValeur);
+
+
+
+/*MAJ 18/07/2025*/
+IF fValeur = 0 THEN
+	sValeur := "Charge virale négative ou indétectable";
+  else
+  IF fValeur > 0 and fValeur < 89 THEN
+	sValeur := "<89 copies/mL. Résultat très faiblement positive. A contrôler sur un nouveau prélèvement si besoin.";
+  else
+IF fValeur >= 25000000 THEN
+	 sValeur := ">25 000 000 copies/mL";
+ENDIF;
+ENDIF;
+ENDIF;
+
+SetSiteAttribute("Result",.Id,"Valeur_brute",.RawValue);
+
+RETURN sValeur;

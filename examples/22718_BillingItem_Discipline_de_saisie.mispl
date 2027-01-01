@@ -1,0 +1,2 @@
+/* ID: 22718 | Context: BillingItem | Name: Discipline de saisie */
+RETURN .Order.Department.Name;

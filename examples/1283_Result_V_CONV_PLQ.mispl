@@ -1,0 +1,25 @@
+/* ID: 1283 | Context: Result | Name: V_CONV_PLQ */
+/* Conversion PLQ SI PLC */
+/*message(sR1);*//*message("texte");*/
+
+STRING sR1,sValeur;
+
+sValeur :=.RawValue;
+
+sR1 := .Order.Result("HH_EDTA_VPM_QT", ?, ?).RawValue;
+
+
+IF
+ lookup("HH_CIT_PLQ_QT",.Order.Attribute("PropertyList"),",") > 0 
+ 
+AND 
+
+sR1 = "{<AGGPLQ}" 
+
+ then
+
+    sValeur := "ININT_PLQ" ;
+  ENDIF ;
+
+
+RETURN sValeur;

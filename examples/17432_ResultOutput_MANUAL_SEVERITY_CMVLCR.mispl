@@ -1,0 +1,25 @@
+/* ID: 17432 | Context: ResultOutput | Name: MANUAL_SEVERITY_CMVLCR */
+String sRes;
+
+sRes:= .Result.Attribute("Value");
+
+IF sRes ="Positif." OR
+    sRes ="Très faiblement positif. A contrôler sur un nouveau prélèvement si besoin." OR 
+    sRes ="Positif  faible." OR 
+	sRes ="Très faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." OR 
+    sRes ="Positif +++." OR 
+    sRes ="Supérieur à limite haute de quantification (100 000 000 UI/mL.)" THEN 
+	
+	
+	
+	
+
+         .Result.SetManualSeverity(10);
+
+else
+         .Result.SetManualSeverity(0);
+Endif;
+
+
+RETURN Yes;
+

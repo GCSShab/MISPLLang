@@ -1,0 +1,19 @@
+/* ID: 6112 | Context: Order | Name: V_TRI_INSTITUTION_VAL */
+/*Filtre Institution Valenciennes*/
+
+STRING sInstitution;
+
+
+
+sInstitution := .Encounter.Institution.Mnemonic;
+
+
+
+If sInstitution = "I_VALENCIENNES" THEN
+RETURN yes;
+
+ELSE
+RETURN NO;
+ENDIF;
+ 
+ 

@@ -1,0 +1,17 @@
+/* ID: 24260 | Context: Result | Name: ELIG_CR_ATB_OEIL */
+/*Affichage de l'antibiogramme si Procédure = TT OEIL*/
+STRING sProc;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd :=.Action().Order();
+
+sProc :=.Specimen.Attribute("ProcedureCodeList");
+
+lRep :=no;
+
+IF Lookup("TT OEIL",sProc,",") > 0 THEN
+ lRep :=yes;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,44 @@
+/* ID: 1474 | Context: ResultOutput | Name: DECL_AJOUT_COMVITD */
+String sDi, sCom, sCom2, sCom4, sVal, sFil, sCODE;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+sCODE := .Result.Action().Procedure.Code;
+
+sVal := "Classification des statuts en 25(OH ) Vitamine D :" +CHR(10)+  "- Carence   <10 ng/ml ." +CHR(10)+ "- Insuffisance 10-30 ng/ml."+CHR(10)+ "- Valeurs souhaitables  30-80 ng/ml" +CHR(10) + "-Toxicité   >100 ng/ml";
+
+sFil := "Valeurs souhaitables >30ng/mL" +CHR(10)+CHR(10)+ "Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+"Attention nouvelle technique à partir du 28/07/2022";
+
+sCom := .Result.ExternalComment;
+sCom2 := sCom +CHR(10)+CHR(10)+ sVal;
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+IF sDi = "D_VALENC"  THEN
+IF sCODE <> "LIAISONMPL" THEN
+IF sCom = ? THEN
+
+.Result.AddExternalComment("Classification des statuts en 25(OH ) Vitamine D :" +CHR(10)+  "- Carence   <10 ng/ml ." +CHR(10)+ "- Insuffisance 10-30 ng/ml."+CHR(10)+ "- Valeurs souhaitables  30-80 ng/ml" +CHR(10) + "-Toxicité   >100 ng/ml", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom2, ?);
+
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Valeurs souhaitables >30ng/mL" +CHR(10)+CHR(10)+ "Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+CHR(10)+" Attention nouvelle technique à partir du 28/07/2022", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+RETURN yes ;

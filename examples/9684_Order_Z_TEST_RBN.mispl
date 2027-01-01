@@ -1,0 +1,149 @@
+/* ID: 9684 | Context: Order | Name: Z_TEST_RBN */
+STRING sHTML, sBody, sColor, sStyle, sActLabel;
+FRACTIONAL fAgeJour, fAgeMois, fAgeAnnee;
+STRING sAge;
+DATETIME dtPrel, dtPresc;
+DATE dPrel, dDDN;
+STRING sIdent, sNomL, sNomD, sPrenom, sSex, sDDN, sPrel, sInfoDem, sAttrib, sObjCom, sVis;
+STRING sUrgence, sOrdId, sDPresc, sLAna;
+STRING sDem_B, sDem_G, sInfoSpec_B, sSpecList_B, sCreat_B, sCreat, sCUser;
+STRING sHorsG, sReqList;
+STRING sIssMne, sIssNom, sIssTel;
+STRING sAgtMne, sAgtNom, sAgtTel,sAgtPrel;
+STRING sHebMne, sHebNom, sHebTel;
+
+OBJECT cOBJ;
+PERSON cPERS;
+SPECIMEN cSPEC_B;
+ENCOUNTER cENC;
+CORRESPONDENT cAGT, cISS;
+WARD cUF, cHEB;
+HCPROVIDER cPRESC;
+
+cOBJ	:= .Object;
+cPERS	:= cOBJ.Person();
+cENC	:= .Encounter;
+cAGT	:= .Agent;
+cISS	:= .Issuer;
+cUF		:= cISS.Ward();
+cHEB	:= cENC.FindStay(?).Ward;
+cPRESC	:= cAGT.HCProvider();
+
+dtPrel	:= .LowestObjectTime;
+dPrel	:= DateTimeToDate(dtPrel);
+dtPresc	:= .PrescriptionTime;
+sDPresc	:= IfKnownString(DateTimeToString(dtPresc, "%d/%m à %Hh%M"));
+sPrel	:= DateTimeToString(dtPrel, "%d/%m/%y à %H:%M");
+
+fAgeJour	:= cOBJ.AgeInDays(dPrel);
+fAgeMois	:= cOBJ.AgeInMonths(dPrel);
+fAgeAnnee	:= Truncate(cOBJ.AgeInYears(dPrel), 0);  /* Age tronquer pour n'avoir que les années sans les décimales (55.9 => 55) */
+
+sReqList	:= IfKnownString(.Attribute("RequestList"));
+sOrdId		:= IfKnownString(.InternalId);
+
+IF fAgeAnnee < 1 THEN
+	IF fAgeMois > 0 THEN
+		sAge := IfKnownString(", Age : " + FractionalToString(fAgeMois, "%2.0f") + " Mois");
+	ELSE
+		IF fAgeJour = 1 THEN
+			sAge := IfKnownString(", Age : " + FractionalToString(fAgeJour, "%2.0f") + " Jour");
+		ELSE
+			sAge := IfKnownString(", Age : " + FractionalToString(fAgeJour, "%2.0f") + " Jours");
+		ENDIF;	
+	ENDIF; 
+ELSE
+	IF fAgeAnnee = 1 THEN
+		sAge := IfKnownString(" - " + "<b>" + "Age : " + FractionalToString(fAgeAnnee, "%3.0f") + " An" + "</b>");
+	ELSE
+		sAge := IfKnownString(" - " + "<b>" + "Age : " + FractionalToString(fAgeAnnee, "%3.0f") + " Ans" + "</b>");
+	ENDIF;
+ENDIF;
+
+IF .Urgency = 2 THEN
+	sUrgence := "! urgent ! ";
+ELSE
+	sUrgence := "";
+ENDIF;
+
+sNomL		:= IfKnownString(ToUpper(cPERS.LastName));
+sNomD		:= IfKnownString(" (" + ToUpper(cPERS.DisplayLastName) + ") ");
+sPrenom		:= IfKnownString(cPERS.FirstName);
+sSex		:= IfKnownString(" (" + Substr(EnumeratedToString("Sex", cPERS.Sex),1,1)+ ") ");
+dDDN		:= cPERS.BirthDate;
+sDDN		:= IfKnownString("DDN : " + IfKnownString(DateToString(dDDN, "%d/%m/%Y")));
+sInfoDem	:= IfKnownString(" - " + "Infos demande : " + .ReportInformation + " ");
+sAttrib		:= IfKnownString(.Attribute("ObjectAttributeNamelist"));
+sObjCom		:= IfKnownString(.Object.Comment);
+sVis		:= IfKnownString(cENC.ExternalId);
+
+sIssMne 	:= IfKnownString(cUF.Mnemonic);
+sIssNom 	:= IfKnownString(cUF.Name);
+sIssTel 	:= IfKnownString("Tel : " + cUF.Correspondent.Phone);
+sAgtMne		:= IfKnownString(cPRESC.Mnemonic);
+sAgtNom		:= IfKnownString(cAGT.Name);
+sAgtTel		:= IfKnownString("Tel : " + cPRESC.Correspondent.Phone);
+sHebMne		:= IfKnownString(cHEB.Mnemonic);
+sHebNom		:= IfKnownString(cHEB.Name);
+sHebTel		:= IfKnownString("Tel : " + cHEB.Correspondent.Phone);
+sAgtPrel	:= IfKnownString(.Sampler.LastName);
+
+sIdent	:= "<b><font color = #E5002E>" + sUrgence + "</font></b>";
+sIdent	:= sIdent + "<b><font color = #330066>N° " + sOrdId + "  - ";
+sIdent	:= sIdent + sNomL + " ";
+sIdent	:= sIdent + ToUpper(Substr(sPrenom, 1, 1)) + ToLower(Substr(sPrenom, 2, -1));
+sIdent	:= sIdent + sNomD + "</font></b>";
+
+sCUser	:= .CreationUser.LoginName;
+
+IF sCUser = "cyberlab" THEN
+	sCreat_B	:= "PRESCO faite le :";
+	sCreat		:= "PRESCO";
+ELSE
+	sCreat_B	:= "Bon enregistré par " + sCUser + " le : ";
+	sCreat		:= "Bon";
+ENDIF;
+
+IF cAGT.IsGroupMember("GARDE") THEN
+	sHorsG := "Rien à Supprimer - Service dérogatoire";
+ELSE
+	sHorsG := "";
+ENDIF;
+
+sDem_G	:= "\n" +"Les Bilans demandés sont : "  + "\n" + sReqList + "\n" + "\n" + "Analyses hors garde : " + "\n" + sHorsG;
+sDem_B	:= sCreat_B + " " + sDPresc + "\n" + "Prélevé le : " + IfKnownString(DateTimeToString(dtPrel, "%d/%m à %Hh%M"))+ "  par le Dr " + sAgtNom + " pour " + "UF : " + sIssMne + "\n" + "Prélevé par IDE : " + sAgtPrel + "\n" +   sDem_G + "\n" +  "\n";
+
+cSPEC_B	:= .GetSpecimen(?, ?);
+
+WHILE cSPEC_B <> ? DO
+	sInfoSpec_B	:= IfKnownString(SubStr(cSPEC_B.InternalId,10,11)) + " " + IfKnownString(cSPEC_B.Material.Mnemonic)+ "\n";
+	sInfoSpec_B	:= sInfoSpec_B + " Prélèvement: " + IfKnownString(DateTimeToString(cSPEC_B.SamplingTime, "%d/%m à %Hh%M"));
+	sInfoSpec_B	:= sInfoSpec_B + " par IDE : " + IfKnownString(.Sampler.LastName) + "   Réception : ";
+	sInfoSpec_B	:= sInfoSpec_B + IfKnownString(DateTimeToString(cSPEC_B.ReceiptTime, "%d/%m à %Hh%M"))+ " par " + IfKnownString(cSPEC_B.ReceiptUser.loginName) + "\n";
+
+	sSpecList_B	:= sSpecList_B + " == " + sInfoSpec_B;
+	cSPEC_B		:= .GetSpecimen(cSPEC_B, ?);
+DONE;
+
+sLAna			:= IfKnownString("&nbsp;<img src='../img/rslt-u.gif' alt='DETAIL DEMANDE' onclick=alert('" + Replace(sDem_B + sSpecList_B, " ", "&nbsp;") + "') />");
+
+
+sActLabel	:= sIdent + "<i>" + sSex + sDDN + sAge + "</i>" + sInfoDem + "  - " + "<u>" + sCreat + "</u>"  + "-"  + "-" + sLAna ;
+
+sHTML		:= sHTML + sActLabel;
+sHTML		:= sHTML + "</TD></TR>";
+sHTML		:= sHTML + "<TR COLSPAN=3 ><TD COLSPAN=2><b><font color = #3300FF>";
+sHTML		:= sHTML + sAttrib + "</b></font>";
+sHTML		:= sHTML + sObjCom + "</TD></TR>";
+sHTML		:= sHTML + "<TR ><TD>";
+sHTML		:= sHTML + "Visite : " + sVis;
+sHTML		:= sHTML + "  -    Prélevé le : " + sPrel + "<BR>";
+sHTML		:= sHTML + IfKnownString(.Description);
+sHTML		:= sHTML + "</TD></TR>";
+sHTML		:= sHTML + "<TR ><TD><font size=""1"">";
+sHTML		:= sHTML + "Prescript. : " + sIssMne + " - " + sIssNom + " - " + sIssTel  + " - Préleveur : " + sAgtPrel + "<BR>";
+sHTML		:= sHTML + "Agent : " + sAgtNom + " (" + sAgtMne + ") - " + sAgtTel + "<BR>";
+sHTML		:= sHTML + "UF héb : " + sHebMne + " - " + sHebNom + " - " + sHebTel + "<BR>";
+
+
+RETURN sHTML;

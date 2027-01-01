@@ -1,0 +1,11 @@
+/* ID: 17353 | Context: Request | Name: ELIG_COT_SERART_GLCSI */
+/*Non-cumul Glucose doubles unités*/
+STRING sAna;
+
+sAna :=.Order.Attribute("PropertyList");
+
+IF Lookup("BG_SERART_GLCSI_QT",sAna,",") >0 THEN
+  RETURN 0;
+ELSE 
+  RETURN 1;
+ENDIF;

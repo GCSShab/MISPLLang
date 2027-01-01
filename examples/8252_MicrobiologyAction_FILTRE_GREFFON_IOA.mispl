@@ -1,0 +1,13 @@
+/* ID: 8252 | Context: MicrobiologyAction | Name: FILTRE_GREFFON_IOA */
+/*Filtre pour sélectionner les cultures des matériels GREFFON et IOA  */
+STRING sMateriel;
+LOGICAL lRep;
+
+sMateriel := .Specimen.Material.Mnemonic;
+lRep := no;
+
+IF sMateriel = "MG_GREFFON" OR sMateriel = "MG_IOA"  THEN
+	lRep := yes;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,17 @@
+/* ID: 12413 | Context: ResultOutput | Name: DECL_AJOUT_COM_MALBU24 */
+/*DECL_AJOUT_COM_MALBU24*/
+
+String sDi, Sex;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_DENAIN" or sDi = "D_MAUBEUGE" THEN
+
+
+       .Result.AddExternalComment("Valeurs de référence: <30 mg/24h", ?);
+
+
+ENDIF;
+RETURN yes ;

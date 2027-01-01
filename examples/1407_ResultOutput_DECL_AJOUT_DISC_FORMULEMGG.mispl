@@ -1,0 +1,40 @@
+/* ID: 1407 | Context: ResultOutput | Name: DECL_AJOUT_DISC_FORMULEMGG */
+/*** Ajout / annulation formule MGG ***/
+
+String sResult, sMat;
+ORDER cOrd;
+RESULT rRes;
+
+rRes	:=.Result;
+cOrd	:=.Action.Order();
+sMat 	:= .Action.SpecimenInput().Specimen.Material.Mnemonic;
+sResult := .Result.Attribute("Value");
+
+IF sMat = "MG_LIQPON" THEN
+	IF sResult = "Formule irréalisable" THEN
+	rRes.RelatedResult("MG_LIQPON_PNNPC_QT").Cancel("Discontinue", "Formule irréalisable");
+	rRes.RelatedResult("MG_LIQPON_LYPC_QT").Cancel("Discontinue", "Formule irréalisable");
+	rRes.RelatedResult("MG_LIQPON_MONOPC_QT").Cancel("Discontinue", "Formule irréalisable");
+    ELSE
+    	IF sResult = "Ajout de la formule" THEN
+		rRes.Specimen.AddRequests("MG_FORMULE_LIQPON_MGG", cOrd);
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+IF sMat = "MG_LCR" THEN
+	IF sResult = "Formule irréalisable" THEN
+	rRes.RelatedResult("MG_LCR_PNNPC_QT").Cancel("Discontinue", "Formule irréalisable");
+	rRes.RelatedResult("MG_LCR_LYPC_QT").Cancel("Discontinue", "Formule irréalisable");
+	rRes.RelatedResult("MG_LCR_MONOPC_QT").Cancel("Discontinue", "Formule irréalisable");
+    ELSE
+    	IF sResult = "Ajout de la formule" THEN
+		rRes.Specimen.AddRequests("MG_FORMULE_LCR_MGG", cOrd);
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN yes;
+
+
+

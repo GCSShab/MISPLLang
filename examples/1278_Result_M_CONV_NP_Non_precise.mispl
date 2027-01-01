@@ -1,0 +1,8 @@
+/* ID: 1278 | Context: Result | Name: M_CONV_NP_Non_precise */
+string sRAW;
+sRAW:=.RawValue;
+IF sRAW = "NP"
+THEN sRAW:= "Non précisé";
+Endif;
+
+RETURN sRAW ;

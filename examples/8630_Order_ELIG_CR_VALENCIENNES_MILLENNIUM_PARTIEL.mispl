@@ -1,0 +1,25 @@
+/* ID: 8630 | Context: Order | Name: ELIG_CR_VALENCIENNES_MILLENNIUM_PARTIEL */
+/*IF sDi = "D_VALENCIENNES" THEN
+	IF .Object.PIN("I_VALENCIENNES") <> ? OR .Object.PIN("I_AHNAC") <> ? THEN*/
+	
+STRING sUF, sInstitution;
+LOGICAL lRep;
+Correspondent oIssuer;
+
+lRep := no;
+oIssuer := .Issuer;
+sInstitution := .Encounter.Institution.Mnemonic;
+sUF := oIssuer.Ward().Mnemonic;
+
+IF .Status < 4 THEN
+	IF sInstitution = "I_VALENCIENNES" THEN
+		lRep := yes;
+		/*Modification éligibilité fait par KH et demandé par T.DIEDRICH le 15122023. Ticket 287806*/
+		/*sUF = "V3009" OR sUF = "V3024" OR sUF = "V3025" OR sUF = "V3026" OR sUF = "V3027" OR sUF = "V3028" OR*/
+		IF sUF = "V0265" OR sUF = "V8091" OR sUF = "ETOYOTA" OR sUF = "EVAFC" OR sUF = "ECLUBHANDBALL" OR sUF = "ECLUBHAND"  OR sUF = "EJEUVA" THEN
+			lRep :=no;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

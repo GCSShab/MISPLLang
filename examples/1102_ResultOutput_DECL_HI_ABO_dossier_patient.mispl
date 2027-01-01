@@ -1,0 +1,50 @@
+/* ID: 1102 | Context: ResultOutput | Name: DECL_HI_ABO_dossier_patient */
+/*Ajout du groupe ABO dans dossier patient + controle de l'antériorité du groupe*/
+
+STRING sRes,sResJour,sResAnt,sListeAna;
+DATETIME dtPvt;
+RESULT cRES;
+OBJECT cOBJ;
+PERSON cPERS;
+PERSONMEDICALRECORD cPMR;
+
+sResJour := .Result.Attribute("Value");
+sResAnt := .Result.GetPriorResult(1, ?).Attribute("Value");
+sListeAna := .Action.Order().Attribute("Propertylist");
+
+cRES  := .Result;
+cOBJ  := cRES.Object;
+cPERS := cOBJ.Person();
+cPMR  := cPERS.GetMedicalRecord();
+sRes  := .Result.Attribute("Value");
+dtPvt := cRes.Order.LowestObjectTime;
+
+/*controle de l'antériorité du groupe*/
+IF sResAnt <> ? THEN
+  IF sResjour <> sResAnt THEN
+     message("Attention !!!!!!!!!!!!!!!!!!! Discordance entre le résultat saisi et le dernier résultat connu. Analyse à resaisir");
+    .Result.Cancel("repeat", "erreur concordance");
+  ENDIF;
+ENDIF;
+
+/*ajout de la date de détermination (modif 17/08/2023 BD)si statut validé */
+	If .Result.Status =5 then
+	IF cPMR.DeterminationDate1 = ? THEN 
+	cPERS.SetMedicalRecord("DeterminationDate1", DateTimeToString(dtPvt,"%d/%m/%Y"));
+	ELSE
+		/*MAJ le 02/05/2023 pour mettre à jour la date de la 2ème détermination si carte déjà établie*/
+  		/*IF cPMR.DeterminationDate2 = ? THEN*/
+  cPERS.SetMedicalRecord("DeterminationDate2", DateTimeToString(dtPvt,"%d/%m/%Y"));
+	endif;
+	endif;
+
+/*Désactivation le 21/04/2022 BD
+
+/*Ajout du groupe ABO dans dossier patient*/
+.Result.Object.Person().SetMedicalRecord("BloodGroup",sRes);
+
+*/
+
+
+
+RETURN YES ;

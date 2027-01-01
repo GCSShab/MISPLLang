@@ -1,0 +1,11 @@
+/* ID: 27013 | Context: Result | Name: TEST_JB_LOGICAL */
+/*RETURN .Action().Order().Result("HH_EDTA_GB_QT", ?, ?).Specimen.Sampled;*/
+
+
+IF .Order.Result("BG_MIX_LIH_H_QL", ?, ?).Specimen.Scope = "xxx" THEN
+
+Return yes;
+ELSE
+Return no;
+
+endif;

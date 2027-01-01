@@ -1,0 +1,6 @@
+/* ID: 22054 | Context: ResultOutput | Name: CANCEL_REPEAT_RNAPOLR */
+.Action.Order().Result("II_ROUGE_RNAPOLR_QL", ?, ?).Cancel("Repeat", "calc");
+
+RETURN yes ;
+
+

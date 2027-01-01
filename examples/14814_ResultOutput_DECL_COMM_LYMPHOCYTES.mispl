@@ -1,0 +1,19 @@
+/* ID: 14814 | Context: ResultOutput | Name: DECL_COMM_LYMPHOCYTES */
+String sCom, sDi;
+
+sDi := .Action.Order().Department.Mnemonic;
+sCom := .Result.ExternalComment;
+
+
+IF .Action.Order().Object.Person().FirstName = "70-80a" then
+IF sDi= "D_VALENCIENNES" then
+IF sCom <> ? then
+/*message("+ana");*/
+.CascadeRequest("HH_EDTA_FCOMM6_QL");
+
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+RETURN yes;

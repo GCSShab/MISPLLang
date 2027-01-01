@@ -1,0 +1,2 @@
+/* ID: 13565 | Context: gp_Translator | Name: PTR_TEST */
+RETURN INDEX(.SpecificOptions, "provider") > 0;

@@ -1,0 +1,2 @@
+/* ID: 9772 | Context: BillingItem | Name: Code Cotation|Labo. Exec. */
+return .Tariff.BillingCode.Code + "|" + .ExecutingLab.Mnemonic;

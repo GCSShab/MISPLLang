@@ -1,0 +1,19 @@
+/* ID: 1209 | Context: ResultOutput | Name: DECL_AJOUT_SAB_URI */
+/*Generer une gelose SAB si la réponse à cette analyse est différente de "Absence", pour tous les labos*/
+
+STRING sDi;
+
+sDi := .Result.LastRequest(?).Order.Department.Mnemonic;
+
+IF sDi = "D_CAMBRAI" THEN
+	IF .Result.Attribute("Value")<>"Absence" THEN
+	.Result.Specimen.AddCarriers(?, "G_SAB_O2_2", Yes, Yes, No, "Levure micro");
+	ENDIF;
+ENDIF;
+
+IF sDi <> "D_CAMBRAI" THEN
+	IF .Result.Attribute("Value")<>"Absence" THEN
+	.Result.Specimen.AddCarriers(?, "G_CAND_O2_2", Yes, Yes, No, "Levure micro");
+	ENDIF;
+ENDIF;
+RETURN Yes ;

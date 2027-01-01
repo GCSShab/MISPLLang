@@ -1,0 +1,4 @@
+/* ID: 7850 | Context: Result | Name: COMMENT_TOXOG_F */
+.AddExternalComment(" Les résultats suivants ont été obtenus avec le test Elecsys ,Cobas ,Roche Ils ne sont pas interchangeables avec les résultats obtenus avec les tests d'autres fabricants *Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le le laboratoire pour la réalisation d'un dosage par une technique différente.* Titre inférieur à  10  :  Absence probable d'anticorps supérieur à  10  :  Présence d'anticorps", YES);
+
+RETURN YES;

@@ -1,0 +1,14 @@
+/* ID: 24134 | Context: ResultOutput | Name: AJOUT_INT_HIV */
+String sDi, sListeAna;
+
+sDi:= .Action.Order().Department.Mnemonic;
+sListeAna:= .Action.Order().Attribute("Propertylist");
+
+
+  IF LookUp ("IS_ROUGE_HIVAG_QL",sListeAna,"," ) = 0 THEN
+.Action.Order().Result("IS_ROUGE_HIVAGI_QT", ?, ?).Specimen.AddRequest("IS_ROUGE_HIVAG_QL,IS_ROUGE_HIVAC_QL,IS_ROUGE_HIVD_QL", ?, ?);
+  ENDIF;
+
+  
+  RETURN YES;
+

@@ -1,0 +1,7 @@
+/* ID: 3478 | Context: Action | Name: Filtre_V_ENVOI_AMB */
+ If  .Order().Department.Mnemonic = "D_VALENCIENNES"  and 
+ .Procedure.SpecimenScope = "X_AMB" THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

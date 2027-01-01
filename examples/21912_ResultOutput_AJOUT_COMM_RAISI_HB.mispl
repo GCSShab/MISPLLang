@@ -1,0 +1,20 @@
+/* ID: 21912 | Context: ResultOutput | Name: AJOUT_COMM_RAISI_HB */
+String sRes, sInfoCR;
+
+
+sRes := .Result.Attribute("Value");
+
+
+sInfoCR := .Action.Order().ReportInformation;
+
+
+
+sInfoCR := "OK";
+
+
+
+
+
+
+
+RETURN yes;

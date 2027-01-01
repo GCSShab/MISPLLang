@@ -1,0 +1,6 @@
+/* ID: 19636 | Context: Request | Name: ELIG_GENERIQUE_AUTRES */
+IF .Order.Result("1_DECL_PDF_ST", ?, ?).Attribute("Value") = "AUTRES" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

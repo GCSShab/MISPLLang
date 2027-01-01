@@ -1,0 +1,34 @@
+/* ID: 16792 | Context: AntibioticResult | Name: Dossier Glims|IPP|IPPGlims */
+/*Affichage statistiques*/
+
+STRING sDos,sUF,sIPP,sIPPGlims,sSejour;
+ISOLATION cIsol;
+MICROBIOLOGYACTION cMba;
+ORDER cOrd;
+OBJECT cObj;
+
+cIsol	:=.Isolation;
+cMba	:=cIsol.Action;
+cOrd	:=cMba.Order;
+cObj	:=cMba.Object;
+
+sDos		:=IfKnownString(cOrd.InternalId);
+sUF			:=IfKnownString(cOrd.Issuer.Ward().Name);
+sIPP		:=IfKnownString(cObj.PIN(cOrd.Encounter.Institution.Mnemonic));
+sSejour		:=IfKnownString(cOrd.Encounter.ExternalId);
+sIPPGlims	:=IfKnownString(cObj.InternalId);
+
+
+IF sDos = ? or sDos = "" THEN 
+	sDos :=" - ";
+ENDIF;
+
+	IF sIPP = ? or sIPP = "" THEN 
+		sIPP :=" - ";
+	ENDIF;
+	
+		IF sIPPGlims = ? or sIPPGlims = "" THEN 
+		sIPPGlims :=" - ";
+		ENDIF;
+
+RETURN sDos + "|" + sIPP + "|" + sIPPGlims;

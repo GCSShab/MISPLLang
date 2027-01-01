@@ -1,0 +1,14 @@
+/* ID: 8360 | Context: Request | Name: ELIG_COT_1785_IGG_SEUL */
+/* Cotation si IgG seul  */ 
+
+STRING sL;
+
+sL := .Order.Attribute("propertylist"); 
+
+IF LookUp ("IS_JAUNE_CMVG_QT",sL,"," ) > 0 and LookUp ("IS_JAUNE_CMVM_QT",sL,"," ) = 0 then
+
+ RETURN 1;
+ else
+ RETURN 0;
+endif;
+

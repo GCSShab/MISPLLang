@@ -1,0 +1,2 @@
+/* ID: 24612 | Context: Result | Name: DepartmentMnemonic */
+RETURN .Action().Order().Department.Mnemonic;

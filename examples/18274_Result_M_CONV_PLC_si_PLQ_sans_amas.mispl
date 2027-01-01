@@ -1,0 +1,23 @@
+/* ID: 18274 | Context: Result | Name: M_CONV_PLC si PLQ sans amas */
+/* Conversion PLC SI PLQ SANS AMAS */
+
+STRING sValeur, sEDTA;
+FRACTIONAL fR1;
+
+sValeur :=.RawValue;
+fR1 := .Order.Result("HH_EDTA_PLQ_QT", ?, ?).NumericValue() ;
+sEDTA := .Order.Result("HH_EDTA_PLQ_QT", ?, ?).RawValue;
+
+IF
+fR1 > 0
+ then
+    sValeur := "NRPLC" ;
+ENDIF ;
+
+If 
+sEDTA = "{<AGG3}" then
+sValeur := "NRPLC" ;
+ENDIF;
+
+
+RETURN sValeur;

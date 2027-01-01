@@ -1,0 +1,15 @@
+/* ID: 9432 | Context: ResultOutput | Name: DECL_AJOUT_COMTOXO_F */
+String sDi;
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+
+IF sDi = "D_HENIN_" OR  sDi = "D_LIEVIN" OR  sDi = "D_DIVION"  THEN
+
+
+
+.Result.AddExternalComment("Interprétation IgM"+CHR(10)+"         < 0,8   : Négatif"+CHR(10)+"         0,8  à 1: Douteux"+CHR(10)+"         >= 1    : Positif", ?);
+ENDIF;
+
+
+
+RETURN yes ;

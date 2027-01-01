@@ -1,0 +1,16 @@
+/* ID: 1492 | Context: ResultOutput | Name: DECL_AJOUT_COMPRU */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_DENAIN" THEN
+
+.Result.AddExternalComment("Valeurs de référence : <0.15 g/24h"+CHR(10)/*+"La présence de phénazopyridine peut fausser les résultats des protéines en les rendant artificiellement bas, lorsqu'elle est présente à un niveau thérapeutique du médicament"*/, ?);
+
+/*ELSE
+
+.Result.AddExternalComment("La présence de phénazopyridine peut fausser les résultats des protéines en les rendant artificiellement bas, lorsqu'elle est présente à un niveau thérapeutique du médicament", yes);*/
+
+ENDIF;
+RETURN yes ;
+

@@ -1,0 +1,18 @@
+/* ID: 1199 | Context: Specimen | Name: MG_DEPIST_MYCO_C */
+/*Generer SAB 2j si dans un depistage on a l'analyse de myco, et si disc saisie = Cambrai*/
+STRING sVariable,sDiscipline,sAnalyse;
+LOGICAL lReponse; 
+
+sVariable    := .Variable("Type de dépistage").Choice.Mnemonic;
+sDiscipline  := .LastRequest(?).Order.Department.Mnemonic;
+sAnalyse     := .Attribute("PropertyList");
+sAnalyse     := Substr(sAnalyse, Index(sAnalyse, ":")+1, -1);
+lReponse     :=  no;
+
+IF sDiscipline = "D_CAMBRAI" THEN
+	IF Lookup("MG_DEPIST_MYCO_QL",sAnalyse,",") >0 THEN
+		lReponse := yes;
+	ENDIF;  
+ENDIF;
+
+Return lReponse;

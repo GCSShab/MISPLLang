@@ -1,0 +1,4 @@
+/* ID: 81 | Context: Carrier | Name: Ajout bouillon */
+.AddSubCarrier("BOUIL_O2_1J", ?, ?, ?, "Repiquage");
+
+RETURN yes ;

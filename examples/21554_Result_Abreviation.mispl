@@ -1,0 +1,8 @@
+/* ID: 21554 | Context: Result | Name: Abréviation */
+/*Affichage abréviation analyse sur statistiques*/
+STRING  sAbr;
+
+
+sAbr :=IfKnownString(.Property.ShortName);
+
+RETURN  sAbr;

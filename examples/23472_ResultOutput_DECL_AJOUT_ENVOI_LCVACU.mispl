@@ -1,0 +1,15 @@
+/* ID: 23472 | Context: ResultOutput | Name: DECL_AJOUT_ENVOI_LCVACU */
+String sRes;
+
+sRes := .Result.Attribute("Value");
+
+IF (sRes = "Positive (envoi Lille)" OR
+     sRes = "Douteuse (Envoi Lille)") THEN
+
+.Action.Order().AddRequests("HX_EDTA_LCVACU", ?);
+MESSAGE("L'analyse Recherche de lymphocytes vacuolés (envoi CHR Lille) a été ajoutée au dossier." +CHR(10)+ "Merci de faire parvenir le tube EDTA au secteur des envois extérieurs.");
+
+ENDIF;
+
+
+RETURN YES;

@@ -1,0 +1,12 @@
+/* ID: 14461 | Context: Result | Name: TEST_Filtre_wasplab */
+STRING sListAna, sRes ; 
+
+sRes := "NO" ; 
+
+sListAna := .Order.PropertyList(?, ?, ?, ?, ?) ; 
+
+IF LookUp("MG_WASP_ENS_STAT", sListAna, ",") <> 0 or LookUp("MG_WASP_READ_STAT", sListAna, ",") <> 0  THEN 
+	sRes := "YES" ; 
+ENDIF ; 
+
+RETURN sRes;

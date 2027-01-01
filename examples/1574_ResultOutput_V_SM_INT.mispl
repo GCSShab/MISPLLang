@@ -1,0 +1,6 @@
+/* ID: 1574 | Context: ResultOutput | Name: V_SM_INT */
+.Result.AddExternalComment("(Antigène: peptides synthétique SmD3)"+CHR(10)+"Négatif < 7 U EliA/ml, Equivoque 7-10 U EliA/ml, Positif > 10 U EliA/ml"+CHR(10)+"Nouveau réactif depuis le 29/02/2024",?);
+
+RETURN YES;
+
+

@@ -1,0 +1,14 @@
+/* ID: 16874 | Context: Order | Name: Filtre_I_GCS */
+/*Filtre institution GCS*/
+
+ STRING sInstitution; 
+
+sInstitution := .Issuer.Ward().Institution.Mnemonic;
+
+If sInstitution = "I_GCS" THEN
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;
+ 
+ 

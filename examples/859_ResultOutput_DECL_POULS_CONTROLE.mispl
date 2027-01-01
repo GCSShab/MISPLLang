@@ -1,0 +1,41 @@
+/* ID: 859 | Context: ResultOutput | Name: DECL_POULS_CONTROLE */
+/*Pouls */
+
+STRING sRES;
+FRACTIONAL fRES;
+LOGICAL lREP;
+
+sRES := .Result.Attribute("Value");
+
+fRES := StringToFractional(sRES);
+message(FractionalToString(fRES,"%5.0f"));
+IF sRES = ToUpper("nr") 
+THEN 
+sRES:= "NON Renseigné";
+RETURN YEs;
+
+ELSE
+	/* si la valeur saisie est inf à 20 ou sup a 240 et diff de nr */
+	IF fRES <20 OR fRES >240
+	THEN
+	lREP := AskYesNo("Etes vous sûr de votre saisie","Saisie du pouls hors vraisemblance",yes,No);
+		/* si on ne valide pas sa saisie*/
+		IF lREP = NO 
+		THEN
+		message("Veuillez ressaisir une valeur supérieure à 20 ou inférieure à 240 ou NR pour non renseigné"); 
+		ELSE
+		/* si on valide la valeur inf à 20  ou sup à 240*/
+		message("le pouls saisi est hors vraisemblance mais est pris en compte");
+		Return yes;
+		ENDIF;
+	ELSE
+			/* Si on rentre des lettres autre que nr ou NR ou nR ou Nr*/
+			IF fRES = ? and sRES <> "NON Renseigné" 
+			THEN
+			message("Veuillez ressaisir une valeur supérieure à 20 ou inférieure à 240 ou NR pour non renseigné");
+			ELSE
+			RETURN yes;
+			ENDIF;
+
+	ENDIF;
+ENDIF;

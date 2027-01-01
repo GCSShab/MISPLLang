@@ -1,0 +1,20 @@
+/* ID: 8430 | Context: Result | Name: FILTRE_COVID_POS */
+/*Filtre pour sélectionner les résultats COVID positifs*/
+LOGICAl lRep;
+STRING sRes;
+
+sRes	:=.Choice.Mnemonic;
+lRep	:=no;
+
+IF sRes= "P" OR
+    sRes= "D" OR
+    sRes= "TFP" OR
+    sRes= "TFPA" OR
+    sRes= "PF" OR
+    sRes= "TFPSM" OR
+    sRes= "TFPCT" OR
+    sRes= "TFP2C" THEN
+lRep:=yes;
+ENDIF;
+
+RETURN lRep;

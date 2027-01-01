@@ -1,0 +1,22 @@
+/* ID: 30082 | Context: Specimen | Name: MG_ELIG_LIQPON_ASCITE_TEST */
+/*** Déclenchement d'une BCP pour une demande d'analyse d'un liquide d'ascite ***/
+
+STRING sVariable,sDiscipline,sCode;
+LOGICAL lReponse; 
+
+sVariable     	:=.Variable("1").Choice.Mnemonic;
+sDiscipline  	:=.LastRequest(?).Order.Department.Mnemonic;
+lReponse     	:=no;
+ sCode			:=.LastRequest(?).RequestedCode.Code;
+
+	IF sVariable = "ASCITE"  THEN 
+     
+		IF sCode = "LIQPON_TEST_V" THEN
+		
+			lReponse := yes;
+
+		ENDIF;
+	ENDIF;
+
+
+Return lReponse ;

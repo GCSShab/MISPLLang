@@ -1,0 +1,11 @@
+/* ID: 17419 | Context: Result | Name: Date de réception */
+/*Affichage date de réception sur statistiques : Thèse MAP*/
+STRING sDate;
+
+sDate 			:=IfKnownString(datetimetostring(.Order.ReceiptTime, "%d/%m/%Y %H:%M"));
+
+IF sDate = ? or sDate = "" THEN 
+	sDate :=" - ";
+ENDIF;
+
+RETURN sDate ;

@@ -1,0 +1,18 @@
+/* ID: 5671 | Context: ResultOutput | Name: DECL_AJOUT_GS_BK_MGIT */
+/* Ajout de gélose lorsque résultat = positif */
+String sSignal;
+ORDER cOrd;
+SPECIMEN cSpe,cSpe2;
+
+cOrd  := .Action.Order();
+cSpe  :=.Action.SpecimenInput().Specimen;
+cSpe2 :=.Result.Specimen;
+
+sSignal     := .Result.Attribute("Value");
+
+IF sSignal = "Positif" THEN
+	cSpe2.AddCarriers("BK", "G_GS_O2_2", yes, yes, yes,"GS MGIT positif");
+ENDIF;
+
+RETURN yes ;
+

@@ -1,0 +1,2 @@
+/* ID: 22412 | Context: Order | Name: TEST_RPPS_KH */
+RETURN GetSiteAttribute("HCProvider",.Agent.HCProvider(),"RPPS");

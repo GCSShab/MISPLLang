@@ -1,0 +1,9 @@
+/* ID: 2638 | Context: Result | Name: COND_DIFF_USIC_V */
+IF .Order.Issuer.Ward().Mnemonic = "V1006"
+THEN
+
+RETURN NO;
+ELSE 
+RETURN YES;
+
+ENDIF ;

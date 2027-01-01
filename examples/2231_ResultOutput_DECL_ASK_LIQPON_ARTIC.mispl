@@ -1,0 +1,24 @@
+/* ID: 2231 | Context: ResultOutput | Name: DECL_ASK_LIQPON_ARTIC */
+/* Demander si pour un liquide articulaire la cytologie est bien passé en manuelle*/
+
+STRING sVar,sDi;
+LOGICAL lREP;
+
+sVar:= .Result.Specimen.Variable("Nature du liquide").Choice.Mnemonic;
+sDi := .Action.Procedure.Department.Mnemonic;
+
+IF sDi <> "D_CAMBRAI" THEN
+IF sVar = "ARTIC" AND Lookup("NUMMAN_LIQPON_V", .Result.Order.Attribute("RequestList"),",")=0 THEN
+	lREP :=AskYesNo("Avez vous renseigné que la cytologie a été faite manuellement?","Validation cytologie",YES,NO);
+		IF lREP = NO THEN 
+		.Result.Cancel("Repeat", "Num manuelle");
+		ELSE
+			IF lREP = YES THEN
+			lREP :=AskYesNo("Etes-vous sûr ?","Validation cytologie",YES,NO);
+					IF lREP = NO THEN 
+					.Result.Cancel("Repeat", "Num manuelle");
+				
+
+ENDIF;
+ENDIF;ENDIF;ENDIF;ENDIF;
+RETURN YES;

@@ -1,0 +1,17 @@
+/* ID: 4484 | Context: Request | Name: ELIG_GROUPE_AUTO_M */
+STRING sCodePanel,sSAISIE;
+
+sCodePanel := .Order.Attribute("RequestList");
+sSAISIE :=  .Order.Department.Mnemonic;
+
+IF lookup("HI_EDTA_ABO_TK1_QL", .Order.Attribute("PropertyList"),",") = 0 and
+LOOKUP ("HX_GRH_EFS",.Order.Attribute("RequestList"),",") =0  and
+sSAISIE = "D_MAUBEUGE" then
+
+
+
+RETURN YES;
+ELSE
+RETURN NO;
+
+ENDIF;

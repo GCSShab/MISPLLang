@@ -1,0 +1,16 @@
+/* ID: 1313 | Context: ResultOutput | Name: DECL_AJOUT_PNE_VA_DIALYSE_MGG */
+/* si %PNN > 0 --> déclenchement Val abs PNN  */ 
+fractional fResult;
+string sDi;
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+sDi := .Action.Procedure.Department.Mnemonic;
+
+
+IF sDi <> "D_CAMBRAI" THEN
+	IF fResult > 0 THEN
+		.Result.Order.AddRequests("MG_DIALYSE_PNEVA_QT", ?);
+	ENDIF;		
+ENDIF;
+
+RETURN YES;

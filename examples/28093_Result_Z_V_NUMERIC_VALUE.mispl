@@ -1,0 +1,13 @@
+/* ID: 28093 | Context: Result | Name: Z_V_NUMERIC_VALUE */
+Fractional fR;
+
+fR := .NumericValue();
+
+If fR < 0.21 then
+  message ("OK");
+else
+  message ("0.21");
+endif;
+
+
+RETURN fR ;

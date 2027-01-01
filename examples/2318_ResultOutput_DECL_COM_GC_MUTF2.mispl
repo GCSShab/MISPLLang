@@ -1,0 +1,13 @@
+/* ID: 2318 | Context: ResultOutput | Name: DECL_COM_GC_MUTF2 */
+/*DECL_COM_GC_MUTF2
+Declenchement commentaire MUTF2*/
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "Oui" then
+.CascadeRequest("GC_EDTA_MUTF2C_QL");
+ENDIF;
+
+
+RETURN yes ;

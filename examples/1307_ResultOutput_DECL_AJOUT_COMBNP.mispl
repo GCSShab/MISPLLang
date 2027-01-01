@@ -1,0 +1,9 @@
+/* ID: 1307 | Context: ResultOutput | Name: DECL_AJOUT_COMBNP */
+String sDi;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+IF sDi = "D_VALENC"  or sDi= "D_MAUBEU" or sDi = "D_DENAIN" THEN
+	.Result.AddExternalComment("Diagnostic :" + CHR(10) + "< 100 pg/mL insuffisance cardiaque fortement improbable." + CHR(10) + "> 400 pg/mL forte probabilité d'insuffisance cardiaque.", ?);
+ENDIF;
+RETURN yes ;

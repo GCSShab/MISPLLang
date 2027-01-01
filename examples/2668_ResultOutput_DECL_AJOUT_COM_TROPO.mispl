@@ -1,0 +1,97 @@
+/* ID: 2668 | Context: ResultOutput | Name: DECL_AJOUT_COM_TROPO */
+String sDi, sCom, sCom2,sCom3, sCom4, sVal, sMau, sFil, sListeAuto, sAuto;
+
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sVal := "La valeur de 17.5 ng/L correspond au 99e percentile de la limite supérieur de référence chez les individus en bonne santé.";
+
+sMau := "La valeur de 14 ng/L correspond au 99e percentile de la limite supérieure de référence d'une population saine (pour les patients de plus de 70 ans, le seuil est relevé à 50 ng/L)."+CHR(10)+"Une augmentation de la troponine est toujours d'origine cardiaque mais ne signe pas forcément une origine coronaire."+CHR(10)+"Mesure cinétique à 3 heures entre 2 dosages : une variation de 10 ng/L est significative (ESC 2011).";
+
+sFil := "Seuil au 99e percentile/CV 10% : 14 ng/l."+CHR(10)+"Selon la nouvelle définition de l'OMS de l'infarctus du myocarde, le diagnostic d'IDM est posé quand les taux sanguins de troponine se situent au-dessus du 99eme centile de la limite supérieure de référence (d'une population de sujets sains) avec indication d'ischémie myocardique";
+
+sCom := .Result.ExternalComment;
+sCom2 := sCom +CHR(10)+CHR(10)+ sVal;
+sCom3 := sCom +CHR(10)+CHR(10)+ sMau;
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+
+
+/*IF sDi = "D_VALENC"  OR  sDi = "D_DENAIN"  THEN
+
+.Result.AddExternalComment("La valeur de 17.5 ng/L correspond au 99e percentile de la limite supérieur de référence chez les individus en bonne santé.", ?);
+
+ENDIF;*/
+
+IF LookUp(sAuto,sListeAuto,",") = 0 THEN
+IF sDi = "D_VALENC"  OR  sDi = "D_DENAIN"  THEN
+IF sCom = ? THEN
+
+.Result.AddExternalComment("La valeur de 17.5 ng/L correspond au 99e percentile de la limite supérieur de référence chez les individus en bonne santé.", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom2, ?);
+
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+
+
+
+/*IF sDi ="D_MAUBEU" Then
+
+.Result.AddExternalComment("La valeur de 14 ng/L correspond au 99e percentile de la limite supérieure de référence d'une population saine."+CHR(10)+"(pour les patients de plus de 70 ans, le seuil est relevé à 50ng/L.)"+CHR(10)+"Une augmentation de la troponine est toujours d'origine cardiaque mais ne signe pas forcément une origine coronaire."+CHR(10)+"Mesure cinétique à 3 heures entre 2 dosages : une variation de 10 ng/L est significative (ESC 2011)."+CHR(10)+"Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente si besoin.", ?);
+
+
+ENDIF;*/
+
+/*IF sDi ="D_MAUBEU" Then*/
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("La valeur de 14 ng/L correspond au 99e percentile de la limite supérieure de référence d'une population saine (pour les patients de plus de 70 ans, le seuil est relevé à 50 ng/L)."+CHR(10)+"Une augmentation de la troponine est toujours d'origine cardiaque mais ne signe pas forcément une origine coronaire."+CHR(10)+"Mesure cinétique à 3 heures entre 2 dosages : une variation de 10 ng/L est significative (ESC 2011).", ?);
+
+  ELSE IF sCom <> sMau THEN
+
+.Result.AddExternalComment(sCom3, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+/*IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+.Result.AddExternalComment("Seuil au 99e percentile/CV 10% : 14 ng/l."+CHR(10)+"Selon la nouvelle définition de l'OMS de l'infarctus du myocarde, le diagnostic d'IDM est posé quand les taux sanguins de troponine se situent au-dessus du 99eme centile de la limite supérieure de référence (d'une population de sujets sains) avec indication d'ischémie myocardique", ?);
+
+ENDIF;*/
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Seuil au 99e percentile/CV 10% : 14 ng/l."+CHR(10)+"Selon la nouvelle définition de l'OMS de l'infarctus du myocarde, le diagnostic d'IDM est posé quand les taux sanguins de troponine se situent au-dessus du 99eme centile de la limite supérieure de référence (d'une population de sujets sains) avec indication d'ischémie myocardique", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+
+RETURN yes ;
+
+ 
+

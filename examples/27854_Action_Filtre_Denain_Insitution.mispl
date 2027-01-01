@@ -1,0 +1,6 @@
+/* ID: 27854 | Context: Action | Name: Filtre_Denain_Insitution */
+ If .Order().Object.PIN("I_DENAIN") <> ? THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

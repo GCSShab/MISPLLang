@@ -1,0 +1,30 @@
+/* ID: 14376 | Context: Order | Name: TEST PTR int */
+return .Issuer.Ward().Correspondent.GroupMembership(?, "V_POLE_08").SeqNo;
+
+return .Urgency;
+/*
+STRING sTypeVisite;
+
+sTypeVisite := .Encounter.Type.Mnemonic;
+
+IF sTypeVisite = "H" OR sTypeVisite = "I" THEN
+RETURN 1;
+ELSE
+RETURN 0;
+ENDIF;
+
+
+/*Date dDebutGrossesse;
+STRING sDateDebutGrossesse;
+
+sDateDebutGrossesse := AskString("Date de début de grossesse (format DD/MM/YYYY", "Date de début de grossesse", false, ?);
+
+IF sDateDebutGrossesse <> ? THEN
+dDebutGrossesse := StringToDate(sDateDebutGrossesse);
+ .Object.SetAttribute ("GROSSESSE", dDebutGrossesse );
+ENDIF;
+*/
+/* .Object.SetAttribute ("GROSSESSE", Today() - 5);*/
+
+RETURN .Object.AttributePeriod("GROSSESSE", DateTimeToDate(.LowestObjectTime));
+RETURN .SamplingLocation;*/

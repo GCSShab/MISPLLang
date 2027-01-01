@@ -1,0 +1,29 @@
+/* ID: 29393 | Context: Result | Name: IPP|IEP|UF */
+/*Affichage statistiques : CHV/CHD/CHLQ Dépistages*/
+
+STRING sIPP,sIEP,sUF;
+
+ORDER cOrd;
+OBJECT cObj;
+
+cOrd	:=.Order;
+cObj	:=.Object;
+
+sIPP	:=IfKnownString("IPP" + cObj.PIN(cOrd.Encounter.Institution.Mnemonic));
+sIEP	:=IfKnownString(cOrd.Encounter.ExternalId);
+sUF		:=IfKnownString(cOrd.Issuer.Ward().Mnemonic);
+
+
+IF sIPP = ? or sIPP = "" THEN
+	sIPP := " - ";
+ENDIF;
+	
+	IF sIEP = ? or sIEP = "" THEN
+		sIEP := " - ";
+	ENDIF;
+		
+		IF sUF = ? or sUF = "" THEN
+			sUF := " - ";
+		ENDIF;	
+		
+RETURN sIPP + "|" + sIEP + "|" + sUF;

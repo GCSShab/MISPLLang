@@ -1,0 +1,4 @@
+/* ID: 17632 | Context: Result | Name: TEST_RECEIPT_TIME */
+/*RETURN .Order.CreationTime;*/
+
+RETURN .Order.ReceiptTime;

@@ -1,0 +1,14 @@
+/* ID: 10710 | Context: Result | Name: FILTRE_STATS_COVID_Automate_Valenciennes */
+/*Filtre pour ne sélectionner que les PCR COVID faites sur les automates de Valenciennes*/
+STRING sDisEx;
+LOGICAL lRep;
+
+sDisEx :=.Department.Mnemonic;
+
+lRep :=no;
+
+IF sDisEx = "D_VALENCIENNES" THEN
+    lRep :=yes;
+ENDIF;
+
+RETURN lRep;

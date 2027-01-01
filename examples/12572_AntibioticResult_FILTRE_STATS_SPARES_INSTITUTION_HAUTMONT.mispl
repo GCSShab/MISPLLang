@@ -1,0 +1,14 @@
+/* ID: 12572 | Context: AntibioticResult | Name: FILTRE_STATS_SPARES_INSTITUTION_HAUTMONT */
+/*Filtre pour sélectionner les UFs de Hautmont uniquement*/
+STRING sIns, sMat;
+LOGICAL lRep;
+
+sIns	:=.Isolation.Action.Order.Issuer.Ward().Institution.Mnemonic;
+sMat	:=.Isolation.Specimen.Material.Mnemonic;
+lRep :=no;
+
+IF sIns = "I_HAUTMONT" THEN
+		lRep :=yes;
+ENDIF;
+
+RETURN lRep;

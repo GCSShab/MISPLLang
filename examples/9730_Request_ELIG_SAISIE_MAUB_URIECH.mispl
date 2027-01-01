@@ -1,0 +1,11 @@
+/* ID: 9730 | Context: Request | Name: ELIG_SAISIE_MAUB_URIECH */
+STRING sListAna;
+
+sListAna := .Order.Attribute("Propertylist");
+
+
+IF .Order.Department.Mnemonic = "D_MAUBEUGE" AND LookUp ("BG_URIECH_MALB_QT",sListAna,",") = 0 THEN
+  RETURN  Yes;
+Else
+  RETURN  No;
+Endif;

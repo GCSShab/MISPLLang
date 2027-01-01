@@ -1,0 +1,11 @@
+/* ID: 27859 | Context: Order | Name: TEST_JB_AGE */
+fractional fAge;
+
+fAge:= .Object.AgeInYears(Today());
+
+If LookUp ("BG_HEPA_CKDEPINC_QT",.Attribute("PropertyList"),"," ) > 0  and fAge > 75 then
+return yes;
+else
+return no;
+
+endif;

@@ -1,0 +1,10 @@
+/* ID: 29214 | Context: Result | Name: V_DIURESE_AOU_ACITRU */
+String sRes, sCont;
+
+sRes :=  .Attribute("Value");
+sCont := .Property.Description();
+If sRes <> ? then
+  RETURN sCont + ": " + sRes + " " + "mL/24H" ;
+else
+  RETURN "Pas de diurèse";
+endif;

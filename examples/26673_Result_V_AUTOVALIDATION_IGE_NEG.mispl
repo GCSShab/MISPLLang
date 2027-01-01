@@ -1,0 +1,12 @@
+/* ID: 26673 | Context: Result | Name: V_AUTOVALIDATION_IGE_NEG */
+/*Validation par Glims IGE NEG*/
+LOGICAL lRep;
+STRING sRes;
+sRes := .Attribute("Value");
+lRep := NO;
+
+IF .Order.CreationUser.LoginName = "VSZLBER" AND sRes = "<0.10"  then
+  .validate();
+  lRep := YES;
+endif;
+Return lRep;

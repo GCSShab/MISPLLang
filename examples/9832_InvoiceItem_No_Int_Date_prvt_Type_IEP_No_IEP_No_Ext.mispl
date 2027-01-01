@@ -1,0 +1,41 @@
+/* ID: 9832 | Context: InvoiceItem | Name: No Int|Date prvt|Type IEP|No IEP|No Ext */
+STRING sReturn;
+STRING sInternalId, sDatePrvt, sExternalId, sOrderShortId, sEncounterType;
+ORDER oOrder;
+ENCOUNTER oEncounter;
+
+sInternalId 	:= "";
+sDatePrvt 		:= "";
+sExternalId 	:= "";
+sOrderShortId 	:= "";
+sEncounterType	:= "";
+oOrder 			:= .BillingItem.Order;
+oEncounter 		:= oOrder.Encounter;
+
+IF oOrder <> ? THEN
+	oEncounter := oOrder.Encounter;
+	
+	sInternalId		:=	oOrder.InternalId;
+	sDatePrvt		:=	DateTimeToString(oOrder.LowestObjectTime,"%x");
+	IF oEncounter <> ? THEN
+		IF oEncounter.ExternalId = ? THEN
+			sOrderShortId	:=	IfKnownString(oOrder.ShortId);
+		ELSE
+			sExternalId	:= oOrder.Encounter.ExternalId;
+		ENDIF;
+		
+		IF oEncounter.Type.ResidenceType <> ? THEN 
+			IF oEncounter.Type.ResidenceType = 1 THEN
+				sEncounterType := "H";
+				ELSE IF oEncounter.Type.ResidenceType = 2 THEN
+					sEncounterType := "A";
+				ENDIF;
+			ENDIF;
+		ENDIF;
+	ENDIF;
+
+ENDIF;
+
+sReturn := sInternalId + "|" + sDatePrvt + "|" + sEncounterType + "|" + sExternalId + "|" + sOrderShortId;
+
+RETURN sReturn;

@@ -1,0 +1,16 @@
+/* ID: 29052 | Context: ResultOutput | Name: AJOUT_COM_ACMATER */
+/*Ajout comm Ac mate */
+String sRes;
+
+sRes :=.Result.RawValue;
+
+If sRes = "ACMATER" then
+
+.Action.Order().Result("HI_EDTA_RAI_EFS_QL", ?, ?).AddExternalComment("Anticorps d'origine maternelle", ?);
+
+
+Endif;
+
+
+RETURN YES;
+

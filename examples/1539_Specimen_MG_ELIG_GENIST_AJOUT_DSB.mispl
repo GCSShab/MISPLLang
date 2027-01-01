@@ -1,0 +1,18 @@
+/* ID: 1539 | Context: Specimen | Name: MG_ELIG_GENIST_AJOUT_DSB */
+/*Generer la gélose chromogène pour une recherche de strepto B*/
+STRING sVariable,sDi,sAnalyse;
+LOGICAL lReponse; 
+
+sVariable     := .Variable("Type de Prélèvement").Choice.Mnemonic;
+sDi  := .LastRequest(?).Order.Department.Mnemonic;
+sAnalyse     := .Attribute("MicrobiologyProcedureList");
+sAnalyse     := Substr(sAnalyse, Index(sAnalyse, ":")+1, -1);
+lReponse     :=  no;
+
+IF sDi <> "D_CAMBRAI" THEN
+     IF sVariable = "VAG" AND Lookup("MG_GENIST-DSB",sAnalyse,",") >0 THEN
+lReponse := yes;
+ENDIF;  
+ENDIF;
+
+Return lReponse ;

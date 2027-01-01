@@ -1,0 +1,11 @@
+/* ID: 11290 | Context: Result | Name: COND_M_I_MBG_HAUT_JEU */
+IF .Order.Issuer.Ward().Institution.Mnemonic = "I_MAUBEUGE" or
+.Order.Issuer.Ward().Institution.Mnemonic = "I_JEUMONT" or
+.Order.Issuer.Ward().Institution.Mnemonic = "I_HAUTMONT"
+THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+ ENDIF ;

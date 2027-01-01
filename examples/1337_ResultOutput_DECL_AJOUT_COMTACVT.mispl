@@ -1,0 +1,31 @@
+/* ID: 1337 | Context: ResultOutput | Name: DECL_AJOUT_COMTACVT */
+String sDi, sListeAuto, sAuto, sVal, sCom, sCom2;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+sVal := "Téicoplanine avant injection pour les infections modérées ou peu sévères = 15 mg/L+CHR(10)+Téicoplanine avant injection pour les situations cliniques sévères = 30 à 40 m";
+sCom := .Result.ExternalComment;
+sCom2 := sCom +CHR(10)+CHR(10)+ sVal;
+
+If LookUp(sAuto,sListeAuto,",") > 0 Then
+If sCom = ? Then
+
+.Result.AddExternalComment("Téicoplanine avant injection pour les infections modérées ou peu sévères = 15 mg/L+CHR(10)+Téicoplanine avant injection pour les situations cliniques sévères = 30 à 40 m", ?);
+
+  Else If sCom <> sVal Then
+
+.Result.AddExternalComment(sCom2, ?);
+
+ EndIf;
+EndIf;
+EndIf;
+
+
+IF sDi = "D_VALENCIENNES" THEN
+
+.Result.AddExternalComment("Concentrations résiduelles recommandées:"+CHR(10)+"  Infections modérées ou peu sévères : 15 mg/l"+CHR(10)+"  Situation clinique sévère : 30 à 40 mg/l", ?);
+
+ENDIF;
+
+RETURN yes ;

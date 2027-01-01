@@ -1,0 +1,10 @@
+/* ID: 28974 | Context: Request | Name: ELIG_RAI_EFS_M */
+IF lookup("HI_EDTA_ABO_TK1_QL", .Order.Attribute("PropertyList"),",") = 0  and  
+lookup ("HX_RAI_EFS",.Order.Attribute("RequestList"),",") >0  and
+.Order.Department.Mnemonic = "D_MAUBEUGE" THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+
+ENDIF;

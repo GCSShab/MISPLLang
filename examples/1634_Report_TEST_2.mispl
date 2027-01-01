@@ -1,0 +1,33 @@
+/* ID: 1634 | Context: Report | Name: TEST 2 */
+STRING Annee,Mois,Jour,RefPDF,sRootFolder,sLien;
+DateTime RefTime;
+
+
+sRootFolder := "GCS";
+/*RefTime := .Order.LowestObjectTime;
+
+IF RefTime = ? THEN
+RefTime := .Order.CreationTime;
+ENDIF;*/
+
+RefTime := .Order.CreationTime;
+
+RefPDF := .Order.InternalId;
+
+Annee := DateTimeToString(RefTime, "%Y");
+Mois := DateTimeToString(RefTime, "%m");
+Jour := DateTimeToString(RefTime, "%d");
+
+.Order.AddRequest("CR_VAL_CYB_PDF", ?, ?);
+.Order.ScheduleReports();
+
+sLien:= sRootFolder + "/" + Annee + "/" + Mois + "/" + Jour + "/" + RefPDF;
+
+
+RETURN sLien;
+
+
+
+
+RETURN .Target.InternalId;
+/*IfKnownString(.Object.PIN(.Order.Encounter.Institution.Mnemonic));*/

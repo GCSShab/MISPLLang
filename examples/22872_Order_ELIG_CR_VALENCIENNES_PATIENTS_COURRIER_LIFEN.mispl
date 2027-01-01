@@ -1,0 +1,20 @@
+/* ID: 22872 | Context: Order | Name: ELIG_CR_VALENCIENNES_PATIENTS_COURRIER_LIFEN */
+Logical lRep;
+String sDi,sListeAna,sResCRP,sUser;
+
+lRep := NO;
+
+sDi       := .Department.Mnemonic;
+sListeAna := .Attribute("Propertylist");
+sResCRP	  := .Result("1_CR_PORTAIL_PATIENT", ?, ?).Attribute("Value");
+sUser	  := .CreationUser.LoginName;
+
+IF sResCRP = "NON" THEN
+	lRep := NO;
+ENDIF;
+
+IF LookUp ("1_CR_PATIENT_NON",sListeAna,"," ) = 0 AND LookUp ("1_CR_PORTAIL_PATIENT",sListeAna,"," ) > 0 AND sResCRP = "COURRIER" THEN
+	lRep := YES;
+ENDIF;
+
+RETURN lRep;

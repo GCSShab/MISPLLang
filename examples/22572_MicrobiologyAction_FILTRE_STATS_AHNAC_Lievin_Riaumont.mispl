@@ -1,0 +1,21 @@
+/* ID: 22572 | Context: MicrobiologyAction | Name: FILTRE_STATS_AHNAC_Lievin_Riaumont */
+/*Filtre pour sélectionner les UF de l'AHNAC de la Polyclinique de Riaumont à Liévin*/
+STRING sInstitution, sProc, sUF;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd			:=.Order;
+
+sInstitution	:=cOrd.Encounter.Institution.Mnemonic;
+sProc			:=.Procedure.Mnemonic;
+sUF				:=.Order.Issuer.Ward().Mnemonic;
+
+lrep :=no;
+
+IF .Order.Issuer.IsGroupMember("V_STATS_AHNAC_RC") THEN
+
+	lRep :=yes;
+		
+ENDIF;
+
+RETURN lRep;

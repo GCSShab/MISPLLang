@@ -1,0 +1,2 @@
+/* ID: 8632 | Context: Result | Name: TEST_GETSPECIMEN */
+RETURN .Order.GetSpecimen(?, ?).Material.Mnemonic;

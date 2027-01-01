@@ -1,0 +1,14 @@
+/* ID: 7130 | Context: Result | Name: COND_MESSAGE_ACHBS_FH */
+STRING sRes;
+
+sRes := .Attribute("Value");
+
+IF StringToInteger(sRes) < 10 THEN
+Message("Absence d'anticorps spécifiques");
+ENDIF;
+
+IF StringToInteger(sRes) > 10 THEN
+Message("Présence d'anticorps spécifiques,Sujet immunisé");
+ENDIF;
+
+RETURN YES ;

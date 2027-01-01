@@ -1,0 +1,25 @@
+/* ID: 18973 | Context: Order | Name: FILTRE_UF_ARTOIS_NORD_NO */
+/*FILTRE_UF_ARTOIS_NORD_NO*/
+
+STRING sUF;
+sUF := .Issuer.Ward().Mnemonic;
+
+
+IF 	sUF = "FMSCMM"  or
+                sUF = "FMSCML"  or
+                sUF = "FULSE"  or
+                sUF = "FULSF"  or
+                sUF = "GHEN001"  
+
+	Then 
+	
+Return NO;
+	
+	else 
+
+Return YES;
+
+Endif;
+	
+
+

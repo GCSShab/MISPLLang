@@ -1,0 +1,13 @@
+/* ID: 24677 | Context: ResultOutput | Name: DECL_AJOUT_COMALDRE_DEBOUT */
+/*DECL_AJOUT_COMALDRE*/
+
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+
+.Result.AddExternalComment("Le calcul du rapport Aldostérone/Rénine n'est pas réalisé en position debout, il doit être effectué dans les conditions standardisées:"+CHR(10)+"le matin, plus de 2 heures après le lever, en position assisse depuis 5 à 15 minutes,en régime normo-sodé, normo-kalièmie et sans traitement interférant significativement avec le système rénine angiotensine.", ?);
+
+ENDIF;
+RETURN yes ;

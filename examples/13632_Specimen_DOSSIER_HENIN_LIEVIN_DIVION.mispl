@@ -1,0 +1,8 @@
+/* ID: 13632 | Context: Specimen | Name: DOSSIER_HENIN_LIEVIN_DIVION */
+STRING sDis;
+sDis := .LastRequest(?).Order.Department.Mnemonic;
+IF sDis = "I_HENIN_BEAUMONT" OR sDis = "I_LIEVIN" OR sDis = "I_DIVION" THEN
+  RETURN yes;
+ELSE
+  RETURN no;
+ENDIF;

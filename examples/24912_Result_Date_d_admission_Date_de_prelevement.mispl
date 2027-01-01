@@ -1,0 +1,20 @@
+/* ID: 24912 | Context: Result | Name: Date d'admission|Date de prélèvement */
+/*Affichage Date d'admission - Date de prélèvement*/
+
+STRING dAdm,dPrlvt;
+ORDER cOrd;
+
+cOrd	:=.Order;
+
+dPrlvt	:=IfKnownString(ToString(cOrd.LowestObjectTime, "%d/%m/%Y "));
+dAdm	:=IfKnownString(ToString(cOrd.Encounter.StartTime, "%d/%m/%Y "));
+
+IF dAdm = ? or dAdm = "" THEN
+	dAdm := " - ";
+ENDIF; 
+
+	IF dPrlvt = ? or dPrlvt = "" THEN
+		dPrlvt := " - ";
+	ENDIF; 
+
+RETURN dAdm + "|" + dPrlvt;

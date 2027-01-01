@@ -1,0 +1,6 @@
+/* ID: 29333 | Context: Result | Name: Z_V_ATTRIBUTE_VALUE */
+IF .Attribute("Value") = ? then
+  RETURN "Ben oui";
+Else
+  RETURN "Ben non" ;
+endif;

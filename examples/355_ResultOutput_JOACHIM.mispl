@@ -1,0 +1,13 @@
+/* ID: 355 | Context: ResultOutput | Name: JOACHIM */
+/* Déclaration des valeurs */
+
+Fractional fResult ;
+
+fResult := .Result.NumericValue();
+
+IF fResult >2 THEN
+.Action.Order().AddRequests("BG_MIX_LDL_QT", ?);
+ENDIF;
+
+
+RETURN YES ;

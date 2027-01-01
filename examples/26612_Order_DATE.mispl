@@ -1,0 +1,2 @@
+/* ID: 26612 | Context: Order | Name: DATE */
+RETURN Substr(DateTimeToString(.ReceiptTime,"%x %X"),1,8);

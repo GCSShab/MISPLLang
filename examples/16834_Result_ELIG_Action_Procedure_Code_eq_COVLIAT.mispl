@@ -1,0 +1,2 @@
+/* ID: 16834 | Context: Result | Name: ELIG_.Action.Procedure.Code = "COVLIAT" */
+RETURN .Action().Procedure.Code = "COVLIAT";

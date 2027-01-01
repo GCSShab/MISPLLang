@@ -1,0 +1,13 @@
+/* ID: 13937 | Context: Isolation | Name: TEST_BMR_SARM */
+/*Récupère la valeur des tests sur isolement BMR_SARM*/
+
+STRING sACINETO, sBLSE, sEPC, sERG, sPYO, sSARM;
+
+sACINETO	:=.Test("BMR_ACINETO").Value;
+sBLSE		:=.Test("BMR_BLSE").Value;
+sEPC		:=.Test("BMR_EPC").Value;
+sERG		:=.Test("BMR_ERG").Value;
+sPYO		:=.Test("BMR_PYO").Value;
+sSARM		:=.Test("BMR_SARM").Value;
+
+RETURN sSARM;

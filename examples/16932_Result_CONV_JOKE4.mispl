@@ -1,0 +1,11 @@
+/* ID: 16932 | Context: Result | Name: CONV_JOKE4 */
+STRING sResJOK,sRes;
+
+sResJOK := .Attribute("Value");
+
+IF sResJOK = "OUI" THEN
+	sRes := "O";
+	ELSE
+	sRes := "N";
+ENDIF;
+RETURN sRes;

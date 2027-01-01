@@ -1,0 +1,13 @@
+/* ID: 8990 | Context: Order | Name: D_Institution_Denain */
+/*Filtre Institution Denain*/
+
+STRING sIns;
+
+/*sIns := .Encounter.Institution.Mnemonic;*/
+sIns := .Issuer.Ward().Institution.Mnemonic;
+
+If sIns = "I_DENAIN" THEN
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;

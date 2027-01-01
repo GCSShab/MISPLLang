@@ -1,0 +1,13 @@
+/* ID: 8811 | Context: Result | Name: V_STAT_BECKMAN_TOTAL */
+String sListana, sNom;
+Integer i;
+i := 1;
+sListAna	:= IfKnownString(.Action().Order().PropertyList(3, 4, "ShortName", "V_BECKMAN_BIOCHIMIE", YES));
+
+
+while Entry (i, sListana, ",") <> ? do
+  i := i + 1;
+done  ;
+
+
+RETURN i ;

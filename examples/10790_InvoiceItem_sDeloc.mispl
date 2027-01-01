@@ -1,0 +1,46 @@
+/* ID: 10790 | Context: InvoiceItem | Name: sDeloc */
+String institution, sWard;
+STRING sBillingCode;
+STRING lRet;
+LOGICAL lIsFilierisOrAhnac;
+ORDER cORD;
+
+/***********************************************************/
+/*Filtre Institution Hors Valenciennes*/
+
+cORD				:= .BillingItem.Order;
+institution			:= cORD.Issuer.Ward().Institution.Mnemonic;
+lRet				:= "Non Deloc";
+lIsFilierisOrAhnac	:= LookUp(institution, "I_AHNAC,I_FILIERIS", ",") > 0 AND Substr(sWard,1,3) <> "ATE"; /*On sort Tessier*/
+sBillingCode		:= .BillingItem.Tariff.BillingCode.Code;
+
+/* Filtre des dossiers gérés en délocalisé  */
+/* 2ème version à tester */
+/* Automates délocalisés Valenciennes, Denain, Quesnoy */
+IF LookUp (cORD.CreationUser.Initials,"m_poc,v_poc", ",") > 0 AND LookUp(sBillingCode, "9001,9004,9005,9105,9106", ",") > 0 THEN
+	lRet :=  "Deloc";
+	ELSE
+		/* Filieris/Ahnac hors Tessier */
+		IF lIsFilierisOrAhnac AND LookUp(sBillingCode, "9001,9005,9105", ",") > 0 THEN
+			lRet := "Deloc";
+			ELSE
+			/* Filieris/Ahnac/Arras/Labos BioPath et Biopaj - non facturation du préana */
+			IF sBillingCode = "9005" AND (institution = "I_ARRAS" OR Substr(sWard,1,6) = "EBIOPA") THEN
+				lRet := "Deloc";
+				ELSE
+					/* Maubeuge - non facturation du préana et urgences de nuit */
+					IF institution = "I_MAUBEUGE" AND LookUp(sBillingCode, "9001,9005", ",") > 0 THEN
+						lRet := "Deloc";
+						ELSE
+							/* Cambrai - non facturation du préana, urgences de nuit et weekend */
+							IF institution = "I_CAMBRAI" AND LookUp(sBillingCode, "9001,9004,9005", ",") > 0 THEN
+								lRet := "Deloc";
+							ENDIF;
+					ENDIF;
+			ENDIF;
+		ENDIF;
+ENDIF;
+
+/***********************************************************/
+
+RETURN lRet;

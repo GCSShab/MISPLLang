@@ -1,0 +1,13 @@
+/* ID: 4804 | Context: Result | Name: COND_HORS_IOA_HEMOC */
+/*Affichage du noeud que si matériel différend de MG_IOA ou MG_HEMOC*/
+STRING sMat;
+sMat	:=.Specimen.Material.Mnemonic;
+
+
+IF sMat ="MG_IOA" OR sMat ="MG_HEMOC" THEN
+	
+RETURN no;
+ELSE 
+RETURN yes;
+
+ENDIF;

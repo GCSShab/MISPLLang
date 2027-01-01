@@ -1,0 +1,8 @@
+/* ID: 15273 | Context: Request | Name: ELIG_COT_CAMBRAI */
+/*Cotation valable uniquement pour les dossiers enregistrés à Cambrai*/
+
+IF .Order.Department.Mnemonic = "D_CAMBRAI" THEN
+	RETURN 1;
+		ELSE 
+			RETURN 0;
+ENDIF;

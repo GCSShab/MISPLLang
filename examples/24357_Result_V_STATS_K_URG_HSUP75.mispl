@@ -1,0 +1,26 @@
+/* ID: 24357 | Context: Result | Name: V_STATS_K_URG_HSUP75 */
+STRING sUF, sListeAna;
+FRACTIONAL fHEM;
+
+sUF:= .Action().Order().Issuer.Ward().Mnemonic;
+sListeAna:= .Action().Order().Attribute("Propertylist");
+fHEM:= .Action().Order().Result("BG_MIX_LIH_H_QL", ?, ?).NumericValue();
+
+
+IF (sUF= "V0991" OR
+     sUF= "V0994" OR
+     sUF= "V0997") 
+
+AND
+
+ (LookUp ("BG_HEPA_K_QT",sListeAna,"," ) > 0)
+
+AND
+
+(fHEM>75) THEN
+
+RETURN yes;
+ELSE
+RETURN no;
+ENDIF;
+

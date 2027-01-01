@@ -1,0 +1,6 @@
+/* ID: 22735 | Context: Order | Name: FILTRE_CREATION_USER */
+IF .CreationUser.LoginName = "VTURADE" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

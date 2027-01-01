@@ -1,0 +1,6 @@
+/* ID: 18020 | Context: Report | Name: EXCLUSION_MED_UNIT */
+IF .Order.Agent.Name = "MEDECIN UNITE" THEN
+RETURN NO;
+ELSE
+RETURN YES;
+ENDIF;

@@ -1,0 +1,33 @@
+/* ID: 1182 | Context: Specimen | Name: MISPL Test */
+String sSignalAE,sSignalANA,sSignalPED,sSignalMYCO,sSignalBKS;
+Logical lReponse;
+
+sSignalAE := .LastRequest(?).Order.Result("MG_HEMOC_AE_SIGNAL_QL", ?, ?).Attribute("Value"); 
+sSignalANA := .LastRequest(?).Order.Result("MG_HEMOC_ANA_SIGNAL_QL", ?, ?).Attribute("Value");
+sSignalPED := .LastRequest(?).Order.Result("MG_HEMOC_PED_SIGNAL_QL", ?, ?).Attribute("Value");
+sSignalMYCO := .LastRequest(?).Order.Result("MG_HEMOC_MYCO_SIGNAL_QL", ?, ?).Attribute("Value");
+sSignalBKS := .LastRequest(?).Order.Result("MG_HEMOC_BKS_SIGNAL_QL", ?, ?).Attribute("Value");
+lReponse :=no;
+
+IF sSignalAE = "Positif" THEN
+	.AddCarriers("HEMOCAERO", "G_GS_O2_2", ?, ?, NO, ?);
+ENDIF;
+Message("AE pos");
+	
+	IF sSignalANA = "Positif" THEN
+	.AddCarriers("HEMOCANA", "G_GS_O2_2", ?, ?, NO, ?);
+	ENDIF;
+Message("ANA pos");
+
+RETURN lReponse ;
+
+
+
+
+
+
+
+
+
+
+

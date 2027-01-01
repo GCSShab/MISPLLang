@@ -1,0 +1,2 @@
+/* ID: 9190 | Context: Result | Name: Institution de l'UF */
+RETURN .Order.Issuer.Ward().Institution.Mnemonic;

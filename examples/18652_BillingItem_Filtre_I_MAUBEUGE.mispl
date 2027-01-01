@@ -1,0 +1,2 @@
+/* ID: 18652 | Context: BillingItem | Name: Filtre I_MAUBEUGE */
+RETURN .Order.Encounter.Institution.Mnemonic = "I_MAUBEUGE";

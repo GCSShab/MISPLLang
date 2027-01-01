@@ -1,0 +1,26 @@
+/* ID: 9564 | Context: Isolation | Name: FILTRE_STATS_UF_MODIFIABLE */
+LOGICAL lRep;
+STRING sUF,sCorresp;
+ORDER cOrd;
+
+cOrd	:=.Action.Order;
+sUF		:=cOrd.Issuer.Ward().Mnemonic;
+lRep :=no;
+
+IF cOrd.Issuer.IsGroupMember("V_STATS_MODIFIABLE") THEN
+lRep :=yes;
+ENDIF;
+
+/*IF sUF = "V1361" THEN
+	lRep :=yes;
+ENDIF;*/
+
+	/*IF sUF = "V3102" THEN
+		lRep :=yes;
+	ENDIF;
+
+		IF sUF = "V3103" THEN
+			lRep :=yes;
+		ENDIF;*/
+	
+RETURN lRep;

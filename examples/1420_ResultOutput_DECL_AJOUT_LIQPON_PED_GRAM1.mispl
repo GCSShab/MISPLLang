@@ -1,0 +1,33 @@
+/* ID: 1420 | Context: ResultOutput | Name: DECL_AJOUT_LIQPON_PED_GRAM1 */
+/* Ajout du gram et des géloses lorsque résultat =positif */
+String sSignal,sDi;
+ORDER cOrd;
+SPECIMEN cSpe,cSpe2;
+
+
+cOrd := .Action.Order();
+cSpe :=.Action.SpecimenInput().Specimen;
+cSpe2 :=.Result.Specimen;
+
+sSignal := .Result.Specimen.Result("MG_LIQPON_PED_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sDi := cOrd.Department.Mnemonic;
+
+IF sSignal = "Positif" THEN
+	IF sDi= "D_CAMBRAI" THEN
+		cSpe.AddRequest("MG_LIQPON_PED_GRAM_CONFIRM", ?, ?);
+		cSpe2.AddCarriers("LIQPON_PED", "G_GS_O2_2", yes, yes, yes, ?);
+ 		ELSE
+		
+	IF sDi <> "D_CAMBRAI" THEN
+		cSpe.AddRequest("MG_LIQPON_PED_GRAM1_QL", ?, ?);
+		/*cSpe2.AddCarriers("LIQPON_PED", "G_GS_CO2_1", yes, yes, yes, " signal Pos");
+		cSpe2.AddCarriers("LIQPON_PED", "G_URI_O2_1", yes, yes, yes, " signal Pos");*/
+ 	ENDIF;
+	ENDIF;
+ENDIF;
+
+
+IF sSignal = "Négatif" THEN .Result.RelatedResult("MG_LIQPON_PED_ENS").Action().MicrobiologyAction().SetStatus("Closed", "Validé");
+ENDIF;
+
+RETURN Yes;

@@ -1,0 +1,10 @@
+/* ID: 10453 | Context: Action | Name: Filtre_M_Institution */
+ If  .Order().Encounter.Institution.Mnemonic = "I_MAUBEUGE" or
+ 	.Order().Encounter.Institution.Mnemonic = "I_JEUMONT" or
+	.Order().Encounter.Institution.Mnemonic = "I_HAUTMONT"
+  
+ THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

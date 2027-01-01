@@ -1,0 +1,8 @@
+/* ID: 29433 | Context: Result | Name: Info */
+/*Affichage info admission*/
+STRING sSejour;
+
+
+sSejour :=IfKnownString(.Order.Encounter.ExternalInfo);
+
+RETURN sSejour;

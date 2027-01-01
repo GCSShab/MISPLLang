@@ -1,0 +1,2 @@
+/* ID: 15208 | Context: Order | Name: D_PRE_DOS | D_COMP_DOS | DOSSIER | IPP */
+RETURN DateTimeToString(.CreationTime,"%d/%m/%Y") + "|" + DateTimeToString(.CompletionTime,"%d/%m/%Y") + "|" + .InternalId + "|" + .Encounter.ExternalId;

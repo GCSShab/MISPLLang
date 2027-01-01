@@ -1,0 +1,10 @@
+/* ID: 3518 | Context: IsolationTest | Name: DECL_GS_ANA_R */
+STRING sRg;
+
+sRg	:= "Rang " +IntegerToString(.Isolation.InternalSequencer,"%d");
+
+IF .Value = "Oui" THEN
+.Isolation.Carrier.AddSubCarrier("G_GS_ANA_R", yes, ?, ?, sRg);
+ENDIF;
+
+RETURN Yes;

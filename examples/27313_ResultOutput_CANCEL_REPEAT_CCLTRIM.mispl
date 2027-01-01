@@ -1,0 +1,37 @@
+/* ID: 27313 | Context: ResultOutput | Name: CANCEL_REPEAT_CCLTRIM */
+Fractional fTRIM, fSSA60;
+String sTRIM, sSSA60;
+
+fTRIM:= .Action.Order().Result("II_ROUGE_TRIM21_QT", ?, ?).NumericValue();
+fSSA60:= .Action.Order().Result("II_ROUGE_SSARO60_QT", ?, ?).NumericValue();
+sTRIM:= .Action.Order().Result("II_ROUGE_TRIM21_QT", ?, ?).Attribute("Value");
+sSSA60:= .Action.Order().Result("II_ROUGE_SSARO60_QT", ?, ?).Attribute("Value");
+
+/*If sTRIM = "ATCD" then
+.Action.Order().Result("II_ROUGE_TRIM21_QT", ?, ?).Cancel("Discontinue", "ATCD");
+.Action.Order().Result("II_ROUGE_TRIMCCL_QT", ?, ?).Cancel("Discontinue", "Calcul");
+.Action.Order().AddRequest("II_ROUGE_TRIMCCL_QT", ?, ?);
+ENDIF;
+
+IF sSSA60 = "ATCD" then
+.Action.Order().Result("II_ROUGE_SSARO60_QT", ?, ?).Cancel("Discontinue", "ATCD");
+.Action.Order().Result("II_ROUGE_TRIMCCL_QT", ?, ?).Cancel("Discontinue", "Calcul");
+.Action.Order().AddRequest("II_ROUGE_TRIMCCL_QT", ?, ?);
+ENDIF;*/
+
+
+
+.Action.Order().Result("II_ROUGE_TRIMCCL_QT", ?, ?).Cancel("Discontinue", "Calcul");
+.Action.Order().AddRequest("II_ROUGE_TRIMCCL_QT", ?, ?);
+
+
+
+IF fTRIM<7 and fSSA60<7 THEN
+.Action.Order().Result("II_ROUGE_SSA_QT", ?, ?).Cancel("Repeat", "Ininterprétable");
+ENDIF;
+
+
+.Result.MarkAsSolicited();
+
+
+RETURN YES;

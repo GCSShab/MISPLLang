@@ -1,0 +1,18 @@
+/* ID: 9572 | Context: Result | Name: CONV_GENXPERT_RESULT_C */
+String sRes;
+
+sRes := .RawValue ;
+
+
+If sRes = "NÉGATIF" OR sRes = "NÉG" THEN  
+   sRes:= "N";
+
+ELSE
+
+IF sRes = "POSITIF" OR sREs = "POS" THEN
+   sRes:= "P";
+
+ENDIF;
+ENDIF;
+
+RETURN sRes;

@@ -1,0 +1,2 @@
+/* ID: 18933 | Context: Order | Name: TEST ELIG SOUS TRAIT */
+RETURN .PropertyList(?, ?, ?, "ANALYSES SOUS TRAITEES A BLOQUER POUR PATIENTS", YES);

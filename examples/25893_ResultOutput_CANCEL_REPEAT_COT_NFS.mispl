@@ -1,0 +1,20 @@
+/* ID: 25893 | Context: ResultOutput | Name: CANCEL_REPEAT_COT_NFS */
+String sRes, sCOT;
+
+sRes:= .Result.RawValue;
+sCOT:= .Action.Order().Result("1_RENS_COT_NFS", ?, ?).RawValue;
+
+IF (sRes="FORMCTL" or sRes="FCONTR" or sRes="FORMAUTO" or sRes="NVMICRO" or sRes="NVAUTO") AND sCOT <> "1105" THEN
+.Action.Order().Result("1_RENS_COT_NFS", ?, ?).Cancel("Repeat", "Repeat");
+ENDIF;
+
+IF sRes="{<FORM72}"  THEN
+.Action.Order().Result("1_RENS_COT_NFS", ?, ?).Cancel("Discontinue", "Discontinue");
+.Action.Order().Result("HH_RENS_COMNFSON", ?, ?).Cancel("Discontinue", "Discontinue");
+
+ENDIF;
+
+
+
+
+RETURN YES;

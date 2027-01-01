@@ -1,0 +1,11 @@
+/* ID: 347 | Context: ResultOutput | Name: Guillaume */
+String sRes;
+
+
+sRes := .Result.Attribute("Value");
+
+IF sRes = "Mauvaise adresse mail" THEN
+.Result.SetManualSeverity(50);
+Endif;
+
+Return Yes;

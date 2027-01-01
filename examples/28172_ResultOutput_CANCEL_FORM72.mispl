@@ -1,0 +1,12 @@
+/* ID: 28172 | Context: ResultOutput | Name: CANCEL_FORM72 */
+STRING sRes;
+
+sRes:= .Result.Attribute("Value");
+
+IF sRes = "{<NREA}" THEN
+.Action.Cancel("Discontinue", "FORM72");
+endif;
+
+
+
+RETURN YES;

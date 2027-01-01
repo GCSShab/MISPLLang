@@ -1,0 +1,9 @@
+/* ID: 13912 | Context: Result | Name: M_PANEL_AEV */
+IF .Order.Department.Mnemonic = "D_MAUBEUGE" then
+
+If lookup("IS_AEVS_V",.Attribute("PropertyList"),",") > 0 or
+ 	lookup("IS_AEVV_V",.Attribute("PropertyList"),",") > 0 then
+
+Return Yes ;
+endif;
+endif;

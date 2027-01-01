@@ -1,0 +1,4 @@
+/* ID: 8110 | Context: Result | Name: COMMENT_HNF_F */
+.AddExternalComment("Trait. curatif  : IV continue: 0,30 à 0,70 UI/ml , SC (mi-temps): 0,30 à 0,70 UI/ml"+CHR(10)+"Trait. préventif: 1H avant injection: < 0,10 UI/ml, à mi-temps: 0,10 à 0,20 UI/ml", YES);
+
+RETURN YES;

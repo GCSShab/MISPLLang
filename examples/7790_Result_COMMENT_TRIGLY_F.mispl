@@ -1,0 +1,4 @@
+/* ID: 7790 | Context: Result | Name: COMMENT_TRIGLY_F */
+.AddExternalComment("Le risque cardio-vasculaire (RCV) est évalué avec 5 critères : le sexe, l'age, le statut tabagique, la pression  artérielle systolique et le cholestérol total. Votre médecin traitant peut évaluer ce risque à l'aide de l'outil SCORE. Suivant le niveau de risque cardio-vasculaire, les objectifs de LDL sont différents (HAS Février 2017): _ Si le RCV est faible (SCORE <1%), l'objectif du LDL sera inférieur à 1,9 g/l , _ Si le RCV est modéré (1%< SCORE <5%), l'objectif du LDL sera inférieur à 1,3 g/l ,_ Si le RCV est élevé (5%< SCORE <10%), l'objectif du LDL sera inférieur à 1,0 g/l ,  _ Si le RCV est très élevé (SCORE >=10%), l'objectif du LDL sera inférieur à 0,70 g/l", YES);
+
+RETURN YES;

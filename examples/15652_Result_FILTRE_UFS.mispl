@@ -1,0 +1,14 @@
+/* ID: 15652 | Context: Result | Name: FILTRE_UFS */
+String sListeAna, sDi,sUF;
+
+sUF  := .Order.Issuer.Ward().Mnemonic;
+
+If sUF= "FSUR" Then
+
+Return YES;
+
+Else
+
+Return NO;
+
+EndIf;

@@ -1,0 +1,2 @@
+/* ID: 159 | Context: BillingItem | Name: VISITE */
+RETURN .Order.Encounter.ExternalId ;

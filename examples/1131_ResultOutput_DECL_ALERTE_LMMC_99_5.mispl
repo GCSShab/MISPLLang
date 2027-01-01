@@ -1,0 +1,19 @@
+/* ID: 1131 | Context: ResultOutput | Name: DECL_ALERTE_LMMC_99.5 */
+LOGICAL lREP;
+
+IF .Result.Attribute("Value") ="MO1+MO2+MO3 <99.5% ou >100% NON OK"
+THEN
+	lREP :=AskYesNo("Le Total du comptage MO1+MO2+MO3 < 99.5% ou > 100% - VALIDATION ???","VALIDATION CMF LMMC",YES,NO);
+		IF lREP = NO then 
+		.Result.Cancel("Repeat", "MO1+MO2+MO3 < 99.5%");
+		
+		ELSE
+			IF lREP = YES THEN
+			lREP :=AskYesNo("Le Total du comptage MO1+MO2+MO3 < 99.5% ou > 100% - Je confirme la validation","VALIDATION CMF LMMC",YES,NO);
+					IF lREP = NO then 
+					.Result.Cancel("Repeat", "MO1+MO2+MO3 < 99.5%");
+
+ENDIF;
+ENDIF;ENDIF;ENDIF;
+RETURN YES;
+

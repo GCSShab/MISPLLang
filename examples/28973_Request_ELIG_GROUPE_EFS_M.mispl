@@ -1,0 +1,16 @@
+/* ID: 28973 | Context: Request | Name: ELIG_GROUPE_EFS_M */
+STRING sCodePanel;
+
+sCodePanel := .Order.Attribute("RequestList");
+
+
+IF lookup("HI_EDTA_ABO_TK1_QL", .Order.Attribute("PropertyList"),",") = 0 and  
+INDEX(sCodePanel,"_EFS") > 0 and
+.Order.Department.Mnemonic = "D_MAUBEUGE" THEN
+
+
+RETURN YES;
+ELSE
+RETURN NO;
+
+ENDIF;

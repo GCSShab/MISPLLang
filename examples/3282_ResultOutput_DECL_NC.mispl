@@ -1,0 +1,151 @@
+/* ID: 3282 | Context: ResultOutput | Name: DECL_NC */
+STRING  sLRequest,sLRequested,sTagR,sLTagR,sLTmpR,sLNameR,sLChoixR,sLChoixRD,sNameR,sChoixR,sLReqDsc,sLExtComment,sLFdd,sFdd,sRequestListExt,sTmpR;
+INTEGER iR,l1,l2,i;
+STRING sTitre,sEtat,sMsg,sDoss;
+Result oAna;
+
+
+
+
+sLExtComment := IfKnownString(.Result.ExternalComment);
+sLFdd := Replace(Replace(IfKnownString(Expand("Result",?,"{<FDD}",?)),chr(10),","),";",",");
+sLRequested  := IfKnownString(.Action.Order().Attribute("RequestList"));
+oAna  := .Result;
+sDoss := .Action.Order().InternalId;
+
+
+
+
+While oAna.id <> ? AND sDoss = oAna.Order.InternalId Do
+iR := Lookup(oAna.LastRequest(yes).Requestable.RequestCode.Mnemonic,sLRequested,",");
+If iR > 0 Then
+   sLRequested := RemoveEntry(sLRequested,",",iR,1);
+Endif;
+oAna := oAna.GetPriorResult(1, ?);
+Done; 
+
+i := 1;
+sRequestListExt := Replace(Replace(IfKnownString(.Action.Order().Attribute("RequestListExtensive")),":","="),"; ",";");
+sTmpR           := sLRequested;
+
+While Entry(i,sLRequested,",") <> ? Do
+If IfKnownString(ExtractTag(Entry(i,sLRequested,","),sRequestListExt,";")) = "" Then
+  sTmpR := RemoveEntry(sTmpR,",",Lookup(Entry(i,sLRequested,","),sTmpR,","),1);
+Endif;
+i := i + 1;
+Done;
+
+sLRequested := sTmpR;
+
+If sLRequested <> "" Then
+        iR := 1;
+
+    sLTmpR := entry(iR,sLRequested,",");
+    sLTagR := "";
+   sLNameR := "";
+sLChoixRD := "";
+
+While sLTmpR <> ? Do
+  i := 1;
+  sFdd  := Entry(i,sLFdd,",");
+  While sFdd <> ? AND sNameR = "" Do
+   sLRequest := Replace(Replace(IfKnownString(Expand("Result",?,"{<"+sFdd+"}",?)),chr(10),","),";",",");
+   sNameR := IfKnownString(ExtractTag(sLTmpR,sLRequest,","));
+   i := i + 1;
+   sFdd  := Entry(i,sLFdd,",");
+  Done;
+
+  If sNameR <> "" Then
+   sNameR := IfKnownString(sNameR + " ["+sLTmpR+"]");
+  Else
+   sNameR := IfKnownString(sLTmpR + " ["+sLTmpR+"]");
+  Endif;
+
+  If Lookup(sNameR,sLExtComment,",") = 0 then
+    sLChoixRD := sLChoixRD +IfKnownString(sNameR + ",");
+  Endif;
+
+  sNameR := "";
+  iR := iR + 1;
+  sLTmpR := entry(iR,sLRequested,",");
+Done;
+
+Endif;
+
+If sLChoixRD <> "" Then
+ sLChoixRD := Substr(Sort(sLChoixRD,","),2,-1); /* tri alpha */
+Endif;
+
+sLReqDsc := "";
+
+sLChoixR := sLChoixRD;
+iR       := 1;
+
+While IfKnownString(sLChoixR) <> "" and iR > 0 Do
+  iR := AskChoice("Sélectionner la demande impactée par la non-conformité :","Sélection Demande",sLChoixR,No,1);
+  If iR > 0 Then
+      sChoixR := Entry(iR,sLChoixR,",");
+     sLReqDsc := sLReqDsc +IfKnownString(sChoixR+",");
+     sLChoixR := RemoveEntry(sLChoixR,",",iR,1);
+  EndIf;
+Done;
+
+
+
+
+If sLExtComment <> "" Then
+ sLReqDsc := sLExtComment+","+ sLReqDsc;
+Endif;
+
+
+
+
+sLReqDsc := Substr(Sort(sLReqDsc,","),2,-1); /* ** */ sEtat := "Tri et suppression de la virgule excédentaire"; /* ** */
+
+
+
+
+sLReqDsc := Replace(IfKnownString(sLReqDsc),",,","");
+
+.Result.AddExternalComment(sLReqDsc, no);
+
+
+
+
+If NumEntries(sLReqDsc,",") > 0 Then
+
+
+
+
+If AskYesNo("Souhaitez-vous discontinuer les examens sélectionnés ?","- Discontinuation des demandes sélectionnées -",Yes,Yes) Then 
+
+  sLChoixR := "";
+
+  iR := 1;
+
+  sLTmpR := entry(iR,sLReqDsc,",");
+
+
+
+
+  While sLTmpR <> ? Do
+   l1 := Index(sLTmpR,"[")+1;
+  l2 := Index(sLTmpR,"]");
+   sTagR := Substr(sLTmpR,l1,l2-l1);
+   sLChoixR := sLChoixR + sTagR + ",";
+   iR     := iR + 1;
+   sLTmpR := entry(iR,sLReqDsc,",");
+  Done;
+
+
+
+
+  sLChoixR := Substr(sLChoixR,1,len(sLChoixR)-1);
+  .Action.Order().CancelRequests(sLChoixR, "NC"+IfKnownString(" : "+.Result.Attribute("ExpandedValue")));
+
+
+
+Endif;Endif;
+
+
+RETURN yes;

@@ -1,0 +1,35 @@
+/* ID: 21733 | Context: ResultOutput | Name: MANUAL_SEVERITY_PCRVHE */
+String sRes, sAtt;
+fractional fRes;
+
+sRes:= .Result.Attribute("Value");
+fRes:= .Result.NumericValue();
+sAtt:= IfKnownString(GetSiteAttribute("Result",.Result.Id, "Valeur_Brute"));
+
+.Result.AddInternalComment("Valeur brute=" + sAtt + " UI/mL", no);
+
+IF sRes ="<288 UI/mL, détectable mais non quantifiable" OR
+    sRes ="Très faiblement positive. A contrôler sur un nouveau prélèvement si besoin." OR
+    sRes ="Faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." OR
+    sRes ="Très faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." OR
+    sRes =">18 800 000 UI/mL" THEN 
+
+         .Result.SetManualSeverity(1);
+          MESSAGE ("Envoi CNR à réaliser");
+
+else
+         .Result.SetManualSeverity(0);
+Endif;
+
+
+If fRes >= 288 and fRes < 18799999 Then
+MESSAGE ("Envoi CNR à réaliser");
+EndIf ;
+
+RETURN Yes;
+
+
+
+
+
+

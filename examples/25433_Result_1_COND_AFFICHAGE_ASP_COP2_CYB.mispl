@@ -1,0 +1,56 @@
+/* ID: 25433 | Context: Result | Name: 1_COND_AFFICHAGE_ASP_COP2_CYB */
+/* mispl pour ne pas rapporter si action microbio en relecture ou confirmé provisoire.
+Permet de ne pas supprimer les germes et atb envoyés avant la relecture */
+
+STRING sList,sVal,AMBStatut;
+Action cAct;
+ORDER cOrd;
+
+cAct		:=.Action();
+cOrd		:=.Order;
+
+sList		:=cOrd.Attribute("PropertyList");
+sVal		:=.RelatedResult("MG_SELLES_MPLX_COPRO_RC_QL").Attribute("Value");
+AMBStatut 	:=EnumeratedToString("MicrobiologyActionStatus",.MicrobiologyAction().Status);
+
+/*IF Lookup("MG_SELLES_MPLX_QIASTAT_PDF",sList,",")>0 THEN*/
+
+IF cAct.RequestedCode.Code = "MG_PANEL_PCR_COPRO_QIASTAT" OR cAct.RequestedCode.Code = "MG_PANEL_PCR_STEC" THEN
+
+	Return Yes;
+
+		/*ELSE IF
+		
+			cAct.RequestedCode.Code = "MG_PANEL_PCR_STEC" AND
+			(Index(sVal,"ADENO") > 0 OR 
+			Index(sVal,"ASTRO") > 0 OR 
+			Index(sVal,"CAMPY") > 0 OR 
+			Index(sVal,"CHOLERAE") > 0 OR 
+			Index(sVal,"CLOS") > 0 OR 
+			Index(sVal,"CRYPTO") > 0 OR 
+			Index(sVal,"CYCLO") > 0 OR 
+			Index(sVal,"ENTAMO") > 0 OR 
+			Index(sVal,"GIARDIA") > 0 OR 
+			Index(sVal,"NORO") > 0 OR 
+			Index(sVal,"PARAHAE") > 0 OR 
+			Index(sVal,"PLESIO") > 0 OR 
+			Index(sVal,"ROTA") > 0 OR 
+			Index(sVal,"SALMO") > 0 OR 
+			Index(sVal,"SAPO") > 0 OR 
+			Index(sVal,"VULNI") > 0 OR 
+			Index(sVal,"YERSI") > 0) THEN
+			
+				Return yes;*/
+				
+					ELSE
+
+					Return No;
+			
+			/*ENDIF;*/
+ENDIF;
+
+/*ENDIF;*/
+
+AMBStatut := EnumeratedToString("MicrobiologyActionStatus",.MicrobiologyAction().Status);
+
+RETURN LookUp(AMBStatut,"ReReading,ReadConfirmed",",") < 1;

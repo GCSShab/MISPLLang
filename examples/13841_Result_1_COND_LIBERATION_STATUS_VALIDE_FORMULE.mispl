@@ -1,0 +1,15 @@
+/* ID: 13841 | Context: Result | Name: 1_COND_LIBERATION_STATUS_VALIDE_FORMULE */
+/*RETURN .Order.InternalId = "2212625563" or .Order.InternalId = "2214360046";*/
+
+LOGICAL lRep;
+
+lRep := NO;
+IF .Order.Department.Mnemonic <> "D_CAMBRAI" THEN
+	IF .Status < 3 THEN
+		lRep := YES;
+	ENDIF;
+	IF .Status > 4 THEN
+		lRep := YES;
+	ENDIF;
+ENDIF;
+RETURN lRep;

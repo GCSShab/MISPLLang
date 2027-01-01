@@ -1,0 +1,19 @@
+/* ID: 8332 | Context: ResultOutput | Name: V_DECL_MYPM_MYPGPOS */
+/*Declenchement CMYPM SI CMYPG POS > 10   IS_ROUGE_MYP_CLS*/
+
+
+String sR1, sDi, sL,sCODE;
+Fractional fR1;
+
+fR1 := .Result.NumericValue(); 
+sR1 := FractionalToString(fR1,"%4.2f%");
+sDi  := .Action.Procedure.Department.Mnemonic;
+sCODE:= .Result.Action().Procedure.Code;
+
+
+IF sCODE ="LIAISONMPL" and fR1  > 7 then
+/*IF sDi = "D_VALENCIENNES" and fR1  > 10 then*/
+ .Action.Order().AddRequest("IS_ROUGE_MYPM_QT, IS_ROUGE_MYPM_INT", ?, ?) ;
+endif;
+
+RETURN yes ;

@@ -1,0 +1,4 @@
+/* ID: 28877 | Context: Order | Name: CANCEL_1_ETIQ */
+.CancelResults("1_ETIQ_HEMATO,1_ETIQ_BM", ?);
+
+RETURN YES;

@@ -1,0 +1,9 @@
+/* ID: 5350 | Context: Order | Name: Filtre_M_CONSULT */
+IF .Issuer.IsGroupMember("M_CONSULT") then
+
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;
+ 
+ 

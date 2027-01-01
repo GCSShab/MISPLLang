@@ -1,0 +1,9 @@
+/* ID: 12052 | Context: Order | Name: PASTEL_Visite_type_2_AVEC_COVID */
+STRING sListeCode;
+
+sListeCode := .Attribute("PropertyList");
+if (Lookup("MV_RESPI_COV2R_RC", sListeCode, ",") > 0) OR (Lookup("MV_RESPI_AGCOV_QL", sListeCode, ",") > 0) THEN
+  RETURN .Encounter.Type.ResidenceType = 2 and .Encounter.ExternalId <> ?;
+ELSE
+  RETURN NO;
+ENDIF;

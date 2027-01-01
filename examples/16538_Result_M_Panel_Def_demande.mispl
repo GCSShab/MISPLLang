@@ -1,0 +1,14 @@
+/* ID: 16538 | Context: Result | Name: M_Panel_Def_demande */
+STRING sPanel, sAbr, sLib;
+
+
+sAbr :=IfKnownString(.Property.ShortName);
+sLib :=IfKnownString(.Property.Description());
+sPanel := IfKnownString(.LastRequest(?).Requestable.RequestCode.Name);
+
+RETURN   sPanel + "|" + sLib + "|" + sAbr;
+
+
+
+
+

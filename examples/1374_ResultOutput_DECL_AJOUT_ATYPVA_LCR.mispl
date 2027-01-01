@@ -1,0 +1,16 @@
+/* ID: 1374 | Context: ResultOutput | Name: DECL_AJOUT_ATYPVA_LCR */
+/* si %ATYP > 0 --> déclenchement Val abs ATYP  */ 
+fractional fResult;
+string sDi;
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+sDi := .Action.Procedure.Department.Mnemonic;
+
+
+IF sDi <> "D_CAMBRAI" THEN
+	IF fResult > 0 THEN
+		.Result.Order.AddRequests("MG_LCR_ATYPVA_QT", ?);
+	ENDIF;		
+ENDIF;
+
+RETURN YES;

@@ -1,0 +1,40 @@
+/* ID: 2199 | Context: Result | Name: CONV_BK_ADNPCR */
+/*** Conversion "0" en Non détecté ***/
+
+STRING sRes;
+
+sRes := .RawValue;
+
+IF sRes = "NDECT" OR sRes = "NOT DETECTED" OR sRes = "GXPNDECT" OR sRes = "NON DÉTECTÉ" THEN
+sRes := "Non détecté";
+ELSE
+	IF sRes ="DÉTECTÉ TRÈS ÉLEVÉ" OR sRes = "DECTTREL" THEN
+	sRes :="ADN détecté à taux très élevé";
+	ELSE
+		IF sRes = "DÉTECTÉ ÉLEVÉ" OR sRes = "DECTELEV" THEN
+		sRes := "ADN détecté à taux élevé";
+		ELSE
+			IF sRes = "DÉTECTÉ BAS" OR sRes = "DECTBAS" THEN
+			sRes := "ADN détecté à taux faible";
+			ELSE
+				IF sRes = "DÉTECTÉ TRÈS BAS" OR sRes = "DECTTRA" THEN
+				sRes := "ADN détecté à taux très faible";
+				ELSE
+					IF sRes = "DÉTECTÉ MOYEN" OR sRes = "DECTMOY" THEN
+					sRes := "ADN détecté à taux moyen";
+					ELSE
+						IF sRes = "DECT" OR sRes = "DETECTED" OR sRes = "GXPDECT" THEN
+						sRes := "ADN détecté à taux très faible";
+						ELSE
+							IF sRes = "INVALID" THEN
+							sRes := "Résultat de PCR ininterprétable";
+							ENDIF;		
+						ENDIF;
+					ENDIF;
+				ENDIF;
+			ENDIF;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN sRes;

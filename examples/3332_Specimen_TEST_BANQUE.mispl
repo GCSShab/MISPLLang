@@ -1,0 +1,28 @@
+/* ID: 3332 | Context: Specimen | Name: TEST BANQUE */
+/*.SetStorage(?, "C_CONGEL_BAC", ?, "C_HORS*", "test");
+
+
+RETURN yes;*/
+
+/*Générer gélose si code de demande Coproculture (SELLES_NEONAT_V)*/
+STRING sDiscipline, sCode,sAna,sName,sPrenom;
+LOGICAL lReponse;
+ORDER cOrd;
+
+cOrd := .LastRequest(?).Order;
+sAna        := .Result("MG_SELLES_PCR_CAM_QL", ?, ?, cOrd).Attribute("Value");
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+sCode		:=.LastRequest(?).RequestedCode.Code;	
+lReponse    :=  no;
+sName := .Object.Person().LastName;
+sPrenom := .Object.Person().FirstName;
+
+Message(sAna);
+Message(sName);
+Message(sPrenom);
+   
+IF sCode <> "SELLES_NEONAT_V" AND sAna = "Positif" AND sName ="test" AND sPrenom="Guillaume" THEN
+          lReponse := yes;
+ENDIF;
+
+Return lReponse ;

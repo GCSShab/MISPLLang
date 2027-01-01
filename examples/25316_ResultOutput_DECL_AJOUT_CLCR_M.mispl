@@ -1,0 +1,20 @@
+/* ID: 25316 | Context: ResultOutput | Name: DECL_AJOUT_CLCR_M */
+ /*   AJOUT CLAIRANCE CREAT SI CREAT SG+URINE */ 
+
+STRING sDi,sVol,sListeAna,sVal,sTps;
+
+sDi			:= .Action.Order().Department.Mnemonic;
+sListeAna	:= .Action.Order().PropertyList(?,?,?,?,?);
+sVol := .Action.Order().Result("1_URI_VOLUME_QT", ?, ?).RawValue;
+sVal := .Result.Attribute("Value");
+sTps := .Action.Order().Result("1_URI_TPSRECUEIL_QT", ?, ?).RawValue;
+
+IF  sDi = "D_MAUBEUGE" then
+IF  sVol <> "{<ECH}"  AND  sTps <> "{<ECH}"  AND sVal <> "" THEN
+if LookUp ("BG_URI24_CLCR_QT",sListeAna,"," ) = 0 and LookUp ("BG_HEPA_CREATSI_QT",sListeAna,"," ) > 0 then
+ .CascadeRequest("BG_URI24_CLCR_QT");
+endif;
+	ENDIF;
+	endif;
+
+RETURN YES;

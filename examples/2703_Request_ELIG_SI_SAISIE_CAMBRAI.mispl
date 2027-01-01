@@ -1,0 +1,15 @@
+/* ID: 2703 | Context: Request | Name: ELIG_SI_SAISIE_CAMBRAI */
+/*Rendre la procédure non éligible si la discipline de saisie est différente de CAMBRAI: cela sert pour ne pas planifier à Cambrai les analyses saisies à Maubeuge ou Denain ou filieris que ces labos ne font pas, et que Valenciennes et Cambrai font. Par simplicité: MISPL mis sur toutes les procédures de tous les automates de Cambrai*/
+/*LOGICAL sRESU;
+sRESU := YES;
+IF .Order.Department.Mnemonic <> "D_CAMBRAI"
+THEN
+sRESU:= NO;
+ENDIF;
+RETURN sRESU;*/
+
+IF .Order.Department.Mnemonic = "D_CAMBRAI" THEN
+  RETURN YES;
+ELSE
+  RETURN NO;
+ENDIF;

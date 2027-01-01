@@ -1,0 +1,7 @@
+/* ID: 718 | Context: Order | Name: CRYOG */
+STRING sRES;
+/*sRES := .Result.RawValue;*/
+sRES := .Result(" II_ROUGE_CRYOGR_QL ", ?, ?).RawValue ;
+  
+
+RETURN sRES ;

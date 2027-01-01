@@ -1,0 +1,7 @@
+/* ID: 2324 | Context: Isolation | Name: DECL_ATBMYLA */
+IF .Action.Order.Department.Mnemonic = "D_VALENCIENNES" THEN
+.AddTest("ATB_MYLA");
+
+RETURN Yes;
+
+ENDIF;

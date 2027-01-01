@@ -1,0 +1,28 @@
+/* ID: 11512 | Context: Result | Name: COND_M_UCSA */
+/*Afficher séro, covid, ECBC pour UCSA */
+String sClassif;
+
+sClassif := .Property.Class.Mnemonic;
+
+If sClassif = "M_STAT_UCSA" 
+
+/*
+String sAna;
+
+sAna := .Property.Mnemonic ;
+
+IF  sAna = "MV_RESPI_COV2R_RC" or
+sAna = "IS_ROUGE_AGHBS_INT" or
+sAna = "IS_ROUGE_AHBCT_INT" or
+sAna = "IS_ROUGE_ACHBS_INT" or
+sAna = "IS_ROUGE_VHC_INT" or
+sAna = "IS_ROUGE_HIVD_QL" or
+sAna = "IS_ROUGE_SYPHTT_INT" or
+sAna = "MG_ECBC_ASP_QL" 
+*/
+
+THEN
+ RETURN YES;
+  ELSE 
+ RETURN NO;
+ENDIF ;

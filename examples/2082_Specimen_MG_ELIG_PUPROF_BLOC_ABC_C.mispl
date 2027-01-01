@@ -1,0 +1,22 @@
+/* ID: 2082 | Context: Specimen | Name: MG_ELIG_PUPROF_BLOC_ABC_C */
+/*Générer le BH 5j pour OEIL si CAMBRAI ET si UF de BLOC OP*/
+STRING sVariable,sDi;
+LOGICAL lReponse; 
+
+CORRESPONDENT cUF;
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDi := .LastRequest(?).Order.Department.Mnemonic;
+cUF         := .LastRequest(?).Order.Issuer;
+lReponse    :=  no;
+
+	IF sDi = "D_CAMBRAI" THEN
+		IF cUF.IsGroupMember("C_MG_BLOC") THEN 
+			   	lReponse := yes;
+		    ENDIF;
+		IF sVariable= "ABC" THEN
+				lReponse := yes;
+				ENDIF;
+	ENDIF;
+	
+RETURN lReponse;

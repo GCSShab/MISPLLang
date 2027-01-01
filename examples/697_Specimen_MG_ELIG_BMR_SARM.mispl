@@ -1,0 +1,22 @@
+/* ID: 697 | Context: Specimen | Name: MG_ELIG_BMR_SARM */
+/*** MISPL d'éligibilité permettant de planifier ce milieu si recherche de SARM ***/
+STRING sListeAna,sDiscipline;
+LOGICAL lRep;
+ORDER cORD;
+
+cORD := .LastRequest(?).Order;
+
+sListeAna := cORD.Attribute("PropertyList");
+sDiscipline  := cORD.Department.Mnemonic;
+
+/*** Si pas Cambrai, et si la chaîne de caractères SARM est présente dans la liste, alors on ajoute le milieu ***/
+
+IF sDiscipline <> "D_CAMBRAI" THEN
+	IF Lookup("MG_BMR_SARM_QL",sListeAna,",") > 0 THEN
+		lRep := yes;
+	ELSE
+		lRep := no;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

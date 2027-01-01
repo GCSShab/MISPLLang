@@ -1,0 +1,17 @@
+/* ID: 11592 | Context: ResultOutput | Name: DECL_ECBC_MESSAGE_SCORE_V */
+String sRes,sNum,sName,sPrenom;
+ORDER cOrd;
+
+
+cOrd  	:=.Action.Order();
+sRes := .Result.Specimen.Result("MG_ECBC_SCORE_MURRAY_QL", ?, ?, cOrd).Attribute("Value");
+sNum := .Result.Specimen.InternalId;
+sName := .Result.Specimen.Object.Person().LastName;
+sPrenom := .Result.Specimen.Object.Person().FirstName;
+
+
+IF sRes = "Prélèvement contaminé" THEN
+Message(sNum+":"+" "+sName+" "+" "+sPrenom+" "+"--> Rendre prélèvement contaminé et jeter les boites de la WaspLab");
+ENDIF;
+
+Return yes;

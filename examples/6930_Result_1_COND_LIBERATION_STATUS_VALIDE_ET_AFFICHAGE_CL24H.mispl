@@ -1,0 +1,19 @@
+/* ID: 6930 | Context: Result | Name: 1_COND_LIBERATION_STATUS_VALIDE_ET_AFFICHAGE_CL24H */
+STRING sDi,sList;
+LOGICAL lRep;
+
+sDi   := .Department.Mnemonic;
+sList := .Order.Attribute("Propertylist");
+/*sRes  := .Attribute("Value");*/
+
+/*Afficher si il y a une CL24H de demander*/
+
+IF .Status < 3 OR .Status > 4 THEN
+	IF (sDi = "D_VALENCIENNES" OR sDi = "D_MAUBEUGE") AND LookUp ("BG_URI24_CLCR_QT",sList,"," ) > 0 THEN
+lRep := YES;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;
+
+

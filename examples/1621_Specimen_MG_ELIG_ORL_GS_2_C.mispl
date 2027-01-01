@@ -1,0 +1,19 @@
+/* ID: 1621 | Context: Specimen | Name: MG_ELIG_ORL_GS_2_C */
+/*Générer Gélose Sang 48H O2 si ORL de Cambrai*/
+STRING sVariable, sDiscipline;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDiscipline  := .LastRequest(?).Order.Department.Mnemonic;
+lReponse     :=  no;
+  
+   
+IF sDiscipline = "D_CAMBRAI" THEN
+	IF sVariable = "NEZ" OR sVariable = "NEZD" OR sVariable = "NEZG" OR 
+		sVariable = "OREIL" OR sVariable = "OREILD" OR sVariable = "OREILG" OR 
+			sVariable = "TYMPAN" OR sVariable = "TYMPAND" OR sVariable = "TYMPANG" OR sVariable = "PHLAM"  THEN
+          lReponse := yes;
+	ENDIF;
+ENDIF;
+
+RETURN lReponse;

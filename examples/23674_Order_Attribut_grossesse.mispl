@@ -1,0 +1,2 @@
+/* ID: 23674 | Context: Order | Name: Attribut_grossesse */
+RETURN .Attribute("GROSSESSE");

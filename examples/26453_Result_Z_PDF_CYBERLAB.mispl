@@ -1,0 +1,18 @@
+/* ID: 26453 | Context: Result | Name: Z_PDF_CYBERLAB */
+String sObj,sInd;
+Integer iInd;
+Fractional fInd;
+
+sObj := .RawValue;
+iInd := index (sOBJ,"PDF_CYBERLAB_GCS");
+sInd := integertostring (iInd,"%d");
+fInd := stringtofractional (sInd);
+
+
+IF fInd > 0 THEN
+
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

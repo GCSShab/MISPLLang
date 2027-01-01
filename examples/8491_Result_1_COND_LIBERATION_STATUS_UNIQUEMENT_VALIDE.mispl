@@ -1,0 +1,10 @@
+/* ID: 8491 | Context: Result | Name: 1_COND_LIBERATION_STATUS_UNIQUEMENT_VALIDE */
+LOGICAL lRep;
+
+lRep := NO;
+
+IF .Status > 4 THEN
+	lRep := YES;
+ENDIF;
+
+RETURN lRep;

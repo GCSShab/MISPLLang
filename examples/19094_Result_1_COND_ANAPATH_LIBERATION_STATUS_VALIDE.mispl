@@ -1,0 +1,24 @@
+/* ID: 19094 | Context: Result | Name: 1_COND_ANAPATH_LIBERATION_STATUS_VALIDE */
+STRING sUF, sMED;
+LOGICAL lRep;
+sUF:= .Action().Order().Issuer.Ward().Mnemonic;
+sMED:=.Action().Order().Agent.Name;
+
+lRep := NO;
+
+/*IF .Status < 3 and (sUf="V8091" OR sUf="GCVH003") THEN
+	lRep := YES;
+ENDIF;
+
+IF .Status > 4 and (sUf="V8091" OR sUf="GCVH003")  THEN
+	lRep := YES;
+ENDIF;*/
+
+IF .Status < 3 OR .Status > 4 THEN
+	IF sUf="V8091" OR sUf="GCHV003" THEN
+	lRep := YES;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;
+

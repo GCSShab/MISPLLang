@@ -1,0 +1,18 @@
+/* ID: 2678 | Context: Result | Name: CONV_VERIF_TECH_MANUEL_AGLEG_URI */
+/* mispl de vérification et de contrôle pour la saisie des techniques manuelles*/
+
+STRING sNom, sPrenom,sResTHC,sResControle,sRefinal;
+
+sResTHC := .Order.Result("MG_URI_AGLEG_QL", ?, ?).AvailabilityUser.LoginName;
+sResControle := .AvailabilityUser.LoginName;
+
+IF sResTHC = sResControle THEN
+
+Message(" Attention ! 2 utilisateurs différents doivent saisir et faire le contrôle");
+   sNom := "";
+ELSE
+    sNom :=  .AvailabilityUser.FirstName + " " + .AvailabilityUser.LastName;
+ENDIF;
+
+
+RETURN sNom ;

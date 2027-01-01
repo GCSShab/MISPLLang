@@ -1,0 +1,11 @@
+/* ID: 2009 | Context: ResultOutput | Name: DECL_AJOUT_COMGLC_M */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE" THEN
+
+.Result.AddExternalComment("Glycémie en faveur du diagnostic de diabète:" + CHR (10)+ "-Glycémie à jeûn supérieure ou égale à 1,26 g/L (7 mmol/L), contrôlée à deux reprises en l'absence de symptômes." + CHR (10)+  "-Glycémie, à n'importe quel moment de la journée, supérieure à 2 g/L (11 mmol/L) en présence de symptômes.", ?);
+
+ENDIF;
+RETURN yes ;

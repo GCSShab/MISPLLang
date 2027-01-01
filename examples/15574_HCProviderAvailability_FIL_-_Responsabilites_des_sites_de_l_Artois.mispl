@@ -1,0 +1,2 @@
+/* ID: 15574 | Context: HCProviderAvailability | Name: FIL - Responsabilités des sites de l'Artois */
+RETURN SUBSTR(.HCProvider.Mnemonic,1,1) = "F" AND .StartDate  >= Today() - 10 AND .EndDate  <= Today() + 90;

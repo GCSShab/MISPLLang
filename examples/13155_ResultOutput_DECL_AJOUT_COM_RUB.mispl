@@ -1,0 +1,12 @@
+/* ID: 13155 | Context: ResultOutput | Name: DECL_AJOUT_COM_RUB */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES"  OR sDi = "D_MAUBEUGE" THEN
+
+.Result.AddExternalComment("En cas de contage ou d'éruption, indication de réaliser des tests complémentaires (recherche IgM, ...)", ?);
+
+ENDIF;
+RETURN yes ;
+

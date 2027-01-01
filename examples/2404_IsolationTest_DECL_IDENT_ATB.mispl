@@ -1,0 +1,4 @@
+/* ID: 2404 | Context: IsolationTest | Name: DECL_IDENT_ATB */
+.AddSubtest("IDENT_MALDI");
+.AddSubtest("ATB");
+RETURN Yes ;

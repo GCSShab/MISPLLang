@@ -1,0 +1,5 @@
+/* ID: 1790 | Context: Result | Name: TEST Service */
+/*RETURN .Order.Encounter.FindStay(?).Ward.Mnemonic ;*/
+
+RETURN.Order.Issuer.Ward().Mnemonic;
+

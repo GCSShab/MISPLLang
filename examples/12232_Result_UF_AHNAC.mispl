@@ -1,0 +1,2 @@
+/* ID: 12232 | Context: Result | Name: UF_AHNAC */
+RETURN .Order.Issuer.Ward().Institution.Mnemonic = "I_AHNAC";

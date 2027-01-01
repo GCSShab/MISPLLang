@@ -1,0 +1,8 @@
+/* ID: 18795 | Context: Result | Name: Status_discontinué */
+IF .Order.Department.Mnemonic = "D_MAUBEUGE" and
+
+ .Status =6 THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

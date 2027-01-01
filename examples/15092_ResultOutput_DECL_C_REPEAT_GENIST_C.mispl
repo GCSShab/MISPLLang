@@ -1,0 +1,24 @@
+/* ID: 15092 | Context: ResultOutput | Name: DECL_C_REPEAT_GENIST_C */
+/*CAMBRAI       
+A la confirmation de l'action microbiologique, confirmation de l'analyse traitement => Déclenchement pour actualiser les valeurs de la recherche mycologie*/
+/*20/09/2022:  AC */
+STRING sDiscipline;
+RESULT rRes, sResMyco;
+ORDER cOrd;
+
+rRes		:=.Result;
+cOrd := .Action.Order();
+sDiscipline	:=cOrd.Department.Mnemonic;
+sResMyco	:=rRes.RelatedResult("MG_GENIST_MYCO_QL");
+
+
+IF sDiscipline = "D_CAMBRAI" THEN
+       
+	IF sResMyco.Attribute("Value") <> " " THEN
+		.Action.SpecimenInput().Specimen.Result("MG_GENIST_MYCO_QL", ?, ?, cOrd).Cancel("Repeat", "Actualisation valeur");
+	ENDIF;
+
+	
+ENDIF;
+
+RETURN yes;

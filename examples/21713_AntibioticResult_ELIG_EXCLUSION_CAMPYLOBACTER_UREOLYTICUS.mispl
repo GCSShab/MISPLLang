@@ -1,0 +1,14 @@
+/* ID: 21713 | Context: AntibioticResult | Name: ELIG_EXCLUSION_CAMPYLOBACTER_UREOLYTICUS */
+/*CASFM 2023 Exclure Campylobacter ureolyticus*/
+STRING sSpecies;
+LOGICAL lRep;
+
+sSpecies	:=.Isolation.MicroOrganism.Mnemonic;
+
+lRep	:=yes;
+
+IF sSpecies ="CAMURE" THEN
+	lRep :=no;
+ENDIF;
+
+RETURN lRep;

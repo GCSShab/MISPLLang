@@ -1,0 +1,12 @@
+/* ID: 8893 | Context: Order | Name: FILTRE_VALIDATION_SousTraites_HEMATO_GENET */
+/*Filtre pour sélectionner les analyses sous traitées d'Hématologie et Génétique*/
+
+LOGICAL lRep;
+
+lRep :=no;
+
+IF .PropertyList(1, 4, ?, "RESPONSABILITE ENVOI HEMATO HEMOSTASE GENETIQUE", no) <> "" THEN
+	lRep :=yes;
+ENDIF;
+
+RETURN lRep;

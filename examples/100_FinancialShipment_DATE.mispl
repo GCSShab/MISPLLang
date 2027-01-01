@@ -1,0 +1,2 @@
+/* ID: 100 | Context: FinancialShipment | Name: DATE */
+RETURN DateToString(.ExternalDate,"%d/%m/%y") ;

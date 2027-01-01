@@ -1,0 +1,2 @@
+/* ID: 22857 | Context: Request | Name: DECL_AJOUT_IOA_ANA_ACC */
+Return .Order.AddRequest("MG_IOA_ANA_ACC", ?, ?);

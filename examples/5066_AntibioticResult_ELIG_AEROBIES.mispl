@@ -1,0 +1,16 @@
+/* ID: 5066 | Context: AntibioticResult | Name: ELIG_AEROBIES */
+/*Eligilibilité sur les germes aérobies*/
+
+IF .Isolation.MicroOrganism.Aerobe = yes THEN
+
+	/*IF .ETestValue() > 0 THEN*/
+	
+		RETURN 1;
+
+			ELSE
+
+				RETURN 0;
+
+	/*ENDIF;*/
+	
+ENDIF;

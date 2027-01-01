@@ -1,0 +1,14 @@
+/* ID: 1798 | Context: ResultOutput | Name: XXXXXDECL_AJOUT_EAUX_LEGIO_SERO */
+/*** Déclenchement de l'analyse sérogroupe si présence de légionella pneumophila ***/
+
+FRACTIONAL fRes;
+
+fRes := StringToFractional(.Result.Attribute("Value"));
+
+
+IF fRes >=1 THEN
+.CascadeRequest("EN_EAUX_LEGIO_SERO_QL");
+
+ENDIF;
+
+RETURN yes ;

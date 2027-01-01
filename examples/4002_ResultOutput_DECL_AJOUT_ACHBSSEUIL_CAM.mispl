@@ -1,0 +1,12 @@
+/* ID: 4002 | Context: ResultOutput | Name: DECL_AJOUT_ACHBSSEUIL_CAM */
+string sDi;
+sDi := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+IF sDI = "D_CAMBRA" THEN
+	.Result.AddExternalComment("<10 : absence d'AC protecteurs ; >ou=  10 : Présence d'AC protecteurs. Seuil défini par l'OMS", ?);
+ENDIF;
+
+IF sDI = "D_HENIN_" OR sDI = "D_DIVION" OR sDI = "D_LIEVIN" THEN
+	.Result.AddExternalComment("< 10 UI/l : Absence d'anticorps spécifiques" +CHR(10)+ ">10 UI/l : Présence d'anticorps spécifiques,Sujet immunisé", ?);
+ENDIF;
+RETURN YES;

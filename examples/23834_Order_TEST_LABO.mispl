@@ -1,0 +1,4 @@
+/* ID: 23834 | Context: Order | Name: TEST LABO */
+RETURN .Department.Lab.Mnemonic;
+
+

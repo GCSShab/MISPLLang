@@ -1,0 +1,27 @@
+/* ID: 8311 | Context: Order | Name: ELIG_CR_FILIERIS_ALYSEE */
+/*FILTRE UF FILIERIS/AHNAC HORS TEISSIER*/
+
+
+STRING sListeAnalyse,sDi,sUF,sSubF1,sSubF2;
+
+sDi           := .Department.Mnemonic;
+sListeAnalyse := .Attribute("propertylist");
+sUF           := .Issuer.Ward().Mnemonic;
+sSubF1        := Substr(sUF,1,1);
+sSubF2        := Substr(sUF,1,2);
+
+
+ IF sDi = "D_VALENCIENNES" AND (sSubF1 = "F" OR sSubF2 = "AH")  THEN 
+
+   IF INDEX(sListeAnalyse,"1_SERVEUR_STATUT_INI") > 0  AND INDEX(sListeAnalyse,"1_SERVEUR_STATUT_CMP") = 0  THEN /* vérification de la présence de la première analyse dans le dossier, mais pas de la seconde*/
+        IF .Status > 3  THEN
+        .AddRequest("1_SERVEUR_STATUT_CMP", ?, ?); 
+        ENDIF;
+   ENDIF;
+
+
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

@@ -1,0 +1,6 @@
+/* ID: 780 | Context: Action | Name: V_CRYOG_Recherche */
+/*Insertion des analyses Cryog recherche*/
+
+/*.Order().Result("II_ROUGE_CRYOGR_QL", ?, 1)*/
+
+RETURN yes;

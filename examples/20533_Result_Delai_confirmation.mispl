@@ -1,0 +1,31 @@
+/* ID: 20533 | Context: Result | Name: Delai_confirmation */
+STRING  sDateR, sDateC, sDate;
+Datetime dDateR, dDateC, dDate ;
+Fractional fDateR,fDateC, fDate;
+
+
+dDateR := .Order.ReceiptTime ;
+dDateC := .ConfirmationTime ;
+
+sDateR := DateTimeToString(dDateR ,"%X");
+sDateC := DateTimeToString(dDateC ,"%X");
+
+Message (sDateR);
+Message (sDateC);
+
+fDateR := StringToFractional(sDateR);
+fDateC := StringToFractional(sDateC);
+
+fDate := fDateC - fDateR;
+
+sDate := FractionalToString (fDate,"%f");
+Message (sDate);
+
+/*
+dDate := StringToDateTime (sDate);
+
+
+
+sDate1 := StringToTime(sDate);
+
+RETURN sDate2 ;*/

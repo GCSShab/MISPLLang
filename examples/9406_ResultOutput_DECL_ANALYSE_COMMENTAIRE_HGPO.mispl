@@ -1,0 +1,18 @@
+/* ID: 9406 | Context: ResultOutput | Name: DECL_ANALYSE_COMMENTAIRE_HGPO */
+String sDi, sRes;
+
+sDi := .Result.Action().Procedure.Department.Mnemonic;
+sRes := .Result.Attribute("Value");
+
+If sDi = "D_HENIN_BEAUMONT" or sDi = "D_LIEVIN" or sDi = "D_DIVION" then
+    If sRes = "Dépistage du diabète gestationnel (HGPO 75g)" or sRes = "Hyperglycémie provoquée par voie orale" then
+
+          .CascadeRequest("CONS_CYCLE_HGPO_COM");
+
+    Endif; 
+Endif;
+
+
+
+
+RETURN yes;

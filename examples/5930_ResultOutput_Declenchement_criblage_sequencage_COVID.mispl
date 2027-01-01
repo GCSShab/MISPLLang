@@ -1,0 +1,36 @@
+/* ID: 5930 | Context: ResultOutput | Name: Declenchement criblage sequencage  (COVID) */
+/*Declenchement criblage sequencage  (COVID)*/
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "Séquençage (CBP Lille)" then
+
+.Action.Order().AddRequest("MX_PANEL_COVSEQL", ?, ?);
+.Action.Order().AddRequest("RENS_SIDEP_COV2_JOKE3_RC", ?, ?);
+.Result.Order.ScheduleReports();
+
+
+ELSE
+
+If sRES  = "Séquençage (CNR Pasteur)" then
+
+.Action.Order().AddRequest("MX_PANEL_COVSEQP", ?, ?);
+.Action.Order().AddRequest("RENS_SIDEP_COV2_JOKE3_RC", ?, ?);
+.Result.Order.ScheduleReports();
+
+ELSE
+
+If sRES  = "Criblage (CBP Lille)" then
+
+.Action.Order().AddRequest("MX_PANEL_COVVAREXT", ?, ?);
+.Action.Order().AddRequest("RENS_SIDEP_COV2_JOKE2_RC", ?, ?);
+.Result.Order.ScheduleReports();
+
+
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+RETURN yes ;

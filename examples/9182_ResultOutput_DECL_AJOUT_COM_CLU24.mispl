@@ -1,0 +1,13 @@
+/* ID: 9182 | Context: ResultOutput | Name: DECL_AJOUT_COM_CLU24 */
+/*DECL_AJOUT_COM_CLU24*/
+
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_DENAIN" or sDi = "D_MAUBEUGE" THEN
+
+.Result.AddExternalComment("Valeurs de référence: 110 à 250 mmol/24h", ?);
+
+ENDIF;
+RETURN yes ;

@@ -1,0 +1,13 @@
+/* ID: 24718 | Context: Result | Name: result|Ant1|Ant2 */
+string sRes, sAnt1, sAnt2;
+
+/*sRes:= .Order.Result("II_ROUGE_ANCA1_QL", ?, ?).Attribute("Value");*/
+sRes:=IfKnownString(.Attribute("Value"));
+sAnt1:=.GetPriorResult(1, ?).Attribute("Value");
+sAnt2:=.GetPriorResult(2, ?).Attribute("Value");
+
+
+
+/*return sRes + "|" + sAnt1 + "|" + sAnt2;*/
+
+return sRes;

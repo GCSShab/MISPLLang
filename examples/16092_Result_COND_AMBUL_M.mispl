@@ -1,0 +1,14 @@
+/* ID: 16092 | Context: Result | Name: COND_AMBUL_M */
+String sGroupe;
+
+sGroupe := .Order.Issuer.GroupMembership(?, "ATEL_AMBUL").Group.Code ;
+
+IF  sGroupe = "ATEL_AMBUL"
+THEN
+
+RETURN Yes;
+ELSE 
+RETURN No;
+
+
+ENDIF ;

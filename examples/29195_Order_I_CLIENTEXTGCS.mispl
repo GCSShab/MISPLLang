@@ -1,0 +1,12 @@
+/* ID: 29195 | Context: Order | Name: I_CLIENTEXTGCS */
+/*Filtre institution Client Ext GCS*/
+STRING sInstitution;
+
+sInstitution := .Encounter.Institution.Mnemonic;
+
+If sInstitution = "I_CLIENTEXTGCS" THEN
+RETURN yes;
+
+ELSE
+RETURN NO;
+ENDIF;

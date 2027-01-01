@@ -1,0 +1,15 @@
+/* ID: 3664 | Context: Specimen | Name: MG_ELIG_BK_LCR_V */
+/* Déclenchement du MGIT en fonction de la variable */
+
+STRING sVar;
+LOGICAL lRep;
+
+sVar := .Variable("Type de prélèvement").Choice.Mnemonic;
+
+IF sVar <> "LCR" THEN
+	lRep := yes;
+	ELSE
+		lRep := no;
+ENDIF;
+
+Return lRep;

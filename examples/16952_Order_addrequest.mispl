@@ -1,0 +1,3 @@
+/* ID: 16952 | Context: Order | Name: addrequest */
+.AddRequests("1_CR_PORTAIL_PATIENT", ?);
+RETURN YES ;

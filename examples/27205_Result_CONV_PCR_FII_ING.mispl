@@ -1,0 +1,25 @@
+/* ID: 27205 | Context: Result | Name: CONV_PCR_FII_ING */
+STRING sResB, sResC;
+
+/*Convertir résultats bruts*/
+
+sResB:=.RawValue;
+
+
+IF sResB= "Wild-type for Factor II" THEN
+sResC:="ABSMUT";
+ELSE
+IF sResB= "Heterozygous for Factor II 20210A" THEN
+sResC:="HETEROZYG";
+ELSE
+IF sResB= "Homozygous for Factor II 20210A" THEN
+sResC:="HOMOZYG";
+ELSE
+sResC:= sResB;
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+RETURN sResC;
+

@@ -1,0 +1,36 @@
+/* ID: 18772 | Context: Result | Name: CONV_HPV_CCL_C6800_XPERT */
+String sR1, sRes;
+
+sR1 := .RawValue;
+
+/*IF (sR1 <> "?") and (sR1 <> "PHPV") and (sR1 <> "AHPV") and (sR1 <> "ANINT")  THEN*/
+
+IF (sR1 <> "?")  THEN
+
+IF (sR1 = "HR+") or (sR1 = "PHPV") THEN
+sRes := "PHPV";
+RETURN sRes ;
+
+ELSE
+
+IF (sR1 = "Absence") or (sR1 = "AHPV") THEN
+sRes := "AHPV";
+RETURN sRes ;
+
+ELSE
+
+IF (sR1 = "ANINT") or (sR1 = "ININT") THEN
+sRes := "ININT";
+RETURN sRes ;
+
+/*ELSE
+
+sRes:= sR1;
+RETURN sRes ;*/
+
+
+Endif;
+Endif;
+Endif;
+Endif;
+

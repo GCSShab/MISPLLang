@@ -1,0 +1,21 @@
+/* ID: 19452 | Context: ResultOutput | Name: DECL_AJOUT_GELOSE_EAUNONFI */
+/* Ajout d'une gélose*/
+
+
+RESULT cRes;
+SPECIMEN cSpe;
+CHOICE cCHOI;
+
+
+cRes := .Result;
+cSpe := cRes.Specimen;
+cCHOI := cRes.Choice;
+
+
+IF cCHOI.Mnemonic <> "?" THEN
+cSpe.AddCarriers("EAUX_EAUNONFI", "G_PCA_O2_1ML", yes, yes, yes,?);
+cSpe.AddCarriers("EAUX_EAUNONFI", "G_PCA_O2_100ML", yes, yes, yes,?);
+ENDIF;
+	
+
+RETURN yes;

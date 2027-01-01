@@ -1,0 +1,6 @@
+/* ID: 27853 | Context: Action | Name: Filtre_Fourmies_Insitution */
+ If .Order().Object.PIN("I_FOURMIES") <> ? THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

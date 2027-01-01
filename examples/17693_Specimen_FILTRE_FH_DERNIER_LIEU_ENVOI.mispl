@@ -1,0 +1,17 @@
+/* ID: 17693 | Context: Specimen | Name: FILTRE_FH_DERNIER_LIEU_ENVOI */
+/*Filtre dernier lieu*/
+String sDl,sDl2;
+sDl := .LastLocation ;
+sDl2 := substr (sDl,2,13);
+
+
+
+ /*If    sDl2 = "FH_SCAN_ENVOI" then*/
+ 
+ If Index (sDl,"FH_SCAN_ENVOI") >0 then
+  RETURN YES;
+  
+else
+return No;
+
+ENDIF;

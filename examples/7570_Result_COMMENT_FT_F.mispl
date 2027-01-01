@@ -1,0 +1,4 @@
+/* ID: 7570 | Context: Result | Name: COMMENT_FT_F */
+.AddExternalComment("*Attention les valeurs de référence ci-dessus sont non applicables durant la grossesse* *Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente.*", YES);
+
+RETURN YES;

@@ -1,0 +1,21 @@
+/* ID: 2659 | Context: ResultOutput | Name: ESSAI_INDEX */
+string sObj,sInd;
+integer iInd;
+
+sObj := .Action.Object.AttributeList(?, ?, ?, ?, ?, ?);
+iInd := index (sOBJ,"RAI");
+/*sInd := integertostring (iInd);*/
+sInd := integertostring (iInd,"%d");
+
+Message (sObj);
+Message (sInd);
+
+
+
+IF sObj = "GROSSESSE" THEN
+
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

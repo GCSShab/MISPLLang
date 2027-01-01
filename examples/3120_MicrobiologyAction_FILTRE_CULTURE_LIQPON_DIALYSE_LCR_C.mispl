@@ -1,0 +1,13 @@
+/* ID: 3120 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_LIQPON_DIALYSE_LCR_C */
+/*Filtre pour sélectionner les cultures des matériels LCR, LIQPON et DIALYSE  */
+
+STRING sMateriel;
+
+sMateriel := .Specimen.Material.Mnemonic;
+
+IF sMateriel = "MG_LIQPON" OR sMateriel ="MG_DIALYSE" OR sMateriel ="MG_LCR" THEN 
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

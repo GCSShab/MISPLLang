@@ -1,0 +1,29 @@
+/* ID: 13621 | Context: ResultOutput | Name: AJOUT_COMM_HBA1C */
+string sDi, sCom, sCom1, sVal, sCODE;
+
+
+sDi := .Action.Procedure.Department.Mnemonic;
+sCom := .Result.ExternalComment;
+sVal := "Attention : changement de technique d'analyse le jeudi 28 Avril 2022 suite au changement d'automate." ;
+sCom1 := sCom +CHR(10)+CHR(10)+ sVal;
+sCODE:=.Action.Procedure.Code;
+
+
+IF sCODE="HBA1" THEN
+
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Attention : changement de technique d'analyse le jeudi 28 Avril 2022 suite au changement d'automate.", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom1, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+Return yes;
+
+

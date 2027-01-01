@@ -1,0 +1,2 @@
+/* ID: 18612 | Context: Order | Name: FILTRE_SEUL_FAX */
+RETURN .Agent.IsGroupMember("CR_FAX") or  .Issuer.IsGroupMember("CR_FAX");

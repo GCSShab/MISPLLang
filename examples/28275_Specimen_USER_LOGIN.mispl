@@ -1,0 +1,2 @@
+/* ID: 28275 | Context: Specimen | Name: USER_LOGIN */
+RETURN .LastRequest(?).Order.CreationUser.LoginName;;

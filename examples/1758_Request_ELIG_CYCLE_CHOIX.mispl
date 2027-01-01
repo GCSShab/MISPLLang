@@ -1,0 +1,2 @@
+/* ID: 1758 | Context: Request | Name: ELIG_CYCLE_CHOIX */
+RETURN LOOKUP("CONS_CYCLE_CHOIX", .Order.Attribute("Value"),",")=?;

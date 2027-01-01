@@ -1,0 +1,10 @@
+/* ID: 22632 | Context: ResultOutput | Name: CANCEL_REPEAT_EPS_EPU_PROT */
+Fractional fRes;
+
+fRes:= .Result.NumericValue();
+
+If fRes = 0 then
+.Result.Cancel("Repeat", "Résultat à 0");
+endif;
+
+Return YES;

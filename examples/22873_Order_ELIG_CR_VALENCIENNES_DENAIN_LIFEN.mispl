@@ -1,0 +1,10 @@
+/* ID: 22873 | Context: Order | Name: ELIG_CR_VALENCIENNES_DENAIN_LIFEN */
+String sDi;
+
+sDi := .Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" OR sDi = "D_DENAIN" OR sDi = "D_MAUBEUGE" THEN
+	RETURN YES;
+ELSE
+	RETURN NO;
+ENDIF;

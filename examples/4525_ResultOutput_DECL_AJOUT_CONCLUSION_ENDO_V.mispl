@@ -1,0 +1,38 @@
+/* ID: 4525 | Context: ResultOutput | Name: DECL_AJOUT_CONCLUSION_ENDO_V */
+/*** Déclenchement de la conclusion d'un endoscope multicanaux en fonction de la variable, du dénombrement et des germes ***/
+
+/*String sVar,sRes,sIso,sIsop;
+Fractional fRes,fIso;
+MICROBIOLOGYACTION cMba;
+
+sVar := .Result.Specimen.Variable("1").Choice.Mnemonic;
+sRes := .Result.Attribute("Value");
+fRes := StringToFractional(sRes);
+sIso := .Action.Order().Result("EN_ENDO_GERMPATHO_QL", ?, ?).Attribute("Value");
+cMba := .Result.RelatedResult("EN_ENDO_ENS").Action().MicrobiologyAction();
+
+IF sVar = "Haut" THEN
+	IF fRes > 0 OR sIso = "Oui" THEN
+	cMba.SetConclusion("{<EN_CONCLUSION_ENDO_ACTION}", yes);
+	ENDIF;
+ENDIF;
+
+IF sVar = "Median" THEN
+	IF fRes >= 0 AND fRes < 5 AND sIso <> "Oui" THEN
+	cMba.SetConclusion("{<EN_CONCLUSION_ENDO_CIBLE}", yes);
+	ELSE
+		IF fRes >= 5 AND fRes < 25 AND sIso <> "Oui" THEN
+		cMba.SetConclusion("{<EN_CONCLUSION_ENDO_ALERTE}", yes);
+		ELSE
+			IF fRes >= 25 AND sIso <> "Oui" THEN
+			cMba.SetConclusion("{<EN_CONCLUSION_ENDO_ACTION}", yes);
+			ELSE
+				IF sIso = "Oui" THEN
+				cMba.SetConclusion("{<EN_CONCLUSION_ENDO_ACTION}", yes);
+				ENDIF;
+			ENDIF;
+		ENDIF;
+	ENDIF;
+ENDIF;
+*/
+RETURN yes;

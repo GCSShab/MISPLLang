@@ -1,0 +1,13 @@
+/* ID: 1839 | Context: ResultOutput | Name: DECL_AJOUT_COM_FX28 */
+/*DECL_AJOUT_COM_FX28*/
+
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_CAMBRAI" THEN
+
+.Result.AddExternalComment("sésame (f10), crevette (f24), boeuf (f27), kiwi (f84)", ?);
+
+ENDIF;
+RETURN yes ;

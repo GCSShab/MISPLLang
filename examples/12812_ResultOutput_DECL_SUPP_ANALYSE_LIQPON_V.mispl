@@ -1,0 +1,17 @@
+/* ID: 12812 | Context: ResultOutput | Name: DECL_SUPP_ANALYSE_LIQPON_V */
+String sRes;
+RESULT cRes;
+
+sRes := .Result.Attribute("Value");
+cRes := .Result;
+
+IF sRes = "Oui" THEN
+cRes.RelatedResult("MG_LIQPON_GR_QT").Cancel("Discontinue", "Bactério seule");
+cRes.RelatedResult("MG_LIQPON_CELLNUC_QT").Cancel("Discontinue", "Bactério seule");
+cRes.RelatedResult("BG_LIQPON_GLCL_QT").Cancel("Discontinue", "Bactério seule");
+cRes.RelatedResult("BG_LIQPON_GLCLSI_QT").Cancel("Discontinue", "Bactério seule");
+cRes.RelatedResult("BG_LIQPON_PRL_QT").Cancel("Discontinue", "Bactério seule");
+cRes.RelatedResult("BG_LIQPON_LIPL_QT").Cancel("Discontinue", "Bactério seule");
+ENDIF;
+
+Return yes;

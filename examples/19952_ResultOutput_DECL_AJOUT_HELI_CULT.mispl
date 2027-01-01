@@ -1,0 +1,18 @@
+/* ID: 19952 | Context: ResultOutput | Name: DECL_AJOUT_HELI_CULT */
+/* Ajout culture + pop up en fonction du résultat*/
+
+STRING sRes;
+
+sRes := .Result.Attribute("Value");
+
+
+IF sRes = "{<MG_COMM_HELPYL_PCR_RESIST_R}" THEN
+Message("Vérifier la transmission de la biopsie en culture");
+	ELSE
+	IF sRes = "{<MG_COMM_HELPYL_PCR_RESIST_S}" THEN
+	Message("En cas de traitement d'éradication antérieur (ordonnance, dossier patient ou appel au prescripteur), merci d'ajouter la culture pour réalisation des CMI");
+	ENDIF;
+ENDIF;
+
+
+RETURN Yes;

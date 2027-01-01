@@ -1,0 +1,28 @@
+/* ID: 2006 | Context: ResultOutput | Name: V_MV_PCRHSV1_LOG */
+ /*Déclenchement Log PCRCHSVS 27/05/2020*/
+
+Fractional fR;
+STRING sRES, sV1, sAtt;
+sRES := .Result.RawValue ;
+fR := .Result.NumericValue();  
+
+
+.Result.AddExternalComment("Limite de détection = 230 copies/mL"+CHR(10)+"Limite de quantification: 230 à 25 000 000 copies/mL", ?);
+sAtt:= IfKnownString(GetSiteAttribute("Result",.Result.Id, "Valeur_Brute"));
+
+.Result.AddInternalComment("Valeur brute=" + sAtt + " copies/mL", no);
+
+
+if sRES = "Charge virale négative ou indétectable" or sRES ="< 250, détectable mais non quantifiable" or sRES = "Positif +++" or sRES = "<230 copies/mL. Très faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." or sRES = ">25 000 000 copies/mL"then
+  sV1 := "V";
+endif;
+
+If sV1 <> "V"  then
+  .Action.Order().AddRequests("MV_EDTA_PCRHSV1_QTLOG",?);
+  else
+	  if sV1 = "V" then
+	  .Action.Order().CancelRequests("MV_EDTA_PCRHSV1_QTLOG", "PCRHSV NEG") ;	  
+	  endif;
+endif ;
+RETURN yes ;
+

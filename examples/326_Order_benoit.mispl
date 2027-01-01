@@ -1,0 +1,10 @@
+/* ID: 326 | Context: Order | Name: benoit */
+Person cpatient;
+String sNom, sPrenom, sNomUsuel;
+
+cpatient :=.Object.Person();
+sNom := ifknownstring (cpatient.LastName);
+sPrenom := ifknownstring (cpatient.FirstName);
+sNomUsuel := ifknownstring (cpatient.SpouseLastName);
+
+RETURN sNom + " galette des rois "+ sPrenom + "  "+ sNomUsuel;

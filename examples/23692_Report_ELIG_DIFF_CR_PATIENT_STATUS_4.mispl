@@ -1,0 +1,11 @@
+/* ID: 23692 | Context: Report | Name: ELIG_DIFF_CR_PATIENT_STATUS_4 */
+String sResDiff,sIPP;
+
+sResDiff := IfKnownString(.Order.Result("1_CR_DIFFUSION", ?, ?).Attribute("Value"));
+sIPP := .Object.PIN("I_VALENCIENNES");
+
+IF .Encounter.Institution.Mnemonic = "Y_VALENCIENNES" OR sResDiff = "NON" OR .Order.Issuer.IsGroupMember("G_UF_CR_PATIENT_NON") OR .Order.Status <> 4 OR sIPP = "1041694" THEN
+RETURN NO;
+ELSE
+RETURN YES;
+ENDIF;

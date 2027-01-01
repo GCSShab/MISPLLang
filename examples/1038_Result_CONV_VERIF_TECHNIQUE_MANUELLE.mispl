@@ -1,0 +1,18 @@
+/* ID: 1038 | Context: Result | Name: CONV_VERIF_TECHNIQUE_MANUELLE */
+/* mispl de vérification et de contrôle pour la saisie des techniques manuelles*/
+
+STRING sNom, sPrenom,sResTHC,sResControle,sRefinal;
+
+sResTHC := .Order.Result("BT_URIECH_PH_QL", ?, ?).AvailabilityUser.LoginName;
+sResControle := .AvailabilityUser.LoginName;
+
+IF sResTHC = sResControle THEN
+
+Message(" Attention ! 2 utilisateurs différents doivent saisir et faire le contrôle");
+   sNom := "";
+ELSE
+    sNom :=  .AvailabilityUser.FirstName + " " + .AvailabilityUser.LastName;
+ENDIF;
+
+
+RETURN sNom ;

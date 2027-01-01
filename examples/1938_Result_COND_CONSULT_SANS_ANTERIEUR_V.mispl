@@ -1,0 +1,8 @@
+/* ID: 1938 | Context: Result | Name: COND_CONSULT_SANS_ANTERIEUR_V */
+IF .Order.Department.Mnemonic = "D_VALENCIENNES"  AND .Order.Issuer.Ward().Mnemonic = "V8004" AND .GetPriorResult(1, ?).Attribute("Value") = ? THEN
+
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

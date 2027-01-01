@@ -1,0 +1,27 @@
+/* ID: 26532 | Context: MicrobiologyAction | Name: ECHANTILLON|VARIABLE|INSTITUTION */
+/*Affichage échantillon et variable sur statistiques : TaT ECBU*/
+
+STRING sEch, sVar, sIns;
+SPECIMEN cSpe;
+ORDER cOrd;
+
+cSpe	:=.Specimen;
+cOrd	:=.Order;
+
+sEch	:=IfKnownString(cSpe.InternalId);
+sVar	:=IfKnownString(cSpe.Variable("1").Choice.Mnemonic);
+sIns	:=IfKnownString(cOrd.Encounter.Institution.Mnemonic);
+
+IF sEch = ? or sEch = "" THEN 
+	sEch :=" - ";
+ENDIF;
+
+	IF sVar = ? or sVar = "" THEN 
+		sVar :=" - ";
+	ENDIF;
+		
+			IF sIns = ? or sIns = "" THEN 
+				sIns :=" - ";
+			ENDIF;
+
+RETURN sEch + "|" + sVar + "|" + sIns;

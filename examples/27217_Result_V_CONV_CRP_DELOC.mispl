@@ -1,0 +1,12 @@
+/* ID: 27217 | Context: Result | Name: V_CONV_CRP_DELOC */
+/* Conversion pour édition */
+STRING sValeur;
+
+/* attribution des valeurs aux variables */
+sValeur :=.RawValue;
+
+IF sValeur = "?....." THEN
+	sValeur := "{<ANEXNR}";
+ENDIF;
+
+RETURN sValeur;

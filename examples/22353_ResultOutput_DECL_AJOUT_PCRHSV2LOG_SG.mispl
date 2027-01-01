@@ -1,0 +1,16 @@
+/* ID: 22353 | Context: ResultOutput | Name: DECL_AJOUT_PCRHSV2LOG_SG */
+/*Déclenchement Log PCRHSV2S*/
+
+Fractional fR;
+STRING sRES;
+sRES := .Result.RawValue ;
+fR := .Result.NumericValue();
+
+.Result.MarkAsSolicited();
+
+
+IF fR > 170 THEN
+.Action.Order().AddRequests("MV_EDTA_PCRHSV2_QTLOG",?);
+ENDIF;
+
+RETURN yes ;

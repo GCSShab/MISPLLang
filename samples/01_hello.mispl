@@ -1,0 +1,9 @@
+/* ============================================================================
+ * 01_hello.mispl — Premier programme MISPL compilable en exécutable natif.
+ * Affiche un message via la fonction native Message(...), puis retourne une
+ * valeur dont le runtime C imprime le résultat.
+ * ==========================================================================*/
+
+Message("Bonjour depuis MISPL compile vers LLVM IR !");
+
+RETURN 40 + 2;

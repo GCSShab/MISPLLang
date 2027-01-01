@@ -1,0 +1,15 @@
+/* ID: 22652 | Context: Request | Name: DECL_AJOUT_PDF_PARIS_ROUSSY */
+String sDi,sListeAna, sName;
+
+sListeAna := .Order.Attribute("Propertylist");
+sName := .Order.Object.Person().LastName;
+sDi := .Order.Department.Mnemonic;
+
+
+	IF LookUp ("XX_PDF_PARIS_ROUSSY",sListeAna,",") = 0 THEN
+	.Order.AddRequests("XX_PDF_PARIS_ROUSSY", ?);
+	RETURN YES;
+	ELSE
+	RETURN YES;
+
+ENDIF;

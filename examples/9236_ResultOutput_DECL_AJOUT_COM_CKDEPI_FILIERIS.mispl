@@ -1,0 +1,37 @@
+/* ID: 9236 | Context: ResultOutput | Name: DECL_AJOUT_COM_CKDEPI_FILIERIS */
+/*déclenchement commentaire CKDEPI*/
+String sDi, sCom, sCom4, sFil;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sFil := "{<COMM_CKDEPI_F}";
+
+sCom := .Result.ExternalComment;
+
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+/*IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+.Result.AddExternalComment("{<COMM_CKDEPI_F}", ?);
+
+ENDIF;*/
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("{<COMM_CKDEPI_F}", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+
+RETURN yes ;
+

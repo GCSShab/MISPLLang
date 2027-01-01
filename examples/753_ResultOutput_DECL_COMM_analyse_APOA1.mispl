@@ -1,0 +1,2 @@
+/* ID: 753 | Context: ResultOutput | Name: DECL_COMM_analyse_APOA1 */
+RETURN .Result.AddExternalComment("En cas de concentration en HDL- cholestérol inférieure à 0.77 mmol/L (0.30 g/L), analyse ajoutée au bilan d'exploration d'une anomalie lipidique.", ?);

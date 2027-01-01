@@ -1,0 +1,19 @@
+/* ID: 1990 | Context: ResultOutput | Name: DECL_STATUT_CONFIRME_HEMOC_PED */
+/*Déclenchement confirmation statut confimé provisoire pour validation examen direct*/
+
+STRING sRes;
+RESULT rRes;
+
+
+rRes  := .Result;
+sRes  := rRes.Attribute("Value");
+
+
+
+
+If sRes = "OK" THEN
+	rRes.RelatedResult("MG_HEMOC_PED_MIC").Action().MicrobiologyAction().SetStatus("Readconfirmed", "Examen direct confirmé");
+	rRes.Validate();
+ENDIF;
+
+RETURN yes;

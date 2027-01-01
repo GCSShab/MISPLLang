@@ -1,0 +1,10 @@
+/* ID: 23232 | Context: Report | Name: ELIG_DATE_2024 */
+String sDate;
+ 
+sDate := DateTimeToString(.LastOutputTime,"%y"); 
+
+if sDate = "24" then
+	Return yes;
+Else
+	RETURN no;
+Endif;

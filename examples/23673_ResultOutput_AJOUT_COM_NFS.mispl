@@ -1,0 +1,20 @@
+/* ID: 23673 | Context: ResultOutput | Name: AJOUT_COM_NFS */
+String sRes;
+sRes := .Result.Attribute("Value");
+
+
+IF sRes = "Commentaire GR" THEN
+  .Action.Order().AddRequests("HH_RENS_COMNFSGR", ?);
+ENDIF;
+
+IF sRes = "Commentaire GB" THEN
+  .Action.Order().AddRequests("HH_RENS_COMNFSGB", ?);
+ENDIF;
+
+IF sRes = "Commentaires GR+GB" THEN
+  .Action.Order().AddRequests("HH_RENS_COMNFSGR", ?);
+  .Action.Order().AddRequests("HH_RENS_COMNFSGB", ?);
+ENDIF;
+
+
+RETURN YES;

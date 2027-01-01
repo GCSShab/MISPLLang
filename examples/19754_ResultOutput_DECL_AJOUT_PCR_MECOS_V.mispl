@@ -1,0 +1,68 @@
+/* ID: 19754 | Context: ResultOutput | Name: DECL_AJOUT_PCR_MECOS_V */
+String sRes,sVar,sListeAna,sListeVar;
+Logical lRep;
+
+sRes := .Result.Attribute("Value");
+sVar:= .Result.Specimen.Variable(?).Choice.Mnemonic;
+sListeAna := .Result.Specimen.LastRequest(?).Order.Attribute("Propertylist");
+sListeVar:= .Result.Specimen.LastRequest(?).Order.Attribute("ExtendedMaterialList");
+
+
+
+/*IF sVar ="LART" AND sRes = "Oui" THEN
+	IF Lookup("MG_IOA_PCR_STAAUR_SPA_QL",sListeAna,",")=0 THEN
+	.CascadeRequest("PCR_MECOS_V");
+	ELSE
+	Message("PCR MECOS déjà réalisée sur le liquide articulaire");
+	ENDIF;
+ENDIF;
+
+IF sVar <> "LART" And sRes = "Oui" THEN
+	IF Lookup("MG_IOA_PCR_STAAUR_SPA_QL",sListeAna,",")=0 THEN
+		IF Lookup("LART",sListeVar," ")>0 THEN
+		lRep := AskYesNo("Il y a un liquide articulaire sur le dossier. Voulez vous quand même faire la PCR MECOS sur cette échantillon?","PCR MECOS",Yes,No);
+			IF lRep = Yes THEN
+			.CascadeRequest("PCR_MECOS_V");
+			ELSE
+			Message("Aller sur l'échantillon -Liquide Articulaire- pour déclencher la PCR MECOS");
+			ENDIF;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+IF sVar <> "LART" And sRes = "Oui" THEN
+	IF Lookup("MG_IOA_PCR_STAAUR_SPA_QL",sListeAna,",")=0 THEN
+		IF Lookup("LART",sListeVar," ")=0 THEN
+		lRep := AskYesNo("Ce prélèvement n'est pas un liquide articulaire. Voulez vous quand même créer une PCR MECOS?","PCR MECOS",Yes,No);
+			IF lRep = Yes THEN
+			.CascadeRequest("PCR_MECOS_V");
+			ENDIF;
+		ENDIF;
+	ENDIF;
+ENDIF;*/
+
+IF sRes = "Oui" AND LOOKUP("MG_IOA_PCR_STAAUR_SPA_QL",sListeAna,",")=0 AND LOOKUP("MG_IOA_PCR_STAAUR_ETIQ_MECOS_RC",sListeAna,",")=0 THEN
+	.CascadeRequest("MG_IOA_PCR_STAAUR_ETIQ_MECOS_RC");
+	.CascadeRequest("PCR_MECOS_V");
+	.Action.MicrobiologyAction().AddCarriers("E_PCR_MECOS", yes, yes,?, ?);
+	ELSE
+		IF sRes = "Oui" AND LOOKUP("MG_IOA_PCR_STAAUR_SPA_QL",sListeAna,",")=0 AND LOOKUP("MG_IOA_PCR_STAAUR_ETIQ_MECOS_RC",sListeAna,",")>0 THEN
+		.CascadeRequest("PCR_MECOS_V");
+		.Action.MicrobiologyAction().AddCarriers("E_PCR_MECOS", yes, yes,?, ?);
+		ELSE
+			IF sRes = "Oui" AND LOOKUP("MG_IOA_PCR_STAAUR2_SPA_QL",sListeAna,",")=0 THEN
+			.CascadeRequest("PCR_MECOS2_V");
+			.Action.MicrobiologyAction().AddCarriers("E_PCR_MECOS", yes, yes,?, ?);
+			ELSE
+				IF sRes = "Oui" AND LOOKUP("MG_IOA_PCR_STAAUR3_SPA_QL",sListeAna,",")=0 THEN
+				.CascadeRequest("PCR_MECOS3_V");
+				.Action.MicrobiologyAction().AddCarriers("E_PCR_MECOS", yes, yes,?, ?);
+				ELSE
+					Message("Maximum de PCR MECOS atteinte");
+				ENDIF;
+			ENDIF;
+		ENDIF;
+ENDIF;
+	
+
+RETURN Yes;

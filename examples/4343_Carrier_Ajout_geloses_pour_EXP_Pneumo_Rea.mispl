@@ -1,0 +1,23 @@
+/* ID: 4343 | Context: Carrier | Name: Ajout géloses pour EXP Pneumo/Réa */
+/*Déclenchement ajout des géloses lorsque le statut de la GS au pur passe en Succès*/
+
+STRING sMat, sCarrier;
+SPECIMEN cSpe;
+
+cSpe	:=.Specimen;
+
+sMat 		:=cSpe.Material.Mnemonic;
+sCarrier	:=cSpe.Attribute("CarrierList");
+
+IF sMat = "MG_ECBC" AND .GraftingResult = 1 /*AND Lookup("G_BCP_D_O2_2, G_CAP_D_O2_2, G_GS_D_CO2_2, G_HAEM_D_CO2_2",sCarrier,",") =0*/ THEN
+cSpe.AddCarriers("ECBC", "G_BCP_D_O2_2", yes, yes, no, ?);
+cSpe.AddCarriers("ECBC", "G_CAP_D_O2_2", yes, yes, no, ?);
+cSpe.AddCarriers("ECBC", "G_GS_D_CO2_2", yes, yes, no, ?);
+cSpe.AddCarriers("ECBC", "G_HAEM_D_CO2_2", yes, yes, no, ?);
+ENDIF;
+
+/*IF .Action.Procedure.Mnemonic = "HEMOCMYCO" AND .GraftingResult = 1 THEN
+cSpe.AddCarriers("HEMOCMYCO", "G_GS_CO2_R", no, no, no, "Repiquage J+14");
+ENDIF;*/
+
+RETURN yes;

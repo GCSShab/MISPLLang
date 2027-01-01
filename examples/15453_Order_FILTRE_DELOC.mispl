@@ -1,0 +1,2 @@
+/* ID: 15453 | Context: Order | Name: FILTRE DELOC */
+RETURN Lookup(.CreationUser.Initials, "m_poc,v_poc",",") > 0;

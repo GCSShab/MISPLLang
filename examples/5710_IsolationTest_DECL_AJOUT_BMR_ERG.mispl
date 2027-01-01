@@ -1,0 +1,12 @@
+/* ID: 5710 | Context: IsolationTest | Name: DECL_AJOUT_BMR_ERG */
+/*Si réponse positive au test PLP2a, alors déclenche test sur isolement BMR_ERG si isolat = E. faecalis ou E. faecium*/
+STRING sRes, sMicOrg;
+
+sRes 	:=.Choice.Mnemonic;
+sMicOrg :=.Isolation.MicroOrganism.Mnemonic;
+
+IF sRes = "+" AND (sMicOrg = "ENCFCL" OR sMicOrg = "ENCFCM") THEN
+	.AddSubtest("BMR_ERG");
+ENDIF;
+
+RETURN yes;

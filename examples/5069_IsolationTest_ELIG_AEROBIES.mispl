@@ -1,0 +1,14 @@
+/* ID: 5069 | Context: IsolationTest | Name: ELIG_AEROBIES */
+/*Eligilibilité sur les germes aérobies*/
+STRING sSpecies, sMat;
+
+sSpecies	:=.Isolation.MicroOrganism.Mnemonic;
+sMat		:=.Isolation.Specimen.Material.Mnemonic;
+
+IF sMat = "MG_HEMOC" THEN
+	IF .Isolation.MicroOrganism.Aerobe = yes AND Substr (sSpecies, 1, 3) <> "MYC" THEN
+RETURN 1;
+ELSE
+RETURN 0;
+	ENDIF;
+ENDIF;

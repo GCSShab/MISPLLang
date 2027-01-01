@@ -1,0 +1,11 @@
+/* ID: 12792 | Context: Request | Name: ELIG_SAISIE_VAL_DENAIN */
+/*Saisie si VAL DENAIN*/
+String sSAISIE, sID;
+sSAISIE :=  .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+IF ((sSAISIE = "D_VALENCIENNES" AND StringToInteger(Substr(sID, 7, 2)) < 95) or (sSAISIE = "D_DENAIN" and StringToInteger(Substr(sID, 8, 1)) < 5) ) then
+  return yes;
+else
+  return no;
+endif;
+

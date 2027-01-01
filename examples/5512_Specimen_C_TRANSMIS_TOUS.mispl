@@ -1,0 +1,16 @@
+/* ID: 5512 | Context: Specimen | Name: C_TRANSMIS_TOUS */
+STRING sDi1, sDi2; 
+ORDER cOrd; 
+
+cOrd := .LastRequest(?).Order ;
+sDi1 := cOrd.Department.Mnemonic ;
+sDi2 :=  .LastRequest(?).DepartmentToExecute.Mnemonic ; 
+
+IF sDi1 = "D_CAMBRAI" AND sDi2 <> "D_CAMBRAI"
+
+THEN
+
+RETURN YES;
+ELSE RETURN NO;
+ENDIF;
+

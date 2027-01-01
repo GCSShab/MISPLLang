@@ -1,0 +1,20 @@
+/* ID: 24392 | Context: Order | Name: TEST_DATE_JB2 */
+DateTime dComp, dCrea;
+
+dComp:= .CompletionTime;
+dCrea:= .CreationTime;
+
+
+
+
+/*RETURN .Action().Order().Result("IS_ROUGE_AHBCT_QT", ?, ?).GetPriorResult(1, ?).NumericValue();*/
+
+/*RETURN .Order.CreationTime;*/
+/*return .Action().Order().CompletionTime;*/
+
+
+/*Return dComp;*/
+/*Return dCrea;*/
+
+/*Return (dComp - dCrea)*24 ;*/
+Return (DateDiffInYears(Today(),DateTimeToDate(.CreationTime)) *365);

@@ -1,0 +1,15 @@
+/* ID: 23433 | Context: Order | Name: ELIG_CR_VALENCIENNES_DENAIN_LIFEN_MANUEL */
+String sDi;
+
+sDi		:= .Department.Mnemonic;
+
+IF GetSiteAttribute("HCProvider",.Agent.HCProvider(),"RPPS") = ? THEN
+	Message("ATTENTION !! le numéro RPPS du prescripteur n'est pas renseigné");
+ENDIF;
+
+IF  sDi = "D_VALENCIENNES" OR  sDi  = "D_DENAIN" OR  sDi  = "D_MAUBEUGE" THEN
+	.AddRequest("1_RPPS", ?, ?);
+	RETURN YES;
+ELSE
+	RETURN NO;
+ENDIF;

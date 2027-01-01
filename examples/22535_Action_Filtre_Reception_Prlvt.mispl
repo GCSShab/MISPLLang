@@ -1,0 +1,15 @@
+/* ID: 22535 | Context: Action | Name: Filtre_Reception_Prlvt */
+String sRes, sListeAna, sDi;
+
+sListeAna         := .Order().Attribute("Propertylist");
+sDi               := .Order().Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+Return Yes;
+Else
+IF sDi <> "D_VALENCIENNES" AND LookUp("1_VALENCIENNES_RECEPTION",sListeAna,"," )>0 THEN
+Return Yes;
+Else
+Return No;
+ENDIF;
+ENDIF;

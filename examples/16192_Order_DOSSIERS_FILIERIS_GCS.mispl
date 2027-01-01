@@ -1,0 +1,2 @@
+/* ID: 16192 | Context: Order | Name: DOSSIERS_FILIERIS_GCS */
+RETURN .Issuer.Ward().Institution.Mnemonic = "I_FILIERIS" OR .Issuer.Ward().Institution.Mnemonic = "I_GCS" OR .Issuer.Ward().Institution.Mnemonic = "I_AHNAC";

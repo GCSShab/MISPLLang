@@ -1,0 +1,13 @@
+/* ID: 13840 | Context: IsolationTest | Name: DECL_AJOUT_ID_LEVURE */
+/* Remplacement de 0IDENT par LEVURE pour les levures des ECBC*/
+
+STRING sMat,sTest;
+
+sMat := .Isolation.Specimen.Material.Mnemonic;
+sTest := .Value;
+
+IF sMat = "MG_ECBC" AND sTest = "Oui" THEN
+.Isolation.SetOrganism("LEVURE");
+ENDIF;
+
+RETURN yes;

@@ -1,0 +1,2 @@
+/* ID: 12253 | Context: Order | Name: VISITE_NUMERO */
+RETURN .Encounter.ExternalId;

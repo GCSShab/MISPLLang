@@ -1,0 +1,6 @@
+/* ID: 1118 | Context: Order | Name: TEST fonction cancelrequets */
+.CancelRequests("HC_CIT_RCHC_RC", "dfsdf");
+
+
+
+RETURN yes;

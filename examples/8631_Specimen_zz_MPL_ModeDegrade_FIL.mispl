@@ -1,0 +1,57 @@
+/* ID: 8631 | Context: Specimen | Name: zz_MPL_ModeDegrade_FIL */
+STRING Material, Object, OrderExternalId, Issuer, Department, RequestList , NDA, Institution;
+STRING IntC, Message, Patient, Specimen, Result, SpecimenId;
+
+IntC := .InternalComment;
+
+/******** Test sur la récupération de l'InternalId **********/
+
+Message := ExtractTag("Message",IntC,"\");
+Patient := ExtractTag("Patient",IntC,"\");
+Specimen := ExtractTag("Specimen",IntC,"\");
+Result := ExtractTag("Result",IntC,"\");
+SpecimenId := ExtractTag("Id",Specimen,"\");
+
+Message("Internalcomment: " + IntC);
+Message("Message: " + Message);
+Message("Patient: " + Patient);
+Message("Specimen: " + Specimen);
+Message("Result: " + Result);
+
+/**************************************************************/
+/* L'Id echantillon MPL stocké" en ID externe de dossier 3 tranches de numéros à gére rsuivant les sites DIVION,HENIN et LIEVIN*/
+OrderExternalId := IfknownString(Entry(5,SpecimenId, ","));
+Institution:="I_VALENCIENNES";
+if substr(OrderExternalId,1,2)="50" then
+	Department:="D_DIVION";
+else
+    if substr(OrderExternalId,1,2)="60" then
+		Department:="D_HENIN_BEAUMONT";
+		/*Institution:="I_HENIN";*/
+	else 
+		if substr(OrderExternalId,1,2)="70" then
+			Department:="D_LIEVIN";
+			/*Institution:="I_LIEVIN";*/
+		endif;	
+	endif;
+endif;
+
+/* L'Id du patient */
+NDA := ExtractTag("Id2",Patient,"\");
+
+Object := IfKnownString("Encounter," + Institution + "," + NDA + ",DaysOutdated=120") ;
+
+/* Le materiel champ 3*/
+Material := IfKnownString(Entry(3,SpecimenId, ","));
+If Material = "MAT_GAZ_ART" then
+Material := "BG_SERHEPART_01";
+EndIf;
+
+/* Le prescripteur et l'agent */ 
+Issuer := IfKnownString(Entry(4,SpecimenId, ","));
+
+/* heure de référence de la demande */
+RequestList := "OBJECTTIME:" + IfKnownString(Entry(6,SpecimenId, ","));
+
+Return CreateSpecimenOrder(?,Material,Object,?,?,OrderExternalId,Issuer,Department,RequestList);
+

@@ -1,0 +1,57 @@
+/* ID: 1259 | Context: ResultOutput | Name: DECL_AJOUT_FORMMGG_DIALYSE */
+/* Declaration des variables */ 
+fractional fResult;
+string sDi, sResult;
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+sDi := .Action.Procedure.Department.Mnemonic;
+sResult:=.Result.RawValue;
+
+/* Decl cell nucl en mL
+
+IF (sDi <> "D_CAMBRAI") AND (fResult >0) THEN
+	.Result.Order.AddRequests("MG_DIALYSE_CELLNUCML_QT", ?);
+	ENDIF;*/
+	
+	
+/* si les leucocytes a un résultat (>10) alors ajouter PANEL d'analyses  */ 
+
+IF fResult < 10 THEN
+.Result.AddExternalComment("Gram et Formule non réalisés : nombre d'éléments inférieurs à 10/mm3", ?);
+ENDIF;
+
+IF (fResult >=10) AND (fResult<100) THEN
+	 .Result.Order.AddRequests("MG_FORMULE_DIALYSE_MGG", ?);
+	 
+	 /* à activer après validation de valenciennes suite aux soucis de planification des addrequest	 
+	 .Action.Order().Result("MG_DIALYSE_CELLNUC_QT", ?, ?).Specimen.AddRequest("MG_FORMULE_DIALYSE_MGG", ?, ?);*/
+	 
+	 .Result.AddExternalComment("Gram non réalisé : nombre d'éléments inférieurs à 100/mm3", ?);
+ENDIF;
+	
+IF fResult >=100 THEN
+	IF sDi="D_CAMBRAI" THEN
+	.Action.Order().Result("MG_DIALYSE_CELLNUC_QT", ?, ?).Specimen.AddRequest("MG_FORMULE_GRAM_DIALYSE_MGG_C",?, ?);
+	Message ("Gram à effectuer");
+	 ELSE 
+	  .Result.Order.AddRequests("MG_FORMULE_GRAM_DIALYSE_MGG", ?);
+	  /* à activer après validation de valenciennes suite aux soucis de planification des addrequest	 
+	 .Action.Order().Result("MG_DIALYSE_CELLNUC_QT", ?, ?).Specimen.AddRequest("MG_FORMULE_GRAM_DIALYSE_MGG", ?, ?);*/
+ENDIF;
+ENDIF;
+
+	
+	IF sResult = "{<>10000}" THEN
+		IF sDi = "D_CAMBRAI" THEN
+		.Action.Order().Result("MG_DIALYSE_CELLNUC_QT", ?, ?).Specimen.AddRequest("MG_FORMULE_GRAM_DIALYSE_MGG_C", ?, ?);
+		/*.Result.Specimen.AddRequest("MG_FORMULE_GRAM_DIALYSE_MGG_C",?, ?);*/
+		Message ("Gram à effectuer");
+		 	ELSE
+		.Action.Order().Result("MG_DIALYSE_CELLNUC_QT", ?, ?).Specimen.AddRequest("MG_FORMULE_DIALYSE_MGG", ?, ?);
+	  		ENDIF;
+			ENDIF;
+
+
+
+
+RETURN YES;

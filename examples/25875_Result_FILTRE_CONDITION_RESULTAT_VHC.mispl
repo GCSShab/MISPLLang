@@ -1,0 +1,12 @@
+/* ID: 25875 | Context: Result | Name: FILTRE_CONDITION_RESULTAT_VHC */
+FRACTIONAL fVHC;
+
+fVHC:= .Action().Order().Result("IS_ROUGE_VHC_QT", ?, ?).NumericValue();
+
+If fVHC >= 0.9 AND fVHC<=10 THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+
+ENDIF;

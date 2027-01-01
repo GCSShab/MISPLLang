@@ -1,0 +1,5 @@
+/* ID: 3331 | Context: Isolation | Name: TEST BANQUE */
+.SetStorage(?, "C_CONGEL_BAC", ?, ?, "souche");
+
+
+RETURN "e" ;

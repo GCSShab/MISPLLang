@@ -1,0 +1,5 @@
+/* ID: 22312 | Context: ResultOutput | Name: CANCEL_PDF_IFS */
+
+.Result.Cancel("Discontinue", "PDF");
+
+Return Yes;

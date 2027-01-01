@@ -1,0 +1,9 @@
+/* ID: 1860 | Context: Order | Name: ELIG_FAX */
+/*------- Envoi FAX-------*/
+LOGICAL Select ;
+IF .agent.IsGroupMember("V_MEDECINS_FAX") then
+Select := Yes ;
+else 
+Select := No;
+endif;
+return Select;

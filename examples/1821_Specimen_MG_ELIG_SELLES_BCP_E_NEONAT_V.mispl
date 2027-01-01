@@ -1,0 +1,13 @@
+/* ID: 1821 | Context: Specimen | Name: MG_ELIG_SELLES_BCP_E_NEONAT_V */
+/*Générer une gélose BCP Epuisement si UF de Néonat pour Valenciennes*/
+STRING sCode;
+LOGICAL lReponse; 
+
+sCode		:=.LastRequest(?).RequestedCode.Code;
+lReponse    :=  no;
+
+IF sCode = "SELLES_NEONAT_V" THEN
+	lReponse :=yes;
+ENDIF;
+
+RETURN lReponse ;

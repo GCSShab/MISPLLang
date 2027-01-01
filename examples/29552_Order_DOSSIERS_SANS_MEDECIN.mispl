@@ -1,0 +1,8 @@
+/* ID: 29552 | Context: Order | Name: DOSSIERS_SANS_MEDECIN */
+STRING sPresc;
+sPresc := .Agent.Name;
+If sPresc = ? THEN
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;

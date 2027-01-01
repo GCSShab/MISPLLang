@@ -1,0 +1,21 @@
+/* ID: 9413 | Context: Specimen | Name: MG_ELIG_NOCA_BCYE_DATE_V */
+/* Ajout de la date pour l'ouverture du BCYE*/
+
+STRING sVariable,sMat,sDisc;
+LOGICAL lReponse;
+ 
+sMat := .Material.Mnemonic;
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDisc := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+	IF .CarrierCount("G_BCYE", ?) = 0 THEN 
+	.AddCarriers("NOCA_ECBC", "G_BCYE", no, no, no, "A ouvrir le"+" "+DateToString(Today()+21,"%d/%m/%y"));
+	.AddCarriers("NOCA_LIQPON", "G_BCYE", no, no, no, "A ouvrir le"+" "+DateToString(Today()+21,"%d/%m/%y"));
+	.AddCarriers("NOCA_IOA", "G_BCYE", no, no, no, "A ouvrir le"+" "+DateToString(Today()+21,"%d/%m/%y"));
+	.AddCarriers("NOCA_PUPROF", "G_BCYE", no, no, no, "A ouvrir le"+" "+DateToString(Today()+21,"%d/%m/%y"));
+	ELSE
+	lReponse := yes;
+	ENDIF;
+
+RETURN lReponse ;

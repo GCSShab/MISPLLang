@@ -1,0 +1,12 @@
+/* ID: 2800 | Context: Result | Name: COND_CREAT_LIQ_DANS_LIQDIAL_V */
+/*Afficher la CREAT LIQ dans LIQ PREITONEAL si il y a une CLPERIT de demander*/
+
+String sDi, sList;
+sDi       := .Department.Mnemonic;
+sList := .Attribute("Propertylist");
+
+IF sDi = "D_VALENCIENNES" AND LookUp ("BG_LIQ_CLPERIT_QT",sList,"," ) > 0 THEN
+ RETURN YES;
+  ELSE 
+ RETURN NO;
+ENDIF ;

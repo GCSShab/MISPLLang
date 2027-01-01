@@ -1,0 +1,4 @@
+/* ID: 7810 | Context: Result | Name: COMMENT_VHC_F */
+.AddExternalComment("En cas de suspicion d'infection récente une sérologie de controle est recommandée après 3 mois  En cas d'immunodépression sévère une recherche d'ARN du VHC par PCR est recommandée (recommandations HAS du 14/03/2011)", YES);
+
+RETURN YES;

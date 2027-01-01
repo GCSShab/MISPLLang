@@ -1,0 +1,2 @@
+/* ID: 8331 | Context: Result | Name: Institution */
+RETURN .Order.Encounter.Institution.Mnemonic;

@@ -1,0 +1,23 @@
+/* ID: 1315 | Context: ResultOutput | Name: DECL_AJOUT_MONOVA_DIALYSE */
+/* si %PNN > 0 --> déclenchement Val abs PNN  */ 
+fractional fResult, fR1, fR2, fR3, fR4;
+string sDi;
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+fR1 := StringToFractional(.Result.Order.Result("MG_DIALYSE_PNNPC_QT", ?, ?).Attribute("Value"));
+fR2 := StringToFractional(.Result.Order.Result("MG_DIALYSE_LYPC_QT", ?, ?).Attribute("Value"));
+sDi := .Action.Procedure.Department.Mnemonic;
+
+
+IF sDi <> "D_CAMBRAI" THEN
+	IF fResult > 0 THEN
+		.Result.Order.AddRequests("MG_DIALYSE_MONOVA_QT", ?);
+	ENDIF;		
+ENDIF;
+
+/*IF sDi = "D_CAMBRAI" THEN
+fR4 := fR1 + fR2 + fResult ;
+message(FractionalToString(fR4,"%5.0f"));
+ENDIF; */
+
+RETURN YES;

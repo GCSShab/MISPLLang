@@ -1,0 +1,15 @@
+/* ID: 2191 | Context: ResultOutput | Name: DECL_COM_ORGARAN */
+/*Ajout commentaire ORGARAN*/
+
+
+  
+   .Result.AddExternalComment("L'activité anti-Xa cible doit être maintenue entre 0,5 et 0,8 U/ml pour le traitement d'une TIH à la phase aiguë", ?);
+
+
+RETURN yes;
+
+
+
+	
+	
+	

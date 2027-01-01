@@ -1,0 +1,20 @@
+/* ID: 2232 | Context: ResultOutput | Name: Declenchement  Ccomplément analyses DRVV ScreenAVK */
+/*Declenchement  Ccomplément analyses DRVV ScreenAVK */
+
+
+FRACTIONAL fRES;
+fRES := .Result.NumericValue();
+
+
+if fRES >0 then
+.CascadeRequest("HC_CIT_SCREAVKP_QT,HC_CIT_SCREAVKR_QT");
+
+
+endif ;
+
+
+
+.Result.MarkAsSolicited();
+
+
+RETURN yes ;

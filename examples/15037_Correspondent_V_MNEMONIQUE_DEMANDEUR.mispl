@@ -1,0 +1,2 @@
+/* ID: 15037 | Context: Correspondent | Name: V_MNEMONIQUE_DEMANDEUR */
+RETURN .HCProvider().Mnemonic;

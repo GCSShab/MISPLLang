@@ -1,0 +1,2 @@
+/* ID: 423 | Context: Order | Name: karim datetimetostring */
+RETURN DateTimeToString(.CreationTime,"%a %d %b %Y") + "   " + .Department.Name;

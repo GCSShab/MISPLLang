@@ -1,0 +1,2 @@
+/* ID: 20834 | Context: Result | Name: Specimen.ReceiptTime */
+RETURN .Specimen.ReceiptTime - .Specimen.SamplingTime;

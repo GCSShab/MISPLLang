@@ -1,0 +1,8 @@
+/* ID: 11532 | Context: Order | Name: Envoi_mplcambrai */
+STRING List;
+STRING AgentId;
+
+AgentId := .Encounter.FindStay(?).Ward.Mnemonic;
+List := PutTag("Ward2", AgentId, List, "\");
+
+RETURN List;

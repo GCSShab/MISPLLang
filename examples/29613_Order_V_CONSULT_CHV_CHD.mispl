@@ -1,0 +1,6 @@
+/* ID: 29613 | Context: Order | Name: V_CONSULT_CHV_CHD */
+IF .Issuer.IsGroupMember("V_CONSUT_CHV_CHD") THEN
+  RETURN yes;
+ELSE
+  RETURN no;
+ENDIF;

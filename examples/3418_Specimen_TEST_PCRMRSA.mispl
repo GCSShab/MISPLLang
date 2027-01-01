@@ -1,0 +1,13 @@
+/* ID: 3418 | Context: Specimen | Name: TEST PCRMRSA */
+String sPrenom, sNom;
+Logical lRep;
+
+sPrenom := .Object.Person().FirstName;
+sNom :=  .Object.Person().LastName;
+lRep := no;
+
+IF sPrenom <> "INFLUENZAE" AND sNom <> "VCQI WASP" THEN
+lRep := yes;
+ENDIF;
+
+Return lRep;

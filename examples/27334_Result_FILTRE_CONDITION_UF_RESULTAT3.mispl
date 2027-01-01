@@ -1,0 +1,21 @@
+/* ID: 27334 | Context: Result | Name: FILTRE_CONDITION_UF_RESULTAT3 */
+String sRes, sUF;
+
+sUF:=  .Order.Issuer.Ward().Mnemonic;
+sRes:= .Attribute("Value");
+
+IF (sUF="V3201" or
+ sUF="V3202" or
+ sUF="V3203" or
+ sUF="V3204" or
+ sUF="V3001" or
+ sUF="V3206") 
+and sRes="{<AGR}" THEN
+
+
+RETURN YES ;
+ELSE
+RETURN NO;
+
+ENDIF;
+

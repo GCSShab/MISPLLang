@@ -1,0 +1,9 @@
+/* ID: 23772 | Context: Result | Name: Agent name | Mnemonic */
+STRING sPresc, sMnemo;
+
+
+sPresc :=IfKnownString( .LastRequest(?).Order.Agent.Name);
+sMnemo :=IfKnownString(.LastRequest(?).Order.Agent.InternalId);
+
+
+RETURN sPresc + "|" + sMnemo;

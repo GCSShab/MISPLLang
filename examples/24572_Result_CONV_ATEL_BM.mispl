@@ -1,0 +1,10 @@
+/* ID: 24572 | Context: Result | Name: CONV_ATEL_BM */
+STRING sValeur;
+
+sValeur :=.RawValue;
+
+/*If sValeur ="T" then */
+	sValeur := "Vu le  " + DateToString(Today(),"%d/%m/%y") + " à " + TimeToString(Now(),"%H h %M min");
+/*Endif;*/
+
+Return sValeur;

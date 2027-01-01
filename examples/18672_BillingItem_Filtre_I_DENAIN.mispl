@@ -1,0 +1,2 @@
+/* ID: 18672 | Context: BillingItem | Name: Filtre I_DENAIN */
+RETURN .Order.Encounter.Institution.Mnemonic = "I_DENAIN";

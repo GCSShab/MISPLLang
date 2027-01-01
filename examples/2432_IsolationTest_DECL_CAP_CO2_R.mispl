@@ -1,0 +1,10 @@
+/* ID: 2432 | Context: IsolationTest | Name: DECL_CAP_CO2_R */
+STRING sRg;
+
+sRg	:= "Rang " +IntegerToString(.Isolation.InternalSequencer,"%d");
+
+IF .Value = "Oui" THEN
+.Isolation.Carrier.AddSubCarrier("G_CAP_CO2_R", yes, ?, ?, sRg);
+ENDIF;
+
+RETURN Yes;

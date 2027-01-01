@@ -1,0 +1,16 @@
+/* ID: 17993 | Context: OrderSet | Name: TEST PTR String */
+/*LinkedOrder(0)*/
+INTEGER i;
+STRING sItem, sReturn;
+ORDER oOrder;
+
+i := 1;
+oOrder := .LinkedOrder(i);
+
+WHILE oOrder <> ? AND i  < 4 DO
+         sReturn := sReturn + "I";
+         i :=i+1;
+	oOrder := .LinkedOrder(i);
+DONE;
+
+RETURN sReturn ;

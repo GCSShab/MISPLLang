@@ -1,0 +1,37 @@
+/* ID: 12913 | Context: AntibioticResult | Name: ELIG_EXCLUSION_PKPD_AMPC */
+/*Exclure les bactéries possédant un Cutt-Off pour l'Ampicilline : Entérobactéries - Enterococcus spp - Streptococcus pneumoniae - Streptocoques A,B,C,G - Autres streptocoques - Listeria monocytogenes - Aerococcus spp - Haemophilus spp - Pasteurella spp - Campylobacter spp - Kingella spp*/
+/*CASFM - 2023*/
+
+STRING sSpecies,sParent1,sParent2,sParent3;
+LOGICAL lRep;
+MICROORGANISM cMicOrg;
+
+cMicOrg :=.Isolation.MicroOrganism;
+
+sSpecies	:=cMicOrg.Mnemonic;
+sParent1	:=cMicOrg.Parent.Mnemonic;
+sParent2	:=cMicOrg.Parent.Parent.Mnemonic;
+sParent3	:=cMicOrg.Parent.Parent.Parent.Mnemonic;
+
+lRep	:=yes;
+
+IF sParent1 ="ENTEROB" OR sParent2 ="ENTEROB" OR sParent2 ="ENTEROB" OR
+sParent1 ="ENCSPE" OR
+sSpecies ="STRPNE" OR
+sSpecies ="STRGPA" OR sSpecies ="STRGPB" OR sSpecies ="STRGPC" OR sSpecies ="STRGPG" OR sSpecies ="STRAGA" OR sSpecies ="STRCAN" OR sSpecies ="STRDYS" OR sSpecies ="STREQU" OR sSpecies ="STRPYO" OR
+sParent1 ="STRBOG" OR sSpecies ="STRBOG" OR
+sParent1 ="STRMIG" OR sSpecies ="STRMIG" OR
+sParent1 ="STRMLL" OR sSpecies ="STRMLL" OR
+sParent1 ="STRMUG" OR sSpecies ="STRMUG" OR
+sParent1 ="STRSAG" OR sSpecies ="STRSAG" OR
+sParent1 ="STRGSG" OR sSpecies ="STRGSG" OR
+sSpecies ="LISMON" OR
+sParent1 ="AECSPE" OR
+sParent1 ="HAESPE" OR
+sParent1 ="PASSPE" OR
+sParent1 ="CAMSPE" OR
+sParent1 ="KINSPE" THEN
+lRep :=no;
+ENDIF;
+
+RETURN lRep;

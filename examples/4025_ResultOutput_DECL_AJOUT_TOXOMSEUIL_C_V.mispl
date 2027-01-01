@@ -1,0 +1,84 @@
+/* ID: 4025 | Context: ResultOutput | Name: DECL_AJOUT_TOXOMSEUIL_C_V */
+/*si Cambrai ajout seuil en commentaire externe */
+String sDi, sCom, sCom4, sCom5, sCom6, sFil, sVal, sCam;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sFil := "Interprétation IgM"+CHR(10)+"         < 0,8   : Négatif"+CHR(10)+"         0,8  à 1: Douteux"+CHR(10)+"         >= 1    : Positif";
+
+sVal := "Négatif si < 0.55, Equivoque entre 0.55 et 0.65, Positif si supérieur ou ègal à 0.65";
+
+sCam:=  "<0.8 : négatif ; entre 0.8 et 1 : douteux ; >ou= 1 : positif";
+
+sCom := .Result.ExternalComment;
+
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+sCom5 := sCom +CHR(10)+CHR(10)+ sVal;
+
+sCom6 := sCom +CHR(10)+CHR(10)+ sCam;
+
+
+
+/*IF sDi = "D_CAMBRA" THEN
+
+.Result.AddExternalComment("<0.8 : négatif ; entre 0.8 et 1 : douteux ; >ou= 1 : positif", ?);
+
+ENDIF;*/
+
+IF sDi = "D_CAMBRA" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("<0.8 : négatif ; entre 0.8 et 1 : douteux ; >ou= 1 : positif", ?);
+
+  ELSE IF sCom <> sCam THEN
+
+.Result.AddExternalComment(sCom6, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+/*IF sDi = "D_VALENC" or sDI = "D_MAUBEU" THEN
+
+.Result.AddExternalComment("Négatif si < 0.55, Equivoque entre 0.55 et 0.65, Positif si supérieur ou ègal à 0.65", ?);
+
+ENDIF;*/
+
+IF sDi = "D_VALENC" or sDI = "D_MAUBEU" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Négatif si < 0.55, Equivoque entre 0.55 et 0.65, Positif si supérieur ou ègal à 0.65", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom5, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+/*IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+.Result.AddExternalComment("Interprétation IgM"+CHR(10)+"         < 0,8   : Négatif"+CHR(10)+"         0,8  à 1: Douteux"+CHR(10)+"         >= 1    : Positif", ?);
+
+ENDIF;*/
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Interprétation IgM"+CHR(10)+"         < 0,8   : Négatif"+CHR(10)+"         0,8  à 1: Douteux"+CHR(10)+"         >= 1    : Positif", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+
+
+
+RETURN yes ;

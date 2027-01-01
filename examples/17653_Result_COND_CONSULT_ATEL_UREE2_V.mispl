@@ -1,0 +1,15 @@
+/* ID: 17653 | Context: Result | Name: COND_CONSULT_ATEL_UREE2_V */
+/*ATEL pour Urée g/L avec ATCD >2 */
+
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+     IF .GetPriorResult(1, ?).NumericValue() >= 2 THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+    ENDIF ;
+ENDIF ;
+
+
+

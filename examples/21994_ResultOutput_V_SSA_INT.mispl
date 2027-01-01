@@ -1,0 +1,38 @@
+/* ID: 21994 | Context: ResultOutput | Name: V_SSA_INT */
+String sListeAna, sRes;
+String sTRIM, sSSA60;
+sTRIM:= .Action.Order().Result("II_ROUGE_TRIM21_QT", ?, ?).Attribute("Value");
+sSSA60:= .Action.Order().Result("II_ROUGE_SSARO60_QT", ?, ?).Attribute("Value");
+
+sListeAna:= .Action.Order().Attribute("Propertylist");
+
+sRes:= .Result.Attribute("Value");
+
+
+.Result.AddExternalComment("Négatif  <7 U EliA/ml,  Equivoque  7-10 U EliA/ml,  Positif  >=10 U EliA/ml",?);
+
+/*IF .Action.Order().Object.Person().LastName = "JBTEST" THEN*/
+IF .Result.NumericValue() >= 7 and
+/*.Action.Order().Result("II_ROUGE_TRIM21_QT", ?, ?).GetPriorResult(1, ?).Attribute("Value") = ? AND */
+	   (LookUp ("II_ROUGE_TRIM21_QT",sListeAna,"," ) = 0 or LookUp ("II_ROUGE_SSARO60_QT",sListeAna,"," ) = 0) THEN
+	.Action.Order().AddRequests("II_ROUGE_TRIM21_QT,II_ROUGE_SSARO60_QT", ?);
+ENDIF;
+/*ENDIF;*/
+
+
+/*IF .Action.Order().Object.Person().LastName = "JBTEST" THEN*/
+.Action.Order().AddRequest("II_ROUGE_TRIMCCL_QT", ?, ?);
+/*ENDIF;*/
+
+IF LookUp ("II_ROUGE_TRIMCCL_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("II_ROUGE_TRIMCCL_QT", ?, ?).Cancel("Discontinue", "Calcul");
+.Action.Order().AddRequest("II_ROUGE_TRIMCCL_QT", ?, ?);
+ENDIF;
+
+
+
+
+
+RETURN YES;
+
+

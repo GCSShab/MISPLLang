@@ -1,0 +1,22 @@
+/* ID: 2918 | Context: MicrobiologyAction | Name: FILTRE_GREFFON_ENVIRONNEMENT */
+/*Filtrage du matériel MG_GREFFON et de l'environnement*/
+STRING sMateriel,sPresc;
+LOGICAL lRep;
+
+sMateriel 	:=.Specimen.Material.Mnemonic;
+sPresc		:=.Order.Issuer.Ward().Mnemonic;
+lRep :=yes;
+
+IF sMateriel ="MG_GREFFON"  THEN
+	lRep :=no;
+ENDIF;	
+
+	IF Entry(1,sMateriel,"_") = "EN" THEN
+			lRep :=no;
+	ENDIF;
+
+		IF sPresc = "V8151" OR sPresc = "M5303" THEN
+			lRep :=no;
+		ENDIF;
+
+Return lRep;

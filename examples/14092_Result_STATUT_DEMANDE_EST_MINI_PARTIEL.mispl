@@ -1,0 +1,6 @@
+/* ID: 14092 | Context: Result | Name: STATUT_DEMANDE_EST_MINI_PARTIEL */
+IF .Order.Status >= 3 THEN
+  RETURN YES;
+ELSE
+  RETURN NO;
+ENDIF;

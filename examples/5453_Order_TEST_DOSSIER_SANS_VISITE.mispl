@@ -1,0 +1,2 @@
+/* ID: 5453 | Context: Order | Name: TEST DOSSIER SANS VISITE */
+RETURN  .Encounter.ExternalId = ? ;

@@ -1,0 +1,22 @@
+/* ID: 17553 | Context: Order | Name: ELIG_CR_PATIENT_GUICHET_FILIERIS */
+Logical lReturn;
+
+String sListeAna, sResCRP, sDi;
+
+lReturn := NO;
+
+sListeAna 	:= .Attribute("Propertylist");
+sResCRP		:= IfKnownString(.Result("1_CR_PORTAIL_PATIENT", ?, ?).Attribute("Value"));
+sDi 		:= .Department.Mnemonic;
+
+IF LookUp ("1_CR_PATIENT_NON",sListeAna,"," ) > 0 OR sResCRP = "NON" THEN
+RETURN NO;
+ENDIF;
+
+IF sDi = "D_LIEVIN" or sDi = "D_DIVION" or sDi = "D_HENIN_BEAUMONT" THEN
+	IF sResCRP = "LABORATOIRE" THEN
+		lReturn := YES;
+	ENDIF;
+ENDIF;
+
+RETURN lReturn;

@@ -1,0 +1,16 @@
+/* ID: 15452 | Context: ResultOutput | Name: DECL_AJOUT_NOUVELLES_NORMES_F */
+String sDi;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+.Result.AddExternalComment("Nouvelles valeurs normales à partir du 13/10/2022", ?);
+
+ENDIF;
+
+
+RETURN yes ;

@@ -1,0 +1,12 @@
+/* ID: 29053 | Context: Order | Name: V_TEST_INDEX */
+String     sListeAna;
+
+sListeAna         := .Attribute("Propertylist");
+
+/*IF LookUp ("XX_PDF_",sListeAna,"," ) > 0 then*/
+
+IF INDEX (sListeAna, "XX_PDF_") > 0 then
+
+RETURN "y'en a ";
+
+ENDIF ;

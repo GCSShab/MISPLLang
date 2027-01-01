@@ -1,0 +1,2 @@
+/* ID: 84 | Context: Invoice | Name: BUDGET */
+RETURN .Order.BudgetInvoice("BUDGET", ?).NomenclatureCodes();

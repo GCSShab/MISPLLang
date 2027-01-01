@@ -1,0 +1,12 @@
+/* ID: 23672 | Context: ResultOutput | Name: DECL_AJOUT_COM_HBA1C_LUM_M */
+String sDi;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+
+IF sDi = "D_MAUBEU" THEN
+.Result.AddExternalComment("Non diabètique : < 39 mmol/l (5,7%)" + CHR (10) + "Prédiabétique: 39-47 mmol/mol (5,7-6,4%)" + CHR (10) + "Diabétique: > 48mmol/l (>6,5%))", yes);
+Endif; 
+RETURN yes ;
+

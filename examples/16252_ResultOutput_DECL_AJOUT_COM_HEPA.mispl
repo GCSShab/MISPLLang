@@ -1,0 +1,26 @@
+/* ID: 16252 | Context: ResultOutput | Name: DECL_AJOUT_COM_HEPA */
+/*Ajout commentaire HEPA*/
+
+string sDi, sTT, sCom, sCom1, sCom2, sComAuto1, sComAuto2; 
+
+sDi := .Action.Order().Department.Mnemonic;
+sTT := .Result.Action().Order().Result("HC_CIT_TTTHC_RC", ?, ?).Attribute("Value");
+sCom := .Result.ExternalComment;
+sComAuto1 := "- Héparine non fractionnée : zone thérapeutique à posologie curative dans la maladie thromboembolique veineuse (protocole standard) :"+CHR(10)+"En schéma SC : 0.3 à 0.7 UI/ml à mi-chemin entre deux injections"+CHR(10)+"En schéma IV : 0.3 à 0.7 en cours de traitement" +CHR(10)+CHR(10)+"- Héparines de bas poids moléculaires : seuil de surdosage 4h après injection"+CHR(10)+"Lovenox : > 1.4 UI/ml"+CHR(10)+"Innohep, Fraxodi, Fraxiparine : > 1.5 UI/ml"+CHR(10)+"Fragmine : > 1 UI/ml"+CHR(10)+"Le résultat n'est pas interprétable en cas de traitement par Rivaroxaban (Xarelto), Apixaban (Eliquis), Fondaparinux (Arixtra) et Danaparoïde (Orgaran)"+CHR(10)+CHR(10)+"Source : Mise au point, pour la commission pharmacologique et thérapeutique du Groupe d'Etudes sur l'Hémostase et la Thrombose (GEHT 2012)";
+sCom1 := sCom +CHR(10)+CHR(10)+ sComAuto1;
+sComAuto2:= "{<HC_COM_HBPMAOD}";
+                 
+								 
+IF  (sTT = "AOD Xarelto" or sTT = "AOD Eliquis" or sTT = "AOD Pradaxa" or sTT = "AOD Arrêt") THEN
+.Result.AddExternalComment(sComAuto2, yes);
+
+ELSE
+			
+.Result.AddExternalComment(sComAuto1, yes);
+
+ENDIF;
+								 
+								 
+
+
+RETURN Yes;

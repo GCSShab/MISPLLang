@@ -1,0 +1,37 @@
+/* ID: 327 | Context: Order | Name: BrunoDum */
+/*Décrire la Class*/
+/*Person cPatient;*/
+/*Déclarer les variables*/
+/*STRING sNOM, sPRENOM, sNOMUSUEL;*/
+/*Valeurs des variables*/
+/*cPatient:=.Object.Person();*/
+/*IfKnownString permet de considérer la variable uniquement si elle a une valeur. Si la variable est sans valeur elle n'est pas considérée dans le MISPL*/
+/*
+sNOM:=IfKnownString(cPatient.LastName);
+sPRENOM:=IfKnownString(cPatient.FirstName);
+sNOMUSUEL:=IfKnownString(cPatient.SpouseLastName);
+RETURN sNOM + "   " + sPRENOM + "   " + sNOMUSUEL;
+*/
+
+STRING sOrdo,sList;
+STRING  fres;
+
+sOrdo := IfKnownString(.Result("ORDONNANCE_COT", ?, ?).Attribute("ExpandedValue"));
+sList := .Attribute("Propertylist");
+
+If DateTimeToDate(.LowestObjectTime) >= StringToDate("02/08/2024") THEN
+		IF sOrdo = "NON" THEN
+			fres := "1";
+		ELSE 
+			fres := "0";
+		ENDIF;
+	ELSE
+		fres := "1";
+ENDIF;
+
+/* si ORDONNANCE_COT non définie*/
+IF sOrdo="" THEN
+fres:="1";
+ENDIF;
+
+RETURN fres;

@@ -1,0 +1,32 @@
+/* ID: 1510 | Context: ResultOutput | Name: DECL_AJOUT_AUTOMATIQUE_ANALYSE_MONOVA */
+/* si MONOPC% > 0 --> déclenchement MONOVA  */ 
+	
+fractional fResult;
+String sList, sNPD ;
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+sList	:= .Action.Order().Attribute("Propertylist");
+sNPD := Substr(.Result.Specimen.InternalId,1,2);
+
+	
+IF fResult >= 0  THEN
+	IF LookUp ("HH_EDTA_MONOVA_QT",sList,"," ) = 0 THEN
+		/*.Result.Order.AddRequests("HH_EDTA_MONOVA_QT", ?);*/
+        .Action.Order().Result("HH_EDTA_GB_QT", ?, ?).Specimen.AddRequest("HH_EDTA_MONOVA_QT", ?, ?);
+	ENDIF;
+ENDIF;
+
+/*Calcul Total Form pour procédure dégradée Artois*/
+IF fResult >= 0 AND (LookUp ("HH_EDTA_TOTALPC_QT",sList,"," ) = 0) AND (sNPD= "13" or sNPD= "15") THEN
+  		.Action.Order().Result("HH_EDTA_MONOPC_QT", ?, ?).Specimen.AddRequest("HH_EDTA_TOTALPC_QT", ?, ?);
+ENDIF;
+IF fResult >= 0 AND (LookUp ("HH_EDTA_TOTALPC_QT",sList,"," ) > 0) AND (sNPD= "13" or sNPD= "15") THEN
+		.Action.Order().Result("HH_EDTA_TOTALPC_QT", ?, ?).Cancel("Discontinue", "Repeat");
+  		.Action.Order().Result("HH_EDTA_MONOPC_QT", ?, ?).Specimen.AddRequest("HH_EDTA_TOTALPC_QT", ?, ?);
+ENDIF;
+
+/*DECL_AJOUT_AUTOMATIQUE_ANALYSE*/	
+
+.Result.MarkAsSolicited();
+
+RETURN YES;

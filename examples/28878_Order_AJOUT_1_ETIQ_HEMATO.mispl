@@ -1,0 +1,12 @@
+/* ID: 28878 | Context: Order | Name: AJOUT_1_ETIQ_HEMATO */
+STRING sListeAna;
+
+sListeAna  := .Attribute("Propertylist");
+
+IF LookUp ("1_ETIQ_HEMATO_VERIF",sListeAna,"," ) = 0 THEN
+
+.AddRequests("1_ETIQ_HEMATO", ?);
+
+ENDIF;
+
+RETURN YES;

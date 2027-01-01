@@ -1,0 +1,12 @@
+/* ID: 23413 | Context: Result | Name: FILTRE_UF_RIAUMONT */
+
+
+IF  .Order.Issuer.IsGroupMember("F_RIAUMONT") THEN
+
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+
+ENDIF ;

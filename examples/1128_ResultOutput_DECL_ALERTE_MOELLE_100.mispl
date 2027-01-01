@@ -1,0 +1,19 @@
+/* ID: 1128 | Context: ResultOutput | Name: DECL_ALERTE_MOELLE_100 */
+LOGICAL lREP;
+
+IF .Result.Attribute("Value") ="TOTAL DIFFERENT DE 100%"
+THEN
+	lREP :=AskYesNo("Le Total du comptage est différent de 100% - VALIDATION ???","VALIDATION MYELOGRAMME",YES,NO);
+		IF lREP = NO then 
+		.Result.Cancel("Repeat", "Different de 100%");
+		
+		ELSE
+			IF lREP = YES THEN
+			lREP :=AskYesNo("Le Total du comptage est différent de 100% - Je confirme la validation","VALIDATION MYELOGRAMME",YES,NO);
+					IF lREP = NO then 
+					.Result.Cancel("Repeat", "Different de 100%");
+
+ENDIF;
+ENDIF;ENDIF;ENDIF;
+RETURN YES;
+

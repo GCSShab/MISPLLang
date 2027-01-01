@@ -1,0 +1,6 @@
+/* ID: 10335 | Context: Order | Name: CR_CYBERLAB_COMPLET_DIFFUSE */
+IF (.ReportList(ReportScope["Order"], ?, "CYBERLAB_V", ?, ?) <> "") THEN
+  RETURN "Diffusé vers Cyberlab";
+ELSE
+  RETURN "Pas diffusé vers Cyberlab";
+ENDIF;

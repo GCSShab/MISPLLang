@@ -1,0 +1,17 @@
+/* ID: 12393 | Context: ResultOutput | Name: DECL_AJOUT_COM_PU24 */
+/*DECL_AJOUT_COM_PU24*/
+
+String sDi, Sex;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_DENAIN" or sDi = "D_MAUBEUGE" THEN
+
+
+       .Result.AddExternalComment("Valeurs de référence: 13 à 42 mmol/24h (300 à 1300 mg/24h)", ?);
+
+
+ENDIF;
+RETURN yes ;

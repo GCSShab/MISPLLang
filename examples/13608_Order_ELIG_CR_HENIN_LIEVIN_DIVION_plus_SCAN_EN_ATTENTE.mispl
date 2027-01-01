@@ -1,0 +1,13 @@
+/* ID: 13608 | Context: Order | Name: ELIG_CR_HENIN_LIEVIN_DIVION + SCAN EN ATTENTE */
+STRING sDi;
+
+sDi :=  .Department.Mnemonic;
+
+IF (sDi = "D_HENIN_BEAUMONT" OR sDi = "D_DIVION"  OR sDi = "D_LIEVIN")
+AND
+(.Result("SCAN_ORDO_2", ?, ?).Status <3 OR.Result("SCAN_ORDO", ?, ?).Status <3 OR .Result("SCAN_ORDO_3", ?, ?).Status <3 OR .Result("SCAN_ORDO_4", ?, ?).Status <3 OR .Result("SCAN_ORDO_RENOUV_1", ?, ?).Status <3)
+THEN
+  RETURN  Yes;
+Else
+  RETURN  No;
+Endif;

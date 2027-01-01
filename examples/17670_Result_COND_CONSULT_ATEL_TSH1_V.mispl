@@ -1,0 +1,31 @@
+/* ID: 17670 | Context: Result | Name: COND_CONSULT_ATEL_TSH1_V */
+/*ATEL pour TSH sans ATCD > 50 */
+
+Fractional fRes, fAnt;
+
+fRes := .NumericValue();
+fAnt := .GetPriorResult(1, ?).NumericValue();
+
+IF  .Order.Issuer.IsGroupMember("V_CRPAPIER_PATIENT") THEN
+     IF fAnt < 50 OR (.GetPriorResult(1, ?).NumericValue() = ? ) THEN
+
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+   ENDIF ;
+ENDIF ;
+
+
+
+
+
+
+
+
+
+
+
+
+

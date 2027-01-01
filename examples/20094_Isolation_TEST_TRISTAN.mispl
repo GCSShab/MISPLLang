@@ -1,0 +1,25 @@
+/* ID: 20094 | Context: Isolation | Name: TEST_TRISTAN */
+STRING sIns, sMat;
+LOGICAL lRep;
+
+lRep :=no;
+
+sIns	:=.Action.Order.Encounter.Institution.Mnemonic;
+sMat	:=.Specimen.Material.Mnemonic;
+
+/*IF .Action.Order.Issuer.Ward().Mnemonic = "V1401" THEN
+	IF sMat = "MG_HEMOC" OR sMat = "MG_KT" THEN
+		lRep :=yes;
+	ENDIF;
+ENDIF;*/
+
+/*IF .MicroOrganism.Mnemonic = "ENCFCL" THEN
+.AntibioticResult("LEV").AddComment("blablabla, que pour infection urianries", yes);
+ENDIF;*/
+
+IF .AntibioticResult("E").RISRawValue = 1 AND .AntibioticResult("XICR").RISRawValue = 1 AND .AntibioticResult("CLI").RISRawValue = 3 THEN
+.AntibioticResult("E").AddComment("{<PINDUC}", yes);
+lRep :=yes;
+ENDIF;
+
+RETURN lRep;

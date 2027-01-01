@@ -1,0 +1,15 @@
+/* ID: 4049 | Context: Specimen | Name: POC_SCANGED */
+String Dos, Annee, AnneeActuelle, AnneePrecedente;
+
+Dos := ExtractTag("Id", ExtractTag("Specimen", .InternalComment, "\"), "\");
+
+Annee := Substr(Dos, 1,2);
+AnneeActuelle := DatetoString(Today(),"%y");
+AnneePrecedente := IntegertoString(StringtoInteger(AnneeActuelle) -1,"%d");
+
+If (Annee = AnneeActuelle) OR (Annee = AnneePrecedente) Then
+   Dos := CreateSpecimenOrder("InternalId," + Dos + "99","SCAN_IMAGES",?,Dos,?,?,?,"VALENCIENNES",?);
+   Else Dos := ?;
+EndIf;
+
+RETURN Dos;

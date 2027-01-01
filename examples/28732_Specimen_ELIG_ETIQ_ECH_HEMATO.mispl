@@ -1,0 +1,17 @@
+/* ID: 28732 | Context: Specimen | Name: ELIG_ETIQ_ECH_HEMATO */
+/*Filtre_analyses*/
+String     sListeAna ;
+rp_Printer ThePrinter;
+Logical Lrep;
+
+
+sListeAna:= .Attribute("Propertylist");
+Lrep := YES;
+
+
+/*IF .Scope = "HEMA" THEN*/
+ThePrinter := GetPrinterId("V_ETIQ_HEMATO_ECH");
+.LastRequest(?).Order.PrintLabels(NO,NO,?,NO,NO,YES,1,NO,NO, ThePrinter);
+/*ENDIF;*/
+
+RETURN Lrep;

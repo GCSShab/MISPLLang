@@ -1,0 +1,21 @@
+/* ID: 1571 | Context: ResultOutput | Name: V_AJOUT_ANALYSES_EPU_INTNON_1 */
+/* Ajout analyses ds EPU si INT = OUI  */
+
+String sDi ,sInt;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sInt := .Action.Order().Result("BG_URIECH_INTEGEPU_QL", ?, ?).RawValue ;
+
+
+IF sDi = "D_VALENCIENNES" THEN
+  if sInt = "NON" then
+    .Action.Order().CancelResults("BG_URIECH_ALBU1_QT", "NonInt");
+  else
+    IF sInt = "OUI" THEN
+      .CascadeRequest("BG_URIECH_A1GU1_QT , BG_URIECH_A1GU2_QT , BG_URIECH_A2GU1_QT  ,BG_URIECH_A2GU2_QT , BG_URIECH_ALBGU_QT , BG_URIECH_ALBU2_QT , BG_URIECH_BGLU1_QT , BG_URIECH_BGLU2_QT , BG_URIECH_EPUG_QL , BG_URIECH_GGLU1_QT , BG_URIECH_GGLU2_QT") ;   /*A la fin c la raison qui apparait sur le CR, si on veut rien on met juste ""*/
+    endif;
+  ENDIF;
+ENDIF;
+
+RETURN Yes;

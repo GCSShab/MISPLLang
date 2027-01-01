@@ -1,0 +1,4 @@
+/* ID: 15541 | Context: Result | Name: TEST_ID3 */
+
+
+RETURN  .Object.Person().Id;

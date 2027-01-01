@@ -1,0 +1,37 @@
+/* ID: 17939 | Context: Result | Name: COND_HOSPIT_HEPA */
+String  sTT, sDi;
+
+
+sTT := .Order.Result("HC_CIT_TTTHC_RC", ?, ?).RawValue ;
+sDi := .Order.Department.Mnemonic;
+
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+RETURN NO;
+ELSE 
+  IF (sTT = "ABS" 
+OR sTT = "NR"
+OR sTT = "AVK"
+OR sTT = "AVKC"
+OR sTT = "AVKP"
+OR sTT = "AVKS"
+OR sTT = "AAVK"
+OR sTT = "AVKHNF"
+OR sTT = "HNF"
+OR sTT = "HNFP"
+OR sTT = "HNFC"
+OR sTT = "HNFSAP"
+OR sTT = "HNFCALC"
+OR sTT = "AHNF"
+OR sTT = "ORG"
+OR sTT = "ARG"
+OR sTT = "PPSB")
+  THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+    ENDIF ;
+ENDIF ;
+
+

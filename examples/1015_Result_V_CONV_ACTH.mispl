@@ -1,0 +1,15 @@
+/* ID: 1015 | Context: Result | Name: V_CONV_ACTH */
+/* Conversion pour édition */
+FRACTIONAL fValeur;
+STRING sValeur;
+
+/* attribution des valeurs aux variables */
+sValeur :=.RawValue;
+fValeur := StringToFractional(sValeur);
+
+IF fValeur < 3.8 THEN
+	sValeur := "< 3.8";
+
+ENDIF;
+
+RETURN sValeur;

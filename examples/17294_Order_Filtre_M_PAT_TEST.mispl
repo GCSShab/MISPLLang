@@ -1,0 +1,18 @@
+/* ID: 17294 | Context: Order | Name: Filtre_M_PAT_TEST */
+/*Filtre hors patient test*/
+
+STRING sName; 
+
+
+sName := .Object.Person().LastName;
+
+
+If 	sName = "TEST" THEN
+
+  RETURN NO;
+ELSE
+  RETURN Yes;
+ENDIF;
+
+ 
+ 

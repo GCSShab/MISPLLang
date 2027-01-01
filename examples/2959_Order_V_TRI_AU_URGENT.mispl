@@ -1,0 +1,18 @@
+/* ID: 2959 | Context: Order | Name: V_TRI_AU_URGENT */
+String sAuto;
+DATE Date1,Date2;
+
+sAuto := .Attribute("stationcodelist");
+
+Date1 := DateTimeToDate(.CreationTime);
+
+Date2 := Today();
+
+/* par defaut un an/365 jours = 1 
+1 mois = 0.082 1 jour = 0.005*/
+
+IF DateDiffInYears( Date2,Date1 ) < 0.01  AND (lookup ("AU5800A",sAuto,"") >0 OR lookup ("AU5800B",sAuto,"") >0) THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

@@ -1,0 +1,12 @@
+/* ID: 13574 | Context: Request | Name: ELIG_SI_SAISIE_CHV_CHD_HENIN_DIVION_LIEVIN */
+STRING sDi, sSAISIE, sID;
+
+sDi :=  .Order.Department.Mnemonic;
+sSAISIE :=  .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+
+IF (sSAISIE = "D_VALENCIENNES" AND StringToInteger(Substr(sID, 7, 2)) < 95) OR sDi = "D_DENAIN" OR sDi = "D_HENIN_BEAUMONT" OR sDi = "D_DIVION"  OR sDi = "D_LIEVIN" THEN
+  RETURN  Yes;
+Else
+  RETURN  No;
+Endif;

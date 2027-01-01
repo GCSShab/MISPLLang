@@ -1,0 +1,24 @@
+/* ID: 24594 | Context: ResultOutput | Name: DECL_AJOUT_AUTOMATIQUE_ANALYSE_BILIC */
+fractional fResult;
+String sList ;
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+sList	:= .Action.Order().Attribute("Propertylist");
+
+
+	
+IF fResult >= 0  THEN
+	IF LookUp ("BG_HEPA_BILIC_QT",sList,"," ) = 0 THEN
+		.Action.Order().Result("BG_HEPA_BILICSI_QT", ?, ?).Specimen.AddRequest("BG_HEPA_BILIC_QT", ?, ?);
+	ENDIF;
+ENDIF;
+
+
+
+
+
+/*DECL_AJOUT_AUTOMATIQUE_ANALYSE*/	
+
+.Result.MarkAsSolicited();
+
+RETURN YES;

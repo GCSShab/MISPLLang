@@ -1,0 +1,15 @@
+/* ID: 26413 | Context: Request | Name: ELIG_COQUELUCHE_NIMBUS */
+/*Ne pas planifier sur NIMBUS la coqueluche pour patient JBTEST*/
+String sSAISIE, sID;
+sSAISIE :=  .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+
+IF .Order.Object.Person().LastName = "JBTEST" THEN
+RETURN NO;
+ELSE
+
+RETURN YES;
+
+Endif;
+
+

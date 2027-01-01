@@ -1,0 +1,6 @@
+/* ID: 26173 | Context: Order | Name: ELIG v_poc */
+IF .CreationUser.LoginName = "v_poc" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

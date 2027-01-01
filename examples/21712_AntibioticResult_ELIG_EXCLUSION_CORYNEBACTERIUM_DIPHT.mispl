@@ -1,0 +1,14 @@
+/* ID: 21712 | Context: AntibioticResult | Name: ELIG_EXCLUSION_CORYNEBACTERIUM_DIPHT */
+/*CASFM 2023 Exclure Corynébactérium groupe diphtériae (C. diphteriae - C. ulcerans - C. pseudotuberculosis*/
+STRING sSpecies;
+LOGICAL lRep;
+
+sSpecies	:=.Isolation.MicroOrganism.Mnemonic;
+
+lRep	:=yes;
+
+IF sSpecies ="CORDIP" OR sSpecies ="CORULC" OR sSpecies ="CORPTB" OR sSpecies ="CORDCX" THEN
+	lRep :=no;
+ENDIF;
+
+RETURN lRep;

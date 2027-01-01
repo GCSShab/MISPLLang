@@ -1,0 +1,17 @@
+/* ID: 10112 | Context: ResultOutput | Name: DECL_AJOUT_DEPIST_BLSE_V */
+STRING sRes,sDi;
+LOGICAL lRep;
+
+sDi:= .Result.LastRequest(?).Order.Department.Mnemonic;
+sRes:= .Result.Attribute("Value");
+
+IF sDi <> "D_CAMBRAI" THEN
+IF sRes = "Oui" THEN
+lRep := AskYesNo("Faut t'il créer une analyse BMR rectale?", "Ajout analyse",Yes,No);
+IF lRep = Yes THEN
+.CascadeRequest("DEPIST_BMRRECT_V");
+ENDIF;
+ENDIF;
+ENDIF;
+
+Return yes;

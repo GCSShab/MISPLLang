@@ -1,0 +1,21 @@
+/* ID: 1504 | Context: ResultOutput | Name: DECL_AJOUT_AUTOMATIQUE_ANALYSE_LHBCALC */
+/* si LCHYP% > 0 --> déclenchement LHBCALC  */ 
+
+fractional fResult;
+String sListeAna ;
+
+sListeAna      := .Action.Order().Attribute("Propertylist");
+fResult := StringToFractional(.Result.Attribute("Value"));
+
+
+
+	IF fResult > 0 AND LookUp ("HH_EDTA_LHBCALC_QT",sListeAna,"," ) = 0 THEN 
+		/*.Result.Order.AddRequests("HH_EDTA_LHBCALC_QT", ?);*/
+		.Action.Order().Result("HH_EDTA_GB_QT", ?, ?).Specimen.AddRequest("HH_EDTA_LHBCALC_QT", ?, ?);
+	ENDIF;	
+
+/*DECL_AJOUT_AUTOMATIQUE_ANALYSE*/	
+
+.Result.MarkAsSolicited();
+
+RETURN YES;

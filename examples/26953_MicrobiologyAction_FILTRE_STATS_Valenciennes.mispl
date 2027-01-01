@@ -1,0 +1,17 @@
+/* ID: 26953 | Context: MicrobiologyAction | Name: FILTRE_STATS_Valenciennes */
+/*Sélection Institution Valenciennes*/
+STRING sInstitution;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd			:=.Order;
+sInstitution	:=cOrd.Encounter.Institution.Mnemonic;
+
+
+lrep :=no;
+
+IF sInstitution = "I_VALENCIENNES" THEN
+	lRep :=yes;
+ENDIF;
+
+RETURN lRep;

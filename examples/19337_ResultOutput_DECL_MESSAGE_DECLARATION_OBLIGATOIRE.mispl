@@ -1,0 +1,6 @@
+/* ID: 19337 | Context: ResultOutput | Name: DECL_MESSAGE_DECLARATION_OBLIGATOIRE */
+/*Déclenchement d'un message si maladie à déclaration obligatoire*/
+
+message("SI POSITIF : MALADIE A DECLARATION OBLIGATOIRE - MERCI D'INFORMER LE SERVICE - INFORMER IMPERATIVEMENT L'EOH");
+
+RETURN yes;

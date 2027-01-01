@@ -1,0 +1,24 @@
+/* ID: 16814 | Context: Isolation | Name: Dossier|Date de prélèvement */
+/*Affichage statistiques - Surveillance Epibac*/
+
+STRING sDos,dPrlvt;
+
+MICROBIOLOGYACTION cMba;
+ORDER cOrd;
+OBJECT cObj;
+
+cMba	:=.Action;
+cOrd	:=cMba.Order;
+
+sDos := cOrd.InternalId;
+dPrlvt	:=IfKnownString(ToString(cOrd.LowestObjectTime, "%d/%m/%Y "));
+
+IF sDos = ? or sDos = "" THEN
+	sDos := " - ";
+ENDIF;
+	
+IF dPrlvt = ? or dPrlvt = "" THEN
+	dPrlvt := " - ";
+ENDIF;
+
+RETURN sDos + "|" + dPrlvt;

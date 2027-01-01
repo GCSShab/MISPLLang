@@ -1,0 +1,16 @@
+/* ID: 22292 | Context: ResultOutput | Name: DECL_AJOUT_PCRCMVLOG_SG */
+/*Déclenchement Log PCRCMVS*/
+
+Fractional fR;
+STRING sRES;
+sRES := .Result.RawValue ;
+fR := .Result.NumericValue();
+
+.Result.MarkAsSolicited();
+
+
+IF fR > 178 THEN
+.Action.Order().AddRequests("MV_EDTA_PCRCMV_QTLOG",?);
+ENDIF;
+
+RETURN yes ;

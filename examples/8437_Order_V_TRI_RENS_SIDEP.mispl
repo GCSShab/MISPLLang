@@ -1,0 +1,25 @@
+/* ID: 8437 | Context: Order | Name: V_TRI_RENS_SIDEP */
+/*Filtre_analyses  IA_ROUGE_D2_QT*/
+
+
+String     sListeAna, sDi ;
+
+sDi               := .Department.Mnemonic;
+sListeAna         := .Attribute("Propertylist");
+
+
+IF
+LookUp ("RENS_SIDEP_COV2_TYPOR_RC",sListeAna,"," ) > 0  OR
+LookUp ("RENS_SIDEP_COV2_PROSS_RC",sListeAna,"," ) > 0  OR
+LookUp ("RENS_SIDEP_COV2_APSYM_RC",sListeAna,"," ) > 0  OR
+LookUp ("RENS_SIDEP_COV2_PAYPR_RC",sListeAna,"," ) > 0 
+THEN
+
+
+RETURN yes;
+
+ELSE
+
+
+RETURN NO;
+ENDIF;

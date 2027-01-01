@@ -1,0 +1,14 @@
+/* ID: 17663 | Context: Result | Name: COND_CONSULT_ATEL_GLC4_V */
+/*ATEL pour Glucose mmol/L avec ATCD >16.6*/
+
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+     IF .GetPriorResult(1, ?).NumericValue() >= 16.6 THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+    ENDIF ;
+ENDIF ;
+
+

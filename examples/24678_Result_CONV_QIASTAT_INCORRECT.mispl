@@ -1,0 +1,9 @@
+/* ID: 24678 | Context: Result | Name: CONV_QIASTAT_INCORRECT */
+String fRes,sRes;
+
+fRes := .Attribute("Value");
+IF fRes = "X-NORESULT" THEN
+fRes := "PCR ininterprétable";
+ENDIF;
+
+Return fRes;

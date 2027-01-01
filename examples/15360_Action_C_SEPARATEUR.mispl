@@ -1,0 +1,8 @@
+/* ID: 15360 | Context: Action | Name: C_SEPARATEUR */
+STRING NomAction;
+
+
+NomAction := "attention-------------------------------------";
+
+
+RETURN NomAction;

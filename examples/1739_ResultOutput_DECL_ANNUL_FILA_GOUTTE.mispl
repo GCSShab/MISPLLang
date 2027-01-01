@@ -1,0 +1,21 @@
+/* ID: 1739 | Context: ResultOutput | Name: DECL_ANNUL_FILA_GOUTTE */
+/*** Si réponse "oui", annulation de la procédure FILA_GOUTTE ***/
+
+String sRes;
+RESULT cRes;
+
+cRes :=.Result;
+sRes := cRes.Attribute("Value");
+
+IF sRes = "Oui" THEN
+cRes.RelatedResult("MP_FILA_GOUTTE_ENS").Action().MicrobiologyAction().SetStatus("Discontinued", "Non réalisé");
+cRes.RelatedResult("MP_FILA_GOUTTE_MIC").Action().MicrobiologyAction().SetStatus("Discontinued", "Non réalisé");
+cRes.RelatedResult("MP_FILA_GOUTTE_TRAIT").Action().MicrobiologyAction().SetStatus("Discontinued", "Non réalisé");
+cRes.RelatedResult("MP_FILA_GOUTTE_CCL").Action().MicrobiologyAction().SetStatus("Discontinued", "Non réalisé");
+cRes.RelatedResult("MP_FILA_GOUTTE_CULT").Action().MicrobiologyAction().SetStatus("Discontinued", "Non réalisé");
+
+
+
+ENDIF;
+
+RETURN YES;

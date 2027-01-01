@@ -1,0 +1,5 @@
+/* ID: 1083 | Context: ResultOutput | Name: DECL_AJOUT_COMROSNER */
+.Result.AddExternalComment("<13 : négatif    13 à 15 : faiblement positif    >15 : positif", ?);
+
+
+RETURN yes ;

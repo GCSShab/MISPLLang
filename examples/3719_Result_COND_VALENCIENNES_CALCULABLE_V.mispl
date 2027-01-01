@@ -1,0 +1,12 @@
+/* ID: 3719 | Context: Result | Name: COND_VALENCIENNES_CALCULABLE_V */
+/*Condition affichage si calculable*/
+
+
+IF .Order.Department.Mnemonic = "D_VALENCIENNES" AND .Attribute("Value") = "non calculable"
+THEN
+
+RETURN NO;
+ELSE 
+RETURN YES;
+
+ ENDIF ;

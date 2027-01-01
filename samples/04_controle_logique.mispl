@@ -1,0 +1,57 @@
+/* ============================================================================
+ * 04_controle_logique.mispl — IF/ELSE/ENDIF, IF imbriqués, comparaisons,
+ * opérateurs logiques (AND/OR/NOT) et expression IF inline (ternaire).
+ *
+ * Aucun modulo n'existe en MISPL : un compteur cyclique réinitialisé à 0
+ * toutes les 3 itérations illustre une logique de périodicité.
+ * ==========================================================================*/
+
+INTEGER i;
+INTEGER cycle3;
+STRING categorie;
+STRING mention;
+LOGICAL ok;
+
+i := 1;
+cycle3 := 0;
+
+WHILE i <= 12 DO
+
+    /* Compteur cyclique 1,2,0,1,2,0 ... */
+    cycle3 := cycle3 + 1;
+    IF cycle3 = 3 THEN
+        cycle3 := 0;
+    ENDIF;
+
+    /* Classification par plages avec IF imbriqués. */
+    IF i <= 4 THEN
+        categorie := "petit";
+    ELSE
+        IF i <= 8 THEN
+            categorie := "moyen";
+        ELSE
+            categorie := "grand";
+        ENDIF;
+    ENDIF;
+
+    /* OR de plusieurs égalités. */
+    mention := "normal";
+    IF i = 3 OR i = 7 OR i = 11 THEN
+        mention := "repere";
+    ENDIF;
+
+    /* IF inline entre parenthèses dans une concaténation. */
+    Message(i + " " + categorie + " " + mention
+            + " cycle=" + cycle3
+            + " [" + (IF cycle3 = 0 THEN "triplet" ELSE "---") + "]");
+
+    i := i + 1;
+DONE;
+
+/* Combinaison AND / NOT / comparaison. */
+ok := YES;
+IF ok AND NOT (2 > 99) THEN
+    Message("Logique OK");
+ENDIF;
+
+RETURN ?;

@@ -1,0 +1,14 @@
+/* ID: 21472 | Context: Result | Name: 1_CONT_PDS_VALIDE2 */
+STRING sResultatFinal;
+
+IF .Status < 5 THEN  /*status inférieur à validé 5 */
+    sResultatFinal := "En cours";
+ELSE
+	If .status > 5 THEN /* status discontinué = 6 */ 
+	     sResultatFinal := "Annulé"; 
+	ELSE
+	    sResultatFinal := .Attribute("value");
+	ENDIF;
+ENDIF;
+
+RETURN sResultatFinal;

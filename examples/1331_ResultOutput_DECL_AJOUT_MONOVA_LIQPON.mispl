@@ -1,0 +1,26 @@
+/* ID: 1331 | Context: ResultOutput | Name: DECL_AJOUT_MONOVA_LIQPON */
+/* si %MONO > 0 --> déclenchement Val abs MONO + Message total pour Cambrai */ 
+fractional fResult, fR1, fR2, fR3, fR4;
+string sDi,sCellnuc;
+ORDER cOrd;
+
+cOrd  := .Action.Order();
+fResult := StringToFractional(.Result.Attribute("Value"));
+fR1 := StringToFractional(.Result.Order.Result("MG_LIQPON_PNNPC_QT", ?, ?).Attribute("Value"));
+fR2 := StringToFractional(.Result.Order.Result("MG_LIQPON_LYPC_QT", ?, ?).Attribute("Value"));
+sCellnuc := .Result.Specimen.Result("MG_LIQPON_CELLNUC_QT", ?, ?, cOrd).Attribute("Value");
+sDi := .Action.Procedure.Department.Mnemonic;
+
+
+IF sDi <> "D_CAMBRAI" THEN
+	IF (sCellnuc <> "{<INNOM}" AND sCellnuc <> "{<COAGL}" AND sCellnuc <> "{<NRL}" AND sCellnuc <> "{<QI}") AND fResult >= 0  THEN
+			.Result.Order.AddRequests("MG_LIQPON_MONOVA_QT", ?);		
+	ENDIF;
+ENDIF;
+
+/*IF sDi = "D_CAMBRAI" THEN
+fR4 := fR1 + fR2 + fResult ;
+message(FractionalToString(fR4,"%5.0f"));
+ENDIF; */
+
+RETURN YES;

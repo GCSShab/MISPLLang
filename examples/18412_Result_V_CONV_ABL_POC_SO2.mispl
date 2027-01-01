@@ -1,0 +1,39 @@
+/* ID: 18412 | Context: Result | Name: V_CONV_ABL_POC_SO2 */
+/*** Conversion POC ***/
+
+STRING sResF, sRes, sRPOC,sDi;
+FRACTIONAL fValeur;
+
+
+sDi := .Action().Order().Department.Mnemonic;
+sRes :=.RawValue;
+sRPOC := .InternalComment;
+fValeur := StringToFractional(sRes);
+
+
+
+IF sRPOC = "?" or (sRPOC <> "{<>}" and sRPOC <> "{<<}") then
+    sResF := sRes ;
+	Else  
+IF sRPOC = "{<>}"  then
+	sResF := ">" + " " + sRes ;
+	Else
+IF sRPOC = "{<<}" then
+	sResF := "<" + " " + sRes ;
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+
+IF sRes = "?....." or sRes = "?-100000.0" then
+	sResF := "Examen non réalisable";
+	Else
+IF sRes = ">100.0" THEN
+	sResF := "100";
+
+ENDIF;
+ENDIF;
+
+
+RETURN sResF;

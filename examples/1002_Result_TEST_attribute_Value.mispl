@@ -1,0 +1,4 @@
+/* ID: 1002 | Context: Result | Name: TEST attribute Value */
+/*NE PAS CHANGER CE MISPL EN FAIRE UN AUTRE POUR TESTER AUTRE CHOSE, MERCI*/
+
+RETURN .Attribute("Value");

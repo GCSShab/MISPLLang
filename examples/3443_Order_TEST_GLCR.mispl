@@ -1,0 +1,30 @@
+/* ID: 3443 | Context: Order | Name: TEST_GLCR */
+FRACTIONAL fResGlj,fResGlpp,fResGlcr,fResGlc;
+STRING sListe,sSubGlj,sSubGlpp,sSubGlcr,sValeur,sListeAna,sSubGlc;
+ORDER cORD;
+
+
+sListeAna := .Attribute("Propertylist");
+
+/*message("début");
+message(sListeAna);
+IF Lookup("BG_FLUOR_GLJ_QT",sListeAna,",") > 0 AND Lookup(sSubGlj,sListe,",") > 0 AND Lookup(sSubGlcr,sListe,",") > 0 THEN
+    sValeur := Fractionaltostring (((fResGlcr - fResGlj ) / ( fResGlj ) *  100 ),"%5.2f");
+message("glj");
+ELSE
+    IF Lookup("BG_FLUOR_GPP_QT",sListeAna,",") > 0 AND Lookup(sSubGlpp,sListe,",") > 0 AND Lookup(sSubGlcr,sListe,",") > 0 THEN
+        sValeur := Fractionaltostring (((fResGlcr - fResGlpp ) / ( fResGlpp ) *  100 ),"%5.2f");
+message("gpp");
+ELSE*/
+
+        IF Lookup("BG_FLUOR_GLJ_QT",sListeAna,",") = 0 AND Lookup("BG_FLUOR_GPP_QT",sListeAna,",") = 0 AND Lookup("BG_FLUOR_GLC_QT",sListeAna,",") > 0 /*AND Lookup(sSubGlcr,sListe,",") > 0 AND Lookup(sSubGlc,sListe,",") > 0*/ THEN
+        sValeur := "TOTO";
+		ELSE
+		sValeur := "RIEN";
+		
+
+   
+ENDIF;
+
+
+RETURN sValeur;

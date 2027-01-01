@@ -1,0 +1,2 @@
+/* ID: 22847 | Context: Request | Name: DECL_AJOUT_SELLES_PCOP_ACC */
+Return .Order.AddRequest("MP_SELLES_PCOP_ACC", ?, ?);

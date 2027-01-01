@@ -1,0 +1,30 @@
+/* ID: 13079 | Context: Request | Name: ELIG_HEMOSTASE_CHM_CHV */
+STRING sDi, sListeAna;
+
+sDi := .Order.Department.Mnemonic ;
+sListeAna:= .Order.Attribute("Propertylist");
+
+IF 
+sDi <>  "D_MAUBEUGE" OR
+((LookUp ("HC_CIT_ACCTCKM_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_PSAC_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_AT_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_APIXABAN_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_FII_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_FIX_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_FVIII_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_FVII_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_FVWACT_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_FVWAG_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_FXII_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_FXI_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_FX_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_HEPOR_QT",sListeAna,"," ) > 0) OR
+(LookUp ("HC_CIT_PCA1_QT",sListeAna,"," ) > 0)) 
+
+THEN
+
+  RETURN  No;
+Else
+  RETURN  Yes;
+Endif;

@@ -1,0 +1,21 @@
+/* ID: 22034 | Context: ResultOutput | Name: DECL_AJOUT_CALC_HELMINTH */
+STRING sIC, sAna1, sAna2, sAna3, sAna4, sAna5, sAna6, sAna7, sAna8, sAna9;
+
+sIC  := .Action.Order().Result("MP_SELLES_MPXSELLES_HELMIC_QL", ?, ?).Attribute("Value");
+sAna1:= .Action.Order().Result("MP_SELLES_MPXSELLES_ANCSPE_QL", ?, ?).Attribute("Value");
+sAna2:= .Action.Order().Result("MP_SELLES_MPXSELLES_ASCSPE_QL", ?, ?).Attribute("Value");
+sAna3:= .Action.Order().Result("MP_SELLES_MPXSELLES_ECZSPE_QL", ?, ?).Attribute("Value");
+sAna4:= .Action.Order().Result("MP_SELLES_MPXSELLES_ENRVER_QL", ?, ?).Attribute("Value");
+sAna5:= .Action.Order().Result("MP_SELLES_MPXSELLES_HYMSPE_QL", ?, ?).Attribute("Value");
+sAna6:= .Action.Order().Result("MP_SELLES_MPXSELLES_NECAME_QL", ?, ?).Attribute("Value");
+sAna7:= .Action.Order().Result("MP_SELLES_MPXSELLES_STGSPE_QL", ?, ?).Attribute("Value");
+sAna8:= .Action.Order().Result("MP_SELLES_MPXSELLES_TAESPE_QL", ?, ?).Attribute("Value");
+sAna9:= .Action.Order().Result("MP_SELLES_MPXSELLES_TRCTRI_QL", ?, ?).Attribute("Value");
+
+
+
+IF sIC <> ? AND sAna1 <> ? AND sAna2 <> ? AND sAna3 <> ? AND sAna4 <> ? AND sAna5 <> ? AND sAna6 <> ? AND sAna7 <> ? AND sAna8 <> ? AND sAna9 <> ? THEN
+.Action.Order().Result("MP_SELLES_MPXSELLES_HELMINTH_QL", ?, ?).Cancel("Repeat", "Calcul");
+ENDIF;
+
+Return Yes;

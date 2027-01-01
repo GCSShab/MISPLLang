@@ -1,0 +1,9 @@
+/* ID: 30078 | Context: Result | Name: FILTRE_M_SOUS_TRAITANT_BIOMNIS */
+/* Filtre sous traitant BIOMNIS*/
+IF .Department.Group.Mnemonic = "BIOMNIS"
+
+then
+ 
+RETURN yes;
+ELSE Return NO;
+ENDIF;

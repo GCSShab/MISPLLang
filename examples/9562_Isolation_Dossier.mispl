@@ -1,0 +1,4 @@
+/* ID: 9562 | Context: Isolation | Name: Dossier */
+/*Affichage statistiques Epidémiologie CHM*/
+
+RETURN .Action.Order.InternalId;

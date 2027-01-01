@@ -1,0 +1,12 @@
+/* ID: 15038 | Context: Result | Name: CONV_PCR_Cepheid */
+/*** Conversion "INVALID" en Résultat ininterprétable ***/
+
+STRING sRes;
+
+sRes := .RawValue;
+
+IF sRes = "INVALID" THEN
+sRes := "Ininterprétable, présence d'inhibiteurs de PCR";
+ENDIF;
+
+RETURN sRes;

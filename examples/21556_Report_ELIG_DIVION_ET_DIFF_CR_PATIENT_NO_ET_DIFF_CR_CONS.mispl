@@ -1,0 +1,13 @@
+/* ID: 21556 | Context: Report | Name: ELIG_DIVION_ET_DIFF_CR_PATIENT_NO_ET_DIFF_CR_CONS */
+String sResDiff,sResConsDiff;
+
+sResDiff := IfKnownString(.Order.Result("1_CR_DIFFUSION", ?, ?).Attribute("Value"));
+sResConsDiff := IfKnownString(.Order.Result("1_CR_DIFF_CONSULT", ?, ?).Attribute("Value"));
+
+IF sResDiff = "NON" OR sResConsDiff = "NON" THEN
+RETURN NO;
+ELSE
+IF .Order.Department.Mnemonic = "D_DIVION" THEN
+  RETURN YES;
+ENDIF;
+ENDIF;

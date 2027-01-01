@@ -1,0 +1,55 @@
+/* ID: 9213 | Context: ResultOutput | Name: DECL_AJOUT_LDL_FONCTION_TG */
+/*   AJOUT LDL EN FONCTION DE LA VALEUR DES TG */ 
+
+STRING sDi,sListeAna,sTg,sListeAuto, sAuto;
+FRACTIONAL fTg;
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+sDi			:= .Action.Order().Department.Mnemonic;
+sListeAna	:= .Action.Order().Attribute("Propertylist");
+sTg         := .Result.Attribute("Value");
+fTg         := stringtofractional(sTg);
+
+.Action.Order().CancelResults("BG_MIX_LDLT_QT", "");
+
+/* Désactivé JB 07/08/2023
+IF LookUp(sAuto,sListeAuto,",") = 0 THEN
+IF sDi = "D_VALENCIENNES" OR sDi = "D_DENAIN" THEN
+                IF LookUp ("BG_MIX_TRIGLY_QT",sListeAna,"," ) > 0 AND LookUp ("BG_MIX_CHOLTOT_QT",sListeAna,"," ) > 0 AND LookUp ("BG_MIX_HDL_QT",sListeAna,"," ) > 0 AND fTg > 3.4 THEN
+		.Action.Order().Result("BG_MIX_TRIGLY_QT", ?, ?).Specimen.AddRequest("BG_MIX_LDL_QT,BG_MIX_LDLSI_QT", ?, ?);
+                         
+
+                                /*.CascadeRequest("BG_MIX_LDL_QT,BG_MIX_LDLSI_QT");*/
+	ELSE
+                        IF LookUp ("BG_MIX_TRIGLY_QT",sListeAna,"," ) > 0 AND LookUp ("BG_MIX_CHOLTOT_QT",sListeAna,"," ) > 0 AND LookUp ("BG_MIX_HDL_QT",sListeAna,"," ) > 0 AND fTg <= 3.4 THEN
+
+		.Action.Order().Result("BG_MIX_TRIGLY_QT", ?, ?).Specimen.AddRequest("BG_MIX_LDLC_QT,BG_MIX_LDLCSI_QT", ?, ?);
+                               /*.CascadeRequest("BG_MIX_LDLC_QT,BG_MIX_LDLCSI_QT");*/
+	        ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+ Désactivé JB 07/08/2023 */
+
+if sDi <> "D_MAUBEUGE" then
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+                IF LookUp ("BG_MIX_TRIGLY_QT",sListeAna,"," ) > 0 AND LookUp ("BG_MIX_CHOLTOT_QT",sListeAna,"," ) > 0 AND LookUp ("BG_MIX_HDL_QT",sListeAna,"," ) > 0 AND fTg > 3.4 THEN
+		/*.Action.Order().Result("BG_MIX_TRIGLY_QT", ?, ?).Specimen.AddRequest("BG_MIX_LDL_QT,BG_MIX_LDLSI_QT", ?, ?);*/
+
+                                .CascadeRequest("BG_MIX_LDL_QT,BG_MIX_LDLSI_QT");
+	ELSE
+                        IF LookUp ("BG_MIX_TRIGLY_QT",sListeAna,"," ) > 0 AND LookUp ("BG_MIX_CHOLTOT_QT",sListeAna,"," ) > 0 AND LookUp ("BG_MIX_HDL_QT",sListeAna,"," ) > 0 AND fTg <= 3.4 THEN
+
+		/*.Action.Order().Result("BG_MIX_TRIGLY_QT", ?, ?).Specimen.AddRequest("BG_MIX_LDLC_QT,BG_MIX_LDLCSI_QT", ?, ?);*/
+                               .CascadeRequest("BG_MIX_LDLC_QT,BG_MIX_LDLCSI_QT");
+
+			ENDIF;		
+ENDIF;
+ENDIF;
+endif;
+
+
+RETURN YES;

@@ -1,0 +1,2 @@
+/* ID: 15393 | Context: Correspondent | Name: MNEMONIQUE | PRESCRIPTEUR */
+RETURN .Ward().Mnemonic + "|" + .Ward().Name ;

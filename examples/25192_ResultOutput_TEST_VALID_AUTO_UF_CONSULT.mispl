@@ -1,0 +1,6 @@
+/* ID: 25192 | Context: ResultOutput | Name: TEST_VALID_AUTO_UF_CONSULT */
+IF .Action.Order().Issuer.IsGroupMember("V_UF_URGENCES") THEN
+.Action.Order().Result("1_CR_ENVOIS", ?, ?).Validate();
+ENDIF;
+
+RETURN YES;

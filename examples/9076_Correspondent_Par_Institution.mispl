@@ -1,0 +1,8 @@
+/* ID: 9076 | Context: Correspondent | Name: Par_Institution */
+String sI;
+
+
+if .Institution().Mnemonic = "I_VALENCIENNES" then
+  sI := "CH Valenciennes" ;
+Return sI;
+endif;

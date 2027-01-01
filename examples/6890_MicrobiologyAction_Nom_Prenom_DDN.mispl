@@ -1,0 +1,25 @@
+/* ID: 6890 | Context: MicrobiologyAction | Name: Nom|Prenom|DDN */
+/*Affichage nom, prénom, DDN sur statistiques : SPICMI Denain*/
+STRING sNom, Sprenom, sDDN;
+PERSON cPerson;
+
+cPerson	:=.Object.Person();
+
+sNom	:=IfKnownString(cPerson.LastName);
+sPrenom	:=IfKnownString(cPerson.FirstName);
+sDDN	:=IfKnownString(ToString(cPerson.BirthDate,"%d/%m/%Y"));
+
+IF sNom = ? or sNom = "" THEN
+	sNom := " - ";
+ENDIF; 
+
+	IF sPrenom = ? or sPrenom = "" THEN
+	sPrenom := " - ";
+	ENDIF;
+		
+		IF sDDN = ? or sDDN = "" THEN
+		sDDN := " - ";
+		ENDIF;
+
+
+RETURN sNom + "|" + sPrenom + "|" + sDDN;

@@ -1,0 +1,55 @@
+/* ID: 14415 | Context: Result | Name: CONV_SLPS_CCL */
+String sRes,sRes2;
+
+sRes := .Attribute("Value");
+
+If sRes = "ras" Then
+     sRes2 := "{<SLPSCCL1}";
+Else
+If sRes = "llc5k" Then
+     sRes2 := "{<SLPSCCL2}";
+Else
+If sRes = "llc5l" Then
+     sRes2 := "{<SLPSCCL3}";
+Else
+If sRes = "mbl5k" Then
+     sRes2 := "{<SLPSCCL4}";
+Else
+If sRes = "mbl5l" Then
+     sRes2 := "{<SLPSCCL5}";
+Else
+If sRes = "llc4k" Then
+     sRes2 := "{<SLPSCCL6}";
+Else
+If sRes = "llc4l" Then
+     sRes2 := "{<SLPSCCL7}";
+Else
+If sRes = "spl0k" Then
+     sRes2 := "{<SLPSCCL8}";
+Else
+If sRes = "spl0l" Then
+     sRes2 := "{<SLPSCCL9}";
+Else
+If sRes = "lzm0k" Then
+     sRes2 := "{<SLPSCCL10}";
+Else
+If sRes = "lzm0l" Then
+     sRes2 := "{<SLPSCCL11}";
+Endif;
+Endif;
+Endif;
+Endif;
+Endif;
+Endif;
+Endif;
+Endif;
+Endif;
+Endif;
+Endif;
+
+
+
+
+
+
+RETURN sRes2;

@@ -1,0 +1,13 @@
+/* ID: 18776 | Context: Order | Name: Sous_traitant */
+STRING ST, List;
+
+ST := .Attribute("DepartmentMnemonicList");
+
+If index (ST,"X")>0 THEN
+List := "ST";
+
+else 
+List := "?";
+
+endif;
+RETURN List;

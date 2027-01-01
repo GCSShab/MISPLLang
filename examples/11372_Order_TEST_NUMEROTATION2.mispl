@@ -1,0 +1,7 @@
+/* ID: 11372 | Context: Order | Name: TEST_NUMEROTATION2 */
+STRING sNum, sRef;
+INTEGER iNum;
+sNum := Identifier("OrderVALENCIENNES",DateToString(Today(),"%y%j"), 5);
+iNum := StringToInteger(Substr(sNum, 6, -1)) +25000;
+sRef := Substr(sNum, 1, 5) + IntegerToString(iNum, "%d");
+RETURN sRef;

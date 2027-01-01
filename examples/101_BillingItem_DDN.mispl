@@ -1,0 +1,2 @@
+/* ID: 101 | Context: BillingItem | Name: DDN */
+RETURN  DateToString(.Order.Object.BirthDate(),"%D/%M%Y");

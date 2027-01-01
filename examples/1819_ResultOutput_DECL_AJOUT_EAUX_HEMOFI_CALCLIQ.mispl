@@ -1,0 +1,13 @@
+/* ID: 1819 | Context: ResultOutput | Name: DECL_AJOUT_EAUX_HEMOFI_CALCLIQ */
+/* Declenchement analyse calcul Liquide  */ 
+fractional fRes;
+
+fRes := StringToFractional(.Result.Attribute("Value"));
+
+
+IF fRes > 0 OR fRes = StringToFractional(">200") THEN
+	.Result.Order.AddRequests("EN_EAUX_HEMOFI_CALCLIQ_QT", ?);
+		
+ENDIF;
+
+RETURN YES;

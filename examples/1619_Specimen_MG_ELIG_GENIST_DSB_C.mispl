@@ -1,0 +1,17 @@
+/* ID: 1619 | Context: Specimen | Name: MG_ELIG_GENIST_DSB_C */
+/* Retirer milieu gs ana pour valenciennes */
+
+STRING sDiscipline;
+LOGICAL lRep;
+
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lRep := yes;
+
+
+IF sDiscipline <> "D_CAMBRAI" THEN
+	lRep := no;
+	
+ENDIF;
+
+RETURN lRep;
+	

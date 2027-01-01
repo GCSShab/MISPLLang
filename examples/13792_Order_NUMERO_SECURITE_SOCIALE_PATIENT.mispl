@@ -1,0 +1,4 @@
+/* ID: 13792 | Context: Order | Name: NUMERO_SECURITE_SOCIALE_PATIENT */
+String sNSS;
+sNSS := IfKnownString(GetSiteAttribute("Person",.Object.Person().Id,"NumSecu"));
+RETURN sNSS;

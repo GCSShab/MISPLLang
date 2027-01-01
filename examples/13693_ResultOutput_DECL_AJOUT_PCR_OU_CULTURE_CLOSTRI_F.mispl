@@ -1,0 +1,19 @@
+/* ID: 13693 | Context: ResultOutput | Name: DECL_AJOUT_PCR_OU_CULTURE_CLOSTRI_F */
+/*Déclenchement PCR Clostridium si GDH Positive et toxine négative sur site Filieris*/
+STRING sResult, sDi, sTox;
+ORDER cOrd;
+
+cOrd :=.Action.Order();
+sResult :=.Result.Attribute("VALUE");
+sTox :=.Action.SpecimenInput().Specimen.Result("MG_SELLES_TOXCLOSSELLES_QL", ?, ?, cOrd).Attribute("Value");
+sDi:=cOrd.Department.Mnemonic;
+
+IF (sDi = "D_HENIN_BEAUMONT" OR sDi = "D_DIVION" OR sDi = "D_LIEVIN") AND sResult = "Positive" AND sTox = "Négative" THEN
+	.Action.Order().AddRequest("PCR_CLOSTRIDIUM_V", ?, ?);
+ENDIF;
+
+IF sResult = "Négative" THEN
+	.Result.AddExternalComment("Absence d'infection à Clostridium difficile", yes);
+ENDIF;
+
+RETURN yes;

@@ -1,0 +1,16 @@
+/* ID: 19173 | Context: ResultOutput | Name: MAJ_TECHNIQUE_MICROSCOPE_F */
+/* Si Formule manuelle -> recalcul de la technique */ 
+
+String sRes;
+
+sRes:= .Result.Attribute("Value");
+
+/*MISE A JOUR Technique*/
+
+If sRes = "NV formule microscope rendue" then
+
+.Action.Order().Result("HH_EDTA_AUTOT_QL", ?, ?).Cancel("repeat", "microscope");
+
+Endif;
+
+RETURN YES;

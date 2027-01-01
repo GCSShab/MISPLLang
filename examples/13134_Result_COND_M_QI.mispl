@@ -1,0 +1,18 @@
+/* ID: 13134 | Context: Result | Name: COND_M_QI */
+String sRes;
+Fractional fRes;
+
+sRes := .Attribute("Value");
+fRes := Stringtofractional(sRes);
+
+IF 	.Order.Department.Mnemonic = "D_VALENCIENNES"   and sRes = "{<QI}"
+
+then 
+RETURN YES;
+ELSE 
+RETURN NO;
+
+ ENDIF ;
+
+
+

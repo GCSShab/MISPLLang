@@ -1,0 +1,18 @@
+/* ID: 3600 | Context: ResultOutput | Name: DECL_AJOUT_AOU_DIURESE */
+/* Déclenchement analyse selon diurèse si Vol et Tps de recueil renseignés */
+
+String sDi ,sVol,sTps, sVal;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sVol :=  .Action.Order().Result("1_URI_VOLUME_QT", ?, ?).Attribute("Value");
+sTps := .Action.Order().Result("1_URI_TPSRECUEIL_QT", ?, ?).Attribute("Value");
+sVal := .Result.Attribute("Value");
+
+IF sDi = "D_VALENCIENNES" THEN
+  IF ( sVol <> "{<NR}" OR sVol <> "{<ECH}" ) AND ( sTps <> "{<NR}"  OR sTps <> "{<ECH}" ) AND (sVal <> "") THEN
+	.CascadeRequest("BG_URI_AOU_QT,BG_URI_AOUSI_QT");
+  ENDIF;
+ENDIF;
+
+RETURN Yes;

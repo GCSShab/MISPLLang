@@ -1,0 +1,7 @@
+/* ID: 8612 | Context: Order | Name: Code de demande */
+/*Affichage code de demande sur statistiques*/
+STRING sListeCode;
+
+sListeCode :=.Attribute("RequestedCodeList");
+
+RETURN slisteCode;

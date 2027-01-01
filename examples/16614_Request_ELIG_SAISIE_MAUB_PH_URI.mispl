@@ -1,0 +1,11 @@
+/* ID: 16614 | Context: Request | Name: ELIG_SAISIE_MAUB_PH_URI */
+STRING sListAna;
+
+sListAna := .Order.Attribute("Propertylist");
+
+
+IF .Order.Department.Mnemonic = "D_MAUBEUGE" AND LookUp ("BG_URIECH_MET_QT",sListAna,",") > 0 THEN
+  RETURN  No;
+Else
+  RETURN  Yes;
+Endif;

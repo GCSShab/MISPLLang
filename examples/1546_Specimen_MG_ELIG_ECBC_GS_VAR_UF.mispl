@@ -1,0 +1,25 @@
+/* ID: 1546 | Context: Specimen | Name: MG_ELIG_ECBC_GS_VAR_UF */
+/*Générer GS au Pur si CAMBRAI et pour VALENCIENNES si  UF de REA/SC/PNEUMO et variable <> LBA*/
+STRING sVariable,sDiscipline;
+LOGICAL lReponse; 
+
+CORRESPONDENT cUF;
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+cUF         := .LastRequest(?).Order.Issuer;
+lReponse    :=  no;
+
+/*IF sDiscipline = "D_CAMBRAI" THEN
+	lReponse := yes;
+ENDIF;*/
+
+	IF sDiscipline <> "D_CAMBRAI" THEN
+		IF sVariable <> "LBA" THEN
+			IF cUF.IsGroupMember("V_MG_REA") OR cUF.IsGroupMember("V_MG_PNEUMO") /*OR sVariable = "BRONCH"*/ THEN
+					lReponse := yes;
+			ENDIF;
+		ENDIF;
+	ENDIF;
+	
+RETURN lReponse;

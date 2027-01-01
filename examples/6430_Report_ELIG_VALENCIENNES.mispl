@@ -1,0 +1,6 @@
+/* ID: 6430 | Context: Report | Name: ELIG_VALENCIENNES */
+IF .Order.Department.Mnemonic = "D_VALENCIENNES" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

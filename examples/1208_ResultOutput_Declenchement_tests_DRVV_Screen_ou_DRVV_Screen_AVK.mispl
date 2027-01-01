@@ -1,0 +1,39 @@
+/* ID: 1208 | Context: ResultOutput | Name: Déclenchement tests DRVV Screen ou DRVV Screen AVK */
+/*Declenchement  DRVV Screen ou DRVV Screen AVK*/
+
+STRING sRES;
+sRES :=  .Result.RawValue;
+
+
+
+
+If sRES  = "SCREEN" then
+/*.Action.Order().AddRequest("HC_CIT_SCREENP_QT", ?, ?);
+.Action.Order().AddRequest("HC_CIT_SCREENM_QT", ?, ?);
+.Action.Order().AddRequest("HC_CIT_SCREENR_QT", ?, ?);*/
+.CascadeRequest("HC_CIT_SCREENP_QT,HC_CIT_SCREENM_QT,HC_CIT_SCREENR_QT");
+endif ;
+
+
+
+If sRES  = "DRVV Screen AVK" then
+.Action.Order().AddRequest("HC_CIT_SCREAVKP_QT", ?, ?);
+.Action.Order().AddRequest("HC_CIT_SCREAVKMT_QT", ?, ?);
+.Action.Order().AddRequest("HC_CIT_SCREAVKR_QT", ?, ?);
+endif ;
+
+If sRES  = "ACCININT" then
+              .Result.Order.Result("HC_CIT_ACCTCK_QT" ,"Initial" ,"Validated").Cancel("Discontinue", "{<ANINT}");
+              .Result.Order.Result("HC_CIT_ACCTCKM_QT" ,"Initial" ,"Validated").Cancel("Discontinue", "{<ANINT}");
+              .Result.Order.Result("HC_CIT_ACCTCKMT_QT" ,"Initial" ,"Validated").Cancel("Discontinue", "{<ANINT}");
+              .Result.Order.Result("HC_CIT_ACCTCKR_QT" ,"Initial" ,"Validated").Cancel("Discontinue", "{<ANINT}");
+              .Result.Order.Result("HC_CIT_ACCTCKR2_QT" ,"Initial" ,"Validated").Cancel("Discontinue", "{<ANINT}");
+              .Result.Order.Result("HC_CIT_ACCTCKC_QT" ,"Initial" ,"Validated").Cancel("Discontinue", "{<ANINT}");
+			  .Action.Order().AddRequest("HC_CIT_ACCC1_QL", ?, ?);
+endif ;
+
+
+
+RETURN yes ;
+
+

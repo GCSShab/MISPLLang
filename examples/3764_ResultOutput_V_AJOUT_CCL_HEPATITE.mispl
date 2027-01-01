@@ -1,0 +1,22 @@
+/* ID: 3764 | Context: ResultOutput | Name: V_AJOUT_CCL_HEPATITE */
+/*Ajout CCL Hépatite Cambrai Valenciennes  THEN .Action.Order().AddRequest("IS_ROUGE_HEPATITEB_C_CCL", ?, ?);*/
+/*sAnt := .InputResult("II_ROUGE_CRYOGD_QT").GetPriorResult(1, ?).Attribute("Value") ;*/
+
+String sDi, sR, sLa, sAnt;
+Fractional fR, fAnt ;
+fR := .Result.NumericValue();
+sDi  := .Action.Procedure.Department.Mnemonic;
+sLa := .Action.Attribute("Propertylist") ;
+sAnt := .Action.InputResult("IS_ROUGE_AGHBS_QT").GetPriorResult(1, ?).Attribute("Value") ;
+fAnt := StringToFractional(sAnt);
+
+
+ 
+IF sDi = "D_VALENCIENNES" AND  fR >= 0.9 THEN
+  .Action.Order().AddRequest("IS_ROUGE_HEPATITEB_CCL1", ?, ?);
+
+
+ 
+ENDIF;
+
+RETURN yes ;

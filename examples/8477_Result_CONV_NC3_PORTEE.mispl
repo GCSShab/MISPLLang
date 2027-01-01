@@ -1,0 +1,360 @@
+/* ID: 8477 | Context: Result | Name: CONV_NC3_PORTEE */
+STRING sListAnaM,sListAnaA,sListCDD,sListRqCode,sListRqName,sRqCode,sRqName,sListSPM,sListVal,sLReqDsc,sLChoixR,sChoixR,sLReqCDD,sLReqAna,sLReqSPM,sListRqExt,sTMP,sListTMP,sTag,sPanelTMP,sListCDD2;
+STRING sListAnaNC,sListCddNC,sCode,sDoss,sAnaNC,sCDD,sVal,sMotif,sAttribut;
+INTEGER iR,nR,iT,i,n,j,iNbAna,iSA;
+ORDER cORD;
+PROPERTY cANA;
+RESULT cRES;
+SPECIMEN cECH;
+LOGICAL lSPM,LToBePhone,lNCTot,msg,mst,lDsc;
+
+cORD := .Order;
+/*cRES := .Result;*/
+msg  := FALSE; /* true pour debeug - False pour production */
+mst  := FALSE; /* true pour debeug - False pour production */
+
+sAnaNC	    := .Property.Mnemonic;
+sDoss		:= cORD.InternalID;
+sListAnaM	:= cORD.Attribute("PropertyList");
+sListAnaA   := cORD.Attribute("PropertyShortNameList");
+sCode		:= .LastRequest(yes).Requestable.RequestCode.Mnemonic;
+sListRqCode	:= cORD.Attribute("RequestList");
+sListCDD	:= Replace(cORD.Attribute("RequestPropertyList"),"; ",";");
+sListRqName	:= cORD.Attribute("RequestListName");
+sListRqExt	:= IfKnownString(cORD.Attribute("RequestListExtensive"));
+sListRqExt	:= Replace(Replace(sListRqExt,":","="),"; ",";");
+sListSPM	:= IfKnownString(Trim(Replace(cORD.Attribute("ExtendedRootMaterialListWithSpecimen"),", ",",")," "));
+sCDD	    := .LastRequest(yes).Requestable.RequestCode.Mnemonic;
+sMotif      := Replace(.Property.Mnemonic,"PORTEE","MOTIF"); 
+iSA         := cORD.Result(sMotif, "Available", ?).Severity;
+sAttribut   := Substr(GetSiteAttribute("Result",.Order.Result("NC_MOTIF_TX_03", ?, ?).Id,"DEROGATION"),1,3);
+
+
+/**/If msg Then 
+	message("sCode : "+sCode);
+	message("sListRqCode : "+sListRqCode);
+	message("sListCDD : "+sListCDD);
+	message("sListRqName : "+sListRqName);
+	message("sListRqExt : "+sListRqExt);
+	message("sListSPM : "+sListSPM);
+	message("sCDD : "+sCDD);
+	message(sCDD+" : "+sListRqCode);
+	message(sCDD+" : "+sListRqName);
+/**/Endif;
+
+iR	:= Lookup(sCDD,sListRqCode,",");
+If iR > 0 Then
+  sListRqCode	:= RemoveEntry(sListRqCode,",",iR,1);
+  sListRqName	:= IfKnownString(RemoveEntry(sListRqName,",",iR,1));
+
+/**/If msg Then
+	message("remove sCDD : "+sListRqCode);
+	message("remove sCDD : "+sListRqName);
+/**/Endif;
+
+Endif;
+
+/**/If msg Then
+	message(sCDD+" : "+sListCDD);
+	message(sCDD+" : "+sListRqExt);
+/**/Endif;
+
+n := 1;
+sTMP := Entry(1,Entry(n,sListCDD,";"),":");
+/**/If msg Then message("sTMP : "+ifknownstring(sTMP)); Endif;
+While sTMP <> ? Do
+  If sTMP = sCDD Then
+    sListCDD   := IfKnownString(RemoveEntry(sListCDD,";",n,1));
+    sListRqExt := IfKnownString(RemoveEntry(sListRqExt,";",n,1));
+/**/If msg Then
+	message("remove sCDD dans "+sListCDD);
+	message("remove sCDD dans "+sListRqExt);
+/**/Endif;
+
+  Endif;
+
+  n := n+1;
+  sTMP := Entry(1,Entry(n,sListCDD,";"),":");
+/**/If msg Then message("sTMP : "+ifknownstring(sTMP)+sListCDD); Endif;
+Done;
+
+/**/If msg Then message(IfKnownString(.Action().SpecimenInput().Specimen.InternalId)+IfKnownString(" "+.Action().SpecimenInput().Specimen.Material.ShortName)+" : "+sListSPM); Endif;
+iR	:= Lookup(.Action().SpecimenInput().Specimen.InternalId+" "+.Action().SpecimenInput().Specimen.Material.ShortName,sListSPM,",");
+If iR > 0 Then
+/**/If msg Then message("remove Specimen dans "+sListSPM); Endif;
+  sListSPM	:= IfKnownString(RemoveEntry(sListSPM,",",iR,1));
+Endif;
+
+/**/If msg Then
+	message("sListRqCode : "+sListRqCode);
+	message("sListSPM : "+sListSPM);
+/**/Endif;
+
+sListCDD	:= IfKnownString(Replace(Replace(Replace(sListCDD,":",":,"),",",",  - "),";",","));
+/**/If msg Then
+	message("sListCDD : "+sListCDD);
+	message("sListRqName : "+sListRqName);
+	message("sListRqExt : "+sListRqExt);
+/**/Endif;
+
+iR		:= 1;
+sRqCode	:= Entry(iR,sListRqCode,",");
+sRqName	:= Entry(iR,sListRqName,",");
+While sRqCode <> ? AND sRqName <> ? Do
+ sListCDD	:= Replace(sListCDD, sRqCode, sRqName + " ["+sRqCode+"] ");
+ iR	:= iR+1;
+ sRqCode	:= Entry(iR,sListRqCode,",");
+ sRqName	:= Entry(iR,sListRqName,",");
+Done;
+/**/If msg Then message("sListSPM : "+sListSPM); Endif;
+
+sListVal	:= "Dossier complet,";
+
+
+
+If sListCDD <> "" then
+  sListVal	:= sListVal+"------ Examens Demandés ------------------"+","+sListCDD;
+Endif;
+If sListSPM <> "" then
+  If sListCDD <> "" then sListVal	:= sListVal+","; Endif;
+  /*sListVal	:= sListVal+"------ Liste des prélèvements - ANNULATION SANS DEROGATION POSSIBLE ------------------"+","+sListSPM;*/
+  sListVal	:= sListVal+"------ Liste des prélèvements  ------------------"+","+sListSPM;
+  
+Endif;
+
+If sListCDD+sListSPM <> "" Then
+
+  sLReqDsc	:= "";
+  sLReqCDD	:= "";
+  sLReqAna	:= "";
+  sLReqSPM	:= "";
+  sLChoixR	:= sListVal;
+  iR		:= 1;
+  lNCTot	:= False;
+ 
+  While IfKnownString(sLChoixR) <> "" and iR > 0 AND NumEntries(sLChoixR,",") > 2 And lNCTot = False Do
+    iR := AskChoice("Motif : "+IfKnownString(.Attribute("ExpandedValue"))+"Sélectionner : ","Liste des éléments touchés par la NC",sLChoixR,No,2);
+    If iR = 1 Then
+      sLReqCDD := ","+sListRqCode;
+      lNCTot	 := True;
+    Endif;
+    If iR > 0 AND lNCTot = False Then
+      sChoixR	:= Entry(iR,sLChoixR,",");
+/**/If mst Then message("sChoixR : "+sChoixR); Endif;
+
+	If Index(sChoixR,"------") = 0 Then
+        sLChoixR := RemoveEntry(sLChoixR,",",iR,1);
+	  If Index(sChoixR,"[") > 1 Then
+          sTMP	:= Entry(1,Entry(2,sChoixR,"["),"]");
+/**/If mst Then message("sTMP : "+sTMP); Endif;
+
+	    sLReqCDD:= sLReqCDD + IfKnownString(sTMP+",");
+/**/If mst Then message("sLReqCDD : "+sLReqCDD); Endif;
+
+          If sTMP <> ? then /*supression des entrées individuelles lors d'une sélection de panel*/
+            sListTMP := ExtractTag(sTMP,sListRqExt,";");
+            nR := 1;
+            sTMP := Entry(nR,sListTMP,",");
+            While sTMP <> ? Do
+              iT := Lookup("  - "+sTMP,sLChoixR,",");
+              If iT > 0 Then
+                sLChoixR := RemoveEntry(sLChoixR,",",iT,1);
+              Endif;
+              nR := nR+1;
+              sTMP := Entry(nR,sListTMP,",");
+            Done;
+          Endif;
+	  Else If Index(sChoixR,"- ") > 1 Then
+	    sLReqAna := sLReqAna + IfKnownString(Replace(Entry(2,sChoixR,"-")," ","")+",");
+/**/If mst Then message("sLReqAna : "+sLReqAna); Endif;
+	  Else 
+          sTMP := Entry(1,sChoixR," ");
+          sLReqSPM := sLReqSPM + IfKnownString(sTMP+",");
+/**/If mst Then message("sLReqSPM : "+sLReqSPM); Endif;
+
+	  Endif;Endif;
+        sLReqDsc := sLReqDsc +IfKnownString(sChoixR+",");
+/**/If mst Then message("sLReqDsc : "+sLReqDsc); Endif;
+
+     Else
+        message("Veuillez sélectionner une valeur vraie et non un titre");
+      Endif;
+    EndIf;
+
+/**/If mst Then message("sLChoixR : "+sLChoixR); Endif;
+
+    If Index(IfKnownString(Entry(3,sLChoixR,",")),"Liste des prélèvements") > 0 OR Index(IfKnownString(Entry(numentries(sLChoixR,","),sLChoixR,",")),"Liste des prélèvements") > 0 Then
+/**/If mst Then message("plus de prélèvement -> arrêt des questions/sélections"); Endif;
+	lNCTot := True;
+    Endif;
+
+  Done;
+  If sLReqCDD <> "" Then
+   sLReqCDD := Substr(Sort(sLReqCDD,","),2,-1);
+/**/If mst Then message("sLReqCDD : "+sLReqCDD); Endif;
+
+  Endif;
+  If sLReqAna <> "" Then
+    sLReqAna:= Substr(Sort(sLReqAna,","),2,-1);
+/**/If mst Then message("sLReqAna : "+sLReqAna); Endif;
+
+  Endif;
+  If sLReqSPM <> "" Then
+    sLReqSPM  := Substr(Sort(sLReqSPM,","),2,-1);
+/**/If mst Then message("sLReqSPM : "+sLReqSPM); Endif;
+  Endif;
+  
+  If NumEntries(sLReqCDD,",") > 0 Or NumEntries(sLReqAna,",") > 0 Or NumEntries(sLReqSPM,",") > 0 Then
+   /* IF iSA = 50 THEN
+    lDsc := yes;
+	ELSE IF iSA = 5 THEN*/
+	IF iSA = 100 THEN
+    lDsc := yes;
+	ELSE IF iSA = 50 AND sAttribut = "Non" THEN
+	lDsc := yes;
+	ELSE IF iSA = 50 AND sAttribut = "Oui" THEN
+	lDsc := no;
+	message("Veuillez contacter un biologiste pour accord de dérogation.");
+	ELSE lDsc := no;
+	ENDIF;
+	ENDIF;
+	ENDIF;
+	
+    If lDsc Then
+      cECH	:= cORD.GetSpecimen(?, ?);
+      While cECH <> ? Do
+            cECH.confirm();
+            cECH := cORD.GetSpecimen(cECH, ?);
+      Done;
+    Endif;
+	
+
+	/*  If NumEntries(sLReqCDD,",") > 0 Or NumEntries(sLReqAna,",") > 0 Or NumEntries(sLReqSPM,",") > 0 Then
+  
+	    IF iSA = 50 THEN
+	           lDsc := no;
+	           message("Veuillez contacter un biologiste pour accord de dérogation.");
+	     ELSE lDsc := no;
+	   ENDIF;
+	   ENDIF;
+    If lDsc Then
+      cECH	:= cORD.GetSpecimen(?, ?);
+      While cECH <> ? Do
+            cECH.confirm();
+            cECH := cORD.GetSpecimen(cECH, ?);
+      Done;
+    
+	ENDIF;*/
+
+	
+/* Codes de demande */
+    If NumEntries(sLReqCDD,",") > 0 Then
+      If lDsc Then cORD.CancelRequests(sLReqCDD, "NC"+IfKnownString(" : "+.Attribute("ExpandedValue"))); Endif; /* Annulation presco */
+      sListCddNC := ?;
+      iR := 1;
+      sTMP := Entry(iR,sLReqCDD,",");
+      While sTMP <> ? DO
+        sListCddNC := IfKnownString(sListCddNC+". ")+Entry(Lookup(sTMP,sListRqCode,","),sListRqName,",")+" "/*+sTMP*/;
+        iR := iR+1;
+        sTMP := Entry(iR,sLReqCDD,",");
+      Done;
+    Endif;
+/* Analyses */
+    sListAnaNC := ?;
+    If NumEntries(sLReqAna,",") > 0 Then
+      sListAnaNC := ?;
+      iR := 1;
+      sTMP := Entry(iR,sLReqAna,",");
+      While sTMP <> ? Do
+        sListAnaNC := IfKnownString(sListAnaNC + ". "  ) + IfKnownString(cORD.Result(sTMP, ?, ?).Property.Description())+" " /*+sTMP*/;
+        If lDsc Then cORD.Result(sTMP, ?, ?).Cancel("Discontinue", "NC"+IfKnownString(" : "+.Attribute("ExpandedValue"))); Endif; /* Annulation analyses */
+        iR := iR+1;
+        sTMP := Entry(iR,sLReqAna,",");
+      Done;
+    Endif;
+/*/* Echantillons */
+    If NumEntries(sLReqSPM,",") > 0 Then
+      iR := 1;
+      cECH := cORD.GetSpecimen(?, ?);
+      lSPM := True;
+      While cECH <> ? AND lSPM Do
+        If Lookup(cECH.InternalID,sLReqSPM,",") > 0 Then
+		sListTMP := Entry(2,cECH.Attribute("PropertyList"),":");
+		i := 1;
+		sTMP := Entry(i,sListTMP,",");
+		While sTMP <> ? Do
+		  cANA := cORD.Result(sTMP, ?, ?).Property;
+		  /*sTMP := cANA.Description()+","+cANA.Mnemonic+";";*/
+		  sTMP := cANA.Description()+". ";
+		  sListAnaNC := IfKnownString(sListAnaNC)+IfKnownString(sTMP);
+		  i := 1+i;
+		  sTMP := Entry(i,sListTMP,",");
+		Done;
+          If lDsc Then cECH.Discontinue(1,"NC"+IfKnownString(" : "+.Attribute("ExpandedValue")),yes,1); Endif; /* Annulation échantillon */
+          /*lSPM := False;*/
+        Endif;
+        cECH := cORD.GetSpecimen(cECH, ?);
+      Done;
+    Endif;*/
+	
+	/* Echantillons */
+    If NumEntries(sLReqSPM,",") > 0 Then
+      iR := 1;
+      cECH := cORD.GetSpecimen(?, ?);
+      lSPM := True;
+        While cECH <> ? AND lSPM Do
+            If Lookup(cECH.InternalID,sLReqSPM,",") > 0 Then
+                sListTMP := Entry(2,cECH.Attribute("PropertyList"),":");
+                i := 1;
+                sTMP := Entry(i,sListTMP,",");
+                While sTMP <> ? Do
+                cANA := cORD.Result(sTMP, ?, ?).Property;
+                /*sTMP := cANA.Description()+","+cANA.Mnemonic+";";*/
+                sTMP := cANA.Description()+". ";
+                sListAnaNC := IfKnownString(sListAnaNC)+IfKnownString(sTMP);
+                i := 1+i;
+                sTMP := Entry(i,sListTMP,",");
+                Done;
+                If lDsc Then 
+                    sListTMP:= Entry(2, cECH.Attribute("PropertyList"),":");
+                    iR := 1;
+                    sTMP := Entry(iR, sListTMP,",");
+                    While sTMP <> ? Do
+                    	cORD.Result(sTMP, ?, ?).Cancel("Discontinue", "NC"+IfKnownString(" : "+.Attribute("ExpandedValue"))); /* Annulation analyses */
+                    	iR := iR+1;
+                    	sTMP := Entry(iR, sListTMP,",");
+                    Done;
+                    cECH.Discontinue(1,"NC"+IfKnownString(" : "+.Attribute("ExpandedValue")),yes,1); /* Annulation échantillon */
+                    /*lSPM := False;*/
+                Endif;
+            Endif;
+            cECH := cORD.GetSpecimen(cECH, ?);
+        Done;
+    Endif;
+
+  
+/* gestion du téléphone */
+/*
+  LToBePhone := .ManualSeverity > 0;
+  If LToBePhone Then
+    .PhoneThrough();
+  Endif;
+*/
+Endif;
+Else
+ Message("Aucun élément ne peut-être associé à un motif de NC"+chr(10)+"Seul le ou les motifs de non-conformité sont enregistrés");
+Endif;
+
+If sListCddNC <> "" Then
+ sVal := IfKnownString("Examens impactés = "+sListCddNC);
+Endif;
+If sVal <> "" And IfKnownString(sListAnaNC) <> "" Then
+  sVal := sVal /*+ "|"*/ +chr(10);
+Endif;
+If IfKnownString(sListAnaNC) <> "" Then
+  sVal := sVal + IfKnownString("Analyses impactées = "+sListAnaNC);
+Endif;
+RETURN sVal;
+
+
+

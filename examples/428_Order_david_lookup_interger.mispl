@@ -1,0 +1,2 @@
+/* ID: 428 | Context: Order | Name: david lookup interger */
+RETURN lookup(substr("HC_",1,3),.Attribute("PropertyList"),"," ) ;

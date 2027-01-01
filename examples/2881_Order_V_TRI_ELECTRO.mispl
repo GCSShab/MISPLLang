@@ -1,0 +1,10 @@
+/* ID: 2881 | Context: Order | Name: V_TRI_ELECTRO */
+String sAuto;
+
+sAuto := .Attribute("stationcodelist");
+
+IF lookup ("CAP1",sAuto,"") >0 or lookup ("CAP2",sAuto,"") >0  THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

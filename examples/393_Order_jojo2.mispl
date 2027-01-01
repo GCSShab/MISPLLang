@@ -1,0 +1,20 @@
+/* ID: 393 | Context: Order | Name: jojo2 */
+String sSex, sAge, sDDN;
+
+sAGe := .Object.Age(Today());
+sSex := EnumeratedToString("sex", .Object.Person().Sex);
+sDDN := DateToString (.Object.Person().BirthDate, "%d/%m/%Y");
+
+IF sSex = "Male" THEN
+sSex := "Masculin";
+Message ("Dites Bonjour Monsieur"); 
+ELSE
+IF sSex = "Female" THEN
+sSex := "Feminin";
+Message ("Dites Bonjours Madame");
+ELSE
+sSex := "Autre";
+Message ("Regardez cette personne étrangement");
+ENDIF; 
+ENDIF;
+RETURN sSex + "   " + sAge + "   " + sDDN ;

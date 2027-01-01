@@ -1,0 +1,14 @@
+/* ID: 15213 | Context: Result | Name: BORNES_CAIPOSTFILTRE */
+String sListeAna;
+
+sListeAna := .Action().Order().Attribute("Propertylist");
+
+IF LookUp ("BG_SERVEI_EPUR_QL",sListeAna,"," ) > 0 then
+
+RETURN Yes;
+
+Else
+
+RETURN No;
+
+Endif;

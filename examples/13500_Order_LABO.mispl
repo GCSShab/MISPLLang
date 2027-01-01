@@ -1,0 +1,2 @@
+/* ID: 13500 | Context: Order | Name: LABO */
+RETURN .Department.Lab.Mnemonic;

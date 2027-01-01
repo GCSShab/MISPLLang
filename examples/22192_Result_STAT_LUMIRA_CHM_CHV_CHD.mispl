@@ -1,0 +1,21 @@
+/* ID: 22192 | Context: Result | Name: STAT_LUMIRA_CHM_CHV_CHD */
+/*Lumira Denain VALENCIENNES*/
+
+LOGICAL lRep;
+STRING sDisExec, sAna;
+
+lRep 		:=no;
+
+sDisExec  := .Order.Department.Mnemonic;
+sAna := .Action().Procedure.Station.Mnemonic;
+
+
+IF INDEX(sAna,"LUMIR") > 0 
+then
+if sDisExec = "D_VALENCIENNES" or sDisExec = "D_DENAIN" or sDisExec = "D_MAUBEUGE"THEN
+	lRep :=yes;
+ENDIF;
+ENDIF;
+
+	
+RETURN lRep;

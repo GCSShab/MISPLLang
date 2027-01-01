@@ -1,0 +1,14 @@
+/* ID: 16573 | Context: Result | Name: FILTRE_UFS_V1005 */
+String sUF;
+
+sUF  := .Order.Issuer.Ward().Mnemonic;
+
+If sUF= "V1005" Then
+
+Return YES;
+
+Else
+
+Return NO;
+
+EndIf;

@@ -1,0 +1,14 @@
+/* ID: 24974 | Context: Result | Name: FILTRE_TRIPLEX_POS */
+/*Filtre pour sélectionner les résultats TRiplex positifs*/
+LOGICAl lRep;
+STRING sRes, sRes2;
+
+sRes	:=.Choice.Mnemonic;
+sRes2	:=Substr (sRes,1,1);
+lRep	:=no;
+
+IF sRes2= "P"  THEN
+lRep:=yes;
+ENDIF;
+
+RETURN lRep;

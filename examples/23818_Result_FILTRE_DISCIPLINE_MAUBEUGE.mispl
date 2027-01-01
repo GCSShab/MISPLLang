@@ -1,0 +1,4 @@
+/* ID: 23818 | Context: Result | Name: FILTRE_DISCIPLINE_MAUBEUGE */
+/*Filtre pour sélectionner les dossiers saisis en discipline D_MAUBEUGE*/
+RETURN .Order.Department.Mnemonic = "D_MAUBEUGE";
+

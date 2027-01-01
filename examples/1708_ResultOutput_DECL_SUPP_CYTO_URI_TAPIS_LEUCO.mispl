@@ -1,0 +1,21 @@
+/* ID: 1708 | Context: ResultOutput | Name: DECL_SUPP_CYTO_URI_TAPIS_LEUCO */
+/*TAPIS GB discontinue le reste de la cytologie*/
+String sDiscipline,sResultat,sValue;
+RESULT cRes;
+
+cRes := .Result;
+sDiscipline :=.Action.Order().Department.Mnemonic;
+sResultat :=cRes.RawValue;
+
+
+
+IF sDiscipline = "D_CAMBRAI" THEN
+		IF sResultat = "{<TAPIS_GB}" THEN
+			cRes.RelatedResult("MG_URI_GRML_QT").Cancel("Discontinue", "Tapis de leucocytes: cytologie non réalisable");
+			cRes.RelatedResult("MG_URI_CRX1_QL").Cancel("Discontinue", "Tapis de leucocytes: cytologie non réalisable");
+			cRes.RelatedResult("MG_URI_CELLEPIT_QL").Cancel("Discontinue", "Tapis de leucocytes: cytologie non réalisable");
+			cRes.RelatedResult("MG_URI_CYL1_QL").Cancel("Discontinue", "Tapis de leucocytes: cytologie non réalisable");
+		ENDIF;
+ENDIF;
+
+RETURN yes;

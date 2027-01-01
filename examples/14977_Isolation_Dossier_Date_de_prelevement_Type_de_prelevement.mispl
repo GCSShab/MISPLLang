@@ -1,0 +1,36 @@
+/* ID: 14977 | Context: Isolation | Name: Dossier|Date de prélèvement|Type de prélèvement */
+/*Affichage statistiques Epidémiologie CHV*/
+
+STRING dPrlvt,sMat,sVar,sDos; 
+
+MICROBIOLOGYACTION cMba; 
+ORDER cOrd; 
+SPECIMEN cSpec;
+MATERIAL cMat;
+ 
+cMba	:= .Action;
+cOrd	:= cMba.Order; 
+cSpec	:= .Specimen; 
+cMat	:= cSpec.Material; 
+
+dPrlvt	:= ToString(cOrd.LowestObjectTime, "%d/%m/%Y ");
+sMat	:= IfKnownString(cMat.Description());
+sVar	:= IfKnownString(cSpec.Variable("1").Choice.Value());
+sDos	:=IfKnownString(cOrd.InternalId);
+
+
+
+IF sDos = ? or sDos = "" THEN 
+	sDos :=" - ";
+ENDIF;
+
+	IF dPrlvt = ? or dPrlvt = "" THEN
+		dPrlvt := " - ";
+	ENDIF; 
+		
+		IF sMat = ? or sMat = "" THEN
+			sMat := " - " ;
+		ENDIF; 
+
+
+RETURN sDos + "|" + dPrlvt + "|" + sMat; 

@@ -1,0 +1,37 @@
+/* ID: 28754 | Context: Result | Name: Nom|Prenom|IPP|IEP */
+/*Affichage statistiques : BHRe AHNAC/CHV - CHV Dépistages*/
+
+STRING sNom,sPrenom,sIPP,sIEP;
+
+ORDER cOrd;
+OBJECT cObj;
+PERSON cPerson;
+
+cOrd	:=.Order;
+cObj	:=.Object;
+cPerson	:=cObj.Person();
+
+sNom	:=IfKnownString(Substr(cPerson.LastName,1,3));
+sPrenom	:=IfKnownString(Substr(cPerson.FirstName,1,3));
+sIPP	:=IfKnownString("IPP" + cObj.PIN(cOrd.Encounter.Institution.Mnemonic));
+sIEP	:=IfKnownString(cOrd.Encounter.ExternalId);
+
+IF sNom = ? or sNom = "" THEN
+	sNom := " - ";
+ENDIF;
+
+	IF sPrenom = ? or sPrenom = "" THEN
+		sPrenom := " - ";
+	ENDIF;
+
+		IF sIPP = ? or sIPP = "" THEN
+			sIPP := " - ";
+		ENDIF;
+	
+			IF sIEP = ? or sIEP = "" THEN
+				sIEP := " - ";
+			ENDIF;
+		
+
+		
+RETURN sNom + "|" + sPrenom + "|" + sIPP + "|" + sIEP;

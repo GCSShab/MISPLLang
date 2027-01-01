@@ -1,0 +1,11 @@
+/* ID: 4607 | Context: Isolation | Name: ORDER_STATUS_PARTIEL_VAL */
+STRING	sSta, sDi;
+
+sSta  := .Action.LastRequest(?).Order.PropertyList(6, 7, ?, ?, ?);
+sDi   := .Action.LastRequest(?).Order.Department.Mnemonic;
+
+
+if sDi = "D_VALENCIENNES" and .Action.LastRequest(?).MicrobiologyAction.Status < 9 then .Action.LastRequest(?).Order.AddRequests("1_VALENCIENNES_PARTIEL", true);
+ENDIF;
+
+Return yes;

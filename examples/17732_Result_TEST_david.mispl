@@ -1,0 +1,12 @@
+/* ID: 17732 | Context: Result | Name: TEST david */
+STRING sDate;
+
+sDate 			:=IfKnownString(datetimetostring(.Order.ReceiptTime, "%d/%m/%Y %H:%M"));
+
+IF sDate = ? or sDate = "" THEN 
+	sDate :=" - ";
+ENDIF;
+
+RETURN sDate ;
+
+

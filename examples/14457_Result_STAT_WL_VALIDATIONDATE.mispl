@@ -1,0 +1,2 @@
+/* ID: 14457 | Context: Result | Name: STAT_WL_VALIDATIONDATE */
+RETURN DateTimeToString(.ValidationTime, "%d/%m/%Y %H:%M") ;

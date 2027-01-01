@@ -1,0 +1,11 @@
+/* ID: 1471 | Context: ResultOutput | Name: DECL_AJOUT_COMGHINT */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+
+.Result.AddExternalComment("La variabilité de la réponse de la somatotrophine à la stimulation implique la réalisation de deux épreuves distinctes de stimulation.La réponse est considérée comme normale si au cours de ces deux épreuves l'un au moins des deux pics de GH atteint une valeur supérieure à 20 mUI/L.Un déficit complet est défini si, au cours de ces deux épreuves, les deux pics de GH ont une valeur inférieure à 10 mUI/L.Un déficit partiel doit être envisagé si, au cours de ces deux épreuves, les deux pics de GH ont des valeurs comprises entre 10 et 20 mUI/L.Conformément aux recommandations de l'AFSSAPS, les résultats de la somatotrophine ne sont rendus qu'en mUI/L.(Calibration par rapport au standard international OMS NIBSC 2ème IS 98/154)", ?);
+
+ENDIF;
+RETURN yes ;

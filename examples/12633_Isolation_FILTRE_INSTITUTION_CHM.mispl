@@ -1,0 +1,12 @@
+/* ID: 12633 | Context: Isolation | Name: FILTRE_INSTITUTION_CHM */
+STRING sIns;
+LOGICAL lRep;
+
+sIns	:=.Action.Order.Encounter.Institution.Mnemonic;
+
+IF sIns = "I_MAUBEUGE" THEN
+	lRep := yes;
+		ELSE lRep :=no;
+ENDIF;
+
+RETURN lRep;

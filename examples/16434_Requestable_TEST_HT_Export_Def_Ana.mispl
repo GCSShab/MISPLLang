@@ -1,0 +1,4 @@
+/* ID: 16434 | Context: Requestable | Name: TEST_HT_Export_Def_Ana */
+
+
+RETURN .ToCharge = NO AND .Type = 3;

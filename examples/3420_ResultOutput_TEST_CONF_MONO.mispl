@@ -1,0 +1,8 @@
+/* ID: 3420 | Context: ResultOutput | Name: TEST CONF MONO */
+IF .Result.Attribute("value") = "100.00" THEN
+
+.Action.Order().Result("HH_EDTA_MONOPC_QT", ?, ?).SetAutomaticConfirmation(?);
+
+ENDIF;
+
+RETURN yes;

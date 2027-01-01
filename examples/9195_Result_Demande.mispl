@@ -1,0 +1,4 @@
+/* ID: 9195 | Context: Result | Name: Demande */
+RETURN .Specimen.LastRequest(?).RequestedCode.Code;
+
+/*RETURN toString(.Specimen.ReceiptTime,"%X%X");*/

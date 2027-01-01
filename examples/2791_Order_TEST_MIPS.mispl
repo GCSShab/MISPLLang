@@ -1,0 +1,2 @@
+/* ID: 2791 | Context: Order | Name: TEST MIPS */
+RETURN  Substr(.Object.Person().LastName,1,4) = "TEST";

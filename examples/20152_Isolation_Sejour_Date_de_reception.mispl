@@ -1,0 +1,26 @@
+/* ID: 20152 | Context: Isolation | Name: Sejour|Date de réception */
+/*Affichage Séjour et date de réception sur statistiques : Thèse WINSAL*/
+
+STRING sSejour, sDate;
+
+MICROBIOLOGYACTION cMba;
+ORDER cOrd;
+OBJECT cObj;
+SPECIMEN cSpe;
+
+cSpe	:=.Specimen;
+cMba	:=.Action;
+cOrd	:=cMba.Order;
+
+sSejour	:=IfKnownString(cOrd.Encounter.ExternalId);
+sDate	:=IfKnownString(ToString(cOrd.ReceiptTime, "%d/%m/%Y * %H:%M"));
+
+IF sSejour = ? or sSejour = "" THEN
+sSejour := " - ";
+ENDIF;
+	
+	IF sDate = ? or sDate = "" THEN
+	sDate := " - ";
+	ENDIF;
+
+RETURN sSejour + "|" + sDate;

@@ -1,0 +1,21 @@
+/* ID: 27202 | Context: Result | Name: CONV_PCR_HFE_ING */
+STRING sResB, sResC;
+
+/*Convertir résultats bruts*/
+
+sResB:=.RawValue;
+
+
+IF sResB= "ADN non détecté ou inférieur à LoD" THEN
+sResC:="ADNND";
+ELSE
+IF sResB= "ADN détecté" THEN
+sResC:="ADND";
+ELSE
+sResC:= sResB;
+ENDIF;
+ENDIF;
+
+
+RETURN sResC;
+

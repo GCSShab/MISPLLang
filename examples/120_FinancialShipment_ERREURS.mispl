@@ -1,0 +1,8 @@
+/* ID: 120 | Context: FinancialShipment | Name: ERREURS */
+LG_ENTRY leLog;
+STRING sErr;
+
+leLog := GetLogEntry("FinancialShipment",.Id,"HPRIM FACturation",?,3,?,?,?,1); 
+sErr := IfKnownString(leLog.message);
+
+RETURN sErr;

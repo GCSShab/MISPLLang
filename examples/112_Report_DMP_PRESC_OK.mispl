@@ -1,0 +1,2 @@
+/* ID: 112 | Context: Report | Name: DMP_PRESC_OK */
+RETURN .Order.Issuer.HCProvider().Correspondent.Identification("ASIP-SANTE") <> ?;

@@ -1,0 +1,18 @@
+/* ID: 27376 | Context: Result | Name: FILTRE_M_SERO_HIV_HBV_HCV */
+String sListeAna;
+
+sListeAna := .Action().Order().Attribute("Propertylist");
+
+IF LookUp ("IS_ROUGE_HIVD_QL",sListeAna,"," ) > 0 and
+ LookUp ("IS_ROUGE_VHC_INT",sListeAna,"," ) > 0 and
+ LookUp ("IS_ROUGE_AGHBS_INT",sListeAna,"," ) > 0
+then
+
+RETURN Yes;
+
+Else
+
+RETURN No;
+
+Endif;
+

@@ -1,0 +1,15 @@
+/* ID: 502 | Context: Result | Name: 1_COND_MISPL_HIV_DIFFUSION */
+/*  mispl de conditon en fonction du status 3 = confirmé et du résultat */ 
+
+FRACTIONAL fResult;
+STRInG sResult;
+
+fResult := StringTofractional(.Attribute("value"));
+sResult := .Attribute("value");
+
+IF .Status = 3  AND  ( fResult >  0.09   OR  sResult  =  "> 1000" )  THEN
+
+RETURN No;
+ELSE
+RETURN yes;
+ENDIF;

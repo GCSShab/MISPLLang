@@ -1,0 +1,19 @@
+/* ID: 1204 | Context: Specimen | Name: MG_ELIG_DEPIST_EPCOXA48_C */
+/*Generer une gélose CARB/OXA côté OXA48 pour tous les labos si analyse MG_DEPIST_EPC présente*/
+STRING sVariable,sDiscipline,sAnalyse;
+LOGICAL lReponse; 
+
+sVariable    := .Variable("Type de dépistage").Choice.Mnemonic; 
+sDiscipline  := .LastRequest(?).Order.Department.Mnemonic;
+sAnalyse     := .Attribute("PropertyList");
+sAnalyse     := Substr(sAnalyse, Index(sAnalyse, ":")+1, -1);
+lReponse     :=  no;
+
+IF sDiscipline = "D_CAMBRAI"  THEN
+
+    IF Lookup("MG_DEPIST_EPC_QL",sAnalyse,",") > 0 THEN
+		lReponse := yes;
+	ENDIF; 
+ENDIF;	
+	
+Return lReponse ;

@@ -1,0 +1,2 @@
+/* ID: 14472 | Context: Result | Name: PROCEDURE DEPARTEMENT MNEMONIQUE */
+RETURN .Action().Procedure.Department.Mnemonic;

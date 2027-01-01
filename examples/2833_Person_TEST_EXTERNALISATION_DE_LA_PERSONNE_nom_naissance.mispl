@@ -1,0 +1,25 @@
+/* ID: 2833 | Context: Person | Name: TEST_EXTERNALISATION DE LA PERSONNE nom naissance */
+STRING Sex;
+Sex := Entry(Lookup(EnumeratedToString("Sex", .Sex), "Male,Female", ?), "M,F", ?);
+RETURN
+((IF .LastName <> ? THEN 
+   .LastName  + IfknownString(" (" + .DisplayLastName + " )")   ELSE .SpouseLastName) +
+(IF .FirstName <> ? THEN ", " + .FirstName ELSE "")) +
+
+(IF .SpouseLastName <> ? THEN ", " + .SpouselastName ELSE "") + 
+
+(IF .MiddleName <> ? THEN ", " + .MiddleName ELSE "") +
+
+      (IF .HasTwin THEN CHR(178) ELSE "") +
+        /* 178 = iso8859-1 superscript 2 */
+		
+		
+(IF .DeceaseTime <> ? THEN " " + CHR(177) ELSE "") +
+        /* 177 = iso8859-1 plus-minus sign */
+		
+		
+(IF Sex <> ? THEN " (" + Sex + ")" ELSE "") +
+
+
+
+(IF .BirthDate <> ? THEN ", " + .ExtendedBirthDate("%d-%m-%Y") ELSE "");

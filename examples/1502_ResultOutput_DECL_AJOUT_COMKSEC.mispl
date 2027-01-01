@@ -1,0 +1,11 @@
+/* ID: 1502 | Context: ResultOutput | Name: DECL_AJOUT_COMKSEC */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+
+.Result.AddExternalComment("Attention : mesure réalisée exceptionnellement sur sérum,les valeurs de référence du potassium sérique sont les suivantes : 3,5 à 5,1 mmol/l. En tenir compte pour le suivi de la kaliémie du patient. ", ?);
+
+ENDIF;
+RETURN yes ;

@@ -1,0 +1,7 @@
+/* ID: 7052 | Context: Isolation | Name: AFFICHAGE_STATS_TEST_BMR_ERG */
+/*Afffichage du test BMR_ERG sur statistiques*/
+STRING sTest;
+
+sTest	:=.Test("BMR_ERG").Choice.Mnemonic;
+
+RETURN sTest;

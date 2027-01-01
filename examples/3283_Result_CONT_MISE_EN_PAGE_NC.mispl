@@ -1,0 +1,25 @@
+/* ID: 3283 | Context: Result | Name: CONT_MISE_EN_PAGE_NC */
+STRING sTitre1,sTitre2,sText1,sText2;
+INTEGER col,l,l1,l2,i;
+
+sTitre1 := "Motif";
+sText1  := .Attribute("Value");
+
+sTitre2 := "Examens prescrits impactés";
+sText2  := Replace(Replace(.ExternalComment,",",","+chr(10)),"  "," ");
+
+col := 100;
+
+i := 2;
+
+l1 := Len(sTitre1);
+l2 := Len(sTitre2);
+
+If l1>l2 Then
+ l :=l1;
+Else
+ l :=l2;
+Endif;
+
+RETURN FitText(sText1,col,sTitre1+Rpad("",l-l1+i," "),Rpad("",l+i," "),"")+chr(10)+FitText(sText2,col,sTitre2+Rpad(" : ",l-l2+i," "),Rpad(": ",l+i," "),"");
+

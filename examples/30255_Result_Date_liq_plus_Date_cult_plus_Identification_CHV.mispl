@@ -1,0 +1,18 @@
+/* ID: 30255 | Context: Result | Name: Date/liq+|Date/cult+|Identification CHV */
+STRING sLiq,sSol,sId,sIdBM,sIdAg,sList;
+
+sLiq := IfKnownString(datetimetostring(.Action().Order().Result("MG_BK_MILLIQ_QL", ?, ?).ConfirmationTime,"%d/%m/%Y"));
+sSol := IfKnownString(datetimetostring(.Action().Order().Result("MG_BK_MILSOL_QL", ?, ?).ConfirmationTime,"%d/%m/%Y"));
+sIdBM := .Action().Order().Result("MG_BK_IDBM_QL", ?, ?).Attribute("Value");
+sIdAg := .Action().Order().Result("MG_BK_IDAGTB_QL", ?, ?).RawValue;
+sList := .Action().Order().Attribute("PropertyList");
+
+IF Lookup("MG_BK_IDBM_QL",sList,",")>0 THEN
+sId := sIdBM;
+ELSE
+	IF Lookup("MG_BK_IDBM_QL",sList,",")=0 AND Lookup("MG_BK_IDAGTB_QL",sList,",")>0 THEN
+	sId := "Complexe tuberculosis";
+	ENDIF;
+ENDIF;
+
+RETURN sLiq + "|" + sSol + "|" + sId;

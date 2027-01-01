@@ -1,0 +1,23 @@
+/* ID: 20695 | Context: Specimen | Name: ELIG_AVEC_LILLE_REV_ECH_CHV_BILANS_ACQUITES */
+STRING sNPD, sSCAN, sServ;
+
+
+sNPD  := Substr(.InternalId,6,1);
+sSCAN := IfKnownString(Substr(.LastLocation,2,8));
+sServ:= .LastRequest(?).Order.Issuer.Ward().Mnemonic;
+
+
+
+IF sNPD = "2" and (sServ = "EBIOLILLE")  THEN
+  RETURN YES;
+ELSE
+/*IF ((sNPD = "0") and (.Status = 3))  THEN
+ RETURN YES;
+ELSE
+  IF sSCAN = "#_SCAN_A"  or Substr(sSCAN,1,2) = "V_" THEN
+    RETURN YES;
+  ELSE*/
+    RETURN NO;
+  /*ENDIF;
+ENDIF;*/
+ENDIF;

@@ -1,0 +1,11 @@
+/* ID: 3391 | Context: MicrobiologyAction | Name: BK_1241 */
+/*BK = 1241 Si différent de Biopsie ou organe*/
+STRING sVariable;
+
+sVariable := .Specimen.Variable("1").Choice.Mnemonic;
+
+IF sVariable <> "OS" AND sVariable <> "CUTA" AND sVariable <> "TISSU" AND sVariable <> "GANG" THEN
+RETURN 1;
+ELSE
+RETURN 0;
+ENDIF;

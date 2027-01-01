@@ -1,0 +1,21 @@
+/* ID: 4423 | Context: IsolationTest | Name: DECL_AJOUT_COMM_METHODE_ATB_LIQ */
+/*Déclenche commentaire externe méthode d'évaluation ATB en milieu liquide*/
+
+STRING sCom, sCom2, sVal;
+ISOLATION cIsol;
+
+cIsol :=.Isolation;
+sVal := "{<MG_METHODE_EVAL_ATB_LIQUIDE}";
+sCom := cIsol.ExternalComment;
+sCom2 := sCom + "  " + sVal;
+
+IF sCom = ? THEN
+	cIsol.SetExternalComment("{<MG_METHODE_EVAL_ATB_LIQUIDE}");
+ELSE cIsol.SetExternalComment(sCom2);
+ENDIF;
+
+
+RETURN yes;
+
+
+

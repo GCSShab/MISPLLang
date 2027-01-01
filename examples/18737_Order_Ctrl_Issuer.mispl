@@ -1,0 +1,2 @@
+/* ID: 18737 | Context: Order | Name: Ctrl Issuer */
+RETURN .Issuer.IsGroupMember("HPRIM_MED_UF");

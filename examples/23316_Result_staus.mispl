@@ -1,0 +1,2 @@
+/* ID: 23316 | Context: Result | Name: staus */
+RETURN .MicrobiologyAction().Status;

@@ -1,0 +1,14 @@
+/* ID: 2098 | Context: Specimen | Name: MG_ELIG_MYCO_SAUF_LANGUE_C */
+/*Générer gélose sab 7j  pour CH Cambrai seul sauf langue*/
+STRING sVariable,sDiscipline;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+IF sDiscipline = "D_CAMBRAI" AND sVariable <> "LANGUE" THEN
+		lReponse := yes;
+	ENDIF;
+
+RETURN lReponse ;

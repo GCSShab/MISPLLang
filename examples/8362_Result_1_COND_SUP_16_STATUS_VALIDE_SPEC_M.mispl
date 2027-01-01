@@ -1,0 +1,24 @@
+/* ID: 8362 | Context: Result | Name: 1_COND_SUP_16_STATUS_VALIDE_SPEC_M */
+STRING sRes;
+LOGICAL lRep;
+FRACTIONAL fAge;
+STRING sPresco;
+
+sRes := .Attribute("Value");
+fAge := .Object.AgeInYears(today());
+sPresco:= IfKnownString(.LastRequest(?).Order.Agent.InternalId);
+
+IF fAge < 16 THEN
+ IF Lookup(sPresco,"MAT011015101",",")>0 THEN
+	lRep := YES;
+ ELSE	
+	lRep := NO;
+ ENDIF; 
+ELSE
+	
+ IF .Status < 3 OR .Status > 4 THEN
+  lRep := YES;
+ ENDIF;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,2 @@
+/* ID: 22914 | Context: Ward | Name: CH_DENAIN */
+RETURN Lookup(.Institution.Mnemonic,"I_DENAIN",",") >0 ;

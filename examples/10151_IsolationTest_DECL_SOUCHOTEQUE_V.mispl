@@ -1,0 +1,30 @@
+/* ID: 10151 | Context: IsolationTest | Name: DECL_SOUCHOTEQUE_V */
+/*Détermine la souchothèque en fonction de la réponse*/
+
+STRING sRep;
+ISOLATION cIsol;
+
+cIsol	:=.Isolation;
+sRep	:=.Choice.Mnemonic;
+
+IF sRep = "BK" THEN
+	cIsol.SetStorage(?, "V_MG_BIOTHEQ", "SOUCHE_BK", ?, "BK");
+ENDIF;
+
+	IF sRep = "IOA" THEN
+		cIsol.SetStorage(?, "V_MG_BIOTHEQ", "SOUCHE_IOA", ?, "IOA");
+	ENDIF;
+
+		IF sRep = "SPE" THEN
+			cIsol.SetStorage(?, "V_MG_BIOTHEQ", "SOUCHE_SPE", ?, "SPE");
+		ENDIF;
+
+			IF sRep = "MYCO" THEN
+				cIsol.SetStorage(?, "V_MG_BIOTHEQ", "SOUCHE_MYCO", ?, "MYCO");
+			ENDIF;
+
+				IF sRep = "LEGIO" THEN
+					cIsol.SetStorage(?, "V_MG_BIOTHEQ", "SOUCHE_LEGIO", ?, "LEGIO");
+				ENDIF;
+
+RETURN yes;

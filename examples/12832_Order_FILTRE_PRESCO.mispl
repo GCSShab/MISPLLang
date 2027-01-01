@@ -1,0 +1,15 @@
+/* ID: 12832 | Context: Order | Name: FILTRE PRESCO */
+STRING sNPC;
+
+
+sNPC := Substr(.InternalId,6,1);
+
+IF sNPC ="0" THEN;
+
+RETURN YES;
+
+ELSE
+
+Return NO;
+
+ENDIF;

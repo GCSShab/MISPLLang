@@ -1,0 +1,2 @@
+/* ID: 14974 | Context: MicrobiologyAction | Name: Echantillon */
+RETURN .Specimen.InternalId;

@@ -1,0 +1,28 @@
+/* ID: 18433 | Context: Specimen | Name: FILTRE_FH_DERNIER_LIEU_NO_V */
+/*Filtre dernier lieu non CHV*/
+String sLL,sDi,sHL,sList;
+sLL := IfKnownString (.LastLocation) ;
+sHL:= IfKnownString (.HomeLocation) ;
+sDi :=.Attribute("DepartmentMnemonicList");
+sList:=.LastRequest(?).Order.Attribute("PropertyList");
+  
+
+IF Index (sHL,"_SCAN_ENVOI") >0 or Index (sLL,"V_R") >0 or Index(sList,"1_MAUBEUGE_TRANSMIS")>0 or Index(sList,"1_VALENCIENNES_RECEPTION")>0 
+ 
+ THEN 
+  RETURN No;
+  
+else
+return Yes ;
+
+ /*if  Index (sDi,"VAL")>0 then
+ if Index (sHL,"FH_SCAN_ENVOI")=0
+ THEN 
+  RETURN yes;
+  
+else
+return No ;*/
+
+
+endif;
+

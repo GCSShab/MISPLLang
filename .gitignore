@@ -1,0 +1,39 @@
+# Build Maven
+target/
+
+# Fichiers compilés
+*.class
+
+# Artefacts intermédiaires / sorties du compilateur (générés à la compilation)
+*.bc
+*.o
+*.obj
+*.s
+*.exe
+*.elf
+
+# Les .ll sont conservés par défaut par le compilateur ; ignorer ceux générés
+# à la racine et dans samples, mais pas d'éventuels .ll sources versionnés.
+/*.ll
+/samples/*.ll
+/samples/01_hello
+/samples/02_factorielle
+/samples/03_chaines
+/samples/04_controle_logique
+/samples/05_contexte
+/samples/06_retour_expression
+
+# Dossiers de vérification temporaires
+/build/
+/mispl-build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS
+.DS_Store

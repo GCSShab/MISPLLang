@@ -1,0 +1,28 @@
+/* ID: 17054 | Context: InvoiceSummary | Name: TEST PTR Logical */
+LOGICAL lReturn;
+DATE dDateDebutSejour, dDateDebutDiv;
+STRING sInstitution, sListeUFUrgDiv;
+ORDER oOrder;
+ENCOUNTER oEncounter;
+
+lReturn := FALSE;
+
+/****************************/
+sInstitution := "I_AHNAC";
+dDateDebutDiv := StringToDate("10/02/2023");
+sListeUFUrgDiv := "ADIS0,ADIS1";
+
+oOrder := .FirstInvoice().Order;
+oEncounter := oOrder.Encounter;
+/****************************/
+
+dDateDebutSejour := DateTimeToDate(oEncounter.StartTime);
+
+IF oEncounter.Type.ResidenceType = 2 AND oEncounter.Institution.Mnemonic = sInstitution AND oEncounter.ExternalId <> ? THEN
+	/* Divion */
+	/*IF dDateDebutSejour > dDateDebutDiv AND Lookup(oOrder.Issuer.Ward().Mnemonic, sListeUFUrgDiv, ",") > 0 THEN*/
+		lReturn := TRUE;
+	/*ENDIF;*/
+ENDIF;
+
+RETURN lReturn;

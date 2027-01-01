@@ -1,0 +1,16 @@
+/* ID: 13733 | Context: Action | Name: Filtre_Prolongation_Incubation */
+/*Filtre pour sélectionner les actions des sites NpC et Maubeuge*/
+
+STRING sDi;
+LOGICAL lRep;
+
+sDi :=.Order().Department.Mnemonic;
+
+IF sDi = "D_DIVION" OR sDi = "D_HENIN_BEAUMONT" OR sDi = "D_LIEVIN" OR sDi = "D_MAUBEUGE" THEN 
+	lRep :=yes;
+
+ELSE lRep :=no;
+
+ENDIF;
+
+Return lRep;

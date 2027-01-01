@@ -1,0 +1,2 @@
+/* ID: 1384 | Context: Request | Name: ELIG_NUMIQ200_LIQPON */
+RETURN Lookup("NUMMAN_LIQPON_V", .Order.Attribute("RequestList"),",")=0 ;

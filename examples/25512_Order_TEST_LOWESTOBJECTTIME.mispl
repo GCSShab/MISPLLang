@@ -1,0 +1,2 @@
+/* ID: 25512 | Context: Order | Name: TEST LOWESTOBJECTTIME */
+RETURN DateToString(DateTimeToDate(.LowestObjectTime),"%d/%m/%Y/%H:%M");

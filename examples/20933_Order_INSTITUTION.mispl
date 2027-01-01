@@ -1,0 +1,2 @@
+/* ID: 20933 | Context: Order | Name: INSTITUTION */
+RETURN IfKnownString(.Encounter.Institution.Mnemonic);

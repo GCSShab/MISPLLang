@@ -1,0 +1,21 @@
+/* ID: 21692 | Context: AntibioticResult | Name: ELIG_INCLUSION_ENTEROBACTERIES_TEMOCILLINE */
+/*Inclure Les E. coli, Klebsiella spp (Hors K. aerogenes) et P. mirabilis CASFM 2023 V1.*/
+STRING sSpecies, sMicOrg;
+LOGICAL lRep;
+MICROORGANISM cMicOrg;
+
+cMicOrg		:=.Isolation.MicroOrganism;
+sSpecies	:=cMicOrg.Parent.Mnemonic;
+sMicOrg		:=cMicOrg.Mnemonic;
+
+lRep	:=no;
+
+IF sMicOrg ="ESCCOL" OR sMicOrg ="PROMIB" THEN
+	lRep :=yes;
+ENDIF;
+
+IF (sSpecies ="KLESPE" OR sMicOrg ="KLESPE") AND sMicOrg <> "ENBAER" THEN
+	lRep :=yes;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,13 @@
+/* ID: 1965 | Context: Result | Name: COND_CONSULT_ANTERIEUR_HB_V */
+/*ATEL pour Hb g/L sans ATCD < 9 */
+
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+     IF (.GetPriorResult(1, ?).NumericValue() > 9)  or (.GetPriorResult(1, ?).NumericValue() = ? ) THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+    ENDIF ;
+ENDIF ;
+

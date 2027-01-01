@@ -1,0 +1,13 @@
+/* ID: 3598 | Context: Result | Name: COND_ECH_NON_V */
+String sVol,sTps;
+
+sVol := .Order.Result("1_URI_VOLUME_QT", ?, ?).Attribute("Value");
+sTps := .Order.Result("1_URI_TPSRECUEIL_QT", ?, ?).Attribute("Value");
+
+IF .Order.Department.Mnemonic = "D_VALENCIENNES" AND sVol <> "ECH" OR sTps <> "ECH" THEN
+
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

@@ -1,0 +1,15 @@
+/* ID: 14012 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_DOSSIERS_REA_SC */
+LOGICAL lRep;
+
+CORRESPONDENT cUF;
+
+lRep := no;
+cUF:= .LastRequest(?).Order.Issuer;
+
+IF .LastRequest(?).Order.Issuer.IsGroupMember("V_MG_REA_SC_ORGANES") THEN
+/*IF cUF.IsGroupMember("V_MG_REA") THEN*/
+lRep := yes;
+
+ENDIF;
+
+RETURN lRep;

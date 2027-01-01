@@ -1,0 +1,34 @@
+/* ID: 241 | Context: Result | Name: V_CONV_ABL_POC_LACT */
+/*** Conversion POC ***/
+
+STRING sResF, sRes, sRPOC;
+FRACTIONAL fValeur;
+
+sRes :=.RawValue;
+sRPOC := .InternalComment;
+
+if sRes = "?....." or sRes = "?-100000.0" then
+	sResF := "Examen non réalisable";
+Else
+	if sRPOC = "?" or (sRPOC <> "{<>}" and sRPOC <> "{<<}") then
+    	fValeur := StringToFractional(sRes);
+    	IF fValeur < 0 THEN
+			sResF := "< 0";
+    	ELSE
+			IF fValeur > 279 THEN
+				sResF := "> 279";
+			ELSE
+	  			sResF := sRes ;
+			ENDIF;
+    	ENDIF;
+  	Else
+    	if sRPOC = "{<>}" then
+    		sResF := ">" + " " + sRes ;
+    	endif;
+    	if sRPOC = "{<<}" then
+    	sResF := "<" + " " + sRes ;
+    	endif;
+	Endif;
+ENDIF;
+
+RETURN sResF;

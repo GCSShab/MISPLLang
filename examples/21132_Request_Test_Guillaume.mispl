@@ -1,0 +1,14 @@
+/* ID: 21132 | Context: Request | Name: Test Guillaume */
+/* Déclenchement d'une cotation*/
+
+LOGICAL lRep;
+
+
+IF .Result.Status = 5 THEN
+lRep :=  AskYesNo("Cotation?", "Cotation",Yes,No);
+	IF lRep = Yes THEN
+	Return 1;
+	ELSE
+	Return 0;
+	ENDIF;
+ENDIF;

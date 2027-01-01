@@ -1,0 +1,2 @@
+/* ID: 6010 | Context: Order | Name: CODE PRESC|MEDECIN PRESC */
+RETURN .Agent.HCProvider().Mnemonic + "|" + .Agent.Name;

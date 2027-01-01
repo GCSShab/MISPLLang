@@ -1,0 +1,83 @@
+/* ID: 14653 | Context: Order | Name: F_GROUPE_DOSSIERS_VISITE_GCS2 */
+/*----------------  GROUPE DE DOSSIER PAR VISITE
+  Return value syntax:
+Return value = Label=<LabelString>\PartyType=<PartyType>
+                  [\Dispatcher=<ExternalLabMnemonic>]
+                  [\Receiver=<InternalLabMnemonic>]
+                  [\Agent=<CorrespondentInternalId>]
+                  [\SpecificParty=<CorrespondentId>]  
+                  [\Financing=<AgreementList>]
+<LabelString>   = String value for os_Label
+<PartyType>     = Object person|Issuer|Order agent|Object owner|
+                  Object supplier|Institution
+<AgreementList> = Comma seperated list of applicable paymentagreement id's 
+--------------------------------------------------------------------------*/
+
+STRING  PartyType, Label, OSAgent, Receiver, Dispatcher, Financing, SpecificParty;
+
+STRING  ObjectType, DefaultList, sPolice;
+DATE    ValD;
+LOGICAL lDossierGAMAmbu;
+
+ENCOUNTER oEncounter;
+
+/*	Dossier sans prescripteur ou en état discontinué	*/
+IF .Issuer = ? OR .Status = 6 THEN
+	RETURN "";
+ENDIF;
+
+PartyType	:= ?;
+Dispatcher	:= ?;
+Receiver	:= ?;
+Financing	:= ?;
+OSAgent		:= ?;
+Label 		:= .InternalId;
+
+oEncounter	:= .Encounter;
+ObjectType	:= EnumeratedToString("ObjectType", .Object.Type);
+ValD		:= DateTimeToDate(.ReceiptTime);
+
+/*Hospitalized := EnumeratedToString("ResidenceType", .Encounter.Type.ResidenceType) = "Hospitalized";*/
+  
+IF ObjectType = "Animal" OR ObjectType = "Lot" THEN
+	PartyType := "Issuer";
+ELSE
+	PartyType := "Object person";
+
+	/*---- GESTION DU CHOIX DE LA POLICE D'ASSURANCE :
+	       Si la NATURE DE VISITE est liée à une demande externe (nature de visite EXT), la police d'assurance appellé sera EXTERNE
+	       Dans tous les autres cas, la police d'assurance sera hospitalière ---- */
+	/*---- GESTION DU TYPE DE GROUPEMENT DES DOSSIERS
+	       Si la nature de VISITE est liée à une demande externe (EXT), le groupement de dossiers se fera par VISITE
+	    Dans tous les autres cas, le groupement de dossier se fera par DEMANDE ----*/
+	/*---- GESTION DES CODES DEBITEURS INCERES DANS LE CHAMP RECEVEUR 
+	       Dans le cas des établissements partenaires, le code débiteur est fixe et peut donc être imposé lors de la demande dans le dispacher (code débiteur à adapter) */
+	
+	IF oEncounter = ? OR oEncounter.ExternalId = ? THEN
+		sPolice := "SANS_VISIT";
+		Financing := PaymentAgreements("SANS_VISIT", ?, ?, ValD); /* Police pour SANS_VISITE */
+	ELSE
+		/*	Les dossiers des séjours ambulatoires sont groupés par le n° de séjour	*/
+		IF	EnumeratedToString("ResidenceType",oEncounter.Type.ResidenceType) = "Ambulatory" AND .Issuer.IsGroupMember("NEPHROCARE") = FALSE THEN
+			sPolice := "EXTERNE"; /* EXTERNE avec numero de visite */
+			Label := oEncounter.ExternalId;
+		ELSE
+			sPolice := "HOSPITAL"; /* HOSPITALIER avec numero de visite */
+		ENDIF;
+	ENDIF;
+	
+	Financing := PaymentAgreements(sPolice, ?, ?, ValD);
+	
+ENDIF;
+
+IF Label = ? THEN
+	DefaultList := ""; 
+ELSE DefaultList := "Label=" + Label + "\PartyType=" + PartyType +
+  (IF Dispatcher    <> ? THEN ("\Dispatcher="    + Dispatcher)    ELSE "") + 
+  (IF Receiver      <> ? THEN ("\Receiver="      + Receiver)      ELSE "") +
+  (IF OSAgent       <> ? THEN ("\Agent="         + OSAgent)       ELSE "") +
+  (IF SpecificParty <> ? THEN ("\SpecificParty=" + SpecificParty) ELSE "") + 
+  (IF Financing     <> ? THEN ("\Financing="     + Financing)     ELSE "");
+ENDIF; 
+
+RETURN DefaultList;

@@ -1,0 +1,25 @@
+/* ID: 19637 | Context: ResultOutput | Name: DECL_IOA_DELAI_SEUIL_ALERTE */
+STRING sRes,sListe,sDate1,sDate2;
+
+sRes := .Result.Attribute("value");
+sListe := "5j,6j,7j,8j,9j,10j,11j,12j,13j,14j";
+
+
+sDate1:= Substr(sRes,1,2);
+sDate2:= Substr(sRes,1,3);
+
+IF Substr(sRes,1,1) = "h" THEN
+.Action.Cancel("Repeat", "Erreur Calcul Mispl");
+ENDIF;
+
+IF sRes = "1h et  0min" OR sRes = "2h et  0min" OR sRes = "3h et  0min" OR sRes = "4h et  0min" OR sRes = "5h et  0min"  THEN
+sRes := "Erreur Mispl";
+.Result.SetManualSeverity(50);
+ENDIF;
+
+
+IF Lookup(sDate1,sListe,",")> 0 OR Lookup(sDate2,sListe,",")> 0 THEN
+.Result.SetManualSeverity(50);
+ENDIF;
+
+Return Yes;

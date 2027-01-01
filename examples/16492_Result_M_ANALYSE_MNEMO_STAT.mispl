@@ -1,0 +1,2 @@
+/* ID: 16492 | Context: Result | Name: M_ANALYSE_MNEMO_STAT */
+RETURN .Property.Mnemonic;

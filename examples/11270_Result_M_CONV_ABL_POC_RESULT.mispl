@@ -1,0 +1,31 @@
+/* ID: 11270 | Context: Result | Name: M_CONV_ABL_POC_RESULT */
+/*** Conversion POC ***/
+
+STRING sResF, sRes, sRPOC,sDi;
+
+
+sDi := .Action().Order().Department.Mnemonic;
+sRes :=.RawValue;
+sRPOC := .InternalComment;
+
+if sRes = "?-100000.0" then
+  sResF := "Examen non réalisable";
+else
+  if sRPOC = "?" or (sRPOC <> "{<>}" and sRPOC <> "{<<}") then
+    sResF := sRes ;
+  Else
+    if sRPOC = "{<>}" then
+      sResF := ">" + " " + sRes ;
+    endif;
+    if sRPOC = "{<<}" then
+      sResF := "<" + " " + sRes ;
+    endif;
+  Endif;
+Endif;
+
+IF Substr(.RawValue,1,1)= "?" THEN
+ sResF := "Examen non réalisable";
+endif;
+
+
+RETURN sResF;

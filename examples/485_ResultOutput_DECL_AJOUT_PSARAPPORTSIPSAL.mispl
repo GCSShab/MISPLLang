@@ -1,0 +1,16 @@
+/* ID: 485 | Context: ResultOutput | Name: DECL_AJOUT_PSARAPPORTSIPSAL */
+/* Declaration des variables */ 
+String sDi;
+fractional fResult;
+fResult := StringToFractional(.Result.Attribute("Value"));
+sDi :=.Action.Procedure.Department.Mnemonic;
+
+/* si le PSAL a un résultat (>0) alors creer le PSA RAPPORT */
+
+if sDi="D_CAMBRAI" then 
+
+IF fResult > 0 THEN
+	.Result.Order.AddRequests("BG_ROUGE_PSARAPPORT_QT", ?);
+ENDIF;
+endif;
+RETURN YES;

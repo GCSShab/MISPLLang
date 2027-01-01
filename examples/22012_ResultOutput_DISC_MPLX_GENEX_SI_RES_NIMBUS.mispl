@@ -1,0 +1,16 @@
+/* ID: 22012 | Context: ResultOutput | Name: DISC_MPLX_GENEX_SI_RES_NIMBUS */
+String sRes ;
+fractional fRes;
+
+
+sRes := .Result.Attribute("Value");
+fRes := StringToFractional(.Result.Attribute("Value"));
+
+If fRes >= 0 THEN
+
+.Action.Order().CancelResults("MV_RESPI_MPLX_FLUACT_QL,MV_RESPI_MPLX_COVIDCT_QL,MV_RESPI_MPLX_QL,MV_RESPI_MPLXCT_QL", "");
+
+ENDIF;	
+
+
+RETURN YES;

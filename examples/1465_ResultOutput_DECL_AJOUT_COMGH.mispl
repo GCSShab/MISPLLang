@@ -1,0 +1,23 @@
+/* ID: 1465 | Context: ResultOutput | Name: DECL_AJOUT_COMGH */
+String sDi, sCom, sCom2, sVal;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sCom := .Result.ExternalComment;
+sVal := "Interprétation : Les valeurs de référence indiquées sont les valeurs de référence adulte. Celles-ci sont données à titre indicatif, un dosage isolé ne permettant pas de faire un diagnostic de déficit de la sécrétion somatotrope, étant donné le caractère pulsatile de la sécrétion de hGH.(Calibration par rapport au standard international OMS IS 98/574)";
+sCom2 := sCom +CHR(10)+CHR(10)+ sVal;
+
+IF sDi = "D_VALENCIENNES"  OR  sDi = "D_DENAIN" OR sDi = "D_MAUBEUGE"  THEN
+IF sCom = ? THEN
+
+.Result.AddExternalComment("Interprétation : Les valeurs de référence indiquées sont les valeurs de référence adulte. Celles-ci sont données à titre indicatif, un dosage isolé ne permettant pas de faire un diagnostic de déficit de la sécrétion somatotrope, étant donné le caractère pulsatile de la sécrétion de hGH.(Calibration par rapport au standard international OMS IS 98/574)", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom2, ?);
+
+ENDIF;
+ENDIF;
+ENDIF;
+
+RETURN yes ;

@@ -1,0 +1,2 @@
+/* ID: 9111 | Context: Order | Name: TEST_IssuerWardMnemonic */
+RETURN .Issuer.Ward().Mnemonic ;

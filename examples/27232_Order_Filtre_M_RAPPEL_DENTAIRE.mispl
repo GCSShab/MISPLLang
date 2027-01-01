@@ -1,0 +1,16 @@
+/* ID: 27232 | Context: Order | Name: Filtre_M_RAPPEL DENTAIRE */
+/*Filtre RAPPEL DENTAIRE*/
+
+STRING sInfo; 
+
+
+sInfo :=.Encounter.ExternalInfo;
+
+IF  sInfo = "RAPPEL DENTAIRE" then
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;
+
+ 
+ 

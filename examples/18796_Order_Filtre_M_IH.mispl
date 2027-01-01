@@ -1,0 +1,9 @@
+/* ID: 18796 | Context: Order | Name: Filtre_M_IH */
+/*Filtre classifI*/
+
+ If INDEX(.Attribute("PropertyClassification"),"M_IH") > 0 THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+
+ENDIF;

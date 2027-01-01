@@ -1,0 +1,2 @@
+/* ID: 17422 | Context: Result | Name: W-VALIDATIONTIME */
+RETURN IfKnownString(datetimetostring(.ValidationTime, "%x %X"));

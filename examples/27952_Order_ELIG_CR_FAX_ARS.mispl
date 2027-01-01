@@ -1,0 +1,5 @@
+/* ID: 27952 | Context: Order | Name: ELIG_CR_FAX_ARS */
+String sListeAna;
+sListeAna := .Attribute("Propertylist");
+
+RETURN LookUp ("FAX_ARS",sListeAna,"," ) > 0;

@@ -1,0 +1,10 @@
+/* ID: 18752 | Context: Request | Name: ELIG_SAISIE_CHM_HENIN_DIVION_LIEVIN */
+STRING sDi;
+
+sDi :=  .Order.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE" OR sDi = "D_HENIN_BEAUMONT" OR sDi = "D_DIVION"  OR sDi = "D_LIEVIN" THEN
+  RETURN  Yes;
+ELSE
+  RETURN  No;
+ENDIF;

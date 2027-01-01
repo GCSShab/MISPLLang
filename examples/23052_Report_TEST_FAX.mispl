@@ -1,0 +1,2 @@
+/* ID: 23052 | Context: Report | Name: TEST FAX */
+RETURN .Target.Fax + "  |  " + .Target.Fax2;

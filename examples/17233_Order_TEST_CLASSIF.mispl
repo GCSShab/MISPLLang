@@ -1,0 +1,6 @@
+/* ID: 17233 | Context: Order | Name: TEST CLASSIF */
+IF .PropertyList(?, ?, ?, "V_CLASSIFICATION_ENVOI", YES) <> "" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

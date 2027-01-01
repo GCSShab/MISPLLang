@@ -1,0 +1,10 @@
+/* ID: 82 | Context: Order | Name: AttachmentFolder */
+STRING sPath;
+STRING sRootFolder;
+sRootFolder := "\\chb-applis\Resultats_labo\Scans";
+sPath := sRootFolder;
+sPath := sPath + "\ORDER\";
+sPath := sPath + DateTimeToString(.CreationTime, "%Y\%m\%d\");
+sPath := sPath + .InternalID + "\";
+RETURN sPath; 
+

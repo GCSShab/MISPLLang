@@ -1,0 +1,132 @@
+/* ID: 4123 | Context: MicrobiologyAction | Name: FILTRE_CYTOLOGIES_LIQUIDES_LCR */
+/*Filtre pour sélectionner les échantillons avec cytologie/gram/cristaux en attente*/
+STRING sAna, sResLIQPON, sGramLIQPON, sGramLIQPONae, sGramLIQPONana, sGramLIQPONped, sCrxLIQPON, sResDIALYSE, sGramDIALYSE, sGramDIALYSEana, sGramDIALYSEped, sResLCR, sGramLCR, sProc;
+LOGICAL lRep;
+ORDER cOrd;
+SPECIMEN cSpe;
+
+
+cOrd :=.Order;
+cSpe :=.Specimen;
+sAna :=.Order.PropertyList(?, ?, ?, ?, no);
+sProc :=.Procedure.Mnemonic;
+sResLIQPON :=cSpe.Result("MG_LIQPON_CELLNUC_QT", ?, ?, cOrd).Attribute("Value");
+sGramLIQPON :=cSpe.Result("MG_LIQPON_GRAM1_QL", ?, ?, cOrd).Attribute("Value");
+sGramLIQPONae :=cSpe.Result("MG_LIQPON_AE_GRAM1_QL", ?, ?, cOrd).Attribute("Value");
+sGramLIQPONana :=cSpe.Result("MG_LIQPON_ANA_GRAM1_QL", ?, ?, cOrd).Attribute("Value");
+sGramLIQPONped :=cSpe.Result("MG_LIQPON_PED_GRAM1_QL", ?, ?, cOrd).Attribute("Value");
+sCrxLIQPON :=cSpe.Result("MG_LIQPON_ARTIC_CX_QL", ?, ?, cOrd).Attribute("Value");
+sResDIALYSE :=cSpe.Result("MG_DIALYSE_CELLNUC_QT", ?, ?, cOrd).Attribute("Value");
+sGramDIALYSE :=cSpe.Result("MG_DIALYSE_GRAM1_QL", ?, ?, cOrd).Attribute("Value");
+sGramDIALYSEana :=cSpe.Result("MG_DIALYSE_ANA_GRAM1_QL", ?, ?, cOrd).Attribute("Value");
+sGramDIALYSEped :=cSpe.Result("MG_DIALYSE_PED_GRAM1_QL", ?, ?, cOrd).Attribute("Value");
+sResLCR :=cSpe.Result("MG_LCR_CELLNUC_QT", ?, ?, cOrd).Attribute("Value");
+sGramLCR :=cSpe.Result("MG_LCR_GRAM1_QL", ?, ?, cOrd).Attribute("Value");
+
+
+lRep :=no;
+
+IF sProc = "LIQPON" THEN
+/*Vérifier si la recherche de cristaux est attendue*/	
+	IF LOOKUP("MG_LIQPON_ARTIC_CX_QL",sAna,",") >0 THEN
+		IF sCrxLIQPON = ? THEN
+			lRep := yes;
+		ENDIF;
+	ENDIF;
+/*Vérifier si la cytologie est attendue*/	
+	IF LOOKUP("MG_LIQPON_CELLNUC_QT",sAna,",") >0 THEN
+		IF sResLIQPON = ? THEN
+			lRep := yes;
+		ENDIF;
+	ENDIF;
+/*Vérifier si Gram est attendu*/
+	IF LOOKUP("MG_LIQPON_GRAM1_QL",sAna,",") >0 THEN
+		IF sGramLIQPON = ? THEN
+			lRep := yes;
+		ENDIF;
+	ENDIF;
+			/*IF LOOKUP("MG_LIQPON_AE_GRAM1_QL",sAna,",") >0 THEN
+				IF sGramLIQPONae = ? THEN
+					lRep := yes;
+				ENDIF;
+			ENDIF;
+					IF LOOKUP("MG_LIQPON_ANA_GRAM1_QL",sAna,",") >0 THEN
+						IF sGramLIQPONana = ? THEN
+							lRep := yes;
+						ENDIF;
+					ENDIF;
+							IF LOOKUP("MG_LIQPON_PED_GRAM1_QL",sAna,",") >0 THEN
+								IF sGramLIQPONped = ? THEN
+									lRep := yes;
+								ENDIF;
+							ENDIF;*/
+ENDIF;
+
+
+
+IF sProc = "LIQ_DIALYSE" THEN
+/*Vérifier si la cytologie est attendue*/	
+	IF LOOKUP("MG_DIALYSE_CELLNUC_QT",sAna,",") >0 THEN
+		IF sResDIALYSE = ? THEN
+			lRep := yes;
+		ENDIF;
+	ENDIF;
+/*Vérifier si Gram est attendu*/	
+	IF LOOKUP("MG_DIALYSE_GRAM1_QL",sAna,",") >0 THEN
+		IF sGramDIALYSE = ? THEN
+			lRep := yes;
+		ENDIF;
+	ENDIF;
+			/*IF LOOKUP("MG_DIALYSE_ANA_GRAM1_QL",sAna,",") >0 THEN
+				IF sGramDIALYSEana = ? THEN
+					lRep := yes;
+				ENDIF;
+			ENDIF;
+					IF LOOKUP("MG_DIALYSE_PED_GRAM1_QL",sAna,",") >0 THEN
+						IF sGramDIALYSEped = ? THEN
+							lRep := yes;
+						ENDIF;
+					ENDIF;*/
+ENDIF;
+
+IF sProc = "LCR" THEN
+/*Vérifier si la cytologie est attendue*/	
+	IF LOOKUP("MG_LCR_CELLNUC_QT",sAna,",") >0 THEN
+		IF sResLCR = ? THEN
+			lRep := yes;
+		ENDIF;
+	ENDIF;
+/*Vérifier si Gram est attendu*/
+	IF LOOKUP("MG_LCR_GRAM1_QL",sAna,",") >0 THEN
+		IF sGramLCR = ? THEN
+			lRep := yes;
+		ENDIF;
+	ENDIF;
+ENDIF;
+	
+/*IF sProc = "LIQPON" THEN
+	IF LOOKUP("MG_LIQPON_CELLNUC_QT",sAna,",") >0 OR LOOKUP("MG_LIQPON_GRAM1_QL",sAna,",") >0 OR LOOKUP("MG_LIQPON_ARTIC_CX_QL",sAna,",") >0 THEN
+		IF sResLIQPON = ? OR sGramLIQPON = ? OR sCrxLIQPON = ? THEN
+			lRep := yes;
+			ELSE
+			IF sProc = "LIQ_DIALYSE" THEN
+				IF LOOKUP("MG_DIALYSE_CELLNUC_QT",sAna,",") >0 OR LOOKUP("MG_DIALYSE_GRAM1_QL",sAna,",") >0 THEN
+					IF sResDIALYSE = ? OR sGramDIALYSE = ? THEN
+						lRep := yes;
+						ELSE 
+						IF sProc = "LCR" THEN
+							IF LOOKUP("MG_LCR_CELLNUC_QT",sAna,",") >0 OR LOOKUP("MG_LCR_GRAM1_QL",sAna,",") >0 THEN
+								IF sResLCR = ? OR sGramLCR = ? THEN
+									lRep := yes;
+								ENDIF;
+							ENDIF;
+						ENDIF;
+					ENDIF;
+				ENDIF;
+			ENDIF;
+		ENDIF;
+	ENDIF;
+ENDIF;*/
+	
+	
+RETURN lRep;

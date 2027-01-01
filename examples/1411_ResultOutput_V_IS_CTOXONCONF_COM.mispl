@@ -1,0 +1,4 @@
+/* ID: 1411 | Context: ResultOutput | Name: V_IS_CTOXONCONF_COM */
+.Result.AddExternalComment("Négatif < 0,80 - Douteux entre 0,80 et 1 - Positif >= 1,00",? );
+
+RETURN YES ;

@@ -1,0 +1,18 @@
+/* ID: 30032 | Context: ResultOutput | Name: AJOUT_IFSC6 */
+String sRes, sATCD;
+
+sRes:= .Result.RawValue;
+sATCD:= .Result.GetPriorResult(1, ?).RawValue;
+
+/*IF .Action.Order().Object.Person().LastName = "JBTEST" or .Action.Order().Object.Person().LastName = "TEST" THEN*/
+
+/*IF sRes = "{<NREAP}" THEN*/
+
+IF sATCD <> ? THEN
+
+.Action.Order().AddRequest("BG_ROUGE_IFSC6_QL", ?, ?);
+
+EndIf;
+/*EndIf;*/
+
+Return yes;

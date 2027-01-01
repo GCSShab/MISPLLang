@@ -1,0 +1,58 @@
+/* ID: 1321 | Context: ResultOutput | Name: DECL_AJOUT_COMAKAP */
+String sDi, sCom, sCom2,sCom3, sCom4, sVal, sMau, sFil;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sVal := "Taux thérapeutique efficace :"+CHR(10)+"  Administration biquotidienne : 20 à 25 mg/l"+CHR(10)+"  Administration dose unique : de 60 à 80 mg/l";
+
+sMau := "Prélèvement 30 minutes après la fin de la perfusion."+CHR(10)+"Taux thérapeutique efficace :"+CHR(10)+"Administration biquotidienne : 20 à 25 mg/L"+CHR(10)+"Administration dose unique : 60 à 80 mg/L";
+
+sFil := "Recommandations AFSSAPS 2011: _ prélèvement effectué au pic 30 mn aprés la fin d'une perfusion de 30 mn"+CHR(10)+"                                                           _ 60 mg/l < pic amikacine < 80 mg/l";
+
+sCom := .Result.ExternalComment;
+sCom2 := sCom +CHR(10)+CHR(10)+ sVal;
+sCom3 := sCom +CHR(10)+CHR(10)+ sMau;
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+
+/*IF sDi = "D_VALENC" THEN
+IF sCom = ? THEN
+
+.Result.AddExternalComment("Taux thérapeutique efficace :"+CHR(10)+"  Administration biquotidienne : 20 à 25 mg/l"+CHR(10)+"  Administration dose unique : de 60 à 80 mg/l", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom2, ?);
+
+ENDIF;
+ENDIF;
+ENDIF;*/
+
+IF sDi ="D_MAUBEU" OR  sDi = "D_VALENC"  Then
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Prélèvement 30 minutes après la fin de la perfusion."+CHR(10)+"Taux thérapeutique efficace :"+CHR(10)+"Administration biquotidienne : 20 à 25 mg/L"+CHR(10)+"Administration dose unique : 60 à 80 mg/L", ?);
+
+  ELSE IF sCom <> sMau THEN
+
+.Result.AddExternalComment(sCom3, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Recommandations AFSSAPS 2011: _ prélèvement effectué au pic 30 mn aprés la fin d'une perfusion de 30 mn"+CHR(10)+"                                                           _ 60 mg/l < pic amikacine < 80 mg/l", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+RETURN yes;

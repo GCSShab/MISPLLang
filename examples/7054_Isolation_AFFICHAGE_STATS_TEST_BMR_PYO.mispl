@@ -1,0 +1,7 @@
+/* ID: 7054 | Context: Isolation | Name: AFFICHAGE_STATS_TEST_BMR_PYO */
+/*Afffichage du test BMR_PYO sur statistiques*/
+STRING sTest;
+
+sTest	:=.Test("BMR_PYO").Choice.Mnemonic;
+
+RETURN sTest;

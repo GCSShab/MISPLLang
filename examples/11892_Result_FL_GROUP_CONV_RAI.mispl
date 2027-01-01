@@ -1,0 +1,13 @@
+/* ID: 11892 | Context: Result | Name: FL_GROUP_CONV_RAI */
+STRING sVal, sValFinal;
+
+sVal := .RawValue;
+sValFinal := "";
+
+IF sVal = "RAINE" THEN sValFinal := "négative";
+   ELSE IF sVal = "NEG" THEN sValFinal := "négative";
+      ELSE sValFinal := .RawValue;
+   ENDIF;
+ENDIF;
+
+RETURN sValFinal;

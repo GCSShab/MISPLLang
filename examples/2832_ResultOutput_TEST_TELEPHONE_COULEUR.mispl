@@ -1,0 +1,14 @@
+/* ID: 2832 | Context: ResultOutput | Name: TEST TELEPHONE COULEUR */
+If .Result.Attribute("value") <> "a" THEN
+
+.result.tobephoned();
+.Result.SetManualSeverity(50);
+
+ENDIF;
+
+
+
+
+
+
+RETURN yes;

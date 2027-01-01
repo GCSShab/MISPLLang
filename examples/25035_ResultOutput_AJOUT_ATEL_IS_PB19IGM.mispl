@@ -1,0 +1,33 @@
+/* ID: 25035 | Context: ResultOutput | Name: AJOUT_ATEL_IS_PB19IGM */
+String sDi, sR, sLa, sListeAuto, sListeAna, sAuto, sCODE, sSex;
+
+Fractional fR, fAge ;
+fR := .Result.NumericValue();
+sSex := .Action.Order().Object.GetData("Sex");
+sListeAna:= .Action.Order().Attribute("Propertylist");
+fAge := .Action.Object.AgeInYears(Today());
+
+
+
+
+/*Ajout analyse 1_ATEL_IS*/
+IF .Action.Order().Object.Person().LastName = "JBTEST" THEN
+
+	IF .Result.NumericValue() >= 0.9 and
+	((.Result.GetPriorResult(1, ?).NumericValue() <0.9) OR (.Result.GetPriorResult(1, ?).NumericValue() = ? )) and
+	((sSex = "F" and fAge >=16 and fAge <=50)) and
+	LookUp ("1_ATEL_IS",sListeAna,"," ) = 0 THEN
+	.Action.Order().AddRequest("1_ATEL_IS", ?, ?);
+	ENDIF;
+	
+	IF .Result.NumericValue() >= 0.9 and
+	((.Result.GetPriorResult(1, ?).NumericValue() <0.9) OR (.Result.GetPriorResult(1, ?).NumericValue() = ? )) and
+	((sSex = "F" and fAge >=16 and fAge <=50)) and
+	LookUp ("1_ATEL_IS",sListeAna,"," ) > 0  AND .Action.Order().Result("1_ATEL_IS", ?, ?).Attribute("Value") <> ? THEN
+	.Action.Order().Result("1_ATEL_IS", ?, ?).Cancel("Repeat", "Repeat");
+	ENDIF;
+ENDIF;
+
+
+
+RETURN yes ;

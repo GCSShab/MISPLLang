@@ -1,0 +1,16 @@
+/* ID: 26776 | Context: ResultOutput | Name: AJOUT_ANCA_AUTOVALID */
+String  sListeAna;
+
+sListeAna:= .Action.Order().Attribute("Propertylist");
+
+
+
+IF LookUp ("II_ANCA_AUTOVALID1",sListeAna,"," ) = 0 THEN
+
+.Action.Order().AddRequests("II_ANCA_AUTOVALID1", ?);
+
+ENDIF;
+
+
+
+RETURN yes;

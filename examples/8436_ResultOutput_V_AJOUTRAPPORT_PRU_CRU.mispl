@@ -1,0 +1,14 @@
+/* ID: 8436 | Context: ResultOutput | Name: V_AJOUTRAPPORT_PRU_CRU */
+/* Déclenchement PRU/CRU */
+/*String sDi ,sVol,sTps,sRes, sL;
+sDi  := .Action.Procedure.Department.Mnemonic;
+sVol := .Result.Attribute("1_URI_VOLUME_QT");
+sTps := .Result.Attribute("1_URI_TPSRECUEIL_QT");
+sRes := .Result.Attribute("Value");
+sL := .Action.Attribute("Properylist");*/
+/*IF sDi = "D_VALENCIENNES" THEN*/
+  /*IF ( sVol <> "NR" OR sVol <> "ECH" ) AND ( sTps <> "NR"  OR sTps <> "ECH" ) AND sRes <> "Négative" and LookUp ("BG_URI_PROT_QT",sL,"," ) > 0 and LookUp ("BG_CALC_RAPP_PRU_CRU",sL,"," ) = 0 and LookUp ("BG_CALC_RAPP2_PRU_CRU",sL,"," ) = 0   THEN
+	.Result.Order.AddRequests("BG_CALC_RAPP_PRU_CRU,BG_CALC_RAPP2_PRU_CRU", True);   */
+  /*ENDIF;*/
+/*ENDIF;*/
+Return yes;

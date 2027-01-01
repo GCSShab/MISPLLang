@@ -1,0 +1,11 @@
+/* ID: 22493 | Context: Isolation | Name: DECL_AJOUT_CONCLUSION_YERENT */
+/*Ajout d'une conclusion si isolement d'une Yersinia enterocolitica sur coproculture*/
+STRING sMat;
+
+sMat	:=.Specimen.Material.Mnemonic;
+
+IF sMat = "MG_SELLES" THEN
+	.Action.SetConclusion("{<MG_CONCLUSION_SELLES_YERSINIA}", yes);
+ENDIF;
+
+RETURN yes;

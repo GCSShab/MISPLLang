@@ -1,0 +1,6 @@
+/* ID: 27860 | Context: Action | Name: Filtre_AHNAC(AHB)_Insitution */
+ If .Order().Object.PIN("I_AHNAC") <> ? AND substr(.Order().Issuer.InternalId,1,3) ="AHB" THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

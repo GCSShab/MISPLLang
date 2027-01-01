@@ -1,0 +1,4 @@
+/* ID: 8030 | Context: ResultOutput | Name: V_TOXOM_CONF_INT */
+.Result.AddExternalComment("Négatif si < 0.80, Douteux entre 0.80 et 1, Positif si supérieurou égal à 1",?);
+
+RETURN yes;

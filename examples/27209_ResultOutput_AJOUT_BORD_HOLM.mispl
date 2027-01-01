@@ -1,0 +1,35 @@
+/* ID: 27209 | Context: ResultOutput | Name: AJOUT_BORD_HOLM */
+/*Ajout résultat Bord Holmesii si présence sonde BH*/
+
+String sListeAna;
+sListeAna:= .Action.Order().Attribute("PropertyList");
+
+
+
+
+/*Si PCR B holmesii non présente*/
+
+IF Lookup("MG_ECBC_PCR_BORD_BORHOL_QL",sListeAna,",")= 0 THEN
+.Action.Order().Result("MG_ECBC_PCR_BORD_BORPER_QL", ?, ?).Cancel("Discontinue", "Planification INGENIUS");
+.Action.Order().Result("MG_ECBC_PCR_BORD_BORPAR_QL", ?, ?).Cancel("Discontinue", "Planification INGENIUS");
+
+.CascadeRequest("MG_ECBC_PCR_BORD_BORPER_QL,MG_ECBC_PCR_BORD_BORPAR_QL,MG_ECBC_PCR_BORD_BORHOL_QL");
+ENDIF;
+
+
+
+
+/*Si PCR B holmesii présente*/
+
+IF Lookup("MG_ECBC_PCR_BORD_BORHOL_QL",sListeAna,",")> 0 THEN
+.Action.Order().Result("MG_ECBC_PCR_BORD_BORPER_QL", ?, ?).Cancel("Discontinue", "Planification INGENIUS");
+.Action.Order().Result("MG_ECBC_PCR_BORD_BORPAR_QL", ?, ?).Cancel("Discontinue", "Planification INGENIUS");
+.Action.Order().Result("MG_ECBC_PCR_BORD_BORHOL_QL", ?, ?).Cancel("Discontinue", "Planification INGENIUS");
+
+.CascadeRequest("MG_ECBC_PCR_BORD_BORPER_QL,MG_ECBC_PCR_BORD_BORPAR_QL,MG_ECBC_PCR_BORD_BORHOL_QL");
+ENDIF;
+
+
+
+
+Return yes;

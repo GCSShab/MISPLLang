@@ -1,0 +1,20 @@
+/* ID: 15697 | Context: Specimen | Name: FILTRE_M_DER_LIEU_NO */
+/*Filtre dernier lieu*/
+String sDl,sListAna,sAna;
+sDl := IfKnownString (.LastLocation) ;
+sListAna := .LastRequest(?).Order.Attribute("PropertyList");
+
+IF INDEX(.Attribute("PropertyList"),"MG_COMM_IOA_CONCLUSION")>0 THEN
+Return no;
+ELSE
+IF (INDEX(sListAna,"BG_URIECH_MALB_QT")>0 OR INDEX(sListAna,"BG_HEPA_ORO_QT")>0 OR INDEX(sListAna,"BG_HEPA_ATRYP_QT")>0 OR INDEX(sListAna,"BG_MIX_B2MIC_QT")>0 OR INDEX(sListAna,"BG_HEPA_FRUCT_QT")>0) AND Lookup("1_MAUBEUGE_TRANSMIS",sListAna,",")=0 THEN
+Return Yes;
+Else
+	IF sDl = "" THEN
+	Return Yes;
+	Else 
+	Return No;
+	ENDIF;
+ENDIF;
+ENDIF;
+

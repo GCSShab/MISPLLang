@@ -1,0 +1,18 @@
+/* ID: 4028 | Context: ResultOutput | Name: Déclenchement commentaire IL */
+/*Declenchement  IL Commentaire*/
+
+STRING sRES;
+sRES :=  .Result.Attribute("Value");
+
+
+
+
+
+If sRES  = "Oui" then
+.CascadeRequest("HF_EDTA_ILC_QL");
+endif ;
+
+
+
+
+RETURN yes ;

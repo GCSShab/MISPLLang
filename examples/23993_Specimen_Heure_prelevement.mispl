@@ -1,0 +1,9 @@
+/* ID: 23993 | Context: Specimen | Name: Heure_prelevement */
+STRING sPrl;
+DATETIME dtPvt;
+
+dtPvt := .SamplingTime;
+
+sPrl := DATETimeToString (dtPvt,"%H:%M");
+
+RETURN  sPrl;

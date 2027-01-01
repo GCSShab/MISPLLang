@@ -1,0 +1,28 @@
+/* ID: 9621 | Context: ResultOutput | Name: DECL_TABLEAU_GLYCEMIE_FLUORE */
+String sDi, sListeAuto, sAuto, sListeAna;
+
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+sDi			:= .Action.Order().Department.Mnemonic;
+sListeAna	:= .Action.Order().Attribute("Propertylist");
+
+.Result.MarkAsSolicited();
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+
+.CascadeRequest("BG_FLUOR_GLFSI_VN");
+
+EndIf;
+
+IF sDi = "D_VALENCIENNES"  OR  sDi = "D_DENAIN" THEN
+	IF LookUp ("BG_FLUOR_GLF_QT",sListeAna,"," ) = 0 THEN
+	.CascadeRequest("BG_FLUOR_GLF_QT");
+	
+ 	ENDIF;
+ENDIF;
+
+RETURN yes ;
+

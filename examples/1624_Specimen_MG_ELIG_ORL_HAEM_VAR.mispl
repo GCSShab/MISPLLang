@@ -1,0 +1,22 @@
+/* ID: 1624 | Context: Specimen | Name: MG_ELIG_ORL_HAEM_VAR */
+/*Générer une gélose Haemophilus pour l'ORL si Variable = Oreille ou Tympan, quel que soit le Labo*/
+STRING sVariable, sDiscipline;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+	IF sVariable = "OREIL" OR sVariable = "OREILD" OR sVariable = "OREILG" OR 
+		sVariable = "TYMPAN" OR sVariable = "TYMPAND" OR sVariable = "TYMPANG" OR sVariable = "AUTRE" THEN 
+		lReponse := yes;
+	
+	ELSE
+	
+	IF sDiscipline = "D_CAMBRAI" THEN
+		IF sVariable = "NEZ" OR sVariable = "NEZD" OR sVariable = "NEZG" OR sVariable = "SINUS" OR sVariable = "PHLAM" THEN
+			lReponse := yes;
+		ENDIF;	
+	ENDIF;
+	ENDIF;
+RETURN lReponse ;

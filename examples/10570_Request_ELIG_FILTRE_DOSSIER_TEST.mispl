@@ -1,0 +1,20 @@
+/* ID: 10570 | Context: Request | Name: ELIG_FILTRE_DOSSIER_TEST */
+
+STRING sSAISIE, sName;
+
+sSAISIE:= .Order.Department.Mnemonic;
+sName := .Order.Object.Person().LastName;
+
+IF sSAISIE = "D_VALENCIENNES" THEN
+
+   IF sName = "JBTEST" THEN
+
+
+RETURN YES;
+
+ELSE
+
+RETURN NO;
+
+Endif;
+Endif;

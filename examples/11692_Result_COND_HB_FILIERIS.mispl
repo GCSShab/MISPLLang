@@ -1,0 +1,12 @@
+/* ID: 11692 | Context: Result | Name: COND_HB_FILIERIS */
+String sDi;
+
+sDi := .Order.Department.Mnemonic;
+
+IF sDi = "D_HENIN_BEAUMONT"  OR sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

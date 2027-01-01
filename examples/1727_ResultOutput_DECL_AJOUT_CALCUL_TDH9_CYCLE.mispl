@@ -1,0 +1,12 @@
+/* ID: 1727 | Context: ResultOutput | Name: DECL_AJOUT_CALCUL_TDH9_CYCLE */
+/*Déclenchement ajout analyse calcul TDH cycle*/
+String sresult,sDi;
+
+sresult     := .Result.Attribute("value");
+sDi := .Action.Order().Department.Mnemonic;
+
+IF sresult <> "?" /*AND  (sDi = "D_VALENCIENNES" OR sDi = "D_DIVION" OR sDi = "D_LIEVIN" OR sDi = "D_HENIN_BEAUMONT")*/  THEN
+   .Action.Order().AddRequests("CONS_CYCLE_CALCUL_TDH9", ?);
+ENDIF;
+
+RETURN YES;

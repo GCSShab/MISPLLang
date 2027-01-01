@@ -1,0 +1,14 @@
+/* ID: 15852 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_DEPIST */
+/*Filtre pour sélectionner les procédures de dépistage : DSB - DEPIST */
+STRING sMateriel,sProcedure;
+LOGICAL lRep;
+
+sMateriel := .Specimen.Material.Mnemonic;
+sProcedure :=.Procedure.Mnemonic;
+lRep :=no;
+
+IF sProcedure = "DEPIST" OR sProcedure = "DSB" THEN
+	lRep :=yes;
+ENDIF;
+
+RETURN lRep;

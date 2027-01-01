@@ -1,0 +1,30 @@
+/* ID: 5210 | Context: MicrobiologyAction | Name: FILTRE_ACTIONS_GRAM_LIQPON */
+/*Filtre pour sélectionner les dossiers de liquides dont le Gram est à lire*/
+
+STRING sAna;
+LOGICAL lRep;
+SPECIMEN cSpe;
+RESULT cENS;
+
+
+cSpe :=.Specimen;
+cENS := .GraftingResult;
+sAna :=cSpe.Attribute("PropertyList");
+
+lRep :=no;
+
+
+IF LOOKUP("MG_LIQPON_AE_GRAM1_QL",sAna,",") >0 AND cENS.RelatedResult("MG_LIQPON_AE_GRAM1_QL").Status <5 
+
+OR LOOKUP("MG_LIQPON_ANA_GRAM1_QL",sAna,",") >0 AND cENS.RelatedResult("MG_LIQPON_ANA_GRAM1_QL").Status <5
+
+OR LOOKUP("MG_DIALYSE_AE_GRAM1_QL",sAna,",") >0 AND cENS.RelatedResult("MG_DIALYSE_AE_GRAM1_QL").Status <5 
+
+OR LOOKUP("MG_DIALYSE_ANA_GRAM1_QL",sAna,",") >0 AND cENS.RelatedResult("MG_DIALYSE_ANA_GRAM1_QL").Status <5
+
+THEN lRep :=yes;
+
+ENDIF;
+
+RETURN lRep;
+

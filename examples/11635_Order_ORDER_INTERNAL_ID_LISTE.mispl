@@ -1,0 +1,13 @@
+/* ID: 11635 | Context: Order | Name: ORDER_INTERNAL_ID_LISTE */
+/*Retourne vrai si dossier dans une liste de numéro de dossiers*/
+
+
+STRING sListeDossiers;
+
+sListeDossiers := "2119325563,2129825197";
+
+IF INDEX(sListeDossiers,.InternalId) > 0 THEN
+	RETURN YES;
+ELSE
+	RETURN NO;
+ENDIF;

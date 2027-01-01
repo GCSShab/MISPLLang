@@ -1,0 +1,10 @@
+/* ID: 1584 | Context: Result | Name: CONT_MISPL_GRAPH_GLYGL */
+IF .Status < 5 THEN  /*status inférieur à validé 5 */
+    RETURN "En cours";
+ELSE
+	IF .status > 5 THEN /* status discontinué = 6 */ 
+	       RETURN "Annulé"; 
+	ELSE
+		RETURN .RawValue;
+	ENDIF;
+ENDIF;

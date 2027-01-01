@@ -1,0 +1,22 @@
+/* ID: 9357 | Context: Order | Name: V_TROUVER_ANALYSE */
+String sListeAna, sDi,sUF ;
+
+sDi               := .Department.Mnemonic;     
+sListeAna         := .Attribute("Propertylist");
+sUF               := .Issuer.Ward().Mnemonic;
+
+/*IF LookUp ("BX_ROUG_RIFAM",sListeAna,"," ) > 0 then*/
+
+/*IF sUF= "ALCAP" then*/
+
+    IF LookUp ("MV_PV_HPV16_QL",sListeAna,"," ) > 0 then
+
+
+RETURN YES;
+
+ELSE
+
+RETURN NO;
+     /*ENDIF;*/
+
+ENDIF;

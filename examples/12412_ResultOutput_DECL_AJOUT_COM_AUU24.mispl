@@ -1,0 +1,17 @@
+/* ID: 12412 | Context: ResultOutput | Name: DECL_AJOUT_COM_AUU24 */
+/*DECL_AJOUT_COM_AUU24*/
+
+String sDi;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_DENAIN" or sDi = "D_MAUBEUGE" THEN
+
+       .Result.AddExternalComment("Valeurs de référence: 1.02 à 5.9 mmol/24h (0,2 à 1 g/24h)", ?);
+
+
+ENDIF;
+RETURN yes ;
+

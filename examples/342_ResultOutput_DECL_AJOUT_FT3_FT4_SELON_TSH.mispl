@@ -1,0 +1,80 @@
+/* ID: 342 | Context: ResultOutput | Name: DECL_AJOUT_FT3_FT4_SELON_TSH */
+/*Si modification de ce MISPL faire attention à tous les sites !!!  */
+
+string sDi, sListeAuto, sAuto, sCom, sCom1, sVal, sSex;
+Fractional fResult, fAge;
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+sDi := .Action.Procedure.Department.Mnemonic;
+fResult := .Result.NumericValue();
+fAge := .Action.Object.AgeInYears(Today());
+sCom := .Result.ExternalComment;
+sVal := "(Normes pour la femme enceinte: 1er trimestre < 2,5 mUI/L  -  2e et 3e trimestres < 3 mUI/L)";
+sCom1 := sCom +CHR(10)+CHR(10)+ sVal;
+sSex := .Action.Order().Object.GetData("Sex");
+
+
+IF sDI = "D_CAMBRAI" then
+  if  fResult <= 0.2 then
+  	.Result.Order.AddRequests("BG_MIX_FT3P_QT,BG_MIX_FT3SI_QT", True);
+  else
+    if fResult > 4 then
+	  .Result.Order.AddRequests("BG_MIX_FT3P_QT,BG_MIX_FT3SI_QT,BG_MIX_FT4_QT,BG_MIX_FT4SI_QT", True);
+     endif;
+  endif;
+else
+  if sDi = "D_VALENCIENNES"  then
+    if  fResult < 0.2 then
+       .Result.Order.AddRequests("BG_MIX_FT3N_QT,BG_MIX_FT3SI_QT,BG_MIX_FT4_QT,BG_MIX_FT4SI_QT",True);
+    else
+      if fResult > 4 then
+        .Result.Order.AddRequests("BG_MIX_FT4_QT,BG_MIX_FT4SI_QT", True);
+      endif;
+    endif;
+  endif;
+endif;
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+  if fAge > 12 and fAge < 50 then
+    IF sSex = "F" then
+
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("(Normes pour la femme enceinte: 1er trimestre < 2,5 mUI/L  -  2e et 3e trimestres < 3 mUI/L)", ?);
+
+  ELSE IF sCom <> sVal THEN
+
+.Result.AddExternalComment(sCom1, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+/*If sDi = "D_MAUBEUGE" Then
+  If .Action.Order().Object.GetData("Sex") = "F" Then
+    If fAge >=15 and fAge <=50 Then
+      .Result.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arrêt du traitement de plusieurs jours. En cas d'arrêt impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente."+CHR(10)+"(Normes pour la femme enceinte : 1er trimestre < 2,5 mUI/L  -  2e et 3e trimestres < 3 mUI/L)", ?);
+	  Else 
+	    if fAge < 15 or fAge > 50 then
+        .Result.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arrêt du traitement de plusieurs jours. En cas d'arrêt impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente." , ?);
+	    endif;
+    EndIf;
+
+  Else
+   If .Action.Order().Object.GetData("Sex") = "M"  Then
+  .Result.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arrêt du traitement de plusieurs jours. En cas d'arrêt impossible, merci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente." , ?);
+    endif;
+Endif;
+EndIf;*/
+
+
+
+
+
+Return yes;

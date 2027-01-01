@@ -1,0 +1,45 @@
+/* ID: 22986 | Context: ResultOutput | Name: DECL_PALU_PCR_ACCCOFRAC_M */
+STRING sAna, sListAna;
+DATE dateRes, dateAcc;
+ORDER cOrd;
+RESULT cRes;
+
+STRING sDi, sResult;
+MICROBIOLOGYACTION cMba;
+
+cRes:=.Result;
+
+/**********************************************************/
+/*déclenchement de la PCR Palu au CHV si test négatif Maubeuge*/
+
+cMba		:=.Action.MicrobiologyAction();
+cOrd		:=.Action.Order();
+sDi			:= cMba.Order.Department.Mnemonic;
+sResult 	:= cMba.GraftingResult.Action().MicrobiologyAction().NegativeAnswer;
+
+IF sDi = "D_MAUBEUGE" THEN
+	IF sResult = "Recherche négative" AND cMba.Order.Result("MP_EDTA_PALU_IMCHR_QL", ?, ?).Attribute("Value") = "Négative" THEN
+		cOrd.AddRequests("PCR_PALU_V", ?);
+	ENDIF;
+ENDIF;
+
+/**********************************************************/
+/* gestion du flag accrédité (COFRAC) sur le résultat et stockage de l¿analyse sur l¿attribut « ListAcc » de Order */
+
+cOrd := cRes.Order;
+sAna := cRes.Property.Mnemonic + ",";
+sListAna := IfKnownString(GetSiteAttribute("Order", cOrd.Id, "ListAcc"));
+dateRes := DateTimeToDate(cRes.AvailabilityTime);
+dateAcc := StringToDate(GetSiteAttribute("AssessmentMethod",.PropertyOutput.AssessmentMethod.Id, "DateAcc"));
+IF dateRes >= dateAcc THEN
+	SetSiteAttribute("Result", cRes.Id, "FlagAcc", "yes");
+	sListAna := sListAna + sAna;
+	SetSiteAttribute("Order", cOrd.Id, "ListAcc", sListAna);
+ELSE
+	SetSiteAttribute("Result", cRes.Id, "FlagAcc", "no");
+ENDIF;
+/* sortie */
+
+/**********************************************************/
+
+RETURN yes;

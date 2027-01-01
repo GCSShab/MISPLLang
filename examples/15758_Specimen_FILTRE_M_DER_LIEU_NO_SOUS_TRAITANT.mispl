@@ -1,0 +1,16 @@
+/* ID: 15758 | Context: Specimen | Name: FILTRE_M_DER_LIEU_NO_SOUS_TRAITANT */
+/*Filtre dernier lieu*/
+String sDl, sMat,sMat2;
+sDl := IfKnownString (.LastLocation) ;
+sMat := IfKnownString (.Material.Mnemonic) ;
+sMat2 := substr (sMat,1,7);
+
+ If   sDl = "" and sMat2 <> "XX_HIMG"
+then
+  RETURN Yes;
+
+Else 
+Return No;
+
+ENDIF;
+

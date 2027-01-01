@@ -1,0 +1,9 @@
+/* ID: 2898 | Context: Result | Name: COND_MAUBEUGE */
+IF .Order.Department.Mnemonic = "D_MAUBEUGE" 
+THEN
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+ ENDIF ;

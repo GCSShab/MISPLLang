@@ -1,0 +1,13 @@
+/* ID: 2287 | Context: ResultOutput | Name: DECL_COM_HF_ILAL */
+/*DECL_COM_HF_ILAL
+Declenchement commentaire ILAL*/
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "Oui" then
+.CascadeRequest("HF_LIQ_ILAL6COM_QL");
+ENDIF;
+
+
+RETURN yes ;

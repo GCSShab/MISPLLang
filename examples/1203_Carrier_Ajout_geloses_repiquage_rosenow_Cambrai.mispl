@@ -1,0 +1,11 @@
+/* ID: 1203 | Context: Carrier | Name: Ajout géloses repiquage rosenow (Cambrai) */
+/* Ajout des géloses GS Aéro, GS ana et CHOC à partir du RW lorsque l'on met en commentaire "R" pour signifier le repiquage */
+
+IF .Comment = "R"  THEN
+.AddSubCarrier("G_GS_O2_2", yes, Yes, Yes, "Rep RW"); 
+.AddSubCarrier("G_CHOC_CO2_2", yes, Yes, Yes, "Rep RW");
+.AddSubCarrier("G_GS_ANA_2", yes, Yes, Yes, "Rep RW");
+ENDIF;
+
+
+RETURN Yes;

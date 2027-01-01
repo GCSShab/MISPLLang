@@ -1,0 +1,19 @@
+/* ID: 1021 | Context: ResultOutput | Name: V_DECL_ALDREN_1 */
+/*Déclenchement rapport ALDO/REN si ALDOS > 90*/
+
+ORDER cORD;
+Fractional fALDOS ;
+
+cORD := .Action.Order();
+
+fALDOS := cORD.Result("BG_EDTA_ALDOS_QT", ?, ?).NumericValue();
+
+
+IF LOOKUP("BG_EDTA_RENA_QT", .Action.Order().Attribute("PropertyList"),",") > 0 THEN
+	/*IF fALDOS > 90 THEN*/
+	.Action.Order().AddRequests("BG_EDTA_ALDRENP_QT",?);
+	/*ENDIF;*/
+ENDIF;
+
+
+RETURN yes ;

@@ -1,0 +1,6 @@
+/* ID: 6012 | Context: Order | Name: ELIG_Y_VALENCIENNES */
+IF .Encounter.Institution.Mnemonic = "Y_VALENCIENNES" THEN
+RETURN YES;
+ELSE
+RETURN NO;	
+ENDIF;

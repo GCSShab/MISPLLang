@@ -1,0 +1,13 @@
+/* ID: 3121 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_KT_MAT_C */
+/*Filtre pour sélectionner les cultures des matériels ECOUOP - PUSSUP - PUSPROF - ORL - OEIL - NEON - GREFFON  */
+
+STRING sMateriel;
+
+sMateriel := .Specimen.Material.Mnemonic;
+
+IF sMateriel = "MG_KT" OR sMateriel ="MG_MAT" THEN 
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

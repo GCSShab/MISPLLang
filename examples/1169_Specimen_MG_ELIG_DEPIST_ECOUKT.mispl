@@ -1,0 +1,10 @@
+/* ID: 1169 | Context: Specimen | Name: MG_ELIG_DEPIST_ECOUKT */
+/*Generer une Gelose Sang O2 2j si variable = ECOUKT, quelque soit la discipline de saisie*/
+STRING sVariable;
+
+sVariable := .Variable("Type de dépistage").Choice.Mnemonic;
+    
+IF sVariable = "ECOUKT" THEN
+	Return Yes;
+ENDIF;
+ 

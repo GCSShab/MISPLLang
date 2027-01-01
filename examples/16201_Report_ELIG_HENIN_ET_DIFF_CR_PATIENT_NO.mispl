@@ -1,0 +1,13 @@
+/* ID: 16201 | Context: Report | Name: ELIG_HENIN_ET_DIFF_CR_PATIENT_NO */
+String sResDiff;
+
+sResDiff := IfKnownString(.Order.Result("1_CR_DIFFUSION", ?, ?).Attribute("Value"));
+
+
+IF sResDiff = "NON" THEN
+RETURN NO;
+ELSE
+IF .Order.Department.Mnemonic = "D_HENIN_BEAUMONT" THEN
+  RETURN YES;
+ENDIF;
+ENDIF;

@@ -1,0 +1,4 @@
+/* ID: 1548 | Context: ResultOutput | Name: V_ACL_INT */
+.Result.AddExternalComment("Négatif : < 10 UGPL/ml; Equivoque : 10 - 40 UGPL/ml; Positif : > 40 UGPL/ml." + CHR(10) + "Sur une population de sujets sains (donneurs de sang) les 95ème et 99ème percentiles sont respectivement de 5.7 et 23.8 UGPL/ml.",?);
+
+RETURN YES;

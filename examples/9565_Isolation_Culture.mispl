@@ -1,0 +1,11 @@
+/* ID: 9565 | Context: Isolation | Name: Culture */
+/*Affichage de la réponse négative explicite sur statistiques*/
+STRING sRepNeg;
+
+sRepNeg :=IfKnownString(.Action.ExplicitNegAnswer.Mnemonic);
+
+ IF sRepNeg = ? or sRepNeg = "" THEN
+	sRepNeg := " - ";
+	ENDIF;
+
+RETURN sRepNeg;

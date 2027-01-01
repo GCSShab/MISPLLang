@@ -1,0 +1,2 @@
+/* ID: 24332 | Context: Result | Name: test_vis */
+RETURN FractionalToString (.NormSeverity,"%5.2f");

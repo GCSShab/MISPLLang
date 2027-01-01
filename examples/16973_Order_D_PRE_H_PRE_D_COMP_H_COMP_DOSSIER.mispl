@@ -1,0 +1,2 @@
+/* ID: 16973 | Context: Order | Name: D_PRE | H_PRE | D_COMP | H_COMP | DOSSIER */
+RETURN DateTimeToString(.CreationTime,"%x") + "|" + DateTimeToString(.CreationTime,"%X") + "|" + DateTimeToString(.CompletionTime,"%x") + "|" + DateTimeToString(.CompletionTime,"%X") + "|" + .InternalId;

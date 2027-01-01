@@ -1,0 +1,17 @@
+/* ID: 2278 | Context: ResultOutput | Name: DECL_COM_HF_SLPS4COM */
+/*DECL_COM_HF_SLPS4COM
+Declenchement commentaire SLPS4COM
+*/
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "Oui" then
+.CascadeRequest("HF_EDTA_SLPS4COM_QL");
+ENDIF;
+
+
+RETURN yes ;
+
+
+

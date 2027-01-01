@@ -1,0 +1,32 @@
+/* ID: 28212 | Context: ResultOutput | Name: DECL_AJOUT_PALU_POS_CHM_ARTOIS */
+/* Déclenchement du Frottis lorsque immunochromatographie positive à Maubeuge et dans l'Artois*/ 
+
+STRING sDi,sRes,sPanel;
+RESULT cRes;
+ACTION cAct;
+ORDER cOrd;
+
+
+cRes	:=.Result;
+cAct	:=.Action;
+cOrd	:=cAct.Order();
+sRes 	:=cRes.Choice.Mnemonic;
+sDi 	:=cAct.Procedure.Department.Mnemonic;
+sPanel	:=cAct.RequestedCode.Code;
+	
+IF sDi <> "D_VALENCIENNES" THEN
+	
+	IF sPanel = "MP_PALU_F" OR sPanel = "MP_PALU_M" THEN
+	
+		IF sRes <> "NEG" AND sRes <> "NR" THEN
+		
+			.CascadeRequest("PARA_SANG_PALU_CONT_V");
+			.Result.RelatedResult("MP_EDTA_PALU_PCR_QL").Cancel("Discontinue", "Immunochromatographie positive, PCR non réalisée");
+	
+		ENDIF;
+	
+	ENDIF;
+
+ENDIF;
+
+RETURN YES;

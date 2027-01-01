@@ -1,0 +1,11 @@
+/* ID: 9752 | Context: ResultOutput | Name: DECL_AJOUT_COMMNI_M */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE"  THEN
+
+.Result.AddExternalComment("Détection des anticorps hétérophiles" + CHR(10) + "Test non spécifique des infections à EBV", ?);
+
+ENDIF;
+RETURN yes ;

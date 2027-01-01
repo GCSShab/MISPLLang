@@ -1,0 +1,2 @@
+/* ID: 14714 | Context: Report | Name: Dossier discontinué */
+RETURN .Order.Status = 6 ;

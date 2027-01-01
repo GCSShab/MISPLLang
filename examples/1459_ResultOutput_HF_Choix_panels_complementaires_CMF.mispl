@@ -1,0 +1,94 @@
+/* ID: 1459 | Context: ResultOutput | Name: HF_Choix panels complémentaires CMF */
+/*Declenchement Panels complémentaires CMF*/
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "SLP Complément B (moelle)" then
+.CascadeRequest("ISLPMB");
+ENDIF;
+If sRES  = "SLP Complément T (moelle)" then
+.CascadeRequest("ISLPMT_V2");
+endif;
+If sRES  = "SLP Complément LGL (moelle)" then
+.CascadeRequest("ISLPMNK");
+endif;
+If sRES  = "SLP Complément B (sang)" then
+.CascadeRequest("ISLPSB");
+endif;
+If sRES  = "SLP Complément T (sang)" then
+.CascadeRequest("ISLPST_V2");
+endif;
+If sRES  = "SLP Complément LGL (sang)" then
+.CascadeRequest("ISLPSNK");
+endif;
+If sRES  = "SLP Complément WALDENSTROM (sang)" then
+.CascadeRequest("ISLPSWAL");
+endif;
+If sRES  = "SLP Complément TRICHOLEUCOCYTES (sang)" then
+.CascadeRequest("ISLPSTRI");
+endif;
+If sRES  = "SLP Complément WALDENSTROM (moelle)" then
+.CascadeRequest("ISLPMWAL");
+endif;
+If sRES  = "SLP Complément TRICHOLEUCOCYTES (moelle)" then
+.CascadeRequest("ISLPMTRI");
+endif;
+If sRES  = "SLP Complément B (liquide)" then
+.CascadeRequest("ISLPLB");
+endif;
+If sRES  = "SLP Complément T (liquide)" then
+.CascadeRequest("ISLPLT");
+endif;
+If sRES  = "SLP Complément LGL (liquide)" then
+.CascadeRequest("ISLPLNK");
+endif;
+If sRES  = "Complément LAL B (sang)" then
+.CascadeRequest("ILASB");
+endif;
+If sRES  = "Complément LAL T (sang)" then
+.CascadeRequest("ILAST");
+endif;
+If sRES  = "Complément LAL B (liquide)" then
+.CascadeRequest("ILALB");
+endif;
+If sRES  = "Complément LAL T (liquide)" then
+.CascadeRequest("ILALT");
+endif;
+If sRES  = "Complément LAL B (moelle)" then
+.CascadeRequest("ILAMB");
+endif;
+If sRES  = "Complément LAL T (moelle)" then
+.CascadeRequest("ILAMT");
+endif;
+If sRES  = "SLP Cotation Maladie résiduelle LLC (sang)" then
+.CascadeRequest("HF_EDTA_MRDLLCS_QL");
+endif;
+
+/*Déclenchements DxFlex*/
+If sRES  = "DxFlex: SLP Complément B (sang)" then
+.CascadeRequest("ISLPSB_V2");
+endif;
+If sRES  = "DxFlex: SLP Complément T (sang)" then
+.CascadeRequest("ISLPST_V3");
+endif;
+If sRES  = "DxFlex: SLP Complément TRICHOLEUCOCYTES (sang)" then
+.CascadeRequest("ISLPSTRI_V2");
+endif;
+If sRES  = "DxFlex: SLP Cotation Maladie résiduelle LLC (sang)" then
+.CascadeRequest("HF_EDTA_MRDLLCS_QL");
+endif;
+If sRES  = "DxFlex: SLP Complément B (moelle)" then
+.CascadeRequest("ISLPMB_V2");
+ENDIF;
+If sRES  = "DxFlex: SLP Complément T (moelle)" then
+.CascadeRequest("ISLPMT_V3");
+endif;
+If sRES  = "DxFlex: SLP Complément TRICHOLEUCOCYTES (moelle)" then
+.CascadeRequest("ISLPMTRI");
+endif;
+If sRES  = "DxFlex: SLP Complément B (moelle)" then
+.CascadeRequest("ISLPMB_V2");
+ENDIF;
+
+RETURN yes ;

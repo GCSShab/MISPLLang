@@ -1,0 +1,27 @@
+/* ID: 20732 | Context: Isolation | Name: Dossier|Echantillon */
+/*Affichage statistiques : WaspLab*/
+
+STRING sDos,sEch;
+
+MICROBIOLOGYACTION cMba; 
+ORDER cOrd; 
+SPECIMEN cSpe;
+MATERIAL cMat;
+ 
+cMba	:= .Action;
+cOrd	:= cMba.Order; 
+cSpe	:= .Specimen; 
+
+sDos	:=IfKnownString(cOrd.InternalId);
+sEch	:=IfKnownString(cSpe.InternalId);
+
+IF sDos = ? or sDos = "" THEN 
+	sDos :=" - ";
+ENDIF;
+
+	IF sEch = ? or sEch = "" THEN 
+		sEch :=" - ";
+	ENDIF;
+
+
+RETURN sDos + "|" + sEch;

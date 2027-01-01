@@ -1,0 +1,13 @@
+/* ID: 27452 | Context: Result | Name: 1_COND_LIBERATION_AGLEG_NEG */
+/*Libération des résultats AG LEGIONELLE si négatifs */
+
+STRING sResagleg;
+LOGICAL lRep;
+
+sResagleg := .Order.Result("MG_URI_AGLEG_QL", ?, ?).Attribute("Value");
+
+IF sResagleg <> "Négatif" THEN
+	lRep := NO;
+
+ENDIF;
+RETURN lRep;

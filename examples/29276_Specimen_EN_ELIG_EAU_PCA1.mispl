@@ -1,0 +1,19 @@
+/* ID: 29276 | Context: Specimen | Name: EN_ELIG_EAU_PCA1 */
+/*Générer gélose PCA 1 si analyse EN_EAUX_EAUNONFI_LECT24_1_QT est présente*/
+STRING sListeAnalyse,sVar;
+ORDER cOrd;
+LOGICAL lRep;
+
+cOrd 			:=.LastRequest(?).Order;
+sListeAnalyse   :=.Attribute("PropertyList");
+sVar			:=.Variable("1").Choice.Mnemonic;
+
+lRep := no;
+
+IF sVar = "ENF" THEN
+	IF Index(sListeAnalyse,"EN_EAUX_EAUNONFI_LECT24_1_QT") > 0 THEN
+		lRep := yes;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

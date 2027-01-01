@@ -1,0 +1,13 @@
+/* ID: 4465 | Context: ResultOutput | Name: DECL_AJOUT_HEMODIAL_GAMB_CALC */
+/* Declenchement analyse calcul Gambro  */ 
+fractional fRes;
+
+fRes := StringToFractional(.Result.Attribute("Value"));
+
+
+IF fRes >= 0 OR fRes = StringToFractional(">200") THEN
+	.Result.Order.AddRequests("EN_HEMODIAL_CALCGAMB_QT", ?);
+		
+ENDIF;
+
+RETURN YES;

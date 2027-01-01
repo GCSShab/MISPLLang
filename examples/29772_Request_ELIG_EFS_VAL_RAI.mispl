@@ -1,0 +1,23 @@
+/* ID: 29772 | Context: Request | Name: ELIG_EFS_VAL_RAI */
+STRING sCodePanel,sSAISIE;
+LOGICAL lRep;
+
+sCodePanel := .Order.Attribute("RequestList");
+sSAISIE :=  .Order.Department.Mnemonic;
+
+	If sSAISIE = "D_VALENCIENNES" or sSAISIE = "D_MAUBEUGE" or sSAISIE = "D_DENAIN" and
+	lookup("HX_EDTA_RAI_EFS", .Order.Attribute("PropertyList"),",") > 0 then
+RETURN YES;
+ELSE
+RETURN NO;
+
+ENDIF;
+
+/*
+	lRep := YES;
+ELSE
+lRep := NO;
+
+RETURN lRep;
+	ENDIF;*/
+

@@ -1,0 +1,17 @@
+/* ID: 24992 | Context: Request | Name: ELIG_COT_CANC_OVAIRE_N351 */
+STRING sL;
+Integer fres;
+
+sL := .Order.Attribute("Propertylist");
+
+
+If LookUp ("GX_EDTA_CANC_SEIN",sL,"," ) > 0 THEN
+    	fres := 0;
+	else
+		fres := 1;
+	Endif;	
+
+RETURN fres;
+
+
+

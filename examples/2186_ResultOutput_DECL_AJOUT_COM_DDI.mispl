@@ -1,0 +1,14 @@
+/* ID: 2186 | Context: ResultOutput | Name: DECL_AJOUT_COM_DDI */
+
+/*DECL_AJOUT_COM_DDI*/
+
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_DENAIN" THEN
+
+.Result.AddExternalComment("Interprétation:" +CHR(10)+ " <6 ug/ml: négatif" +CHR(10)+ " 6-50 ug/ml: augmentation modérée" +CHR(10)+ " >50 ug/ml: augmentation forte", ?);
+
+ENDIF;
+RETURN yes ;

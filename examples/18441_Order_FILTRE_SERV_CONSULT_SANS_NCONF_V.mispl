@@ -1,0 +1,26 @@
+/* ID: 18441 | Context: Order | Name: FILTRE_SERV_CONSULT_SANS_NCONF_V */
+/*UF Consultations CHV CHD */
+
+String sListeAna, sDi;
+sDi := .Department.Mnemonic;
+sListeAna         := .Attribute("Propertylist");
+
+
+IF sDi ="D_VALENCIENNES" or sDi = "D_DENAIN" then
+    IF  .Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+
+IF LookUp ("NC_MOTIF_TX_01",sListeAna,"," ) = 0 THEN
+
+
+
+RETURN YES;
+ELSE 
+RETURN NO;
+
+    ENDIF ;
+ENDIF ;
+ENDIF ;
+
+
+
+

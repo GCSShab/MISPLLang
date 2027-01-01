@@ -1,0 +1,22 @@
+/* ID: 12714 | Context: ResultOutput | Name: DECL_AJOUT_ELPRP_SI_CAMBRAI */
+/* Ajout BG_ROUGE_ELPRP_QT si résultat différent de « ? » et si BG_ROUGE_ALB1_QT demandée */
+
+STRING sDi,sListeAna,fResult;
+
+sDi := .Action.Order().Department.Mnemonic;
+sListeAna	:= .Action.Order().Attribute("Propertylist");
+fResult:=.Result.Attribute("Value") ;
+
+IF sDi = "D_CAMBRAI" AND
+
+
+    fResult <> "?" /*and LookUp ("BG_ROUGE_ALB1_QT ",sListeAna,",") > 0*/ THEN
+     /*   .Action.Order().Result("BG_ROUGE_ALB1_QT", ?, ?).Specimen.AddRequest("BG_ROUGE_ELPRP_QT", ?, ?);*/
+.Action.Order().Result("BG_ROUGE_ALB1_QT", ?, ?).Specimen.AddRequest("BG_ROUGE_ALB2_QT", ?, ?);
+
+
+
+ENDIF;
+
+
+RETURN YES;

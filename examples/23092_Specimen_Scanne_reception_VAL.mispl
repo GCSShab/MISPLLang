@@ -1,0 +1,11 @@
+/* ID: 23092 | Context: Specimen | Name: Scanne_reception_VAL */
+STRING sComVA, sEch;
+
+sEch := .InternalId;
+sComVA := "Ech: " + sEch ;
+
+.LastRequest(?).Order.AddRequest("1_VALENCIENNES_RECEPTION", ?, ?);
+.LastRequest(?).Order.Result("1_VALENCIENNES_RECEPTION", ?, ?).AddInternalComment(sComVA, yes);
+
+
+RETURN .InternalId;

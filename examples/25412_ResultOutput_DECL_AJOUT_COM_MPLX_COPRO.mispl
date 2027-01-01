@@ -1,0 +1,20 @@
+/* ID: 25412 | Context: ResultOutput | Name: DECL_AJOUT_COM_MPLX_COPRO */
+/*String sRes,sCom1,sCom2,sCD;
+
+sRes := .Result.Attribute("Value");
+sCD := .Action.Order().Result("MG_SELLES_MPLX_CLOS_QL", ?, ?).Attribute("Value");
+
+IF sRes <> ? AND sCD = "Négative" THEN
+.Result.AddExternalComment(chr(10)+"Pathogènes recherchés : Adenovirus F40/F41, Astrovirus, Norovirus GI/GII, Rotavirus A, Saprovirus, Campylobacter, Clostridium difficile toxine A/B, E.coli O157, Enteroaggregative E.coli (EAEC), Enteroaggregative E.coli (EPEC), Enteroaggregative E.coli (ETEC) lt/st, Plesiomonas shigelloides, Salmonella, Shiga-like toxin E.coli (STEC) stx1 + stx2, Shigella/ Enteroinvasive E. coli (EIEC), Vibrio cholerae, Vibrio parahaemolyticus, Vibrio vulnificus, Yersinia enterocolitica, Cryptosporidium,Cyclospora cayetanensis, Entamoeba histolytica, Giardia lamblia", ?);
+ENDIF;
+
+IF sRes <> ? AND sCD = "Positive" THEN
+.Result.AddExternalComment(chr(10)+"Présence d'une infection à Clostridium difficile."+chr(10)+"Maintenir les précautions "" contact "" spécifiques."+chr(10)+chr(10)+"Pathogènes recherchés : Adenovirus F40/F41, Astrovirus, Norovirus GI/GII, Rotavirus A, Saprovirus, Campylobacter, Clostridium difficile toxine A/B, E.coli O157, Enteroaggregative E.coli (EAEC), Enteroaggregative E.coli (EPEC), Enteroaggregative E.coli (ETEC) lt/st, Plesiomonas shigelloides, Salmonella, Shiga-like toxin E.coli (STEC) stx1 + stx2, Shigella/ Enteroinvasive E. coli (EIEC), Vibrio cholerae, Vibrio parahaemolyticus, Vibrio vulnificus, Yersinia enterocolitica, Cryptosporidium,Cyclospora cayetanensis, Entamoeba histolytica, Giardia lamblia", ?);
+ENDIF;*/
+
+
+IF .Result.Attribute("Value") <> ? THEN
+.CascadeRequest("MG_COMM_SELLES_PCR_COPRO_QL");
+ENDIF;
+
+Return yes;

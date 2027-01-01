@@ -1,0 +1,19 @@
+/* ID: 11872 | Context: ResultOutput | Name: DISCONT_KIT_VARIANT_SI_NON_REALISE */
+fractional fResult;
+String sListeAna, sRes ;
+
+sListeAna      := .Action.Order().Attribute("Propertylist");
+fResult := StringToFractional(.Result.Attribute("Value"));
+sRes := .Result.Attribute("Value");
+
+If sRes = "Non recherché" THEN
+
+.Action.Order().CancelResults("MV_RESPI_COVMUTKIT_QL", "");
+
+ENDIF;	
+
+
+RETURN YES;
+
+
+

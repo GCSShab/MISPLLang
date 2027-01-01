@@ -1,0 +1,10 @@
+/* ID: 8363 | Context: Result | Name: 1_COND_SUP_16_ANS */
+FRACTIONAL fAge;
+
+fAge := .Object.AgeInYears(today());
+
+IF fAge < 16 THEN
+RETURN NO;
+ELSE
+RETURN YES;
+ENDIF;

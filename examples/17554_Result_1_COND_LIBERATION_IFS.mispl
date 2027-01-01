@@ -1,0 +1,23 @@
+/* ID: 17554 | Context: Result | Name: 1_COND_LIBERATION_IFS */
+LOGICAL lRep;
+DateTime dOrder;
+Fractional fDate;
+String sDate;
+
+/*dOrder := .Order.CreationTime;*/
+fDate := .Order.CreationTime;
+lRep := NO;
+IF .Status < 3 THEN
+	lRep := YES;
+ENDIF;
+IF .Status > 4 THEN
+	lRep := YES;
+ENDIF;
+
+/*Apres 05/04/2023 08:54:32*/
+/*If dOrder > 2460041.3712025229  THEN
+lRep := NO;
+ENDIF;*/
+
+RETURN lRep;
+

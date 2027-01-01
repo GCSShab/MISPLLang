@@ -1,0 +1,8 @@
+/* ID: 18952 | Context: Result | Name: COND_LIB_ENVOIS_NON */
+/*MISPL filtre analyses envois extérieurs non envoyés aux patients*/
+
+IF .Order.PropertyList(1, 5, "mnemonic", "ANALYSES_DIFF_PATIENTS_NON", YES) <> "" THEN
+RETURN NO;
+ELSE
+RETURN YES;
+ENDIF;

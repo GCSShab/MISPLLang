@@ -1,0 +1,105 @@
+/* ID: 24792 | Context: ResultOutput | Name: AJOUT_COM_ANA_ATEL */
+/*Analyses à téléphoner*/
+String sSex, sListeAna, sHIVD, sAgHBS, sVHC, sVHAM, sVHEM, sTOXOM, sCMVM, sHTLV, sBRUCE, sSY, sPB19, sBDGLU, sMYP;
+Fractional fAge, fHIVD,fAgHBS, fVHC, fVHAM, fVHEM, fTOXOM, fCMVM, fHTLV, fSY, fPB19, fBDGLU, fMYP;
+
+sSex := .Action.Order().Object.GetData("Sex");
+sListeAna:= .Action.Order().Attribute("Propertylist");
+fAge := .Action.Object.AgeInYears(Today());
+fHIVD:= .Action.Order().Result("IS_ROUGE_HIVDI_QT", ?, ?).NumericValue();
+sHIVD:= Fractionaltostring (fHIVD, "%4.1f");
+fAgHBS:= .Action.Order().Result("IS_ROUGE_AGHBS_QT", ?, ?).NumericValue();
+sAgHBS:= Fractionaltostring (fAgHBS, "%4.1f");
+fVHC:= .Action.Order().Result("IS_ROUGE_VHC_QT", ?, ?).NumericValue();
+sVHC:= Fractionaltostring (fVHC, "%4.1f");
+fVHAM:= .Action.Order().Result("IS_ROUGE_VHAMI_QT", ?, ?).NumericValue();
+sVHAM:= Fractionaltostring (fVHAM, "%4.1f");
+fVHEM:= .Action.Order().Result("IS_ROUGE_VHEM_QT", ?, ?).NumericValue();
+sVHEM:= Fractionaltostring (fVHEM, "%4.1f");
+fTOXOM:= .Action.Order().Result("IS_ROUGE_TOXOM_XL_QT", ?, ?).NumericValue();
+sTOXOM:= Fractionaltostring (fTOXOM, "%4.1f");
+fCMVM:= .Action.Order().Result("IS_JAUNE_CMVM_QT", ?, ?).NumericValue();
+sCMVM:= Fractionaltostring (fCMVM, "%4.1f");
+fHTLV:= .Action.Order().Result("IS_ROUGE_HTLV_QT", ?, ?).NumericValue();
+sHTLV:= Fractionaltostring (fHTLV, "%4.1f");
+sBRUCE:= .Action.Order().Result("IS_ROUGE_BRUCEROSE_QL", ?, ?).Attribute("Value");
+fSY:= .Action.Order().Result("IS_ROUGE_SYPHTT_QT", ?, ?).NumericValue();
+sSY:= Fractionaltostring (fSY, "%4.1f");
+fPB19:= .Action.Order().Result("IS_ROUGE_PARV19M2_QT", ?, ?).NumericValue();
+sPB19:= Fractionaltostring (fPB19, "%4.1f");
+fBDGLU:= .Action.Order().Result("IS_ROUGE_BDGLU_QT", ?, ?).NumericValue();
+sBDGLU:= Fractionaltostring (fBDGLU, "%4.1f");
+fMYP:= .Action.Order().Result("IS_ROUGE_MYPM_QT", ?, ?).NumericValue();
+sMYP:= Fractionaltostring (fMYP, "%4.1f");
+
+
+IF fHIVD >= 0.9  and
+((.Action.Order().Result("IS_ROUGE_HIVDI_QT", ?, ?).GetPriorResult(1, ?).NumericValue() < 0.9) or (.Action.Order().Result("IS_ROUGE_HIVDI_QT", ?, ?).GetPriorResult(1, ?).NumericValue()= ? )) THEN
+.Result.AddInternalComment("HIVD= " + sHIVD +  " (Tel si HIVDUO + ou douteux > ou = 0.9 sans ATCD ou avec ATCD -)", yes);
+ENDIF;
+
+IF fAgHBS >= 0.9  and
+((.Action.Order().Result("IS_ROUGE_AGHBS_QT", ?, ?).GetPriorResult(1, ?).NumericValue() < 0.9) or (.Action.Order().Result("IS_ROUGE_AGHBS_QT", ?, ?).GetPriorResult(1, ?).NumericValue()= ? )) and
+((sSex = "F" and fAge >=16 and fAge <=50) or LookUp ("IS_ROUGE_AEVS",sListeAna,"," ) > 0) THEN
+.Result.AddInternalComment("AgHBS= " + sAgHBS +  " (Tel si Ag HBS + ou douteux > ou = 0.9 sans ATCD ou avec ATCD - chez la femme enceinte ou AEV Source)", yes);
+ENDIF;
+
+IF fVHC >= 0.9  and
+((.Action.Order().Result("IS_ROUGE_VHC_QT", ?, ?).GetPriorResult(1, ?).NumericValue() < 0.9) or (.Action.Order().Result("IS_ROUGE_VHC_QT", ?, ?).GetPriorResult(1, ?).NumericValue()= ? )) and
+( LookUp ("IS_ROUGE_AEVS",sListeAna,"," ) > 0) THEN
+.Result.AddInternalComment("VHC= " + sVHC +  " (Tel si AEV Source et VHC + ou douteux > ou = 0.9 sans ATCD ou avec ATCD -)", yes);
+ENDIF;
+
+IF fVHAM >= 0.4 THEN
+.Result.AddInternalComment("VHA IgM = " + sVHAM +  " (Tel si VHA IgM >= 0.4)", yes);
+ENDIF;
+
+IF fVHEM >= 1 THEN
+.Result.AddInternalComment("VHE IgM = " + sVHEM +  " (Tel si VHE IgM >= 1)", yes);
+ENDIF;
+
+IF fTOXOM >= 6  and
+((.Action.Order().Result("IS_ROUGE_TOXOM_XL_QT", ?, ?).GetPriorResult(1, ?).NumericValue() < 6) or (.Action.Order().Result("IS_ROUGE_TOXOM_XL_QT", ?, ?).GetPriorResult(1, ?).NumericValue()= ? )) and
+(sSex = "F" and fAge >=16 and fAge <=50) THEN
+.Result.AddInternalComment("TOXO IgM = " + sTOXOM +  " (Tel si TOXO IgM +  ou douteux > ou = 6 sans ATCD ou avec ATCD - chez la femme enceinte)", yes);
+ENDIF;
+
+IF fCMVM >= 18  and
+((.Action.Order().Result("IS_JAUNE_CMVM_QT", ?, ?).GetPriorResult(1, ?).NumericValue() < 18) or (.Action.Order().Result("IS_JAUNE_CMVM_QT", ?, ?).GetPriorResult(1, ?).NumericValue()= ? )) and
+(sSex = "F" and fAge >=16 and fAge <=50) THEN
+.Result.AddInternalComment("CMV IgM = " + sCMVM +  " (Tel si CMV IgM +  ou douteux > ou = 18 sans ATCD ou avec ATCD - chez la femme enceinte)", yes);
+ENDIF;
+
+IF fHTLV >= 0.9 THEN
+.Result.AddInternalComment("HTLV = " + sHTLV +  " (Tel si HTLV +  ou douteux > ou = 0.9)", yes);
+ENDIF;
+
+IF (sBRUCE= "Positif") or  (sBRUCE= "Positif faible") or  (sBRUCE= "Recherche positive faible.") or  (sBRUCE= "Recherche positive.") or (sBRUCE= "Très positif.") THEN
+.Result.AddInternalComment("Brucellose = " + sBRUCE +  " (Tel si brucellose +)", yes);
+ENDIF;
+
+IF fSY >= 0.9 and
+((.Action.Order().Result("IS_ROUGE_SYPHTT_QT", ?, ?).GetPriorResult(1, ?).NumericValue() < 0.9) or (.Action.Order().Result("IS_ROUGE_SYPHTT_QT", ?, ?).GetPriorResult(1, ?).NumericValue()= ? )) and
+.Action.Order().Result("IS_ROUGE_SYPHTNT_QT", ?, ?).Attribute("Value") <> "Négatif au pur" and
+.Action.Order().Result("IS_ROUGE_SYPHTNT_QT", ?, ?).Attribute("Value") <> ? THEN
+.Result.AddInternalComment("Syphilis TT = " + sSY +  " (Tel Syphilis TT + ou douteux > ou = 0.9 sans ATCD ou avec ATCD - avec RPR +)", yes);
+ENDIF;
+
+IF fPB19 >= 0.9 and
+((.Action.Order().Result("IS_ROUGE_PARV19M2_QT", ?, ?).GetPriorResult(1, ?).NumericValue() < 0.9) or (.Action.Order().Result("IS_ROUGE_PARV19M2_QT", ?, ?).GetPriorResult(1, ?).NumericValue()= ? )) and
+(sSex = "F" and fAge >=16 and fAge <=50) THEN
+.Result.AddInternalComment("Parvo B19 = " + sPB19 + +  " (Tel si Parvo B19 +  ou douteux > ou = 0.9 sans ATCD ou avec ATCD - chez la femme enceinte)", yes);
+ENDIF;
+
+IF fBDGLU >= 6 and
+((.Action.Order().Result("IS_ROUGE_BDGLU_QT", ?, ?).GetPriorResult(1, ?).NumericValue() < 6) or (.Action.Order().Result("IS_ROUGE_BDGLU_QT", ?, ?).GetPriorResult(1, ?).NumericValue()= ? )) THEN
+.Result.AddInternalComment("BD Glucanes = " + sBDGLU + +  " (Tel si BDGLU > ou = 6 sans ATCD ou avec ATCD -)", yes);
+ENDIF;
+
+IF fMYP >= 10 and
+((.Action.Order().Result("IS_ROUGE_MYPM_QT", ?, ?).GetPriorResult(1, ?).NumericValue() < 10) or (.Action.Order().Result("IS_ROUGE_MYPM_QT", ?, ?).GetPriorResult(1, ?).NumericValue()= ? )) THEN
+.Result.AddInternalComment("MYP IgM = " + sMYP + +  " (Tel si MYP IgM > ou = 10 sans ATCD ou avec ATCD -)", yes);
+ENDIF;
+
+
+RETURN YES;

@@ -1,0 +1,13 @@
+/* ID: 17754 | Context: MicrobiologyAction | Name: FILTRE_M_GROUPE_UF_URG */
+/*Groupe UF urgences*/
+STRING sUF; 
+
+sUF := .Order.Issuer.GroupMembership("M_URG_UHCD", ?).Group.Name;
+
+
+If sUF = "M_URG_UHCD" THEN
+RETURN yes;
+
+ELSE
+RETURN NO;
+ENDIF;

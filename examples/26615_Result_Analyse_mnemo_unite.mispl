@@ -1,0 +1,9 @@
+/* ID: 26615 | Context: Result | Name: Analyse|mnémo|unite */
+/*Affichage analyse + libellé sur statistiques*/
+STRING sMnemo,sDescription,sUnit;
+
+sDescription :=IfKnownString(.Property.Description());
+sMnemo	:=IfKnownString(.Property.Mnemonic);
+sUnit :=IfKnownString(.Property.Unit.Name);
+
+RETURN sDescription + "|" + sMnemo + "|" + sUnit;

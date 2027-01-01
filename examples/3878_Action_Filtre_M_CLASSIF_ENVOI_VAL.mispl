@@ -1,0 +1,7 @@
+/* ID: 3878 | Context: Action | Name: Filtre_M_CLASSIF_ENVOI_VAL */
+ If  .Order().Department.Mnemonic = "D_MAUBEUGE"  and 
+ .Procedure.SpecimenScope = "X_REF" THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

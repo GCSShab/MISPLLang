@@ -1,0 +1,30 @@
+/* ID: 9675 | Context: MicrobiologyAction | Name: FILTRE_HEMOC_a_corriger */
+/*Filtre les procédures microbiologiques HEMOCAERO qui ont un reçu un signal de flacon anaérobie ou les procédures HEMOCANA qui ont reçues un signal de flacon aérobie*/
+STRING sAna,sAer,sProc;
+LOGICAL lRep;
+
+ORDER cOrd;
+SPECIMEN cSpe;
+
+cOrd	:=.Order;
+cSpe	:=.Specimen;
+
+sAna	:=cSpe.Result("MG_HEMOC_ANA_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sAer	:=cSpe.Result("MG_HEMOC_AE_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sProc	:=.Procedure.Mnemonic;	
+
+lRep	:=no;
+
+/*IF sProc = "HEMOCAERO" THEN*/
+	IF sAna <> ? THEN
+		lRep :=yes;
+	ENDIF;
+/*ENDIF;*/
+
+	/*IF sProc = "HEMOCANA" THEN
+		IF sAer = "Négatif" THEN
+			lRep :=yes;
+		ENDIF;
+	ENDIF;*/
+
+RETURN lRep;

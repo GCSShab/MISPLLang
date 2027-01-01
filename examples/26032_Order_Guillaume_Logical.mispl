@@ -1,0 +1,6 @@
+/* ID: 26032 | Context: Order | Name: Guillaume Logical */
+IF INDEX(.Attribute("MaterialList"),"MG_URI")>0 then
+return yes;
+else
+return no;
+endif;

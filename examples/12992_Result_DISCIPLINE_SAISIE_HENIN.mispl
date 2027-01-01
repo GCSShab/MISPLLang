@@ -1,0 +1,2 @@
+/* ID: 12992 | Context: Result | Name: DISCIPLINE_SAISIE_HENIN */
+RETURN .Order.Department.Mnemonic = "D_HENIN_BEAUMONT";

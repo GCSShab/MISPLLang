@@ -1,0 +1,14 @@
+/* ID: 22492 | Context: Request | Name: DECL_AJOUT_PDF_CERBA */
+String sDi,sListeAna, sName;
+
+sListeAna := .Order.Attribute("Propertylist");
+sName := .Order.Object.Person().LastName;
+sDi := .Order.Department.Mnemonic;
+
+IF LookUp ("XX_PDF_CERBA",sListeAna,",") = 0 THEN
+.Order.AddRequests("XX_PDF_CERBA", ?);
+RETURN YES;
+ELSE
+RETURN YES;
+ENDIF;
+

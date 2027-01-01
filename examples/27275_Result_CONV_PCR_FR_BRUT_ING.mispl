@@ -1,0 +1,30 @@
+/* ID: 27275 | Context: Result | Name: CONV_PCR_FR_BRUT_ING */
+STRING sResB, sResC;
+
+/*Convertir résultats bruts*/
+
+sResB:=.RawValue;
+
+
+IF Substr(sResB, 1, 30)= "ADN non détecté ou inférieur à" THEN
+sResC:="NOND";
+ELSE
+IF Substr(sResB, 1, 34)= "ADN détecté, quantité inférieure à" THEN
+sResC:="Det<LoQ";
+ELSE
+IF Substr(sResB, 1, 29)= "ADN détecté, quantité égale à" THEN
+sResC:="DETEC";
+ELSE
+IF Substr(sResB, 1, 34)= "ADN détecté, quantité supérieure à" THEN
+sResC:="DETEC+++";
+ELSE
+sResC:= sResB;
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+RETURN sResC;
+
+

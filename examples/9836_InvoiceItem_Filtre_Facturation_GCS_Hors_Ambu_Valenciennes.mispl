@@ -1,0 +1,38 @@
+/* ID: 9836 | Context: InvoiceItem | Name: Filtre Facturation GCS Hors Ambu Valenciennes */
+String sWard, institution;
+STRING sNom, sPrenom;
+LOGICAL lRet;
+ORDER cORD;
+WARD cPRESC;
+PERSON cPERS;
+
+/***********************************************************/
+/*Filtre Institution Hors Valenciennes*/
+
+cORD				:= .BillingItem.Order;
+cPERS				:= cORD.Object.Person();
+cPRESC				:= cORD.Issuer.Ward();
+sWard				:= cPRESC.Mnemonic;
+institution			:= cPRESC.Institution.Mnemonic;
+sNom				:= IfKnownString(cPERS.LastName);
+sPrenom				:= IfKnownString(cPERS.FirstName);
+lRet				:= yes;
+
+/*IF .CreationTime > '2021-12-01' THEN
+    lRet := NO;*/
+
+	/* Filtre sur les hospitalisations du CHV */
+	IF institution = "I_VALENCIENNES" AND cORD.Encounter.Type.ResidenceType <> 1 THEN
+	    lRet := NO;
+	ELSE
+		/***********************************************************/
+		/* Filtre des dossiers TEST (prescripteur, nom et prénom du dossier*/
+		IF Index(sWard, "test") > 0 OR sNom = "test" OR  sPrenom = "test" THEN
+			lRet := NO;
+		ENDIF;
+	ENDIF;
+/*ENDIF;*/
+
+/***********************************************************/
+
+RETURN lRet;

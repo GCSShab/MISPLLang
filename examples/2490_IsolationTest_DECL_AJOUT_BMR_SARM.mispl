@@ -1,0 +1,12 @@
+/* ID: 2490 | Context: IsolationTest | Name: DECL_AJOUT_BMR_SARM */
+/*Si réponse positive au test PLP2a, alors déclenche test sur isolement BMR_SARM si isolat = S. aureus*/
+STRING sRes, sMicOrg;
+
+sRes 	:=.Choice.Mnemonic;
+sMicOrg :=.Isolation.MicroOrganism.Mnemonic;
+
+IF sRes = "+" AND sMicOrg = "STAAUR" THEN
+	.AddSubtest("BMR_SARM");
+ENDIF;
+
+RETURN yes;

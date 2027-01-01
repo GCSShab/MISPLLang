@@ -1,0 +1,23 @@
+/* ID: 29492 | Context: Order | Name: PRINT_FICHESUIVI */
+rp_Printer oPrinter;
+sc_User oUser;
+integer iUsr;
+string sUsr, sPrinterName;
+
+sUsr := CurrentUser();
+oUser := GetUser(sUsr);
+
+IF sUsr = "VTRUPHI" THEN
+	Message (oUser.Printer.Name);
+		
+	/*oPrinter := GetPrinterId(oUser.Printer.Name);*/
+/*"FICHE_IDE_STD")*/
+	/*.Generate (true,1, ?, false, oPrinter, ?, false, true, false, ?, ?, ?, ?, ?, ?, 2,?,?,?,?,false,1, 1,1,?, ?,?,?, ?,"\AddHistory=no\HistoryStart=?",?,?);*/
+
+	.AddReport("FICHE_IDE_STD", ?,?, false, ?, ?);
+	
+
+
+ENDIF;
+
+RETURN YES;

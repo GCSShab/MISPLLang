@@ -1,0 +1,46 @@
+/* ID: 132 | Context: ResultOutput | Name: NC_DATE */
+STRING slDep,sDep,slCdd,sCdd,slExl;
+INTEGER i,j;
+LOGICAL lD,msg;
+
+/* *** Liste des disciplines à exclure *** */
+slExl := "D_CLIENT";
+
+/* *** GENERIQUE - PAS TOUCHER *** */
+msg := no;
+lD	:= GetSiteAttribute("SpecificSite",glims().id,"NCExecutingDepartment") = "yes"; /* si Yes -> traitement par discipline exécutrice, sinon par discipline d'accueil */
+
+sCdd := Replace(.Result.Property.Mnemonic,"DATE","DEROG");
+
+If lD Then /* gestion des dérogations par discipline exécutrice */
+	slDep := .Result.Order.Attribute("Departmentlist");
+/* ** */ If msg then message(slDep); Endif;
+	j := 1;
+	sDep := Entry(j,slExl,",");
+	While sDep <> ? Do /* nétoyage liste des disciplines */
+		If Lookup(sDep,slDep,",")> 0 then
+			slDep := RemoveEntry (slDep, ",", Lookup(sDep,slDep,","), 1);
+		Endif;
+		j := j+1;
+		sDep := Entry(j,slExl,",");
+	Done;
+/* ** */ If msg then message(slDep); Endif;
+	slCdd := ?;
+	j := 1;
+	sDep := Entry(j,slDep,",");
+	If sDep <> ? Then
+		While sDep <> ? Do /* nétoyage liste des disciplines */
+			slCdd := IfKnownString(slCdd+",")+Replace(sCdd,"DEROG","DEROG-"+sDep);
+			j := j+1;
+			sDep := Entry(j,slDep,",");
+		Done;
+	Else
+		slCdd := sCdd;
+	Endif;
+/* ** */ If msg then message(slCdd); Endif;
+	.Result.Order.AddRequest(slCdd, ?, No);
+Else /* gestion de dérogation unique par NC */
+	.Result.Order.AddRequest(sCdd, ?, No);
+Endif;
+
+RETURN yes;

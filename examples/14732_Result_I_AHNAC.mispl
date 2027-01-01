@@ -1,0 +1,6 @@
+/* ID: 14732 | Context: Result | Name: I_AHNAC */
+IF .Order.Encounter.Institution.Mnemonic = "I_AHNAC" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

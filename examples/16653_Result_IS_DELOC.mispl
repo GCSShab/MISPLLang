@@ -1,0 +1,2 @@
+/* ID: 16653 | Context: Result | Name: IS_DELOC */
+RETURN LookUp (.Order.CreationUser.Initials,"m_poc,v_poc", ",") > 0;

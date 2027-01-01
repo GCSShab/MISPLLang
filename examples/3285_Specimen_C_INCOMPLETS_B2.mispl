@@ -1,0 +1,32 @@
+/* ID: 3285 | Context: Specimen | Name: C_INCOMPLETS_B2 */
+/*Filtre pour sélectionner les cultures des matériels HEMOC pos, SELLES et URI  */
+
+STRING  sMat, sAnalyse;
+
+sAnalyse     := .Attribute("PropertyList");
+sAnalyse     := Substr(sAnalyse, Index(sAnalyse, ":")+1, -1);
+
+sMat :=.Material.Mnemonic;
+
+IF SUBSTR(sMat,1,2) = "MG" THEN
+
+
+/*IF (sMat = "MG_HEMOC" AND Lookup ("MG_HEMOC_AE_GRAM1_QL",?,?) >0) THEN
+ IF(sMat = "MG_HEMOC" AND Lookup ("MG_HEMOC_ANA_GRAM1_QL",?,?) >0) THEN
+  IF(sMat = "MG_HEMOC" AND Lookup ("MG_HEMOC_PED_GRAM1_QL",?,?) >0) THEN*/
+ IF sMat = "MG_SELLES" OR
+ sMat ="MG_URI" OR
+ (sMat ="MG_HEMOC" AND (index(sAnalyse,"MG_HEMOC_AE_GRAM1_QL") >0 AND .LastRequest(?).Order.Result("MG_HEMOC_AE_GRAM1_QL", ?, ?).Status >1 AND .LastRequest(?).Order.Result("MG_HEMOC_AE_GRAM1_QL", ?, ?).Status < 4)) OR
+  (sMat ="MG_HEMOC" AND (index(sAnalyse,"MG_HEMOC_ANA_GRAM1_QL") >0 AND .LastRequest(?).Order.Result("MG_HEMOC_ANA_GRAM1_QL", ?, ?).Status >1 AND .LastRequest(?).Order.Result("MG_HEMOC_ANA_GRAM1_QL", ?, ?).Status < 4)) OR
+   (sMat ="MG_HEMOC" AND (index(sAnalyse,"MG_HEMOC_PED_GRAM1_QL") >0 AND .LastRequest(?).Order.Result("MG_HEMOC_PED_GRAM1_QL", ?, ?).Status >1 AND .LastRequest(?).Order.Result("MG_HEMOC_PED_GRAM1_QL", ?, ?).Status < 4)) THEN 
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;
+ENDIF;
+
+
+
+
+

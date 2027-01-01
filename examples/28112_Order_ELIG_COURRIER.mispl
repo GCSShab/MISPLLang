@@ -1,0 +1,7 @@
+/* ID: 28112 | Context: Order | Name: ELIG_COURRIER */
+IF .Result("1_CR_PORTAIL_PATIENT", ?, ?).Attribute("Value") = "COURRIER" THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

@@ -1,0 +1,2 @@
+/* ID: 16917 | Context: Result | Name: ATTRIBUT_VALUE */
+RETURN .Attribute("Value");

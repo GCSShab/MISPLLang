@@ -1,0 +1,4 @@
+/* ID: 8318 | Context: ResultOutput | Name: V_AJOUT_COM_APLA2R */
+.Result.AddExternalComment(" < 14 URL/mL : négatif " + CHR(10) + ">= 14 à < 20 URL/mL : douteux" + CHR(10) + ">= 20 URL/mL : positif" + CHR(10) + "Dans un panel de 191 donneurs de sang présumés sains, la consomation moyenne des anti-PLA2R (IgG) était de 0,4 UR:mL et variait de 0,0 à 5,0 UR/mL",?);
+
+RETURN YES;

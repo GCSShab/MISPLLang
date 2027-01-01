@@ -1,0 +1,13 @@
+/* ID: 2319 | Context: ResultOutput | Name: DECL_COM_GC_MUTF5 */
+/*DECL_COM_GC_MUTF5
+Declenchement commentaire MUTF5*/
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "Oui" then
+.CascadeRequest("GC_EDTA_MUTF5C_QL");
+ENDIF;
+
+
+RETURN yes ;

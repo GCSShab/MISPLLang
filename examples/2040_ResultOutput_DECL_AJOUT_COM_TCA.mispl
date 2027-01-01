@@ -1,0 +1,44 @@
+/* ID: 2040 | Context: ResultOutput | Name: DECL_AJOUT_COM_TCA */
+
+/*Ajout commentaires TCA en fonction du traitement*/
+
+fractional fResult, fR1;
+string sDi, sTT;
+
+
+fR1 := .Result.NumericValue();
+fResult := StringToFractional(.Result.Attribute("Value"));
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+sTT := .Result.RelatedResult("HC_CIT_TTTHC_RC").RawValue;
+
+
+IF sDi = "D_VALENC"  or sDi = "D_DENAIN" or sDi = "D_MAUBEU" OR sDI = "D_HENIN_" OR sDI = "D_LIEVIN"  OR sDI = "D_DIVION" THEN
+
+  IF (sTT = "ARG") AND (fR1 < 26) AND (sDI <> "D_HENIN_" AND sDI <> "D_LIEVIN" AND sDI <> "D_DIVION") THEN
+  
+ .Result.AddExternalComment("{<HC_TCA_EXT1}", ?);   
+
+   ELSE
+
+  IF fR1 < 26 THEN
+  
+ .Result.AddExternalComment("{<HC_TCA_EXT2}", ?);
+   
+   ELSE
+
+  IF (sTT = "ARG") AND (sDI <> "D_HENIN_" AND sDI <> "D_LIEVIN" AND sDI <> "D_DIVION") THEN 
+
+     
+ .Result.AddExternalComment("{<HC_TCA_EXT3}", ?);
+  
+  ENDIF;
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+/*Ajout par Cambrai pour connexion MPL*/
+.Result.MarkAsSolicited();
+
+RETURN yes;
+
+

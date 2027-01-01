@@ -1,0 +1,2 @@
+/* ID: 88 | Context: PackageItem | Name: COLISAGE_DATE_CREATION_ECHANTILLON */
+RETURN IfKnownString(DateTimeToString(.Specimen.CreationTime,"%d/%m/%y %H:%M")) ;

@@ -1,0 +1,64 @@
+/* ID: 1261 | Context: ResultOutput | Name: DECL_AJOUT_HEMOC_ANA_GRAM1 */
+/* Ajout du gram et des géloses lorsque résultat = positif */
+String sSignal,sDi,sProc,sProc2,sAna,sProlo,sEndo;
+ORDER cOrd;
+SPECIMEN cSpe,cSpe2;
+RESULT rRes;
+
+cOrd  := .Action.Order();
+cSpe  :=.Action.SpecimenInput().Specimen;
+cSpe2 :=.Result.Specimen;
+rRes  := .Result;
+sSignal     := cSpe2.Result("MG_HEMOC_ANA_SIGNAL_QL", ?, ?, cOrd).Attribute("Value");
+sDi := cOrd.Department.Mnemonic;
+sProc	:=rRes.RelatedResult("MG_HEMOC_ANA_ENS").Action().MicrobiologyAction().Procedure.Mnemonic;
+sProc2	:=.Result.RelatedResult("MG_HEMOC_ANA_ENS").MicrobiologyAction().Procedure.Mnemonic;
+sAna    :=cspe.Attribute("PropertyList");
+sProlo  :=cSpe2.Result("MG_HEMOC_ANA_PROLO_QL", ?, ?, cOrd).Attribute("Value");
+sEndo   :=.Action.Order().Result("MG_RENS_HEMOC_ENDOC_RC", ?, ?).Attribute("Value");
+
+/*IF sEndo = "Suspicion Endocardite" THEN
+.CascadeRequest("MG_HEMOC_ANA_PROLO_QL");
+ENDIF;*/
+
+IF(sDi = "D_DIVION" OR sDi = "D_LIEVIN" OR sDi ="D_HENIN_BEAUMONT" ) AND (sSignal = "En cours d'incubation") AND (sProlo = "21") AND (LOOKUP("MG_ENVOI_MAESTRIA",sAna,",")=0) THEN
+.CascadeRequest("MG_ENVOI_MAESTRIA");
+ENDIF;
+
+IF sSignal = "Positif" THEN
+	IF sDi= "D_CAMBRAI" THEN
+		cSpe.AddRequest("MG_HEMOC_ANA_GRAM_CONFIRM", ?, ?);
+				cSpe2.AddCarriers("HEMOCANA", "G_GS_O2_2", yes, yes, yes, "");
+ 		ELSE
+		
+	IF sDi <> "D_CAMBRAI" THEN
+		cSpe.AddRequest("MG_HEMOC_ANA_GRAM1_QL", ?, ?);
+		/*cSpe2.AddCarriers("HEMOCANA", "G_GS_CO2_1", yes, yes, yes, "");*/
+		cSpe2.AddCarriers("HEMOCANA", "G_URI_O2_1", yes, yes, yes, "");
+		cSpe2.AddCarriers("HEMOCANA", "G_GS_CO2_2H30", yes, yes, yes, "");
+ 	ENDIF;
+ENDIF;
+
+ENDIF ;
+
+/*IF sSignal = "Négatif" AND sProc = "HEMOCANA" THEN
+		.Result.RelatedResult("MG_HEMOC_ANA_DELPOS_QL").Cancel("Discontinue", "Négatif");
+		rRes.RelatedResult("MG_HEMOC_ANA_ENS").Action().MicrobiologyAction().SetStatus("Closed", "Valider");*/
+		
+		
+/*IF sDi= "D_CAMBRAI" THEN
+	IF sSignal = "Négatif" AND sProc = "HEMOCANA" THEN
+			rRes.RelatedResult("MG_HEMOC_ANA_DEBINC_QL").Cancel("Discontinue", "Négatif");
+			rRes.RelatedResult("MG_HEMOC_ANA_FININC_QL").Cancel("Discontinue", "Négatif");
+			rRes.RelatedResult("MG_HEMOC_ANA_ENS").Action().MicrobiologyAction().SetStatus("Closed", "Valider");
+	ENDIF;
+ENDIF;*/
+
+IF sSignal <> ? AND LOOKUP("MG_HEMOC_AE_SIGNAL_QL",sAna,",") >0 THEN
+cSpe2.Result("MG_HEMOC_AE_SIGNAL_QL", ?, ?, cOrd).Cancel("Discontinue", "Inversion flacon");
+cSpe2.Result("MG_HEMOC_AE_VOL_V", ?, ?, cOrd).Cancel("Discontinue", "Inversion flacon");
+cSpe2.Result("MG_HEMOC_AE_DELPOS_QL", ?, ?, cOrd).Cancel("Discontinue", "Inversion flacon");
+cSpe2.Result("MG_HEMOC_AE_NUMFLC_QL", ?, ?, cOrd).Cancel("Discontinue", "Inversion flacon");
+ENDIF;
+
+RETURN Yes;

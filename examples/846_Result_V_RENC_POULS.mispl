@@ -1,0 +1,38 @@
+/* ID: 846 | Context: Result | Name: V_RENC_POULS */
+STRING sRES;
+FRACTIONAL fRES;
+LOGICAL lREP;
+
+sRES := .RawValue ;
+fRES := StringToFractional(sRES);
+
+IF sRES = ToUpper("nr") 
+THEN 
+sRES:= "NON Renseigné";
+RETURN sRES;
+
+ELSE
+	/* si la valeur saisie est inf à 20 ou sup a 240 kg et diff de nr */
+	IF fRES <20 OR fRES >240
+	THEN
+	lREP := AskYesNo("Etes vous sûr de votre saisie","Saisie du poids hors vraisemblance",yes,No);
+		/* si on ne valide pas sa saisie*/
+		IF lREP = NO 
+		THEN
+		message("Veuillez ressaisir une valeur supérieure à 20 kg ou inférieure à 240 kg ou NR pour non renseigné"); 
+		ELSE
+		/* si on valide la valeur inf à 20 kg ou sup à 240 kg*/
+		message("le poids saisie est hors vraisemblance mais est pris en compte");
+		Return sRES;
+		ENDIF;
+	ELSE
+			/* Si on rentre des lettres autre que nr ou NR ou nR ou Nr*/
+			IF fRES = ? and sRES <> "NON Renseigné" 
+			THEN
+			message("Veuillez ressaisir une valeur supérieure à 20 kg ou inférieure à 240 kg ou NR pour non renseigné");
+			ELSE
+			RETURN sRES;
+			ENDIF;
+
+	ENDIF;
+ENDIF;

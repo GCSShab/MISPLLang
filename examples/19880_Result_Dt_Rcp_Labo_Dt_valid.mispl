@@ -1,0 +1,17 @@
+/* ID: 19880 | Context: Result | Name: Dt Rcp Labo|Dt valid */
+/*Date et heure de prélèvement/Demande/VT stat*/
+STRING sDateP, sDateD, sDateE, sDatePrc, sDateRcp;
+Order cOrd;
+
+
+cOrd	:=.Action().Order();
+
+
+sDateD:=IfKnownString(ToString(.Specimen.ReceiptTime,"%x %X "));
+
+sDateE :=IfKnownString(ToString(.ConfirmationTime,"%x %X "));
+
+
+
+
+RETURN  sDateD + "|" + sDateE;

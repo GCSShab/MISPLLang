@@ -1,0 +1,2 @@
+/* ID: 11452 | Context: Order | Name: ELIG_I_GCS */
+RETURN .Encounter.Institution.Mnemonic = "I_GCS";

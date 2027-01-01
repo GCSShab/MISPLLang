@@ -1,0 +1,11 @@
+/* ID: 3381 | Context: MicrobiologyAction | Name: ECBU_5201 */
+/*ECBU = 5201 si non appareillé*/
+STRING sVariable;
+
+sVariable := .Specimen.Variable("1").Choice.Mnemonic;
+
+IF sVariable = "MJET" OR sVariable = "SAR" OR sVariable = "COLL"  OR sVariable = "PSSP" OR sVariable = "NR" THEN
+RETURN 1;
+ELSE
+RETURN 0;
+ENDIF;

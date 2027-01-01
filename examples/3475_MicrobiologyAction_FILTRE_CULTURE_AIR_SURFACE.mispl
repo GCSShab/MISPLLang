@@ -1,0 +1,13 @@
+/* ID: 3475 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_AIR_SURFACE */
+/*Filtre pour sélectionner les procédures AIR/ SURFACE*/
+
+STRING sProcedure;
+
+sProcedure :=.Procedure.Mnemonic;
+
+IF sProcedure = "AIR" OR sProcedure = "SURFACE" OR sProcedure = "LNB" THEN
+                        
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

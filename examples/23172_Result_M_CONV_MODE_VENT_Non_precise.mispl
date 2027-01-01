@@ -1,0 +1,8 @@
+/* ID: 23172 | Context: Result | Name: M_CONV_MODE_VENT_Non_precise */
+string sRAW;
+sRAW:=.RawValue;
+IF sRAW = "?"
+THEN sRAW:= "NR";
+Endif;
+
+RETURN sRAW ;

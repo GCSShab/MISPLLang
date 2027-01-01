@@ -1,0 +1,17 @@
+/* ID: 26734 | Context: Order | Name: TEST_JB2 */
+/*RETURN .PropertyList(1, 5, "mnemonic", "CLASSIFICATION GENERALE", YES);*/
+
+/*RETURN RemoveEntry(.PropertyList(1, 5, "mnemonic", "CLASSIFICATION GENERALE", YES),",",1,1) ;*/
+
+String sList,sNum;
+Integer iNum;
+
+sList := .PropertyList(1, 5, "mnemonic", "CLASSIFICATION GENERALE", YES) ;
+
+iNum :=NumEntries(sList,",");
+sNum := Integertostring(iNum,"%d");
+
+
+RETURN sNum;
+
+

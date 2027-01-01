@@ -1,0 +1,2 @@
+/* ID: 13713 | Context: Order | Name: ELIG_HPRIM_MED_NOPDF_issuer */
+RETURN .Issuer.Type = 4  and .Issuer.IsGroupMember("HPRIM_MED_NOPDF");

@@ -1,0 +1,30 @@
+/* ID: 10810 | Context: Result | Name: CONV_POS_NEG_MPLX */
+STRING sRes, sVal;
+
+/*sVal := "";*/
+sRes := .RawValue;
+IF sRes = "NEGATIF" THEN
+sVal := "n";
+
+ELSE
+IF sRes = "POSITIF" THEN
+sVal := "p";
+
+ELSE
+IF sRes = "DET" THEN
+sVal := "DET";
+
+
+ELSE
+IF sRes = "NDET" THEN
+sVal := "NDET";
+
+ELSE
+sVal := .RawValue;
+
+
+ENDIF;
+ENDIF;
+ENDIF;
+ENDIF;
+RETURN sVal ;

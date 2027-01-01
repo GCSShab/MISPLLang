@@ -1,0 +1,6 @@
+/* ID: 22553 | Context: Report | Name: FILTRE_IPP */
+IF .Order.Object.PIN("I_VALENCIENNES")="735544" OR  .Order.Object.PIN("I_AHNAC")="735544" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

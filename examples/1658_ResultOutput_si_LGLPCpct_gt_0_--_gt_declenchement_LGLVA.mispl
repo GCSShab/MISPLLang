@@ -1,0 +1,21 @@
+/* ID: 1658 | Context: ResultOutput | Name: si LGLPC% > 0 --> déclenchement LGLVA */
+/* si LGLPC% > 0 --> déclenchement LGLVA  */ 
+
+fractional fResult;
+String sListeAna ;
+
+sListeAna      := .Action.Order().Attribute("Propertylist");
+fResult := StringToFractional(.Result.Attribute("Value"));
+
+
+
+	IF fResult > 0 AND LookUp ("HH_EDTA_LGLVA_QT",sListeAna,"," ) = 0 THEN 
+		/*.Result.Order.AddRequests("HH_EDTA_LGLVA_QT", ?);*/
+		.Action.Order().Result("HH_EDTA_GB_QT", ?, ?).Specimen.AddRequest("HH_EDTA_LGLVA_QT", ?, ?);
+	ENDIF;	
+
+/*DECL_AJOUT_AUTOMATIQUE_ANALYSE*/	
+
+.Result.MarkAsSolicited();
+
+RETURN YES;

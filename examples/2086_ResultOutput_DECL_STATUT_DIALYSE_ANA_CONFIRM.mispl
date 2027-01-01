@@ -1,0 +1,19 @@
+/* ID: 2086 | Context: ResultOutput | Name: DECL_STATUT_DIALYSE_ANA_CONFIRM */
+/*Déclenchement confirmation statut confimé provisoire pour validation examen direct*/
+STRING sRes;
+RESULT rRes;
+
+
+rRes  := .Result;
+
+sRes  := rRes.Attribute("Value");
+
+
+
+
+If sRes = "OK" THEN
+	rRes.RelatedResult("MG_DIALYSE_ANA_MIC").Action().MicrobiologyAction().SetStatus("Readconfirmed", "Examen direct confirmé");
+	rRes.Validate();
+ENDIF;
+
+RETURN yes;

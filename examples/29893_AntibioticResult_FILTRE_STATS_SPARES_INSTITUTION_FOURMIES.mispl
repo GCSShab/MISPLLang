@@ -1,0 +1,20 @@
+/* ID: 29893 | Context: AntibioticResult | Name: FILTRE_STATS_SPARES_INSTITUTION_FOURMIES */
+/*Filtre pour sélectionner les UFs de Fourmies uniquement*/
+STRING sIns, sMat;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd	:=.Isolation.Action.Order;
+
+sIns	:=cOrd.Issuer.Ward().Institution.Mnemonic;
+sMat	:=.Isolation.Specimen.Material.Mnemonic;
+lRep :=no;
+
+IF sIns = "I_FOURMIES" THEN
+/*	IF sMat <> "MG_DEPIST" THEN HT le 20221217 */
+		lRep :=yes;
+/*	ENDIF; */
+
+ENDIF;
+
+RETURN lRep;

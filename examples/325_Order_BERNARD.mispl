@@ -1,0 +1,11 @@
+/* ID: 325 | Context: Order | Name: BERNARD */
+/*Trouver identité*/
+Person cPatient;
+String sPrenom, sNom , sEpouse ;
+
+cPatient := .Object.Person();
+sPrenom := IfKnownString(cPatient.Firstname);
+sNom := IfKnownString(cPatient.LastName);
+sEpouse := IfKnownString(cPatient.SpouseLastName);
+
+RETURN sPrenom + "-" + sNom  + "-" + sEpouse ;

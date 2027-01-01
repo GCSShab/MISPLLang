@@ -1,0 +1,2 @@
+/* ID: 19972 | Context: Report | Name: ELIG_DATE_TODAY */
+RETURN .LastOutputTime >= DateAndTimeToDateTime (Today(), StringToTime("00:00"));

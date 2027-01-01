@@ -1,0 +1,17 @@
+/* ID: 8235 | Context: Isolation | Name: FILTRE_STATS_SPIADI_AHNAC */
+/*Filtre pour la statistiques SPIADI avec sélection des hémocultures et cathéters*/
+STRING sIns, sMat;
+LOGICAL lRep;
+
+sIns	:=.Action.Order.Encounter.Institution.Mnemonic;
+sMat	:=.Specimen.Material.Mnemonic;
+
+IF sIns = "I_AHNAC" THEN
+	IF sMat = "MG_HEMOC" OR sMat = "MG_KT" THEN
+		lRep := yes;
+		ELSE lRep :=no;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;
+

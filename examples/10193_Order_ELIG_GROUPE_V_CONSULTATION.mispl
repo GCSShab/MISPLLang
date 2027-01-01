@@ -1,0 +1,6 @@
+/* ID: 10193 | Context: Order | Name: ELIG_GROUPE_V_CONSULTATION */
+IF .Issuer.IsGroupMember("V_CONSULTATIONS") THEN
+  RETURN yes;
+ELSE
+  RETURN no;
+ENDIF;

@@ -1,0 +1,13 @@
+/* ID: 12035 | Context: InvoiceItem | Name: Prescripteur Finess */
+string sReturn;
+WARD oPrescripteur;
+
+oPrescripteur:= .BillingItem.Order.Issuer.Ward();
+
+sReturn := oPrescripteur.Correspondent.Identification("FINESS");
+
+IF (sReturn  = ?) THEN
+   sReturn := IfKnownString(oPrescripteur.Institution.Correspondent.Identification("FINESS"));
+ENDIF;
+
+RETURN sReturn;

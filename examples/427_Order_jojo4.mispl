@@ -1,0 +1,2 @@
+/* ID: 427 | Context: Order | Name: jojo4 */
+RETURN LookUp ("BG_MIX_LDL_QT",.Attribute("PropertyList"),",");

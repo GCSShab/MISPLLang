@@ -1,0 +1,15 @@
+/* ID: 152 | Context: Invoice | Name: Send_Patient_Values */
+String Ret,sIPP,sINST,sINSC;
+
+sINST :=.Order.Encounter.Institution.Mnemonic;
+sINSC := IfKnownString(.Order.Object.Person().Correspondent.IdentificationList("INS-C", ?, ?));
+sIPP :=IfKnownString(.Order.Object.Person().Correspondent.Identification(sINST));
+
+
+If  sIPP <> ? Then
+Ret := "\patient/identifiant/emetteur/valeur="+ sIPP;
+Ret := Ret + "\patient/identifiant/recepteur/valeur="+ sIPP;
+Ret := Ret +  "\patient/identifiant/numeroIdentifiantSante/insC/valeur="+ sINSC;
+Ret := Ret +  "\patient/identifiant/numeroIdentifiantSante/insA="+ "";
+Endif;
+RETURN Ret;

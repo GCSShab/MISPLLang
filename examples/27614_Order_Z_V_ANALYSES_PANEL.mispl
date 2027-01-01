@@ -1,0 +1,10 @@
+/* ID: 27614 | Context: Order | Name: Z_V_ANALYSES_PANEL */
+STRING sListeA;
+
+/* .Attribute("propertylist");  RequestCode.Mnemonic*/
+/*sListeA := .Attribute("Requestable");*/
+
+sListeA := .Attribute("RequestList");
+/*.Attribute("RequestPropertyList");*/
+
+RETURN sListeA;

@@ -1,0 +1,9 @@
+/* ID: 18332 | Context: ResultOutput | Name: AJOUT_COM_CCL_CPNEU */
+STRING sCODE;
+sCODE:= .Result.Action().Procedure.Code;
+
+
+.Result.AddExternalComment("En cas de contexte clinique évocateur d'une infection actuelle, la réalisation d'une PCR Chlamydia pneumoniae (prélèvement respiratoire) est souhaitable.",?);
+
+
+RETURN YES;

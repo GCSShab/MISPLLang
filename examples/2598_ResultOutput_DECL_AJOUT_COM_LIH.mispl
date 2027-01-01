@@ -1,0 +1,28 @@
+/* ID: 2598 | Context: ResultOutput | Name: DECL_AJOUT_COM_LIH */
+/*déclenchement commentaire LIH*/
+string sDi, sRes,sComExt;
+
+sDi := .Action.Procedure.Department.Mnemonic;
+sRes := .Result.RelatedResult("BG_MIX_LIH_H_QL").RawValue;
+sComExt := .Result.ExternalComment;
+if sDi = "D_MAUBEUGE" and 
+sRes = "P" 
+and
+sComExt <> "Hémolyse 1+ : Surestimation probable du résultat"
+then
+.Result.AddExternalComment("{<BG_HEMOLYSE_1}", ?);
+Endif;
+
+if sDi = "D_MAUBEUGE" and 
+sRes = "PP" 
+and
+sComExt <> "Hémolyse 2+ : Surestimation probable du résultat"
+then
+.Result.AddExternalComment("{<BG_HEMOLYSE_2}", ?);
+
+Endif;
+
+
+
+
+RETURN yes;

@@ -1,0 +1,13 @@
+/* ID: 1879 | Context: ResultOutput | Name: DECL_AJOUT_COM_PHAD */
+/*DECL_AJOUT_COM_PHAD*/
+
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+
+.Result.AddExternalComment("acariens ; phanères d'animaux ; pollens de graminées, d'herbacées, d'arbres ; moisissures", ?);
+
+ENDIF;
+RETURN yes ;

@@ -1,0 +1,26 @@
+/* ID: 1759 | Context: Result | Name: V_CONV_IS_EXOEN */
+/* Conversion pour affichage type titre */
+FRACTIONAL fVal;
+STRING sVal;
+
+
+sVal :=.RawValue;
+fVal := StringToFractional(sVal);
+
+
+   /*   IF fVal > 0  THEN
+         sVal := "1/" + "sVal";
+      ENDIF;*/
+
+
+      IF fVal > 0  THEN
+         sVal := "Positif au 1/" + .RawValue ;
+	    else
+		  IF fVal = 0  THEN
+		    sVal := "Négatif" ;
+		  endif ;	
+      ENDIF;
+
+
+
+RETURN sVal;

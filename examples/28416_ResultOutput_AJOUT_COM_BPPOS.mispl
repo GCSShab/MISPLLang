@@ -1,0 +1,7 @@
+/* ID: 28416 | Context: ResultOutput | Name: AJOUT_COM_BPPOS */
+IF .Result.RawValue = "POS_MDX" or  .Result.RawValue = "POS_FAIBLE_ING" THEN
+.Action.Order().AddRequest("MG_ECBC_PCR_BORD_COM", ?, ?);
+ENDIF;
+
+RETURN yes;
+

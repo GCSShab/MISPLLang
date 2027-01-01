@@ -1,0 +1,36 @@
+/* ID: 16918 | Context: MicrobiologyAction | Name: Séjour|Date de prélèvement|Nature|Origine */
+/*Affichage séjour, date de prélèvement, matériel, variable sur statistiques : SPICMI Denain*/
+
+STRING sSejour,dPrlvt,sIPP,sMat,sVar;
+
+ORDER cOrd;
+OBJECT cObj;
+SPECIMEN cSpe;
+
+cOrd	:=.Order;
+cObj	:=.Object;
+cSpe	:=.Specimen;
+
+sSejour	:=IfKnownString(cOrd.Encounter.ExternalId);
+dPrlvt	:=IfKnownString(ToString(cOrd.LowestObjectTime, "%d/%m/%Y "));
+sIPP	:=IfKnownString(cObj.PIN("I_VALENCIENNES"));
+sMat	:=IfKnownString(cSpe.Material.Description());
+sVar	:=IfKnownString(cSpe.Variable("1").Choice.Value());
+
+IF sSejour = ? or sSejour = "" THEN
+	sSejour := " - ";
+ENDIF;
+	
+	IF dPrlvt = ? or dPrlvt = "" THEN
+	dPrlvt := " - ";
+	ENDIF;
+
+		IF sMat = ? or sMat = "" THEN
+		sMat := " - ";
+		ENDIF;
+		
+			IF sVar = ? or sVar = "" THEN
+			sVar := " - ";
+			ENDIF;
+
+RETURN sSejour + "|" + dPrlvt + "|" + sMat + "|" + sVar;

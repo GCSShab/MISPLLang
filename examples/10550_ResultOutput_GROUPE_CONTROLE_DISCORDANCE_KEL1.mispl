@@ -1,0 +1,114 @@
+/* ID: 10550 | Context: ResultOutput | Name: GROUPE_CONTROLE_DISCORDANCE_KEL1 */
+/*Vérification de la concordance/antériorité*/
+STRING  sResJour,sResAnt,sListe;
+STRING sAna, sAnaTK1, sAnaTK2, sRes, sAnt, sList, sListeAna;
+LOGICAL lAnnu;
+RESULT cRES;
+PERSON cPERS;
+
+cRES	:= .Result;
+cPERS	:= cRES.Object.Person();
+
+sAna	:= Entry(3, cRES.Property.Mnemonic, "_");
+sAnaTK1	:= "HI_EDTA_" + sAna + "_TK1_QL";
+sAnaTK2	:= "HI_EDTA_" + sAna + "_TK2_QL";
+sList	:= cRES.Order.Attribute("PropertyList");
+sAna	:= sAna + "_QL";
+sRes	:= cRES.Attribute("Value");
+sAnt	:= GetSiteAttribute("PERSON", cPERS, sAna);
+sListeAna := .Action.Order().Attribute("Propertylist");
+
+IF LookUp(sAnaTK1, sList, ",") > 0 THEN
+/* Si double saisie manuelle */
+	IF sAnt <> ? THEN
+		IF sRes <> sAnt THEN
+			message("Attention !!!!!!!!!!!!!!!!!!! Discordance entre le résultat saisi et le dernier résultat connu. Analyse à resaisir");
+			lAnnu := yes;
+			cRES.RelatedResult(sAnaTK1).Cancel("Repeat", "erreur concordance");
+/*			cRES.RelatedResult(sAnaTK2).Cancel("Repeat", "erreur concordance");*/
+		ENDIF;
+	ELSE
+		SetSiteAttribute("PERSON", cPERS, sAna, sRes);
+	ENDIF;
+ELSE
+/* Si saisie automate */
+	IF sAnt <> ? THEN
+		IF sRes <> sAnt THEN
+			message("Attention !!!!!!!!!!!!!!!!!!! Discordance entre le résultat saisi et le dernier résultat connu. Analyse à resaisir");
+			cRES.Cancel("repeat", "erreur concordance");
+		ENDIF;
+	ELSE
+		SetSiteAttribute("PERSON", cPERS, sAna, sRes);
+	ENDIF;
+ENDIF;
+
+/* ANCIEN MISPL ne pas utiliser */
+/*	sResJour	:= cRES.Attribute("Value");
+	sResAnt 	:= cRES.GetPriorResult(1, ?).Attribute("Value"); 
+
+	IF sResAnt <> ?  THEN
+		IF sResjour <> sResAnt THEN
+			message("Attention !!!!!!!!!!!!!!!!!!! Discordance entre le résultat saisi et le dernier résultat connu. Analyse à resaisir");
+			cRES.Cancel("repeat", "erreur concordance");
+		ENDIF;
+	ENDIF;
+ENDIF;*/
+
+
+/*Validation des analyses calculées si toutes les analyses du groupe sont validées 24/11/2021*/
+
+/*IF .Action.Order().Object.Person().FirstName = "70-80a" then
+IF LookUp ("HI_EDTA_VERIF_IH",sListeAna,"," ) > 0 
+THEN
+
+     IF (.Result.Order.Result("HI_EDTA_RH1_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH2_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH3_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH4_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH5_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_ABO_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_VERIF_IH", ?, ?).Status = 5)
+     THEN
+
+message("OK, verif");
+     .Action.Order().Result("HI_EDTA_GRRH_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_GRRH_SI_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_PHENO_SI_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_PHENO_CR", ?, ?).Validate();
+
+    ENDIF;
+ENDIF;
+ENDIF;*/
+
+
+IF .Action.Order().Object.Person().FirstName = "70-80a" then
+   IF LookUp ("HI_EDTA_VERIF_IH",sListeAna,"," ) = 0 
+        THEN
+
+     IF (.Result.Order.Result("HI_EDTA_RH1_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH2_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH3_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH4_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_RH5_QL", ?, ?).Status = 5) AND
+         (.Result.Order.Result("HI_EDTA_ABO_QL", ?, ?).Status = 5)
+     THEN
+message("OK");
+
+     .Action.Order().Result("HI_EDTA_GRRH_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_GRRH_SI_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_PHENO_SI_CR", ?, ?).Validate();
+     .Action.Order().Result("HI_EDTA_PHENO_CR", ?, ?).Validate();
+
+
+
+ 
+     ENDIF;
+ENDIF;
+   ENDIF;
+
+
+
+
+
+RETURN yes;
+

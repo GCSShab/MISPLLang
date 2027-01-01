@@ -1,0 +1,85 @@
+/* ID: 8553 | Context: Result | Name: TEST_TRISTAN */
+LOGICAL lRep;
+STRING sDis,sIns,sCode,sPresc,sOrg,sVar,sVis,sMed,sLAna,sProc,sMat;
+
+lRep 	:=no;
+sDis 	:=.Order.Department.Mnemonic;
+sIns	:=.Order.Encounter.Institution.Mnemonic;
+sCode	:=.RelatedResult("MG_GENIST_LEV_QL").LastRequest(?).RequestedCode.Code;
+sPresc	:=.Order.Issuer.InternalId;
+sMed	:=.Order.Agent.InternalId;
+sOrg	:=.Order.Issuer.Organization().Mnemonic;
+sVar	:=.Specimen.Variable("1").Choice.Mnemonic;
+sVis 	:=.Order.Encounter.Type.Mnemonic;
+sLAna	:=.Order.Attribute("PropertyList");
+sProc	:=.Action().MicrobiologyAction().Procedure.Mnemonic;
+sMat	:=.Specimen.Material.Mnemonic;
+
+lRep :=no;
+
+/*IF Index(.Attribute("Value"),"ASTRO") > 0 THEN
+lRep :=yes;
+ENDIF;*/
+
+/*IF sMat = "MG_URI" THEN
+	IF sProc = "ECBU" THEN
+lRep :=yes;
+	ENDIF;
+ENDIF;*/
+
+/*IF .Property.Mnemonic = "MG_URI_GBML_QT" THEN
+.Validate();
+lRep :=yes;
+ENDIF;*/
+
+/*IF .Status = 5 THEN
+lRep := yes;
+ENDIF;*/
+
+/*IF Lookup("ATB",sLAna,",") > 0 THEN
+lRep :=yes;
+ENDIF;*/
+
+/*IF .RelatedResult("MG_IOA_AE_TRAIT").Status = 5 AND .RelatedResult("MG_IOA_ANA_TRAIT").Status = 5 AND .RelatedResult("MG_IOA_TRAIT").Status = 5 THEN
+lRep :=yes;
+ENDIF;
+*/
+/*IF sPresc = "?" OR sPresc = "" THEN
+lRep :=yes;
+ENDIF;*/
+
+/*IF sDis = "D_DIVION" OR sDis = "D_HENIN_BEAUMONT" THEN
+lRep :=yes;
+ENDIF;*/
+
+/*IF .Status = 5 THEN
+lRep :=yes;
+ENDIF;*/
+
+/*IF sVar = "ECOUKT" THEN
+lRep :=yes;
+ENDIF;*/
+
+/*IF sCode = "GENIST_GONO_V" THEN
+	lRep :=yes;
+ENDIF;*/
+
+/*IF .Action().Procedure.Department.Mnemonic = "D_DENAIN" THEN
+	lRep :=yes;
+ENDIF;*/
+
+IF sIns = "Y_VALENCIENNES" THEN
+	lRep :=yes;
+		/*IF .Order.Issuer.IsGroupMember("V_MG_NpC_AHNAC") THEN*/
+	/*ENDIF;*/
+ENDIF;
+
+/*IF sVis = "O" AND  sIns = "I_GCS"  THEN
+lRep :=yes;
+ENDIF;*/
+
+/*IF sMed = "DE55410" THEN
+lRep :=yes;
+ENDIF;*/
+
+RETURN lRep;

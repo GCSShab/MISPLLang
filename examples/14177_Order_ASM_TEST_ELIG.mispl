@@ -1,0 +1,14 @@
+/* ID: 14177 | Context: Order | Name: ASM_TEST_ELIG */
+String sDi;
+sDi := .Department.Mnemonic;
+If .ReportCopyReceiver.Type = 3 THEN
+  If sDi = "D_LIEVIN" or sDi = "D_DIVION" or sDi = "D_HENIN_BEAUMONT" THEN
+    IF .Agent.HCProvider().Mnemonic = "MEDUNITE" THEN
+      RETURN NO;
+    ELSE
+      RETURN YES;
+    ENDIF;
+  ELSE
+    RETURN NO;
+  ENDIF;
+ENDIF;

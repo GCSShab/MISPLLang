@@ -1,0 +1,12 @@
+/* ID: 3378 | Context: Specimen | Name: C_ALLERGIE */
+IF
+
+lookup("PHADIA_ALLERGI",.Attribute("ProcedureCodeList"),",")>0
+
+THEN
+
+RETURN YES;
+
+ELSE RETURN NO;
+
+ENDIF;

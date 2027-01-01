@@ -1,0 +1,2 @@
+/* ID: 22854 | Context: Request | Name: DECL_AJOUT_GREFFON_AE_ACC */
+Return .Order.AddRequest("MG_GREFFON_AE_ACC", ?, ?);

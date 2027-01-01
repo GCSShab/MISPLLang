@@ -1,0 +1,18 @@
+/* ID: 9234 | Context: ResultOutput | Name: DECL_AJOUT_ELPR_SI_IFS */
+/* Ajout ELPR si IFS demandée*/
+
+STRING sDi,sListeAna;
+
+sDi := .Action.Order().Department.Mnemonic;
+sListeAna	:= .Action.Order().Attribute("Propertylist");
+
+IF sDi = "D_VALENCIENNES" OR sDi = "D_DENAIN" OR sDi = "D_MAUBEUGE" THEN
+
+    IF LookUp ("BG_ELECTROSG_V",sListeAna,",") = 0 and LookUp ("BG_ROUGE_A1GL1_QT",sListeAna,",") = 0 and LookUp ("BG_ROUGE_A1GL2_QT",sListeAna,",") = 0 and LookUp ("BG_ROUGE_ELPRP_QT",sListeAna,",") = 0 THEN
+
+        .Action.Order().Result("BG_ROUGE_IFSI_QL", ?, ?).Specimen.AddRequest("BG_ELECTROSG_V", ?, ?);
+
+   ENDIF;
+ENDIF;
+
+RETURN YES;

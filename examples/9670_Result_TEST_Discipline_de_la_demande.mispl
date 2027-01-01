@@ -1,0 +1,6 @@
+/* ID: 9670 | Context: Result | Name: TEST Discipline de la demande */
+RETURN .Order.Department.Mnemonic;
+
+
+
+

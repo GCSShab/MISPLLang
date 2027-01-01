@@ -1,0 +1,13 @@
+/* ID: 9830 | Context: ResultOutput | Name: DECL_AJOUT_COM_GENIST_MYCGEN */
+/*Ajout d'un commentaire si recherche de M. génitalium positive*/
+STRING sRes;
+RESULT cRes;
+
+cRes	:=.Result;
+sRes	:=cRes.Choice.Mnemonic;
+
+IF sRes = "PRESMYCGEN" THEN
+	cRes.AddExternalComment("L'indication d'un traitement antibiotique est recommandée uniquement lors de formes symptomatiques (Urétrites, épididymites, orchites, salpingites, cervicites, ...), après recherche de la résistance aux macrolides" , yes);
+ENDIF;
+
+RETURN yes;

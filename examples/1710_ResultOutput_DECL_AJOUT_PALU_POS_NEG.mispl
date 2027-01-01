@@ -1,0 +1,51 @@
+/* ID: 1710 | Context: ResultOutput | Name: DECL_AJOUT_PALU_POS_NEG */
+/* Déclenchement du Frottis et de l'Immunochomato lorsque PCR Palu Positive a Valenciennes */ 
+
+STRING sDis,sRes;
+ORDER cOrd;
+RESULT cRes;
+SPECIMEN cSpe;
+
+cOrd	:=.Action.Order();
+cRes	:=.Result;
+cSpe	:=cRes.Specimen;
+sRes 	:=cRes.Attribute("Value");
+sDis	:=cOrd.Department.Mnemonic;
+	
+/*IF sDis <> "D_CAMBRAI" THEN
+	IF sRes = "Positive" THEN
+		cRes.Order.AddRequests("PARA_SANG_PALU_FROTTIS_V", ?);
+
+/* Ajout d'un commentaire en cas de PCR négative*/	
+	
+	ELSE	IF sRes = "Négative" THEN
+			cRes.AddExternalComment("Le diagnostic de paludisme est réfuté sur ce prélèvement :" + chr(10) + "- Il est conseillé de réitérer le prélèvement 12 à 24h plus tard si un doute persiste sur l'étiologie palustre des symptômes" + chr(10) + "- Recommandations émises en 2017 sur la prise en charge et la prévention du paludisme d'importation", ?);
+	
+			ENDIF;
+	ENDIF;
+ENDIF;*/
+
+IF sDis = "D_VALENCIENNES" THEN
+	IF .Action.Order().CreationUser.LoginName = "VDIETRI" THEN
+	IF sRes = "Positive" THEN
+	
+		cSpe.AddRequests("MP_EDTA_PALU_IMCHR_QL,MP_EDTA_PALU_FROTTIS_QL,MP_EDTA_PALU_COM", cOrd);
+
+	ENDIF;	
+
+	IF sRes = "Négative" THEN
+
+	cSpe.AddRequests("MP_EDTA_PALU_CCL", cOrd);
+
+	ENDIF;	
+	
+	IF sRes = "Non réalisé" THEN
+	
+		cSpe.AddRequests("MP_EDTA_PALU_IMCHR_QL,MP_EDTA_PALU_FROTTIS_QL,MP_EDTA_PALU_COM", cOrd);
+	
+	ENDIF;
+	
+	ENDIF;
+ENDIF;
+
+RETURN YES;

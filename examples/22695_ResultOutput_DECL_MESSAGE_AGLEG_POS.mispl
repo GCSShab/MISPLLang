@@ -1,0 +1,11 @@
+/* ID: 22695 | Context: ResultOutput | Name: DECL_MESSAGE_AGLEG_POS */
+/*Déclenche un message lorsque antigènurie légionelle positive à Maubeuge*/
+STRING sRes;
+
+sRes :=.Result.Choice.Mnemonic;
+
+IF sRes = "+" OR sRes = "P" THEN
+Message("MALADIE A DECLARATION OBLIGATOIRE : Prévenir le service et initier la DO auprès de l'ARS");
+ENDIF;
+
+RETURN yes;

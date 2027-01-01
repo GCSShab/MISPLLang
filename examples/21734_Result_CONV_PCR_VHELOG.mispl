@@ -1,0 +1,14 @@
+/* ID: 21734 | Context: Result | Name: CONV_PCR_VHELOG */
+String sResult, sRes;
+
+sResult := .RawValue;
+If sResult = "ARNPOS++" then
+   sRes:= ">7.27";
+else
+   sRes:= sResult;
+
+Endif;
+
+
+RETURN sRes;
+

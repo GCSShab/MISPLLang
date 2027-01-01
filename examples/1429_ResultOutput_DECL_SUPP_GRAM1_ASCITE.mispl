@@ -1,0 +1,30 @@
+/* ID: 1429 | Context: ResultOutput | Name: DECL_SUPP_GRAM1_ASCITE */
+/* Supprime le gram si les PNN<250, ajoute le commentaire LIQPON_GRAM_ANNULE*/
+
+/* Declaration des variables */ 
+fractional fResult;
+string sDi,sVariable;
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+sDi := .Action.Procedure.Department.Mnemonic;
+sVariable := .Result.Specimen.Variable("Nature du liquide").Choice.Mnemonic;
+
+
+IF (sVariable = "ASCITE") AND (fResult<250) THEN
+.Result.RelatedResult("MG_LIQPON_GRAM1_QL").Cancel("Discontinue", "Nombre d'éléments insuffisant");
+.Result.RelatedResult("MG_LIQPON_LEV_QL").Cancel("Discontinue", "Nombre d'éléments insuffisant");
+.Result.Order.AddRequests("MG_LIQPON_GRAM_ANNULE_QL", ?);
+/* à activer après validation de valenciennes suite aux soucis de planification des addrequest	
+.Action.Order().Result("MG_LIQPON_CELLNUC_QT",?,?).Specimen.AddRequest("MG_LIQPON_GRAM_ANNULE_QL", ?, ?); */
+
+ENDIF;
+
+IF (sVariable = "ASCITE") AND (fResult>=250) THEN
+message("Gram à rendre");
+ENDIF;
+
+
+
+
+
+RETURN YES;

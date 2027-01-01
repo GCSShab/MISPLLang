@@ -1,0 +1,64 @@
+/* ID: 11492 | Context: Specimen | Name: zz_MPL_ModeDegrade_CAMBRAI */
+/* MISPL MODE DEGRADE POUR MPL CAMBRAI */
+
+STRING Material, Object, OrderExternalId, Issuer, Department, RequestList , NDA, Institution;
+STRING IntC, Message, Patient, Specimen, Result, SpecimenId, MapTypeMaterial,NewCode;
+
+IntC := .InternalComment;
+
+/* message MPL
+\Purpose=results\Purpose=results\Message=~\Sender=080383~\Time=202201051140\Patient=~\Id1=$$$66114999999999~\Id3=1234568~\LocationWard=C8100\Specimen=~\Id=TSTCAMB99901~\CollectionTime=202201051100~\Type=GDS~\Instrument=999\Result=~\Operator=Roche~\TimeStarted=202201051113\Station=C_SAISIE_MPL\Context=Instrumentresults */
+
+Message := ExtractTag("Message",IntC,"\");
+Patient := ExtractTag("Patient",IntC,"\");
+Specimen := ExtractTag("Specimen",IntC,"\");
+Result := ExtractTag("Result",IntC,"\");
+SpecimenId := ExtractTag("Id",Specimen,"\");
+
+Message("Internalcomment: " + IntC);
+Message("Message: " + Message);
+Message("Patient: " + Patient);
+Message("Specimen: " + Specimen);
+Message("Result: " + Result);
+
+/**************************************************************/
+/* L'Id echantillon MPL stocké" en ID externe de dossier */
+MapTypeMaterial := "Urine=1_URIECH_01,A1C=1_EDTA_01,LCR=MG_LCR,Liq Divers=1_LIQUIDE_01,Sérum=1_ROUGEGEL_01,Fluorure=1_FLUORE_01,Plasma Hep=1_HEPA_01,EDTA=1_EDTA_01,Cycle Fluo=1_FLUORE_01,";
+MapTypeMaterial := MapTypeMaterial+ "PP Fluo=1_FLUORE_01,T60M Fluo=1_FLUORE_01,T120M Fluo=1_FLUORE_01,Cycle Sec=1_ROUGEGEL_01,Cycle EDTA=1_EDTA_01,";
+MapTypeMaterial := MapTypeMaterial+ "Cycle Hép=1_HEPA_01,Liq Bac=MG_LIQPON,Liq Bac=MG_LIQPON,Cycle Gly=1_FLUORE_01,Hepa Creux=1_HEPA_01,Hepa Pic=1_HEPA_01,";
+MapTypeMaterial := MapTypeMaterial+ "Continue=1_EDTA_01,Urine 24=1_URI24_01,ARTERIEL=BG_SERHEPART_01,EDTA Creux=1_EDTA_01,EDTA Pic=1_EDTA_01,Pl cit=1_CITRATE_01,";
+MapTypeMaterial := MapTypeMaterial+ "Cycl EDTAG=1_EDTAGL_01,VEINEUX=BG_SERHEPVEIN_01,CAPILLAIRE=BG_CAP_01,Post Filtr=BG_SERPOSTFILTRE_01,Cordon_Vei=BG_SERHEPCVEI_01,Cordon_Art=BG_SERHEPCART_01"; /*,NATMPL=MATGLIMS*/
+
+OrderExternalId := IfknownString(ExtractTag("Id",Specimen,"\"));
+
+/* on supprime le suffixe CB pour éviter d'avoir un dossier / CB */
+OrderExternalId := substr(OrderExternalId,1,10);
+Message("OrderExternalId: " + OrderExternalId);
+
+Institution:="I_CAMBRAI";
+Department:="D_CAMBRAI";
+
+/* L'Id du patient */
+NDA := ExtractTag("Id3",Patient,"\");
+
+Object := IfKnownString("Encounter," + Institution + "," + NDA + ",DaysOutdated=120") ;
+Message("Object " + Object);
+
+/* Le materiel champ 3*/
+Material := IfknownString(ExtractTag("Type",Specimen,"\"));
+Message("Matériel: " + Material);
+Material := IfKnownString(ExtractTag(Material,MapTypeMaterial,",")) ;
+Message("Materiel2: " + Material);
+
+
+/* Le prescripteur et l'agent */ 
+Issuer := IfknownString(ExtractTag("LocationWard",Patient,"\")+",MEDUNITE");
+Message("Issuer: " + Issuer);
+/* heure de référence de la demande */
+RequestList := "OBJECTTIME:" + IfknownString(ExtractTag("CollectionTime",Specimen,"\"));
+Message("RequestList: " + RequestList);
+
+NewCode := CreateSpecimenOrder(?,Material,Object,?,?,OrderExternalId,Issuer,Department,RequestList);
+
+message("NewCode :"+NewCode);
+RETURN NewCode;

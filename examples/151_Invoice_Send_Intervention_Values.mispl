@@ -1,0 +1,76 @@
+/* ID: 151 | Context: Invoice | Name: Send_Intervention_Values */
+String Ret,DebutDate,DebutHeure,FinDate,FinHeure,DatePrescription,HeurePrescription,sUFFacturation,sUFFacturationGCS,sINST,sPrecRPPS;
+Integer I;
+Datetime dDateHeurePrlvt;
+Datetime dDateDebut2022;
+WARD oPrescripteur;
+
+dDateDebut2022 := StringToDate("01/01/2022");
+oPrescripteur := .Order.Issuer.Ward();
+dDateHeurePrlvt := .Order.LowestObjectTime;
+
+DebutDate := DateTimeToString(dDateHeurePrlvt,"%Y-%m-%d");
+DebutHeure := DateTimeToString(dDateHeurePrlvt,"%H:%M:%S");
+FinDate := DebutDate;
+FinHeure := DebutHeure;
+DatePrescription := DebutDate;
+HeurePrescription := DebutHeure;
+
+sINST := oPrescripteur.Institution.Mnemonic;
+
+sUFFacturation := oPrescripteur.Mnemonic;
+sUFFacturationGCS := GetSiteAttribute("Ward", oPrescripteur.Id, "_WardInvoice.Mnemonic");
+
+I := 2;/* Pour I_AHNAC OR I_CAMBRAI OR I_MAUBEUGE OR I_VALENCIENNES */
+IF sUFFacturationGCS <> ? AND dDateHeurePrlvt >= dDateDebut2022 THEN
+		sUFFacturation := sUFFacturationGCS;
+	ELSE IF 
+	  sINST ="I_ARRAS" OR
+	  sINST ="I_DENAIN" OR
+	  sINST ="I_HAUTMONT" OR
+	  sINST ="I_JEUMONT" OR
+	  sINST ="I_QUESNOY" OR
+	  sINST ="Y_VALENCIENNES"
+	  THEN
+	  I:= 3;
+	ENDIF;
+ENDIF;
+/*
+IF 
+  sINST ="I_ARRAS" OR
+  sINST ="I_DENAIN" OR
+  sINST ="I_HAUTMONT" OR
+  sINST ="I_JEUMONT" OR
+  sINST ="I_QUESNOY" OR
+  sINST ="Y_VALENCIENNES"
+  THEN
+  I:= 3;
+ELSE
+  /* Pour I_AHNAC OR I_CAMBRAI OR I_MAUBEUGE OR I_VALENCIENNES */
+  I := 2;
+ENDIF;*/
+
+sUFFacturation := Substr(sUFFacturation,I,-1);
+
+/*modification de la date de début d'intervention afin de la faire correspondre à la date de prélèvement*/
+
+Ret := "\intervention/debut/date=" + DebutDate;
+Ret := Ret + "\intervention/debut/heure=" + DebutHeure;
+Ret := Ret + "\intervention/fin/date=" + FinDate;
+Ret := Ret + "\intervention/fin/heure=" + FinHeure;
+
+/*modification de la date de la prescription afin qu'elle soit antérieure egal à celle de l'acte*/
+
+Ret := Ret + "\intervention/demande/datePrescription/date=" + DatePrescription;
+Ret := Ret + "\intervention/demande/datePrescription/heure=" + HeurePrescription;
+
+Ret := Ret + "\intervention/demande/uniteFonctionnelle/code=" + sUFFacturation;
+/* ne fonctionne pas...
+sPrecRPPS := GetSiteAttribute("HCProvider", .Order.Agent.HCProvider().Id, "RPPS");
+IF sPrecRPPS <> ?
+THEN
+Ret := Ret + "\intervention/demande/medecin/noRPPS=" + sPrecRPPS;
+Ret := Ret + "\intervention/demande/commentaire=" + sPrecRPPS;
+ENDIF;
+*/
+RETURN Ret;

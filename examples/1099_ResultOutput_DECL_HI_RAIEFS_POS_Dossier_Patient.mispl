@@ -1,0 +1,52 @@
+/* ID: 1099 | Context: ResultOutput | Name: DECL_HI_RAIEFS_POS_Dossier_Patient */
+/*** Incrémentation du Dossier Médical du patient si RAI EFS positive  ***/
+STRING sRes;
+
+DATETIME dtPvt;
+RESULT cRES;
+OBJECT cOBJ;
+PERSON cPERS;
+PERSONMEDICALRECORD cPMR;
+
+
+cRES  := .Result;
+cOBJ  := cRES.Object;
+cPERS := cOBJ.Person();
+cPMR  := cPERS.GetMedicalRecord();
+sRes  := .Result.Attribute("value");
+dtPvt := cRes.Order.LowestObjectTime;
+
+
+IF sRes = "Anticorps identifié(s) :" THEN
+
+		/* Ajout de l'attribut RAI */
+		.Action.Object.SetAttribute("RAI_positive", ?);
+				
+		
+		/*déclenchement de l'analyse RAI EFS ACID*/
+		.Result.Order.AddRequests("HI_EDTA_RAI_EFS_ACID_QL", ?);
+
+			/*Ajout de la date et heure de la RAI*/
+   		IF cPMR.PositiveScreening AND cPMR.PositiveScreeningTime <> ? THEN
+		message ("rai connue");
+      	  cPERS.SetMedicalRecord("LastScreeningPositive", "YES");
+      	  cPERS.SetMedicalRecord("LastScreeningTime", DateTimeToString(dtPvt,"%d/%m/%Y %H:%M"));    
+    	     ELSE
+		message ("rai nouvelle");
+      	  cPERS.SetMedicalRecord("PositiveScreening", "YES");
+      	  cPERS.SetMedicalRecord("PositiveScreeningTime", DateTimeToString(dtPvt,"%d/%m/%Y %H:%M"));
+      	  cPERS.SetMedicalRecord("LastScreeningPositive", "YES");
+      	  cPERS.SetMedicalRecord("LastScreeningTime", DateTimeToString(dtPvt,"%d/%m/%Y %H:%M"));
+    	ENDIF;
+	
+		
+ELSE
+message ("rai neg");
+      
+      	  cPERS.SetMedicalRecord("LastScreeningPositive", "NO");
+      	  cPERS.SetMedicalRecord("LastScreeningTime", DateTimeToString(dtPvt,"%d/%m/%Y %H:%M"));
+    	
+ENDIF;
+
+
+Return yes;

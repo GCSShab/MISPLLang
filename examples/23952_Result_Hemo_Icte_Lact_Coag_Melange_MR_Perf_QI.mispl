@@ -1,0 +1,39 @@
+/* ID: 23952 | Context: Result | Name: Hémo|Icté|Lact|Coag|Mélange|MR|Perf|QI */
+String sRes,sHem,sIct,sLact,sCoag,sMel,sMR,sPerf,sQI;
+
+sRes := .Attribute("Value");
+
+
+If sRes ="{<PHEM}" OR sRes ="{<HEM}" OR sRes ="{<PRLVH}" THEN
+sHem:= "1";
+ENDIF;
+
+If sRes ="{<PICT}" OR sRes ="{<ICT}" OR sRes ="{<PRLVI}" THEN
+sIct:= "1";
+ENDIF;
+
+If sRes ="{<PLAC}" OR sRes ="{<LIP}" OR sRes ="{<PRLVL}" THEN
+sLact:= "1";
+ENDIF;
+
+If sRes ="{<ANPCT}" OR sRes ="{<COAG}" OR sRes ="{<COAGTEL}" THEN
+sCoag:= "1";
+ENDIF;
+
+If sRes ="{<MELANGE}" THEN
+sMel:= "1";
+ENDIF;
+
+If sRes ="{<MR}" THEN
+sMR:= "1";
+ENDIF;
+
+If sRes ="{<PERF}" THEN
+sPerf:= "1";
+ENDIF;
+
+If sRes ="{<QI}" OR sRes ="{<QIT}" THEN
+sQI:= "1";
+ENDIF;
+
+Return sHem+"|"+sIct+"|"+sLact+"|"+sCoag+"|"+sMel+"|"+sMR+"|"+sPerf+"|"+sQI;

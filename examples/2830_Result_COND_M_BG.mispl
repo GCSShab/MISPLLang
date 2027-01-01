@@ -1,0 +1,9 @@
+/* ID: 2830 | Context: Result | Name: COND_M_BG */
+/*Filtre domaine BG*/
+IF .Order.Department.Mnemonic = "D_MAUBEUGE"  AND 
+Substr(.Property.Class.Mnemonic,1,2) = "BG" then
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

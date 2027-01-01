@@ -1,0 +1,2 @@
+/* ID: 30212 | Context: HCProviderAvailability | Name: Responsables a partir de ce jour */
+RETURN .StartDate >= Today();

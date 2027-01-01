@@ -1,0 +1,2 @@
+/* ID: 12993 | Context: Result | Name: DISCIPLINE_SAISIE_DIVION */
+RETURN .Order.Department.Mnemonic = "D_DIVION";

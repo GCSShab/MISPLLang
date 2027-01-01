@@ -1,0 +1,5 @@
+/* ID: 14856 | Context: Property | Name: contient TUB */
+INTEGER  sTUB;
+sTUB:=INDEX(.Mnemonic,"TUB");
+
+RETURN sTUB > 0;

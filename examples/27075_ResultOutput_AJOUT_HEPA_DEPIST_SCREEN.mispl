@@ -1,0 +1,26 @@
+/* ID: 27075 | Context: ResultOutput | Name: AJOUT_HEPA_DEPIST_SCREEN */
+String sListeAna, sTT;
+Fractional fSCREEN;
+
+sListeAna:= .Action.Order().Attribute("Propertylist");
+sTT:= .Action.Order().Result("HC_CIT_TTTHC_RC", ?, ?).Attribute("Value");
+fSCREEN:= .Action.Order().Result("HC_CIT_SCREENR_QT", ?, ?).NumericValue();
+
+/*Ajout Recherche anti Xa*/
+
+IF
+/*(sTT = "Non renseigné__" or sTT = "HNF" or sTT = "HNF (préventif)" or sTT = "HNF (curatif)__" or sTT = "HNF (SAP)" or sTT = "HNF (calcique)_" or sTT = "HBPM" or sTT = "HBPM (préventif)" or
+ sTT = "HBPM (Curatif)_" or sTT = "HBPM (Lovenox)_" or sTT = "HBPM (Fraxipar)" or sTT = "HBPM (Fragmine)" or sTT = "HBPM (Innohep)_" or sTT = "Relai HepAVK" or sTT = "RelaiHBPMAVK") AND*/
+(sTT <> "HNF" and sTT <> "HNF (préventif)" and sTT <> "HNF (curatif)__" and sTT <> "HNF (SAP)" and sTT <> "HNF (calcique)_" and sTT <> "HBPM" and sTT <> "HBPM (préventif)" and
+ sTT <> "HBPM (Curatif)_" and sTT <> "HBPM (Lovenox)_" and sTT <> "HBPM (Fraxipar)" and sTT <> "HBPM (Fragmine)" and sTT <> "HBPM (Innohep)_" and sTT <> "Relai HepAVK" and sTT <> "RelaiHBPMAVK") AND
+LookUp ("HC_CIT_HEPACONTA_QT",sListeAna,"," ) = 0 AND
+LookUp ("HC_CIT_HEPA_QT",sListeAna,"," ) = 0 AND LookUp ("HC_CIT_XARELTO_QT",sListeAna,"," ) = 0 AND LookUp ("HC_CIT_APIXABAN_QT",sListeAna,"," ) = 0 AND
+fSCREEN >= 1.2
+THEN
+
+.Action.Order().AddRequests("HC_CIT_HEPACONTA_QT", true);
+Endif;
+
+RETURN yes;
+
+

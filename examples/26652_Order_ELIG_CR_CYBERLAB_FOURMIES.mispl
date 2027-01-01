@@ -1,0 +1,17 @@
+/* ID: 26652 | Context: Order | Name: ELIG_CR_CYBERLAB_FOURMIES */
+STRING sUF;
+LOGICAL lRep;
+
+lRep	:= no;
+
+sUF	:= .Issuer.Ward().Mnemonic;
+
+IF .Encounter.Institution.Mnemonic = "I_FOURMIES" THEN
+	lRep := yes;
+	
+	IF sUF = "FO2400" OR sUF = "FO2450" THEN
+		lRep := no;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

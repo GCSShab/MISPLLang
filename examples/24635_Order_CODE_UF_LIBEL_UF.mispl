@@ -1,0 +1,2 @@
+/* ID: 24635 | Context: Order | Name: CODE_UF|LIBEL_UF */
+RETURN IfKnownString(.Issuer.Ward().Mnemonic)+ "|" + IfKnownString(.Issuer.Ward().Name);

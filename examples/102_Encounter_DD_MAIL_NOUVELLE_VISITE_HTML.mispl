@@ -1,0 +1,81 @@
+/* ID: 102 | Context: Encounter | Name: DD_MAIL_NOUVELLE_VISITE_HTML */
+Integer iBMR;
+String Destinataire, Titre , Corps, IdPat, DDN, IPP, sDest,sTitre,sCorps,sCSSRed, sCss, sLabo, sExp, Isol,TestIsol, sVisite, sPhrase ;
+
+ORDER oORD ;
+OBJECT oOBJ ;
+
+oOBJ := .Person.Object ;
+
+/*Informations à compléter/adapter/modifier par le client*/
+sDest  := "mips@mips.be"; /* liste des destinataires séparés d'une virgule */
+sExp   := "secr.labo@xxxxxx.fr"; /*adresse de l'expéditeur*/
+sLabo  := "Pour toute information complémentaire, veuillez contacter le laboratoire au 0123456987 ou par mail : secr.labo@xxxxxxx.fr";/*Bas de page du mail, coordonnées du laboratoire*/
+sPhrase := "Ce patient présente des antécédents de bactérie(s) résistante(s) aux antibiotiques, veuillez prendre les mesures nécessaires à sa nouvelle venue.";
+
+/*Déclaration des variables utilisées dans le mail ¿ NE PAS MODIFIER sauf objet du mail si besoin*/
+sTitre := "**** ALERTE BMR ****";/*Objet du mail*/
+IdPat   := IfKnownString(.Person.LastName) + " " + IfKnownString(.Person.FirstName);
+DDN := IfKnownString(DateToString(.Person.BirthDate, "%d/%m/%Y"));
+IPP := IfKnownString(oOBJ.PIN("I_CLIENT"));
+sVisite := Ifknownstring(.ExternalId);
+iBMR := Index(oOBJ.AttributeList(?, ?, ?, Yes, Yes, ?), "M");
+
+/*construction HTML du mail, NE PAS MODIFIER*/
+sCSSRed := " font-family: Arial; background-color:#00FFFF; color-text:ffffff; font-weight: bold ; border-style: solid; border-color: #A71D23; border-width: 1px;";
+
+sCSS := " body {" + chr(10);
+sCSS := sCSS +          "font-family: Arial,Verdana, Geneva, Helvetica, sans-serif;" + chr(10) + chr(10);
+sCSS := sCSS +          "font-size: 16px;" + chr(10);
+sCSS := sCSS +          "}";
+
+sCorps := "";
+sCorps := sCorps + "<HTML>"+chr(10);
+sCorps := sCorps + "<head>"+chr(10);
+sCorps := sCorps + "   <title>mailing GLIMSGLIMS</title>"+chr(10);
+sCorps := sCorps + "   <meta http-equiv=""Content-Type"" content=""text/html; charset=iso-8859-1"" />"+chr(10);
+sCorps := sCorps + "   <style>"+sCss+"</Style>"+chr(10);
+sCorps := sCorps + "</head>"+chr(10);
+sCorps := sCorps + "<body style=""Background-Color: ffffff;"">"+chr(10);
+sCorps := sCorps + "<p style="""+sCSSRed+""">"+sTitre+"</p>"+chr(10);
+/* début tableau ¿ NE PAS MODIFIER*/
+sCorps := sCorps + "<table border=""0"" style=""width:100%"" table >"+chr(10);
+/* ligne nom patient */
+sCorps := sCorps + "  <tr>"+chr(10);
+sCorps := sCorps + "    <td>Pour le patient</td><td><b>" + IdPat + "</b></td>"+chr(10); /* nom patient */
+sCorps := sCorps + "  </tr>"+chr(10);
+/* ligne date de naissance */
+sCorps := sCorps + "  <tr>"+chr(10);
+sCorps := sCorps + "    <td>Né(e) le : </td><td>" + DDN + "</td>"+chr(10);
+sCorps := sCorps + "  </tr>"+chr(10);
+/* ligne IPP */
+sCorps := sCorps + "  <tr>"+chr(10);
+sCorps := sCorps + "    <td>IPP : </td><td>" + IPP + "</td>"+chr(10);
+sCorps := sCorps + "  </tr>"+chr(10);
+/* ligne visite */
+sCorps := sCorps + "  <tr>"+chr(10);
+sCorps := sCorps + "    <td>Visite numéro : </td><td>" + sVisite + "</td>"+chr(10);
+sCorps := sCorps + "  </tr>"+chr(10);
+sCorps := sCorps + "  <td> </td><td>" + "" + "</td>"+chr(10);
+sCorps := sCorps + "  </tr>"+chr(10);
+sCorps := sCorps + "</table>"+chr(10);
+/* fin du tableau */
+
+/*Phrase en gras ¿ NE PAS MODIFIER*/
+sCorps := sCorps + "<br><b>" + sPhrase + "</br></b>";
+
+/* bas de page du mail ¿ NE PAS MODIFIER */
+sCorps := sCorps + "<p style="""+sCSSRed+""">"+sTitre+"</p>"+chr(10);
+sCorps := sCorps + "<br><i>" + sLabo + "</i>";
+sCorps := sCorps + "</body>"+chr(10);
+sCorps := sCorps + "</html>";
+
+/*Condition d'envoi du mail. A adapter par le client*/
+
+If iBMR > 0 Then
+
+SendMail(sExp, sDest , sTitre, sCorps, MailPriority["High"]);
+Else Return No;
+Endif;
+
+RETURN yes;

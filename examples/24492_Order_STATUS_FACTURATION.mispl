@@ -1,0 +1,2 @@
+/* ID: 24492 | Context: Order | Name: STATUS_FACTURATION */
+RETURN .TariffingStatus;

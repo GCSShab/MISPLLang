@@ -1,0 +1,13 @@
+/* ID: 23995 | Context: Result | Name: mnémo|abréviation */
+/*Affichage analyse + libellé sur statistiques*/
+STRING sMnemo, sAbr, sDescription;
+
+/*sDescription :=IfKnownString(.Property.Description());
+sMnemo	:=IfKnownString(.Property.Mnemonic);
+sAbr :=IfKnownString(.Property.ShortName);*/
+
+sDescription :=.Property.Description();
+sMnemo	:=.Property.Mnemonic;
+sAbr :=.Property.ShortName;
+
+RETURN  sMnemo + "|" + sAbr;

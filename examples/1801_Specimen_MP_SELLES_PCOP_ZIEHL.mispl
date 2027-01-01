@@ -1,0 +1,16 @@
+/* ID: 1801 | Context: Specimen | Name: MP_SELLES_PCOP_ZIEHL */
+/*Générer ce milieux si recherche de cryptosporidies*/
+
+STRING sListeAna;
+LOGICAL lRep;
+ORDER cORD;
+
+lRep := no;
+cORD := .LastRequest(?).Order;
+sListeAna := cORD.Attribute("PropertyList");
+
+	IF Lookup("MP_SELLES_PCOP_CRYSP_QL",sListeAna,",") > 0 THEN
+		lRep := yes;
+	ENDIF;
+
+RETURN lRep;

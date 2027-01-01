@@ -1,0 +1,11 @@
+/* ID: 2244 | Context: ResultOutput | Name: DECL_AJOUT_COMUMETE */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" OR sDi = "D_MAUBEUGE" then
+
+.Result.AddExternalComment("Seuil de positivité : 300 ng/ml équivalent méthadone", yes);
+
+ENDIF;
+RETURN yes ;

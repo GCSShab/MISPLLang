@@ -1,0 +1,8 @@
+/* ID: 565 | Context: Result | Name: TSH normes femme enceinte */
+/*declaration des variables*/
+string sUF;
+sUF := .Order.Agent.HCProvider().Mnemonic;
+/*si UF externe (ex : 8004) alors ajout commentaire normes femmes enceintes*/
+IF sUF = "V8004" 
+THEN RETURN YES;
+ENDIF;

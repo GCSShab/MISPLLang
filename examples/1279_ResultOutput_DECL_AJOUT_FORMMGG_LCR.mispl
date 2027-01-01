@@ -1,0 +1,49 @@
+/* ID: 1279 | Context: ResultOutput | Name: DECL_AJOUT_FORMMGG_LCR */
+/* Declaration des variables */ 
+fractional fResult;
+string sDi, sResult, sCode;
+SPECIMEN cSpe;
+
+cSpe	:=.Result.Specimen;
+
+fResult := StringToFractional(.Result.Attribute("Value"));
+sDi		:=.Action.Procedure.Department.Mnemonic;
+sResult	:=.Result.RawValue;
+sCode	:=cSpe.LastRequest(?).RequestedCode.Code;
+
+/* si les leucocytes a un résultat (>10) alors ajouter PANEL d'analyses  */ 
+
+IF fResult >= 10 THEN
+
+	IF sDi = "D_CAMBRAI" THEN
+	 /*.Result.Order.AddRequests("MG_FORMULE_GRAM_LCR_MGG_C", ?);*/
+		 	.Action.Order().Result("MG_LCR_CELLNUC_QT", ?, ?).Specimen.AddRequest("MG_FORMULE_GRAM_LCR_MGG_C", ?, ?);
+		 Message ("Gram à effectuer");
+	ELSE /*Ne pas déclencher si recherche de Blastes*/
+		IF sCode <> "LCR_BLASTE_V" THEN
+			.Action.Order().Result("MG_LCR_CELLNUC_QT", ?, ?).Specimen.AddRequest("MG_FORMULE_GRAM_LCR_MGG",?, ?);
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+IF  fResult < 10 THEN
+
+.Result.AddExternalComment("Formule non réalisée : nombre d'éléments inférieurs à 10/mm3", ?);
+	ENDIF;	
+
+IF sResult = "{<>10000}" THEN
+		IF sDi = "D_CAMBRAI" THEN
+			 .Action.Order().Result("MG_LCR_CELLNUC_QT", ?, ?).Specimen.AddRequest("MG_FORMULE_GRAM_LCR_MGG_C", ?, ?);
+		Message ("Gram à effectuer");
+		 	ELSE
+		.Result.Specimen.AddRequest("MG_FORMULE_GRAM_LCR_MGG",?, ?);
+	  	ENDIF;
+ENDIF;
+
+RETURN YES;
+
+
+
+
+
+

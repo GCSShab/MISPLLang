@@ -1,0 +1,61 @@
+/* ID: 21512 | Context: Specimen | Name: zz_MPL_ModeDegrade_CHM */
+/* MISPL MODE DEGRADE POUR MPL MAUBEUGE */
+
+STRING Material, Object, OrderExternalId, Issuer, Department, RequestList, sDathPrel;
+
+STRING IntC, Patient, Specimen, SpecimenId, MapTypeMaterial, LocationWard, NewCode;
+
+/* Variables */
+
+RequestList:=?;
+Department := "D_MAUBEUGE";
+
+MapTypeMaterial := "Pl EDTA=1_EDTA_01|Pl HEP=1_HEPAGEL_01|SEC=1_ROUGE_01|SEC GEL=1_JAUNEGEL_01|Pl FLUOR=1_FLUORE_01|EDTA=1_EDTA_01|Pl CIT=1_CITRATE_01|URINE=1_URIECH_01|LCR=1_LCR_01|CIT=1_CITRATE_01|URINE24=1_URI24_01|COVID=MV_RESPI|HEP=1_HEPA_01|GDS=BG_SERHEPART_01";
+
+IntC := .InternalComment;
+Message("-> Internalcomment: " + IntC);
+/*Exemple Internalcomment: \Purpose=results\Purpose=results\Message=~\Sender=080383~\Time=202403210924\Patient=~\Id1=20210014137702~\LocationWard=Urg Adultes 4712/6712\Specimen=~\Id=160917506~\CollectionTime=202403210800~\Type=Pl HEP~\Instrument=3\Result=~\Operator=MBAUDAV~\TimeStarted=202403210922\Station=M_BG_COBASPUR\Context=Instrumentresults*/
+/******** Test sur la récupération de l'InternalId **********/
+Patient := ExtractTag("Patient",IntC,"\");
+LocationWard := ExtractTag("LocationWard",Patient,"\");
+Specimen := ExtractTag("Specimen",IntC,"\");
+SpecimenId := ExtractTag("Id",Specimen,"\");
+
+/**************************************************************/
+Message("Material: " + Department);
+
+/* L'Id echantillon MPL stocké" en ID externe de dossier 3 tranches de numéros à gére rsuivant les sites DIVION,HENIN et LIEVIN*/
+Message("--> SpecimenId: " + SpecimenId);
+OrderExternalId := IfknownString(Entry(5,SpecimenId, ","));
+Message("---> OrderExternalId: " + SpecimenId);
+
+/* L'Id du patient */
+Message("--> Patient: " + Patient);
+Object := ExtractTag("Id1",Patient,"\");
+Message("---> Object: " + Object);
+
+/* Le materiel champ 3*/
+Message("--> Specimen: " + Specimen);
+Material := ExtractTag("Type",Specimen,"\");
+Message("---> Material: " + Material);
+
+Material := IfKnownString(ExtractTag(Material,MapTypeMaterial,"|"));
+Message("---> Material: " + Material);
+
+/* Heure de référence de la demande */
+sDathPrel := ExtractTag("CollectionTime",Specimen,"\");
+IF IfKnownString(sDathPrel) <> "" THEN
+	RequestList:="OBJECTTIME:"+sDathPrel;
+ENDIF;
+Message("---> RequestList : " + RequestList);
+
+/* Le prescripteur et l'agent */ 
+Message("--> LocationWard: " + LocationWard);
+Issuer := LocationWard + ",MEDUNITE";
+/*Issuer := ",MEDUNITE";*/
+Message("---> Issuer: " + Issuer);
+
+NewCode := CreateSpecimenOrder("InternalId," + SpecimenId,Material,Object,?,?,?,Issuer,Department,RequestList);
+Message("----> NewCode: " + NewCode);
+
+RETURN NewCode;

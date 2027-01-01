@@ -1,0 +1,25 @@
+/* ID: 2402 | Context: ResultOutput | Name: DECL_AJOUT_CONCLUSION_LIQPON */
+STRING sVar;
+MICROBIOLOGYACTION cMba;
+
+cMba := .Result.RelatedResult("MG_LIQPON_ENS").Action().MicrobiologyAction();
+sVar := .Result.Specimen.Variable("1").Choice.Mnemonic;
+
+
+IF sVar = "ARTIC" THEN
+    cMba.SetConclusion("{<MG_CONCLUSION_LIQPON_ARTIC}", yes);
+ENDIF;
+
+IF sVar = "ASCITE" THEN
+    cMba.SetConclusion("{<MG_CONCLUSION_LIQPON_ASCITE}", yes);
+ENDIF;
+
+IF sVar = "PERIC" THEN
+    cMba.SetConclusion("{<MG_CONCLUSION_LIQPON_PERIC}", yes);
+ENDIF;
+
+IF sVar = "PLEUR" THEN
+    cMba.SetConclusion("{<MG_CONCLUSION_LIQPON_PLEURAL}", yes);
+ENDIF;
+
+RETURN yes;

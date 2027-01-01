@@ -1,0 +1,8 @@
+/* ID: 24778 | Context: Report | Name: IPP GCS = ? */
+/*FILTRE INSTITUTION VALENCIENNES*/
+
+IF .Order.Object.PIN("I_GCS") = ? THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

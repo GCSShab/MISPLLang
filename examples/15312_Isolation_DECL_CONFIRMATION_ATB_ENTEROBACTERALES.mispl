@@ -1,0 +1,153 @@
+/* ID: 15312 | Context: Isolation | Name: DECL_CONFIRMATION_ATB_ENTEROBACTERALES */
+STRING sGenre, sSpecies,sProc;
+MICROORGANISM cMicOrg;
+
+cMicOrg		:=.MicroOrganism;
+sGenre 		:=cMicOrg.Parent.Mnemonic;
+sSpecies	:=cMicOrg.Mnemonic;
+sProc		:=.Action.Procedure.Mnemonic;
+
+/*Masquage de la Témocilline si C3G Sensibles dans les urines*/
+
+IF sProc = "ECBU" THEN
+	IF .AntibioticResult("CRO").RISRawValue = 3 THEN
+		.AntibioticResult("TEM").SetReportable(no);
+	ENDIF;
+ENDIF;
+
+IF sSpecies <> "ESCCOL" THEN
+	.AntibioticResult("FOX").SetReportable(no);
+ENDIF;
+
+/*Lorsque antibiogramme est confirmé, ajout des résistances naturelles ou autres sensibilités particulières*/
+
+/*IF sProc <> "SOUCHE" THEN
+
+/*Masquage de l'antibiotique "Antibiogramme en cours"*/
+	/*.AntibioticResult("ATBEC").SetReportable(NO).*/
+
+/*Résistances naturelles Citrobacter groupe amalonaticus*/
+	IF sGenre = "CITAMG" OR sSpecies = "CITAMG" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("TIC", "R", yes);
+	.SetRIS("PIP", "R", yes);
+	.SetRIS("CFR_IV", "R", yes);
+	ENDIF;
+	
+/*Résistances naturelles Citrobacter groupe freundii - Lelliottia amnigena - Enterobacter cloacae complex - Klebsiella aerogenes*/
+	IF sGenre = "CITFRG" OR sSpecies = "CITFRG" OR sSpecies = "LELAMN" OR sGenre = "ENBCLC" OR sSpecies = "ENBCLC" OR sSpecies = "ENBAER" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("AMC", "R", yes);
+	.SetRIS("FOX", "R", yes);
+	ENDIF;
+
+/*Résistances naturelles Citrobacter koseri - Escherichia hermannii - Klebsiella sp*/
+	IF sSpecies = "CITKOS" OR sSpecies = "ESCHER" OR Substr(sSpecies,1,3) = "KLE" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("TIC", "R", yes);
+	.SetRIS("PIP", "R", yes);
+	ENDIF;
+
+/*Résistances naturelles Hafnia alvei et Hafnia paraalvei*/
+	IF sSpecies = "HAFALV" OR sSpecies = "HAFPAR" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("AMC", "R", yes);
+	.SetRIS("CT", "R", yes);
+	ENDIF;
+	
+/*Résistances naturelles Leclercia adecarboxylata*/
+	IF sSpecies = "LCLADE" THEN
+	.SetRIS("FOS", "R", yes);
+	ENDIF;
+
+/*Résistances naturelles Morganella morganii*/
+	IF sSpecies = "MORMOR" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("AMC", "R", yes);
+	.SetRIS("FOX", "R", yes);
+	.SetRIS("CFR_IV", "R", yes);
+	.SetRIS("CT", "R", yes);
+	.SetRIS("TET", "R", yes);
+	.SetRIS("TGC", "R", yes);
+	.SetRIS("FT", "R", yes);
+	ENDIF;
+
+/*Résistances naturelles Pantoea agglomerans*/
+	IF sSpecies = "PANAGG" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("AMC", "R", yes);
+	ENDIF;
+	
+/*Résistances naturelles Plesiomonas shigelloides*/
+	IF sSpecies = "PLESHI" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("AMC", "R", yes);
+	.SetRIS("TIC", "R", yes);
+	.SetRIS("PIP", "R", yes);
+	.SetRIS("GM", "R", yes);
+	.SetRIS("TOB", "R", yes);
+	.SetRIS("AK", "R", yes);
+	ENDIF;
+
+/*Résistances naturelles P. mirabilis, P. vulgaris, P. hauseri, P. penneri, Providencia sp*/
+	IF sSpecies = "PROMIB" OR sSpecies = "PROVUL" OR sSpecies = "PROPEN" OR sSpecies = "PROHAU" OR sGenre = "PRVSPE" THEN
+	.SetRIS("CT", "R", yes);
+	.SetRIS("TET", "R", yes);
+	.SetRIS("TGC", "R", yes);
+	.SetRIS("FT", "R", yes);	
+	ENDIF;
+	
+/*Résistances naturelles P. vulgaris, P. hauseri*/
+	IF sSpecies = "PROVUL" OR sSpecies = "PROPEN" OR sSpecies = "PROHAU" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("CFR_IV", "R", yes);
+	ENDIF;
+
+/*Résistances naturelles P. rettgeri*/
+	IF sSpecies = "PRVRET" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("AMC", "R", yes);
+	ENDIF;
+
+/*Résistances naturelles P. stuartii*/
+	IF sSpecies = "PRVSTU" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("AMC", "R", yes);
+	.SetRIS("FOX", "R", yes);
+	.SetRIS("GM", "R", yes);
+	.SetRIS("TOB", "R", yes);
+	ENDIF;
+
+/*Résistances naturelles Salmonella spp*/
+	IF sSpecies = "SALSPE" THEN
+	.SetRIS("GM", "R", yes);
+	.SetRIS("AK", "R", yes);
+	.SetRIS("TOB", "R", yes);
+	ENDIF;
+
+/*Résistances naturelles Serratia marcescens*/
+	IF sSpecies = "SERMAR" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("AMC", "R", yes);
+	.SetRIS("FOX", "R", yes);
+	.SetRIS("CFR_IV", "R", yes);
+	.SetRIS("AK", "R", yes);
+	.SetRIS("TOB", "R", yes);
+	.SetRIS("CT", "R", yes);
+	.SetRIS("TET", "R", yes);
+	.SetRIS("FT", "R", yes);
+	ENDIF;
+
+/*Résistances naturelles Yersinia enterocolitica*/
+	IF sSpecies = "YERENT" THEN
+	/*.SetRIS("AMX", "R", yes);*/
+	.SetRIS("AMC", "R", yes);
+	.SetRIS("TIC", "R", yes);
+	.SetRIS("PIP", "R", yes);
+	.SetRIS("FOX", "R", yes);
+	ENDIF;
+
+ENDIF;*/
+
+
+RETURN yes;

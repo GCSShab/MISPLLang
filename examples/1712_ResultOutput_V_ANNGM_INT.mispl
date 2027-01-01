@@ -1,0 +1,4 @@
+/* ID: 1712 | Context: ResultOutput | Name: V_ANNGM_INT */
+/*Commentaire commun ANNG ANNM*/
+.Result.AddExternalComment("Négatif: < 5 U/ml; Douteux: 5-8 U/ml; Positif: >= 8 U/ml",?);
+RETURN YES ;

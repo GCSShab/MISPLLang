@@ -1,0 +1,18 @@
+/* ID: 9571 | Context: Result | Name: CONV_BDMAX_RESULT_C */
+String sRes;
+
+sRes := .RawValue ;
+
+
+If sRes = "INST_NEGATIVE" THEN  
+   sRes:= "N";
+
+ELSE
+
+IF sRes = "INST_POSITIVE" THEN
+   sRes:= "P";
+
+ENDIF;
+ENDIF;
+
+RETURN sRes;

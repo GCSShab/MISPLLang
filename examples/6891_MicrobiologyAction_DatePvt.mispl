@@ -1,0 +1,10 @@
+/* ID: 6891 | Context: MicrobiologyAction | Name: DatePvt */
+/*BHRe CHV - AHNAC statistiques*/
+STRING sDate;
+ORDER cOrd;
+
+cOrd	:=.Order;
+
+sDate	:=IfKnownString(ToString(cOrd.LowestObjectTime,"%d/%m/%Y "));
+
+RETURN sDate;

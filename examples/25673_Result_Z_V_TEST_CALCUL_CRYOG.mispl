@@ -1,0 +1,28 @@
+/* ID: 25673 | Context: Result | Name: Z_V_TEST_CALCUL_CRYOG */
+Fractional fRes1 ;
+String sRes1 , sRes2 , sRes3 ;
+
+sRes2 := .Action().Order().Result("II_ROUGE_CRYOGD_QT", ?, ?).Attribute("Value"); /*.Action().InputResult("II_ROUGE_CRYOGD_QT").Attribute("Value");*/
+message ("sRes2:  " + sRes2);
+fRes1 := StringToFractional(sRes2) ;
+If fRes1 >= 0.01 AND fRes1 < 0.1 then
+  sRes3 := "à taux peu significatif" ;
+  else 
+    if fRes1 >= 0.1 AND fRes1 < 0.5 then
+      sRes3 := "à taux faible" ; 
+      else 
+        if fRes1 >= 0.5 AND fRes1 < 1 then
+          sRes3 := "à taux moyen" ; 
+        else 
+          if fRes1 >= 1 AND fRes1 < 5 then
+            sRes3 := "à taux important" ; 
+          else 
+            if fRes1 >= 5 then
+              sRes3 := "à taux très important" ;
+          endif ;
+        endif ;
+      endif ;
+    endif ;
+endif;
+
+Return sRes3 ;

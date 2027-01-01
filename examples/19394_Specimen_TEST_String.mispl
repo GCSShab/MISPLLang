@@ -1,0 +1,8 @@
+/* ID: 19394 | Context: Specimen | Name: TEST String */
+/*return IfKnownString(.LastRequest(?).Order.PropertyList(1, 2, "ShortName", "V_BM_CLASSIFICATION_EE_PCR_CMV_COQ_EBV_HSV_PNE_VHE_VZV", YES));*/
+
+/*return GetSiteAttribute("Specimen",.Id,"SpecificLabelPrinted");*/
+
+/*return .LastRequest(?).MicrobiologyAction.GraftingResult.Attribute("Value");*/
+
+Return .LastSortingLocation;

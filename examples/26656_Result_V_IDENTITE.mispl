@@ -1,0 +1,30 @@
+/* ID: 26656 | Context: Result | Name: V_IDENTITE */
+/*Affichage nom, prénom, DDN sur statistiques*/
+STRING sEch, sNom, Sprenom, sDDN;
+PERSON cPerson;
+SPECIMEN cSpe;
+
+cPerson	:=.Action().Object.Person();
+/*cSpe	:=.Specimen;*/
+
+/*sEch	:=IfKnownString(cSpe.InternalId);*/
+sNom	:=cPerson.LastName;
+sPrenom	:=cPerson.FirstName;
+sDDN	:=ToString(cPerson.BirthDate,"%d/%m/%Y");
+
+
+
+	IF sNom = ? or sNom = "" THEN
+		sNom := " - ";
+	ENDIF; 
+
+		IF sPrenom = ? or sPrenom = "" THEN
+			sPrenom := " - ";
+		ENDIF;
+		
+			IF sDDN = ? or sDDN = "" THEN
+				sDDN := " - ";
+			ENDIF;
+
+
+RETURN sNom + "|" + sPrenom + "|" + sDDN;

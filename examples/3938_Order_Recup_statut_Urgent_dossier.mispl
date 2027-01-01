@@ -1,0 +1,12 @@
+/* ID: 3938 | Context: Order | Name: Recup statut Urgent dossier */
+Enumerated eStUrg;
+String sStUrg;
+
+
+
+eStUrg := .Urgency;
+sStUrg := EnumeratedtoString ("ord_Urgency",eStUrg);
+
+message (sStUrg);
+
+Return sStUrg;

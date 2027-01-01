@@ -1,0 +1,2 @@
+/* ID: 426 | Context: Order | Name: benoit essai lookup */
+RETURN LookUp ("BG_",.Attribute("PropertyList"),"," );

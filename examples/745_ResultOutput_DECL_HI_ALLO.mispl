@@ -1,0 +1,2 @@
+/* ID: 745 | Context: ResultOutput | Name: DECL_HI_ALLO */
+RETURN .Result.AddExternalComment("Tout antécédent d'alloanticorps positif doit déclencher une prescription de concentrés globulaires phénotypés compatibilisés.", ?);

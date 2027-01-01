@@ -1,0 +1,14 @@
+/* ID: 14574 | Context: Request | Name: ELIG_COT_1246_IGG_SANS_ITERATIF */
+/* Cotation si IgG seul sans dosage itératif  */ 
+
+STRING sL;
+
+sL := .Order.Attribute("propertylist"); 
+
+IF LookUp ("IS_ROUGE_MYPG_QT",sL,"," ) > 0 and LookUp ("IS_ROUGE_CMYPG_QT",sL,"," ) = 0 then
+
+ RETURN 1;
+ else
+ RETURN 0;
+endif;
+

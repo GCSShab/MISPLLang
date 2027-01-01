@@ -1,0 +1,2 @@
+/* ID: 22845 | Context: Request | Name: DECL_AJOUT_URI_MYCO_ACC */
+Return .Order.AddRequest("MG_URI_MYCO_ACC", ?, ?);

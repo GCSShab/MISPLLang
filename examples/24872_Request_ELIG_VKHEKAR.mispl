@@ -1,0 +1,2 @@
+/* ID: 24872 | Context: Request | Name: ELIG_VKHEKAR */
+RETURN  .Order.CreationUser.LoginName = "'VKHEKAR";

@@ -1,0 +1,10 @@
+/* ============================================================================
+ * 06_retour_expression.mispl — Forme minimale : une seule expression renvoyée.
+ * Correspond aux nombreux scripts réels du corpus qui se résument à
+ * "RETURN <expression>;". Le runtime imprime la valeur finale.
+ *
+ * Règle de précédence : * et / avant + et -.
+ *   (1 + 2) * 3 - 4 / 2 = 9 - 2 = 7
+ * ==========================================================================*/
+
+RETURN (1 + 2) * 3 - 4 / 2;

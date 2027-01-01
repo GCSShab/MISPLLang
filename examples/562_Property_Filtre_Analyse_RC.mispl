@@ -1,0 +1,17 @@
+/* ID: 562 | Context: Property | Name: Filtre Analyse RC */
+STRING sMnemonic;
+INTEGER iTaille;
+
+sMnemonic := .Mnemonic;
+
+Itaille := len(sMnemonic); 
+
+IF Substr(sMnemonic,Itaille-1,-1) = "RC" OR INDEX("renseignement",.Description()) > 0 THEN
+
+
+RETURN YES;
+
+ELSE
+RETURN NO;
+
+ENDIF;

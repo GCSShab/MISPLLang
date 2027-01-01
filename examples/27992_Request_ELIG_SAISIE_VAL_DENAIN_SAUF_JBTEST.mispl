@@ -1,0 +1,12 @@
+/* ID: 27992 | Context: Request | Name: ELIG_SAISIE_VAL_DENAIN_SAUF_JBTEST */
+/*Saisie si VAL DENAIN*/
+String sSAISIE, sID;
+sSAISIE :=  .Order.Department.Mnemonic;
+sID := .Order.InternalId;
+IF ((sSAISIE = "D_VALENCIENNES" AND StringToInteger(Substr(sID, 7, 2)) < 95) or (sSAISIE = "D_DENAIN" and StringToInteger(Substr(sID, 8, 1)) < 5) ) AND .Order.Object.Person().LastName <> "JBTEST" then
+  return yes;
+else
+  return no;
+endif;
+
+

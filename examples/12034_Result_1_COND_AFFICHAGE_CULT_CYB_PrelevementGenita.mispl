@@ -1,0 +1,21 @@
+/* ID: 12034 | Context: Result | Name: 1_COND_AFFICHAGE_CULT_CYB_PrelevementGenita */
+/* mispl pour ne pas rapporter si résu confirmé et action microbio en relecture ou confirmé provisoire.
+Permet de ne pas supprimer les germes et atb envoyés avant la relecture */
+
+STRING sVar,AMBStatut;
+LOGICAL lRep;
+
+sVar	:=.Specimen.Variable("1").Choice.Mnemonic;
+AMBStatut := EnumeratedToString("MicrobiologyActionStatus",.MicrobiologyAction().Status);
+
+lRep	:=no;
+
+IF .Status <> 4 AND LookUp(AMBStatut,"ReReading,ReadConfirmed",",") < 1 THEN 
+	IF sVar <> "ANAL" THEN
+		IF sVar <> "GORGE" THEN
+			lRep :=yes;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

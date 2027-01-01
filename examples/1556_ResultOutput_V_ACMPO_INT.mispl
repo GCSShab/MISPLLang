@@ -1,0 +1,4 @@
+/* ID: 1556 | Context: ResultOutput | Name: V_ACMPO_INT */
+.Result.AddExternalComment("Negatif < 3.5 U/ml - 3.5<= Equivoque <= 5 U/ml -  Positif >5 U/ml",?);
+
+RETURN YES;

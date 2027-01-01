@@ -1,0 +1,8 @@
+/* ID: 26872 | Context: Action | Name: Filtre_D_Discipline */
+ If  .Order().Department.Mnemonic = "D_DENAIN"
+ 
+ THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

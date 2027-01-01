@@ -1,0 +1,4 @@
+/* ID: 14214 | Context: Order | Name: FILTRE_RECHERCHE_PAR_UTILISATEUR */
+If .CreationUser.LoginName = "FGOOAUR" THEN
+Return Yes;
+EndIf;

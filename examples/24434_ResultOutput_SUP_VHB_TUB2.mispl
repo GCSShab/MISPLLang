@@ -1,0 +1,18 @@
+/* ID: 24434 | Context: ResultOutput | Name: SUP_VHB_TUB2 */
+String sTub2,sRes;
+
+sTub2:= .Action.Order().Result("MV_EDTA_PCRVHB_TUB2", ?, ?).Attribute("Value");
+sRes := .Result.Attribute("Value");
+
+
+If sTub2 = ? then
+.Result.RelatedResult("MV_EDTA_PCRVHB_TUB2").Cancel("Discontinue", "Non recu");
+Endif;
+
+IF sRes = ">= 1 000 000 000" THEN
+.Result.SetManualSeverity(10);
+ENDIF;
+
+
+
+RETURN YES;

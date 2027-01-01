@@ -1,0 +1,14 @@
+/* ID: 28774 | Context: ResultOutput | Name: COM_OGATA_45D */
+Fractional fRes;
+
+fRes:= .Result.NumericValue();
+
+IF fRes < 4  then
+.Result.AddExternalComment("(N 4-7.5)  Score = 1", ?);
+else
+.Result.AddExternalComment("(N 4-7.5)  Score = 0", ?);
+Endif;
+
+
+
+RETURN yes;

@@ -1,0 +1,11 @@
+/* ID: 9082 | Context: Correspondent | Name: V_I_DENAIN */
+
+/*CH Denain*/
+String sETB, sCHV, sETBIN;
+
+sETB := .Institution().Name; /*.Order.Encounter.Institution.Name;*/
+sETBIN := .Institution().Mnemonic;
+
+if sETBIN = "I_DENAIN" then
+  RETURN .Institution().Name;
+endif;

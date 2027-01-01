@@ -1,0 +1,7 @@
+/* ID: 7053 | Context: Isolation | Name: AFFICHAGE_STATS_TEST_BMR_SARM */
+/*Afffichage du test BMR_SARM sur statistiques*/
+STRING sTest;
+
+sTest	:=.Test("BMR_SARM").Choice.Mnemonic;
+
+RETURN sTest;

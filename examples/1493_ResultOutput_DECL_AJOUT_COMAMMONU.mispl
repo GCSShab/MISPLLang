@@ -1,0 +1,10 @@
+/* ID: 1493 | Context: ResultOutput | Name: DECL_AJOUT_COMAMMONU */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+  .Result.AddExternalComment("Valeurs de référence 500 à 1000 mg/24h (30 à 60 mmol/24h)", ?);
+ENDIF;
+
+RETURN yes ;

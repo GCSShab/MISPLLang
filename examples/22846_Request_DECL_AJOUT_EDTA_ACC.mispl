@@ -1,0 +1,2 @@
+/* ID: 22846 | Context: Request | Name: DECL_AJOUT_EDTA_ACC */
+Return .Order.AddRequest("MP_EDTA_ACC", ?, ?);

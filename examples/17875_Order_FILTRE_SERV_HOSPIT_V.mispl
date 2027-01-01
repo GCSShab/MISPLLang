@@ -1,0 +1,29 @@
+/* ID: 17875 | Context: Order | Name: FILTRE_SERV_HOSPIT_V */
+/*UF Hospit CHV CHD */
+
+String sDi;
+sDi := .Department.Mnemonic;
+
+
+IF  .Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+
+RETURN NO;
+
+ELSE
+
+IF sDi ="D_VALENCIENNES" or sDi = "D_DENAIN" then
+
+RETURN YES;
+
+
+ELSE 
+RETURN NO;
+
+    ENDIF ;
+ENDIF ;
+
+
+
+
+
+

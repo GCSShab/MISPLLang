@@ -1,0 +1,18 @@
+/* ID: 9113 | Context: Result | Name: Prélèvement|DatePvt|HeurePvt|DateRecep|HeureRecep */
+/*Affichage du type de prélèvement et de la date de prélèvement sur statistiques*/
+STRING sVar,sDate, sHeure, sDr, sHr;
+Order cOrd;
+
+cOrd	:=.Action().Order();
+
+sVar	:=IfKnownString(.Specimen.Variable("1").Choice.Value());
+sDate	:=IfKnownString(ToString(cOrd.LowestObjectTime,"%d/%m/%Y "));
+sHeure	:=IfKnownString(ToString(cOrd.LowestObjectTime,"%H:%M "));
+
+
+sDr           := IfKnownString(ToString(.Order.ReceiptTime,"%d/%m/%Y "));
+sHr           := IfKnownString(ToString(.Order.ReceiptTime,"%H:%M "));
+
+
+
+RETURN sVar + "|" + sDate + "|" +  sHeure + "|" + sDr + "|" +  sHr;

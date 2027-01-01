@@ -1,0 +1,9 @@
+/* ID: 8552 | Context: Result | Name: TEST Antérieur */
+String sAnt;
+
+sAnt := .RelatedResult("HH_EDTA_PNEPC_QT").Attribute("Value") + "@" + .Attribute("Value") + "@" + Trim(IfKnownString(FractionalToString(.GetPriorResult(1, ?).NumericValue(), "%7.2f")), " ") + "@" + IfKnownString(DateTimeToString(.GetPriorResult(1, ?).AvailabilityTime, "%d/%m/%Y %H:%M"));
+sAnt := Trim(IfKnownString(FractionalToString(.GetPriorResult(1, ?).NumericValue(), "%7.2f")), " ");
+IF sAnt = "" THEN
+  sAnt := " ";
+ENDIF;
+RETURN sAnt;

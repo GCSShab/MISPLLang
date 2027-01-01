@@ -1,0 +1,21 @@
+/* ID: 1458 | Context: ResultOutput | Name: DECL_ANNUL_SCORENUGENT */
+/* si présence de clue cells déclenchement de l'analyse score clue cells  */ 
+
+string sDi,sResult;
+RESULT cRes;
+ORDER cOrd;
+
+cRes :=.Result;
+sResult := cRes.Attribute("Value");
+sDi := .Action.Procedure.Department.Mnemonic;
+
+
+IF sResult = "Présence" THEN
+cRes.RelatedResult("MG_GENIST_SCORE_QL").Cancel("Discontinue", "Ajout réponse score");	
+/*cRes.Order.AddRequests("MG_GENIST_SCORE_CCELL_QL", ?);*/
+.Result.Specimen.AddRequests("MG_GENIST_SCORE_CCELL_QL", ?);
+ENDIF;		
+
+
+
+RETURN YES;

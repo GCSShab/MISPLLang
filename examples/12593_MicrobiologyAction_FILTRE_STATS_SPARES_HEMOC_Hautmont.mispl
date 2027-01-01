@@ -1,0 +1,24 @@
+/* ID: 12593 | Context: MicrobiologyAction | Name: FILTRE_STATS_SPARES_HEMOC_Hautmont */
+/*Filtre pour sélectionner les Hémocultures de Hautmont*/
+STRING sInstitution, sProc;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd			:=.Order;
+
+sInstitution	:=cOrd.Encounter.Institution.Mnemonic;
+sProc			:=.Procedure.Mnemonic;
+
+lrep :=no;
+
+IF sInstitution = "I_HAUTMONT" THEN
+	
+	IF sProc = "HEMOCAERO" OR sProc = "HEMOCANA" THEN
+	
+		lRep :=yes;
+		
+	ENDIF;
+
+ENDIF;
+
+RETURN lRep;

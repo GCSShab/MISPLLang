@@ -1,0 +1,9 @@
+/* ID: 5008 | Context: Report | Name: ELIG_I_JEUMONT */
+/*FILTRE INSTITUTION JEUMONT*/
+
+IF .Order.Object.PIN("I_JEUMONT") <> ? THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

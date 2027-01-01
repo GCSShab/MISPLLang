@@ -1,0 +1,16 @@
+/* ID: 12332 | Context: ResultOutput | Name: DECL_COMM_HBCT */
+String sDi, sR, sLa, sListeAuto, sAuto;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+.Result.AddExternalComment(" > 1 : négatif; < ou = 1.0 : positif", ?);
+ENDIF;
+
+
+RETURN yes ;
+

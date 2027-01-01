@@ -1,0 +1,25 @@
+/* ID: 27206 | Context: Result | Name: CONV_PCR_MTHFR677T_ING */
+STRING sResB, sResC;
+
+/*Convertir résultats bruts*/
+
+sResB:=.RawValue;
+
+
+IF sResB= "Wild-type for MTHFR" THEN
+sResC:="ABSMUT";
+ELSE
+IF sResB= "Heterozygous for MTHFR" OR sResB= "Heterozygous for MTHFR 677T" THEN
+sResC:="HETEROZYG";
+ELSE
+IF sResB= "Homozygous for MTHFR 677T" THEN
+sResC:="HOMOZYG";
+ELSE
+sResC:= sResB;
+ENDIF;
+ENDIF;
+ENDIF;
+
+
+RETURN sResC;
+

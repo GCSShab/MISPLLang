@@ -1,0 +1,12 @@
+/* ID: 14463 | Context: ResultOutput | Name: DECK_AJOUT_OGATA */
+String sRes;
+Fractional fRes;
+
+
+sRes:= .Result.Attribute("Value");
+/*fRes:= StringToFractional(sRes);*/
+
+
+
+
+RETURN yes;

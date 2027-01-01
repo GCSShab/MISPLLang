@@ -1,0 +1,8 @@
+/* ID: 11432 | Context: Report | Name: ELIG_I_GCS */
+/*FILTRE INSTITUTION GCS*/
+
+IF .Encounter.Institution.Mnemonic = "I_GCS"  THEN
+  RETURN YES;
+ELSE
+  RETURN NO;
+ENDIF;

@@ -1,0 +1,4 @@
+/* ID: 7690 | Context: Result | Name: COMMENT_AMMONUG_F */
+.AddExternalComment("Les concentrations thérapeutiques de Sulfasalazine, de Cefoxitine, d'Intralipid ou de Temozolomide peuvent conduire à l'obtention de résultats erronés pour ce paramètre.", YES);
+
+RETURN YES;

@@ -1,0 +1,35 @@
+/* ID: 11575 | Context: MicrobiologyAction | Name: UF|IPP */
+/*Affichage statistiques requête SPARES Hémocultures FILIERIS*/
+
+STRING sIPP, sUF, sDosA, sDosG;
+
+OBJECT cObj;
+ORDER cOrd;
+
+cObj	:=.Object;
+cOrd	:=.Order;
+
+sIPP	:=IfKnownString(cObj.InternalId);
+sUF		:=IfKnownString(cOrd.Issuer.Ward().Mnemonic);
+
+sDosA	:=IfKnownString(cOrd.ShortId);
+sDosG	:=IfKnownString(cOrd.InternalId);
+
+
+IF sIPP = ? or sIPP = "" THEN 
+	sIPP :=" - ";
+ENDIF;
+	
+		IF sUF = ? or sUF = "" THEN 
+			sUF :=" - ";
+		ENDIF;
+
+			/*IF sDosA = ? or sDosA = "" THEN 
+				sDosA :=" - ";
+			ENDIF;
+			
+				IF sDosG = ? or sDosG = "" THEN 
+					sDosG :=" - ";
+				ENDIF;*/
+
+RETURN sUF + "|" + sIPP;

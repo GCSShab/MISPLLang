@@ -1,0 +1,8 @@
+/* ID: 28572 | Context: Order | Name: .PrintLabels */
+rp_Printer ThePrinter;
+
+ThePrinter := GetPrinterId("NotePad");
+
+.PrintLabels(NO,NO,?,NO,YES,YES,1,NO,NO, ThePrinter);
+
+RETURN YES;

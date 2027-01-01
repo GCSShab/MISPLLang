@@ -1,0 +1,2 @@
+/* ID: 122 | Context: InvoiceSummary | Name: FILTRE_HOSPITALIER */
+RETURN .FirstInvoice().PaymentAgreement.PolicyName.Code="HOSPITAL";

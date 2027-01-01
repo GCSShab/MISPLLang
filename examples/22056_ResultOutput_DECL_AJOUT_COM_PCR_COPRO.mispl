@@ -1,0 +1,35 @@
+/* ID: 22056 | Context: ResultOutput | Name: DECL_AJOUT_COM_PCR_COPRO */
+/*String sRes,sIC,sShei,sCam,sYer,sVib,sCdb,sAer,sSal;
+ORDER cOrd;
+
+sRes := .Result.Attribute("Value");
+cOrd := .Action.Order();
+sIC := .Result.Specimen.Result("MG_SELLES_PCR_COPIC_QL", ?, ?, cOrd).Attribute("Value");
+sShei := .Result.Specimen.Result("MG_SELLES_PCR_SHEI_QL", ?, ?, cOrd).Attribute("Value");
+sCam := .Result.Specimen.Result("MG_SELLES_PCR_CAM_QL", ?, ?, cOrd).Attribute("Value");
+sYer := .Result.Specimen.Result("MG_SELLES_PCR_YER_QL", ?, ?, cOrd).Attribute("Value");
+sVib := .Result.Specimen.Result("MG_SELLES_PCR_VIB_QL", ?, ?, cOrd).Attribute("Value");
+sCdb := .Result.Specimen.Result("MG_SELLES_PCR_CDB_QL", ?, ?, cOrd).Attribute("Value");
+sAer := .Result.Specimen.Result("MG_SELLES_PCR_AER_QL", ?, ?, cOrd).Attribute("Value");
+sSal := .Result.Specimen.Result("MG_SELLES_PCR_SAL_QL", ?, ?, cOrd).Attribute("Value");
+
+
+IF sRes = "{<ININT}" THEN
+.Result.AddExternalComment("PCR ininterprétables justifiant la réalisation d'une coproculture standard par mise en culture de milieux et incubation 72h", ?);
+ELSE
+	IF sRes = "{<N}" THEN
+	.Result.AddExternalComment("Recherche par PCR en temps réel de Shigella spp/EIEC, Campylobacter spp, Yersinia enterocolitica, Vibrio spp, Aeromonas spp et Salmonella spp", ?);
+	ELSE
+		.Result.AddExternalComment("Ce résultat positif a déclenché la mise en culture d'un ou de milieu(x) spécifique(s) avec une incubation d'1 à 3 jours. Cette analyse complémentaire a pour objectifs l'obtention de la souche bactérienne et le rendu d'un antibiogramme."+CHR(10)+"Recherche par PCR en temps réel de Shigella spp/EIEC, Campylobacter spp, Yersinia enterocolitica, Vibrio spp, Aeromonas spp et Salmonella spp", ?);
+	ENDIF;
+ENDIF;
+
+Return yes;*/
+
+IF .Result.Attribute("Value") <> ? THEN
+.CascadeRequest("MG_COMM_SELLES_PCR_COPRO_QL");
+.CascadeRequest("MG_COMM_SELLES_PCR");
+ENDIF;
+
+
+Return yes;

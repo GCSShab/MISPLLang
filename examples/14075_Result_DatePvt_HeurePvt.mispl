@@ -1,0 +1,9 @@
+/* ID: 14075 | Context: Result | Name: DatePvt|HeurePvt */
+STRING sDate;
+Order cOrd;
+
+cOrd	:=.Action().Order();
+
+sDate	:=IfKnownString(ToString(cOrd.LowestObjectTime,"%d/%m/%Y ")) + "|" + IfKnownString(ToString(.Order.LowestObjectTime,"%H:%M"));
+
+RETURN sDate;

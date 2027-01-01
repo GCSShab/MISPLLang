@@ -1,0 +1,27 @@
+/* ID: 21793 | Context: AntibioticResult | Name: ELIG_EXCLUSION_PKPD_TEMC */
+/*Exclure les bactéries possédant un Cutt-Off pour la Témocilline : E. coli - P. mirabilis - Klebsiella spp (Hors K. aerogenes)*/
+/*CASFM - 2023*/
+
+STRING sSpecies,sParent1,sParent2,sParent3;
+LOGICAL lRep;
+MICROORGANISM cMicOrg;
+
+cMicOrg :=.Isolation.MicroOrganism;
+
+sSpecies	:=cMicOrg.Mnemonic;
+sParent1	:=cMicOrg.Parent.Mnemonic;
+sParent2	:=cMicOrg.Parent.Parent.Mnemonic;
+sParent3	:=cMicOrg.Parent.Parent.Parent.Mnemonic;
+
+lRep	:=yes;
+
+IF sSpecies ="ESCCOL" OR
+sSpecies ="PROMIB" THEN
+lRep :=no;
+ENDIF;
+
+IF sParent1 ="KLESPE" AND sSpecies <>"ENBAER" THEN
+lRep :=no;
+ENDIF;
+			
+RETURN lRep;

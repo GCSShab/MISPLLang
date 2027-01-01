@@ -1,0 +1,41 @@
+/* ID: 17657 | Context: Result | Name: COND_CONSULT_ATEL_CR2_V */
+/*ATEL pour Créat umol/L sans ATCD>221 ou +88 la même année */
+
+Fractional fRes, fAnt;
+
+fRes := .NumericValue();
+fAnt := .GetPriorResult(1, ?).NumericValue();
+
+IF  .Order.Issuer.IsGroupMember("ATEL_AMBUL_GCS") THEN
+  IF (.GetPriorResult(1, ?).NumericValue() <= 221)  THEN
+  RETURN YES;
+     ELSE
+  IF (fAnt - fRes >= 88) and (.CreationTime - .GetPriorResult(1, ?).CreationTime < 365) THEN
+  RETURN YES;
+     ELSE
+  IF .GetPriorResult(1, ?).NumericValue() = ?  THEN
+RETURN YES;
+    ELSE 
+RETURN NO;
+
+   ENDIF ;
+   ENDIF ;
+   ENDIF ;
+ENDIF ;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

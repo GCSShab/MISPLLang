@@ -1,0 +1,25 @@
+/* ID: 9718 | Context: Order | Name: Z_TEST_RBN_L */
+STRING sMail, sMobile;
+LOGICAL lCons, lRet;
+
+CORRESPONDENT cCOR;
+
+cCOR	:= .Object.Person().Correspondent;
+
+sMail	:= cCOR.Email;
+sMobile	:= cCOR.MobilePhone;
+lCons	:= yes;
+lRet	:= no;
+
+message(sMail);
+message(sMobile);
+
+IF .Encounter.Type.ResidenceType > 1 THEN /* Type de visite = Ambulatoire */
+	IF lCons THEN
+		IF sMail <> ? AND sMobile <> ? THEN
+			lRet := yes;
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+RETURN lRet;

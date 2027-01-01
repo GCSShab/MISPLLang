@@ -1,0 +1,24 @@
+/* ID: 15632 | Context: Order | Name: DOSSIER_NON_FACTURE */
+STRING sUF;
+sUF:= .Issuer.Ward().Mnemonic;
+
+if (.TariffingStatus=1) then
+
+/*
+	IF sUF="PROBIO" OR sUF="BIOPROS" THEN
+		Return NO;
+	Else
+		/*pas de non conformité*/
+		If INDEX(.Attribute("PropertyList"),"NC_MOTIF_TX") > 0 THEN
+			RETURN NO;
+		ENDIF;
+	ENDIF; 
+*/
+
+/*par defaut*/
+RETURN Yes;
+
+Endif;
+
+/*par defaut*/
+RETURN No;

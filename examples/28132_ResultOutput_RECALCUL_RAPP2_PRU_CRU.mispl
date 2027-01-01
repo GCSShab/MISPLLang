@@ -1,0 +1,6 @@
+/* ID: 28132 | Context: ResultOutput | Name: RECALCUL_RAPP2_PRU_CRU */
+.Action.Order().Result("BG_CALC_RAPP2_PRU_CRU_QT", ?, ?).Cancel("Discontinue", "Recalcul mispl");
+.Action.Order().AddRequest("BG_CALC_RAPP2_PRU_CRU_QT", ?, ?);
+
+
+RETURN YES;

@@ -1,0 +1,10 @@
+/* ID: 2877 | Context: Order | Name: POUR VALIDATION HORS MICROBIO */
+String sAuto;
+
+sAuto := .Attribute("stationcodelist");
+
+IF lookup ("MICROPRO",sAuto,"") >0 OR lookup ("ENSPRO",sAuto,"") >0 OR lookup ("TRAIPRO",sAuto,"") >0 THEN
+RETURN NO;
+ELSE
+RETURN YES;
+ENDIF;

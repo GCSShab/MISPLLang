@@ -1,0 +1,19 @@
+/* ID: 1945 | Context: ResultOutput | Name: DECL_AJOUT_AIR_NBPERS */
+/*Ajout de l'analyse nombre de personnes présentes si prélèvement d'air en période d'activité*/
+STRING sRes, sDi;
+
+
+sRes := .Result.Attribute("Value");
+sDi := .Action.Order().Department.Mnemonic;
+
+IF sDi<> "D_CAMBRAI" THEN
+IF sRes ="En activité" THEN
+.Action.Order().AddRequest("EN_AIR_NBPERS_QT", ?, ?);
+
+ENDIF;
+ENDIF;
+
+RETURN yes;
+
+
+

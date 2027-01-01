@@ -1,0 +1,11 @@
+/* ID: 22593 | Context: Result | Name: Condition_transport */
+/*affichage stat condition transport*/
+ String sCond;
+   
+  sCond  := GetSiteAttribute("AssessmentMethod",.PropertyOutput.AssessmentMethod.Id,"CONDITION_TRANSPORT");
+  
+ /*:= GetSiteAttribute(".PropertyOutput.AssessmentMethod",.id,"CONDITION_TRANSPORT");*/
+
+
+   
+RETURN sCond;

@@ -1,0 +1,15 @@
+/* ID: 16873 | Context: Order | Name: FILTRE_SAISIE_FILIERIS */
+STRING sDi;
+LOGICAL lRep;
+
+sDi :=.Department.Mnemonic;
+
+IF sDi = "D_DIVION" or 
+sDi = "D_LIEVIN" or
+sDi = "D_HENIN_BEAUMONT" 
+THEN
+lRep :=yes;
+ELSE lRep :=no;
+ENDIF;
+
+RETURN lRep;

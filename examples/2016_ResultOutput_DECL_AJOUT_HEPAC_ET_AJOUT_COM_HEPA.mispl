@@ -1,0 +1,86 @@
+/* ID: 2016 | Context: ResultOutput | Name: DECL_AJOUT_HEPAC_ET_AJOUT_COM_HEPA */
+/*Ajout Tableau val thérapeutiques HBPM si tt HBPM (Valenciennes Maubeuge)
+Ajout commentaire si tt HNF ou AOD*/
+
+string sDi, sTT, sCom, sCom1, sCom2, sComAuto1, sComAuto2; 
+
+sDi := .Action.Procedure.Department.Mnemonic ;
+sTT := .Result.RelatedResult("HC_CIT_TTTHC_RC").RawValue;
+sCom := .Result.ExternalComment;
+sComAuto1 := "Zone thérapeutique sous HNF à posologie curative: 0.3 à 0.7 UI/ml (Recommandations GEHT 2012)"+CHR(10)+"Ininterprétable sous Orgaran, Arixtra,AOD.";
+sComAuto2 := "Héparinémie anti-Xa ininterprétable sous AOD ou en cas de relais AOD/Héparine. ";
+sCom1 := sCom +CHR(10)+CHR(10)+ sComAuto1;
+sCom2 := sCom +CHR(10)+CHR(10)+ sComAuto2;
+
+
+                   
+
+IF sDI = "D_VALENCIENNES"  or sDI = "D_MAUBEUGE" THEN
+
+
+  IF (sTT = "HBPM" 
+OR sTT = "HBPMC"
+OR sTT = "HBPMP"
+OR sTT = "HBPMLOV"
+OR sTT = "HBPMINNO")
+  THEN
+
+    .CascadeRequest("HC_CIT_HEPAC_RC");
+
+  ELSE
+
+  IF (sTT = "HNF" 
+OR sTT = "HNFC"
+OR sTT = "HNFP"
+OR sTT = "HNFSAP"
+OR sTT = "HNFCALC"
+OR sTT = "AVKHNF")
+  THEN
+
+   /*.Result.AddExternalComment("Zone thérapeutique sous HNF à posologie curative: 0.3 à 0.7 UI/ml (Recommandations GEHT 2012)"+CHR(10)+"Ininterprétable sous Orgaran, Arixtra,AOD.", ?);*/
+                                 
+                                 IF sCom = ? THEN
+
+                                 .Result.AddExternalComment("Zone thérapeutique sous HNF à posologie curative: 0.3 à 0.7 UI/ml (Recommandations GEHT 2012)"+CHR(10)+"Ininterprétable sous Orgaran, Arixtra,AOD.", ?);
+								 
+
+                                ELSE IF sCom <> sComAuto1 THEN
+								
+
+                                .Result.AddExternalComment(sCom1, ?);
+                               
+
+                               ENDIF;
+                               ENDIF;
+                               
+
+  ELSE
+
+  IF (sTT = "XAR" 
+OR sTT = "ELI"
+OR sTT = "PRA"
+OR sTT = "AAOD")
+  THEN
+
+   /*.Result.AddExternalComment("Héparinémie anti-Xa ininterprétable sous AOD ou en cas de relais AOD/Héparine. ", ?);*/
+
+                                 IF sCom = ? THEN
+
+                                 .Result.AddExternalComment("Héparinémie anti-Xa ininterprétable sous AOD ou en cas de relais AOD/Héparine. ", ?);
+
+                                ELSE IF sCom <> sComAuto2 THEN
+
+                                .Result.AddExternalComment(sCom2, ?);
+
+                               ENDIF;
+                               ENDIF;
+
+  ENDIF;
+  ENDIF;
+  ENDIF;
+ENDIF;
+RETURN Yes;
+
+
+
+

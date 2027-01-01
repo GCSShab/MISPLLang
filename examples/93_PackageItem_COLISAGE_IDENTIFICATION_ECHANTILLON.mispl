@@ -1,0 +1,2 @@
+/* ID: 93 | Context: PackageItem | Name: COLISAGE_IDENTIFICATION_ECHANTILLON */
+RETURN IfKnownString(.Specimen.InternalId) ;

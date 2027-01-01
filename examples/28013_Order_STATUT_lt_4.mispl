@@ -1,0 +1,2 @@
+/* ID: 28013 | Context: Order | Name: STATUT<4 */
+RETURN  .Status <4;

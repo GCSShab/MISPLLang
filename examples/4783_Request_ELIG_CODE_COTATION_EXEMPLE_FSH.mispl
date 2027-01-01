@@ -1,0 +1,16 @@
+/* ID: 4783 | Context: Request | Name: ELIG_CODE_COTATION_EXEMPLE_FSH */
+/* on compte le nbre de fois ou l'analyse BG_ROUGE_FSHT est présente dans le dossier. On lui soustrait 3 (car la nabm permet la cotation de 3 FSH)  */ 
+
+STRING sListeAna;
+INTEGER iNbreInitial,iNbreFinal;
+
+
+sListeAna := .Order.Attribute("propertylist"); 
+
+iNbreInitial := NumEntries("slisteana",",");
+
+
+message(IntegerToString(iNbreInitial,"%d"));
+
+
+RETURN 2;

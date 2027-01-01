@@ -1,0 +1,12 @@
+/* ID: 2588 | Context: ResultOutput | Name: DECL_AJOUT_COM_PLAQCIT_M */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_MAUBEUGE" THEN
+
+.Result.AddExternalComment("Sous-estimation de la numération plaquettaire sur tube citraté", ?);
+
+
+ENDIF;
+RETURN yes ;

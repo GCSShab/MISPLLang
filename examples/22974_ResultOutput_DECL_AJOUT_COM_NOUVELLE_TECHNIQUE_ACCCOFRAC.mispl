@@ -1,0 +1,47 @@
+/* ID: 22974 | Context: ResultOutput | Name: DECL_AJOUT_COM_NOUVELLE_TECHNIQUE_ACCCOFRAC */
+STRING sRes;
+STRING sAna, sListAna;
+DATE dateRes, dateAcc;
+RESULT cRes;
+ORDER cOrd;
+
+String sDi,sCom,sCom4,sFil;
+
+cRes := .Result;
+
+/**********************************************************/
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+sFil := "Attention nouvelle technique à partir du 29/02/2024";
+sCom := cRes.ExternalComment;
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+
+IF sDi = "D_HENIN_" OR sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+	IF sCom = ? THEN
+			cRes.AddExternalComment("Attention nouvelle technique à partir du 29/02/2024", ?);
+		ELSE IF sCom <> sFil THEN
+			cRes.AddExternalComment(sCom4, ?);
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+/**********************************************************/
+/* gestion du flag accrédité (COFRAC) sur le résultat et stockage de l¿analyse sur l¿attribut « ListAcc » de Order */
+
+cOrd := cRes.Order;
+sAna := cRes.Property.Mnemonic + ",";
+sListAna := IfKnownString(GetSiteAttribute("Order", cOrd.Id, "ListAcc"));
+dateRes := DateTimeToDate(cRes.AvailabilityTime);
+dateAcc := StringToDate(GetSiteAttribute("AssessmentMethod",.PropertyOutput.AssessmentMethod.Id, "DateAcc"));
+IF dateRes >= dateAcc THEN
+	SetSiteAttribute("Result", cRes.Id, "FlagAcc", "yes");
+	sListAna := sListAna + sAna;
+	SetSiteAttribute("Order", cOrd.Id, "ListAcc", sListAna);
+ELSE
+	SetSiteAttribute("Result", cRes.Id, "FlagAcc", "no");
+ENDIF;
+
+/* sortie */
+/**********************************************************/
+
+RETURN yes;

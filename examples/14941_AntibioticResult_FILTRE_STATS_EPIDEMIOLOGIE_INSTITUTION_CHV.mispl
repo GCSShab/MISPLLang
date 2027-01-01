@@ -1,0 +1,16 @@
+/* ID: 14941 | Context: AntibioticResult | Name: FILTRE_STATS_EPIDEMIOLOGIE_INSTITUTION_CHV */
+/*Filtre pour sélectionner les UFs du CHV uniquement*/
+STRING sIns, sMat;
+LOGICAL lRep;
+
+sIns	:=.Isolation.Action.Order.Issuer.Ward().Institution.Mnemonic;
+sMat	:=.Isolation.Specimen.Material.Mnemonic;
+lRep :=no;
+
+IF sIns = "I_VALENCIENNES" THEN
+	IF sMat <> "MG_DEPIST" THEN
+		lRep :=yes;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

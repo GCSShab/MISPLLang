@@ -1,0 +1,65 @@
+/* ID: 9073 | Context: ResultOutput | Name: DECL_AJOUT_TG_VN */
+String sDi, sCom, sCom1, sFil, sListeAuto, sAuto, sListeAna;
+fractional fRes;
+
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+sListeAna	:= .Action.Order().Attribute("Propertylist");
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+fRes := StringToFractional(.Result.Attribute("Value"));
+
+
+sFil := "Le risque cardio-vasculaire (RCV) est évalué avec 5 critères : le sexe, l'age, le statut tabagique, la pression artérielle systolique et le cholestérol total. Votre médecin traitant peut évaluer ce risque à l'aide de l'outil SCORE. Suivant le niveau de risque cardio-vasculaire, les objectifs de LDL sont différents (HAS Février 2017):"+CHR(10)+"- Si le RCV est faible (SCORE <1%), l'objectif du LDL sera inférieur à 1,9 g/l"+CHR(10)+"-Si le RCV est modéré (1%< SCORE <5%), l'objectif du LDL sera inférieur à 1,3 g/l"+CHR(10)+"-Si le RCV est élevé (5%< SCORE <10%), l'objectif du LDL sera inférieur à 1,0 g/l"+CHR(10)+"-Si le RCV est très élevé (SCORE >=10%), l'objectif du LDL sera inférieur à 0,70 g/l " ;
+sCom := .Result.ExternalComment;
+sCom1 := sCom +CHR(10)+CHR(10)+ sFil;
+
+
+
+/*IF sDi = "D_MAUBEU" THEN*/
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+
+  .Action.Order().AddRequests("BG_MIX_TRIGLYVN_IMG",?);
+
+/*IF fRes > 3.9 THEN
+
+  .Action.Order().AddRequests("BG_MIX_LDLSI_QT",?);
+  .Action.Order().AddRequests("BG_MIX_LDL_QT",?);
+ .Action.Order().AddRequests("BG_MIX_LDLT_QT",?);
+
+  .Action.Order().Result("BG_MIX_LDLCSI_QT", ?, ?).Cancel("Discontinue", "LDL mesuré");
+  .Action.Order().Result("BG_MIX_LDLC_QT", ?, ?).Cancel("Discontinue", "LDL mesuré");
+
+
+
+ENDIF;*/
+ENDIF;
+
+/*IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN*/
+  
+  /*IF sDi = "D_HENIN_" OR sDi = "D_LIEVIN" OR sDi = "D_DIVION"THEN
+.Result.AddExternalComment("Le risque cardio-vasculaire (RCV) est évalué avec 5 critères : le sexe, l'age, le statut tabagique, la pression artérielle systolique et le cholestérol total. Votre médecin traitant peut évaluer ce risque à l'aide de l'outil SCORE. Suivant le niveau de risque cardio-vasculaire, les objectifs de LDL sont différents (HAS Février 2017):"+CHR(10)+"- Si le RCV est faible (SCORE <1%), l'objectif du LDL sera inférieur à 1,9 g/l"+CHR(10)+"-Si le RCV est modéré (1%< SCORE <5%), l'objectif du LDL sera inférieur à 1,3 g/l"+CHR(10)+"-Si le RCV est élevé (5%< SCORE <10%), l'objectif du LDL sera inférieur à 1,0 g/l"+CHR(10)+"-Si le RCV est très élevé (SCORE >=10%), l'objectif du LDL sera inférieur à 0,70 g/l " , ?);*/
+
+/*.Result.AddExternalComment("Le risque cardio-vasculaire (RCV) est évalué avec 5 critères : le sexe, l'age, le statut tabagique, la pression artérielle systolique et le cholestérol total. Votre médecin traitant peut évaluer ce risque à l'aide de l'outil SCORE. Suivant le niveau de risque cardio-vasculaire, les objectifs de LDL sont différents (HAS Février 2017):"+CHR(10)+"- Si le RCV est faible (SCORE <1%), l'objectif du LDL sera inférieur à 1,9 g/l"+CHR(10)+"-Si le RCV est modéré (1%< SCORE <5%), l'objectif du LDL sera inférieur à 1,3 g/l"+CHR(10)+"-Si le RCV est élevé (5%< SCORE <10%), l'objectif du LDL sera inférieur à 1,0 g/l"+CHR(10)+"-Si le RCV est très élevé (SCORE >=10%), l'objectif du LDL sera inférieur à 0,70 g/l ", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom1, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;*/
+
+IF sDi = "D_VALENC"  OR  sDi = "D_DENAIN" THEN
+	IF LookUp ("BG_MIX_ASPECTEAL_QL",sListeAna,"," ) = 0 THEN
+	/*.Action.Order().Result("BG_MIX_TRIGLYSI_QT", ?, ?).Specimen.AddRequests("BG_MIX_ASPECTEAL_QL", ?);*/
+	.CascadeRequest("BG_MIX_ASPECTEAL_QL");
+	
+ 	ENDIF;
+ENDIF;
+
+RETURN yes ;
+

@@ -1,0 +1,29 @@
+/* ID: 2005 | Context: Result | Name: V_CONV_MV_PCRHSV */
+/* Conversion PCR HSV 1 et 2 */
+FRACTIONAL fValeur;
+STRING sValeur;
+
+sValeur :=.RawValue;
+fValeur := StringToFractional(sValeur);
+
+/*MAJ 18/07/2025*/
+
+IF fValeur = 0 THEN
+	sValeur := "Charge virale négative ou indétectable";
+ELSE 
+
+IF fValeur > 0 and fValeur < 230 THEN
+	sValeur := "<230 copies/mL. Très faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement.";
+ELSE  
+IF fValeur >= 25000000 THEN
+	  sValeur := ">25 000 000 copies/mL";
+      
+ENDIF;
+ENDIF;
+ENDIF;
+
+SetSiteAttribute("Result",.Id,"Valeur_brute",.RawValue);
+
+
+
+RETURN sValeur;

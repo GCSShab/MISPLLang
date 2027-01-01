@@ -1,0 +1,4 @@
+/* ID: 8450 | Context: ResultOutput | Name: V_RAPP_PRU_CRU */
+.Result.AddExternalComment("Rapport Protéinurie/Créatininurie :" + chr(10) + "- Ininterprétable si la créatininurie sur échantillon est inférieure à 0,2g/L ou à 1,8 mmol/L." + chr(10) + "- Indication d'un dosage de la protéinurie sur urines des 24h si le rapport P/C est supérieur au seuil.",?);
+
+RETURN YES;

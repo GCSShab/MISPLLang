@@ -1,0 +1,11 @@
+/* ID: 22678 | Context: Order | Name: TEST_COTATION_INT */
+String sListeAna, sListeCTNG, sInd;
+Fractional fInd;
+Integer iInd;
+
+sListeAna      := .Attribute("Propertylist");
+sListeCTNG  := "MG_GENIST_PCR_CTUR_QL,MG_GENIST_PCR_CTVAG_QL,MG_GENIST_PCR_CTGOR_QL,MG_GENIST_PCR_CTANA_QL";
+iInd               := index (sListeAna,  "1_SERVEUR_STATUT_INI");
+sInd              := integertostring (iInd,"%d");
+fInd               := stringtofractional (sInd);
+Return iInd;

@@ -1,0 +1,44 @@
+/* ID: 9331 | Context: ResultOutput | Name: DECL_AJOUT_COMAMMO */
+String sDi, sCom, sCom1, sFil;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sFil := "Les concentrations thérapeutiques de Sulfasalazine, de Cefoxitine, d'Intralipid ou de Temozolomide peuvent conduire à l'obtention de résultats erronés pour ce paramètre.";
+
+sCom := .Result.ExternalComment;
+
+sCom1 := sCom +CHR(10)+CHR(10)+ sFil;
+
+
+
+/*IF sDi = "D_HENIN_" OR sDi = "D_DIVION" OR sDi = "LIEVIN" THEN
+
+.Result.AddExternalComment("Les concentrations thérapeutiques de Sulfasalazine, de Cefoxitine, d'Intralipid ou de Temozolomide peuvent conduire à l'obtention de résultats erronés pour ce paramètre.", ?);
+
+ENDIF;*/
+
+
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("Les concentrations thérapeutiques de Sulfasalazine, de Cefoxitine, d'Intralipid ou de Temozolomide peuvent conduire à l'obtention de résultats erronés pour ce paramètre.", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom1, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+/*ajout seconde unitée procédure dégradée*/
+.Result.MarkAsSolicited();
+
+If sDi = "D_MAUBEU" and .Action.Order().CreationUser.LoginName = "v_mpl"then
+.Action.Order().Result("BG_EDTAGL_AMMONSI_QT", ?, ?).Specimen.AddRequest("BG_EDTAGL_AMMON_QT", ?, ?);
+ENDIF;
+
+
+RETURN yes ;

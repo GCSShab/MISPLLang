@@ -1,0 +1,16 @@
+/* ID: 25092 | Context: Report | Name: ELIG_DISCIPLINE_DENAIN_IH */
+String sListana, sDisc;
+
+sListana := .Order.Attribute("propertylist");
+sDisc := .Order.Department.Mnemonic;
+
+if sDisc  = "D_DENAIN" or
+ sDisc  = "D_VALENCIENNES" and
+ Lookup("HI_EDTA_ABO_QL",Slistana,",")>0 or
+  sDisc  = "D_VALENCIENNES" and
+ Lookup("HI_EDTA_RAI_QL",Slistana,",")>0 THEN
+Return yes; 
+
+ELSE
+RETURN NO;
+ENDIF;

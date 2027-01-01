@@ -1,0 +1,17 @@
+/* ID: 4163 | Context: Order | Name: ELIG_CR_CYBERLAB_CAMBRAI */
+STRING sUF;
+LOGICAL lRep;
+
+sUF := .Issuer.Ward().Mnemonic;
+
+IF .Encounter.Institution.Mnemonic = "I_CAMBRAI" THEN
+lRep :=yes;
+
+	/*IF .Issuer.GroupMembership(?, ?).Group.Name = "V_UF_IVG_MEDT" THEN */
+
+	IF sUF = "C3020" or sUF = "C3025" or sUF = "C5004" or sUF = "C0054" THEN /* pas editions pour IVG et Med travail */
+	lRep :=no;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

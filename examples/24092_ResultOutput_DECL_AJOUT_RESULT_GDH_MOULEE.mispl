@@ -1,0 +1,16 @@
+/* ID: 24092 | Context: ResultOutput | Name: DECL_AJOUT_RESULT_GDH_MOULEE */
+String sAsp,sList,sDi,sGDH;
+
+sAsp := .Result.Attribute("Value");
+sList := .Action.Order().Attribute("Propertylist");
+sDi := .Action.Order().Department.Mnemonic;
+sGDH := .Action.Order().Result("MG_SELLES_GDH_QL", ?, ?).Attribute("Value");
+
+IF sDi = "D_VALENCIENNES" OR sDi = "D_MAUBEUGE" THEN 
+	IF sAsp = "Moulées" AND Lookup("MG_SELLES_GDH_QL",sList,",")>0 THEN
+	.Action.Order().Result("MG_SELLES_GDH_QL", ?, ?).Cancel("Discontinue", "selles moulées");
+	.CascadeRequest("MG_SELLES_GDH_QL");
+	ENDIF;
+ENDIF;
+
+Return Yes;

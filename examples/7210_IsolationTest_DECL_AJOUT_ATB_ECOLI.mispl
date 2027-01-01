@@ -1,0 +1,24 @@
+/* ID: 7210 | Context: IsolationTest | Name: DECL_AJOUT_ATB_ECOLI */
+/*Déclenche commentaire externe méthode d'évaluation identification directe sur milieux chromogènes*/
+
+STRING sCom, sCom2, sVal, sMat;
+ISOLATION cIsol;
+
+cIsol :=.Isolation;
+sVal := "{<MG_METHODE_EVAL_ID_DIRECTE}";
+sCom := cIsol.ExternalComment;
+sCom2 := sCom + "  " + sVal;
+sMat	:=cIsol.Specimen.Material.Mnemonic;
+
+IF sMat = "MG_URI" THEN
+	IF sCom = ? THEN
+		cIsol.SetExternalComment(sVal);
+		ELSE IF Index(sCom,"{<MG_METHODE_EVAL_ID_DIRECTE}") = 0 THEN
+			cIsol.SetExternalComment(sCom2);
+			ENDIF;
+	ENDIF;
+ENDIF;
+
+.AddSubtest("ATB");
+
+RETURN yes;

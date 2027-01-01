@@ -1,0 +1,43 @@
+/* ID: 22875 | Context: Specimen | Name: Scanne_BIOMNIS_F_test */
+STRING sDept, sGdept, sGdept2,sGdept3, sMat, sCom,sCom2,sComVA,sAna,sEch,sAsp,sListeAna;
+sDept := .Attribute("DepartmentMnemonicList");
+sGdept := .Attribute("LabMnemonicList");
+sMat := .Material.Mnemonic ;
+sEch := .InternalId;
+sAna:= RemoveEntry (Substr(.Attribute("PropertyList"),3,20),",",2,-1);
+sGdept2 := sEch + " - " + sGdept + ".";
+sGdept3 := Substr(sGdept,1,2);
+sListeAna := .Attribute("Propertylist");
+
+If LookUp ("MG_SELLES_ASP_QL",sListeAna,"," )>0 then
+ sAsp := AskString("ASPECT","SELLES",Yes,"");
+ .LastRequest(?).Order.Result("MG_SELLES_ACC", ?, ?).AddInternalComment(sAsp, yes);
+
+if lookup ("L_VALENCIENNES",sGdept,",")>0 then
+		sComVA := "Ech: " + sEch ;
+		.LastRequest(?).Order.AddRequest("1_MAUBEUGE_TRANSMIS", ?, ?);
+		.LastRequest(?).Order.Result("1_MAUBEUGE_TRANSMIS", ?, ?).AddInternalComment(sComVA, yes);
+	
+	else
+
+if lookup ("X_BIOMNIS_IVRY",sGdept,",")>0 then
+	sCom := "N°sachet: " + AskString("BIOMNIS","N°sachet",Yes,"");
+	sCom2 := "Ech: " + sEch + " - " + sCom + ".";
+	.LastRequest(?).Order.Result(sAna, ?, ?).AddInternalComment(sCom, yes);
+	.LastRequest(?).Order.AddRequest("1_TRANSMIS_BIOMNIS", ?, ?);
+	.LastRequest(?).Order.Result("1_TRANSMIS_BIOMNIS", ?, ?).AddInternalComment(sCom2, yes);
+else
+
+if lookup ("X_",sGdept3,",")>0 then
+	.LastRequest(?).Order.AddRequest("1_TRANSMIS_SOUS_TRAITANT", ?, ?);
+	.LastRequest(?).Order.Result("1_TRANSMIS_SOUS_TRAITANT", ?, ?).AddInternalComment(sGdept2, yes);
+
+endif;
+endif;
+endif;
+endif;
+
+
+
+RETURN .InternalId;
+

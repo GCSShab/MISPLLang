@@ -1,0 +1,4 @@
+/* ID: 23832 | Context: Result | Name: FILTRE_DISCIPLINE_DENAIN */
+/*Filtre pour sélectionner les dossiers saisis en discipline D_DENAIN*/
+RETURN .Order.Department.Mnemonic = "D_DENAIN";
+

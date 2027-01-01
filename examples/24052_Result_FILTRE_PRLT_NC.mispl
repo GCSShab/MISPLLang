@@ -1,0 +1,13 @@
+/* ID: 24052 | Context: Result | Name: FILTRE_PRLT_NC */
+/*Filtre analyses résultats NC*/
+STRING sRes;
+LOGICAL lRep;
+sRes := .Attribute("Value");
+
+lRep :=no;
+	IF  (sRes ="{<ANPCT}" OR sRes ="{<COAG}" OR sRes ="{<COAGTEL}" or sRes ="{<PHEM}" OR sRes ="{<HEM}" OR sRes ="{<PRLVH}" or  sRes ="{<PICT}" OR sRes ="{<ICT}" OR sRes ="{<PRLVI}"or sRes ="{<PLAC}" OR sRes ="{<LIP}" OR sRes ="{<PRLVL}" or sRes ="{<MELANGE}" or sRes ="{<MELANGE}" or sRes ="{<QI}" OR sRes ="{<QIT}" or sRes ="{<MR}" or sRes ="{<AA}" or sRes ="{<ANENR}" or sRes ="{<ANINT}" or sRes ="{<ANNR}" or sRes ="{<PNC}")  THEN
+	lRep :=yes;
+	ENDIF;
+
+
+RETURN lRep;

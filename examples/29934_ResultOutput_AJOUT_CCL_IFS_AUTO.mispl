@@ -1,0 +1,27 @@
+/* ID: 29934 | Context: ResultOutput | Name: AJOUT_CCL_IFS_AUTO */
+/*String sRes;
+sRes:=  .Action.Order().Result("BG_ROUGE_ELPRC1_QL", ?, ?).RawValue;
+
+
+IF .Action.Order().Object.Person().LastName = "JBTEST" THEN
+
+IF 
+(sRes = "ELP12" or
+sRes = "ELP13" or
+sRes = "ELP14" or
+sRes = "ELP15" or
+sRes = "ELP16" or
+sRes = "ELP43" or
+sRes = "ELP44") THEN
+
+.Action.Order().AddRequest("BG_IFS_V", ?, ?);
+.Action.Order().AddRequest("BG_ROUGE_IFSC6_QL", ?, ?);
+
+
+Endif;
+Endif;
+
+*/
+.Result.MarkAsSolicited();
+
+RETURN YES;

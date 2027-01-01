@@ -1,0 +1,14 @@
+/* ID: 21720 | Context: AntibioticResult | Name: ELIG_EXCLUSION_STAPH_AUREUS_SACCHAROLYTICUS */
+/*Exclure S.aureus et S. saccharolyticus*/
+STRING sSpecies;
+LOGICAL lRep;
+
+sSpecies	:=.Isolation.MicroOrganism.Mnemonic;
+
+lRep	:=yes;
+
+IF sSpecies ="STAAUR" OR  sSpecies="STASAC" THEN
+	lRep :=no;
+ENDIF;
+
+RETURN lRep;

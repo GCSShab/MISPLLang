@@ -1,0 +1,11 @@
+/* ID: 1310 | Context: ResultOutput | Name: DECL_AJOUT_COMLITHIUM */
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+IF sDi = "D_VALENCIENNES" THEN
+
+.Result.AddExternalComment("Téralithe 250 mg :"+CHR(10)+" concentration minimale efficace 12h après la prise du soir, comprise entre 0,5 et 0,8 mmol/l."+CHR(10)+"Téralithe LP 400 mg :"+CHR(10)+" concentration intermédiaire 12h après la prise du soir, comprise entre 0,8 et 1,2 mmol/l."+CHR(10)+"Téralithe LP 400 mg :"+CHR(10)+" concentration minimale efficace 24h apres la prise du soir comprise entre 0,5 et 0,8 mmol/l", yes);
+
+ENDIF;
+RETURN yes ;

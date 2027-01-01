@@ -1,0 +1,10 @@
+/* ID: 15773 | Context: Report | Name: ELIG_I_AHNAC */
+/*FILTRE INSTITUTION AHNAC*/
+
+IF .Encounter.Institution.Mnemonic = "I_AHNAC"  THEN
+
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

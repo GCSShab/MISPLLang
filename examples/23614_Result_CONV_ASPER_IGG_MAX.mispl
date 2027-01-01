@@ -1,0 +1,20 @@
+/* ID: 23614 | Context: Result | Name: CONV_ASPER_IGG_MAX */
+STRING sValeur;
+
+sValeur :=.RawValue;
+
+
+If sValeur =">Max" Then
+  sValeur := "81";
+ELSE
+If sValeur ="No Calc" Then
+  sValeur := ">80";
+ELSE
+  sValeur :=.RawValue;
+EndIf;
+EndIf;
+
+
+Return sValeur;
+
+

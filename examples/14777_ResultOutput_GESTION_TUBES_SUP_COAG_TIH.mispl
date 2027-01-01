@@ -1,0 +1,23 @@
+/* ID: 14777 | Context: ResultOutput | Name: GESTION_TUBES_SUP_COAG_TIH */
+
+String sTIHT2;
+
+sTIHT2:= .Action.Order().Result("HC_CIT_TIHTUBE2_QT", ?, ?).Attribute("Value");
+
+
+
+IF (sTIHT2 <> "OK") and (sTIHT2 <> "TUBE2") THEN
+
+.Action.Order().CancelResults("HC_CIT_TIHTUBE2_QT", "Non recu");
+
+Endif;
+
+
+RETURN yes;
+
+
+
+
+
+
+

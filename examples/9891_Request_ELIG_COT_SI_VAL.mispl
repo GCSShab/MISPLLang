@@ -1,0 +1,6 @@
+/* ID: 9891 | Context: Request | Name: ELIG_COT_SI_VAL */
+IF .Order.Department.Mnemonic = "D_VALENCIENNES" THEN
+	RETURN 1;
+ELSE
+	RETURN 0;
+ENDIF;

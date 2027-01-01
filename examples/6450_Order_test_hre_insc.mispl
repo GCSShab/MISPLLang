@@ -1,0 +1,2 @@
+/* ID: 6450 | Context: Order | Name: test_hre_insc */
+RETURN .Object.Person().Correspondent.IdentificationList("INS-C", ?, ?);

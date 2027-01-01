@@ -1,0 +1,5 @@
+/* ID: 2787 | Context: Result | Name: TEST VALEUR2 */
+RETURN /*.origin*//*.Status;*/.MicrobiologyAction().AntibioticResultCount(?, ?, ?, ?, "True", ?, ?);
+
+
+

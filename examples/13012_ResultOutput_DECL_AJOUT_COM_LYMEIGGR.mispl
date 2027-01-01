@@ -1,0 +1,23 @@
+/* ID: 13012 | Context: ResultOutput | Name: DECL_AJOUT_COM_LYMEIGGR */
+String sDi,sCODE,sCom1,sComMPL,sCom2;
+
+sDi := .Action.Order().Department.Mnemonic;
+sCODE := .Result.Action().Procedure.Code;
+sCom1 := "Interprétation : Négatif < 10 - Douteux >10 et <15 - Positif >= 15";
+sComMPL := .Result.ExternalComment;
+sCom2 := sComMPL +CHR(10)+CHR(10)+ sCom1;
+
+IF sDi = "D_VALENCIENNES" or sDi = "D_DENAIN" or sDi = "D_MAUBEUGE"  THEN
+  IF sCODE = "LIAISONMPL" THEN
+    IF sComMPL = ? THEN
+       .Result.AddExternalComment("Interprétation : Négatif < 10 - Douteux >10 et <15 - Positif >= 15",?);
+	   else
+	    .Result.AddExternalComment(sCom2,?);
+
+    ENDIF;
+  endif;
+ENDIF;
+
+RETURN YES;
+
+

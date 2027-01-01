@@ -1,0 +1,31 @@
+/* ID: 124 | Context: Order | Name: Fonction_Donnee_Alternative_Dossier */
+STRING List;
+STRING Presc, Ward1Id, Ward2Id, Ward3Id;
+
+List := "";
+
+/* A activer pour modification du Ward 1 transmis au service en tant que P26 */
+/* Sinon on envoie dans l'UF d'hébergement sur le séjour actif sur ce dossier */
+/* Ward1Id := "" */
+/* List := PutTag("Ward1", Ward1Id, List, "\"); */
+
+/* A activer pour modification du Ward 2 transmis au service en tant que 0.28.1 */
+/* Sinon, on envoie l'agent du dossier dans ce champ si c'est une UF ou le prescripteur du dossier si c'est une UF */
+/* Ward2Id := "";*/
+/* List := PutTag("Ward2", Ward2Id, List, "\"); */
+
+/* A activer pour modification du Ward 3 transmis au service en tant que 0.28.21 */
+/* Sinon on envoie l'UF d'hébergement sur le séjour actif sur ce dossier */
+/* Ward3Id := "" */
+/* List := PutTag("Ward3", Ward3Id, List, "\"); */
+
+/* A activer pour modification du prescripteur transmis au service en tant que 0.17 */
+/* Sinon on envoie le n° interne du prescripteur */
+/* Presc := "" */
+/* List := PutTag("Issuer", Presc, List, "\"); */
+
+/* Voici un exemple qui permet d'envoyer le nom et le prenom en utilisant le Ward 1 donc d'envoyer le nom et le prenom dans le champ P26 du service: */
+/* Ward1Id := IfknownString(.Object.Person().LastName) + " " + IfknownString(.Object.Person().FirstName); */
+/* List := puttag("WARD1",Ward1Id, List,"\"); */
+
+RETURN List;

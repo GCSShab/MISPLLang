@@ -1,0 +1,13 @@
+/* ID: 2322 | Context: ResultOutput | Name: DECL_COM_GC_EDTA_MUT282C_QL */
+/*DECL_COM_GC_EDTA_MUT282C_QL
+Declenchement commentaire GC_EDTA_MUT282C_QL*/
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "Oui" then
+.CascadeRequest("GC_EDTA_MUT282C_QL");
+ENDIF;
+
+
+RETURN yes ;

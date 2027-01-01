@@ -1,0 +1,2 @@
+/* ID: 9310 | Context: MicrobiologyAction | Name: Institution */
+RETURN .Order.Issuer.Institution().Name;

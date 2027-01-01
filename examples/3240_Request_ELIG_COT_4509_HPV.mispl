@@ -1,0 +1,10 @@
+/* ID: 3240 | Context: Request | Name: ELIG_COT_4509_HPV */
+sTRING sR1;
+
+
+sR1 := .Order.Result("CONS_HPV_TYPE_V", ?, ?).RawValue;
+if sR1 = "DOST" then
+  return 1;
+else
+  Return 0;
+Endif;

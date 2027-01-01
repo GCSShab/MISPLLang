@@ -1,0 +1,6 @@
+/* ID: 19499 | Context: Invoice | Name: RETURN_CREATE_YEAR */
+STRING YEAR;
+
+YEAR:=DateToString(.ExternalDate,"%Y");
+
+RETURN YEAR;

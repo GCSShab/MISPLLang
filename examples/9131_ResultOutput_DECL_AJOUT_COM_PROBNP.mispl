@@ -1,0 +1,37 @@
+/* ID: 9131 | Context: ResultOutput | Name: DECL_AJOUT_COM_PROBNP */
+String sDi, sCom, sCom1, sFil;
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sFil := "Le NT-proBNP est un marqueur biologique global de l'insuffisance cardiaque. Les taux de NT-proBNP doivent etre interprétés conjointement aux données cliniques"+CHR(10)+CHR(10)+"  - Dans un contexte de dyspnée aigue :"+CHR(10)+"*seuil d'exclusion d'insuffisance cardiaque : < 300 pg/ml"+CHR(10)+"*zone grise :  > 300 pg/ml -seuil d'inclusion"+CHR(10)+"*seuils d'inclusion selon l'age, forte probabilité d'insuffisance cardiaque :"+CHR(10)+" > 450 pg/ml si < 50 ans"+CHR(10)+" > 900 pg/ml de 50-75 ans"+CHR(10)+" > 1800 pg/ml si > 75 ans"+CHR(10)+CHR(10)+"   - Diagnostic en ambulatoire, chez des patients dyspnéiques chroniques"+CHR(10)+"*seuil d'exclusion d'insuffisance cardiaque : < 125 pg/ml si < 75 ans"+CHR(10)+CHR(10)+"Le dosage de NT-proBNP permet également d'identifier un risque de développer une maladie cardiovasculaire chez les patients diabétiques de type 2 pour des taux > 125 pg/ml";
+
+sCom := .Result.ExternalComment;
+
+sCom1 := sCom +CHR(10)+CHR(10)+ sFil;
+
+
+
+IF sDi = "D_VALENC" OR  sDi = "D_MAUBEU" OR  sDi = "D_DENAIN" THEN
+	.CascadeRequest("BG_HEPA_PROBNP_VN");
+ELSE
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+
+/*IF sDi = "D_HENIN_" OR sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+	.Result.AddExternalComment("Le NT-proBNP est un marqueur biologique global de l'insuffisance cardiaque. Les taux de NT-proBNP doivent etre interprétés conjointement aux données cliniques"+CHR(10)+CHR(10)+"  - Dans un contexte de dyspnée aigue :"+CHR(10)+"*seuil d'exclusion d'insuffisance cardiaque : < 300 pg/ml"+CHR(10)+"*zone grise :  > 300 pg/ml -seuil d'inclusion"+CHR(10)+"*seuils d'inclusion selon l'age, forte probabilité d'insuffisance cardiaque :"+CHR(10)+" > 450 pg/ml si < 50 ans"+CHR(10)+" > 900 pg/ml de 50-75 ans"+CHR(10)+" > 1800 pg/ml si > 75 ans"+CHR(10)+CHR(10)+"   - Diagnostic en ambulatoire, chez des patients dyspnéiques chroniques"+CHR(10)+"*seuil d'exclusion d'insuffisance cardiaque : < 125 pg/ml si < 75 ans"+CHR(10)+CHR(10)+"Le dosage de NT-proBNP permet également d'identifier un risque de développer une maladie cardiovasculaire chez le spatients diabétiques de type 2 pour des taux > 125 pg/ml", ?);*/
+	
+.Result.AddExternalComment("Le NT-proBNP est un marqueur biologique global de l'insuffisance cardiaque. Les taux de NT-proBNP doivent etre interprétés conjointement aux données cliniques"+CHR(10)+CHR(10)+"  - Dans un contexte de dyspnée aigue :"+CHR(10)+"*seuil d'exclusion d'insuffisance cardiaque : < 300 pg/ml"+CHR(10)+"*zone grise :  > 300 pg/ml -seuil d'inclusion"+CHR(10)+"*seuils d'inclusion selon l'age, forte probabilité d'insuffisance cardiaque :"+CHR(10)+" > 450 pg/ml si < 50 ans"+CHR(10)+" > 900 pg/ml de 50-75 ans"+CHR(10)+" > 1800 pg/ml si > 75 ans"+CHR(10)+CHR(10)+"   - Diagnostic en ambulatoire, chez des patients dyspnéiques chroniques"+CHR(10)+"*seuil d'exclusion d'insuffisance cardiaque : < 125 pg/ml si < 75 ans"+CHR(10)+CHR(10)+"Le dosage de NT-proBNP permet également d'identifier un risque de développer une maladie cardiovasculaire chez les patients diabétiques de type 2 pour des taux > 125 pg/ml", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom1, ?);
+
+  ENDIF;	
+	
+ENDIF;	
+ENDIF;
+ENDIF;
+RETURN yes ;
+

@@ -1,0 +1,29 @@
+/* ID: 18573 | Context: AntibioticResult | Name: IEP|Date de prélèvement */
+/*Affichage statistiques requête CHM*/
+
+STRING DDN,dPrlvt,dAdm,sIEP;
+
+ISOLATION cIsol; 
+MICROBIOLOGYACTION cMba; 
+OBJECT cObj; 
+ORDER cOrd;
+
+cIsol	:=.Isolation;
+cMba	:=cIsol.Action; 
+cObj	:=cIsol.Object;
+cOrd	:= cMba.Order;
+
+DDN   	:=IfKnownString(ToString(cObj.Person().BirthDate,"%d/%m/%Y")); 
+dPrlvt	:=IfKnownString(ToString(cOrd.LowestObjectTime, "%d/%m/%Y "));
+dAdm	:=IfKnownString(ToString(cOrd.Encounter.StartTime, "%d/%m/%Y "));
+sIEP	:=IfKnownString(.Isolation.Action.Order.Encounter.ExternalId);
+
+	IF dPrlvt = ? or dPrlvt = "" THEN
+		dPrlvt := " - ";
+	ENDIF; 
+
+		IF sIEP = ? or sIEP = "" THEN
+			sIEP := " - ";
+		ENDIF; 
+
+RETURN  sIEP + "|" + dPrlvt;

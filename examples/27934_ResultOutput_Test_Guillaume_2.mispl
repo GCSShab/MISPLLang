@@ -1,0 +1,13 @@
+/* ID: 27934 | Context: ResultOutput | Name: Test Guillaume 2 */
+String sRes,sCryo;
+Fractional fRes;
+
+sRes := .Result.Attribute("Value");
+fRes := StringtoFractional(sRes);
+
+
+IF sRes <> ? THEN
+.CascadeRequest("II_ROUGE_CRYOGR_QL");
+ENDIF;
+
+Return Yes;

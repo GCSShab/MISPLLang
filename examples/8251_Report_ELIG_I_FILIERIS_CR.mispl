@@ -1,0 +1,25 @@
+/* ID: 8251 | Context: Report | Name: ELIG_I_FILIERIS_CR */
+/*FILTRE INSTITUTION FILIERIS*/
+
+
+STRING sListeAnalyse,sDi,sUF,sSubF;
+
+sDi           := .Order.Department.Mnemonic;
+sListeAnalyse := .Order.Attribute("propertylist");
+sUF           := .Order.Issuer.Ward().Mnemonic;
+sSubF         := Substr(sUF,1,1);
+
+ IF sDi = "D_VALENCIENNES" THEN
+
+   IF INDEX(sListeAnalyse,"1_SERVEUR_STATUT_INI") > 0  AND INDEX(sListeAnalyse,"1_SERVEUR_STATUT_CMP") = 0  THEN /* vérification de la présence de la première analyse dans le dossier, mais pas de la seconde*/
+        IF .Order.Status > 3  THEN
+      .Order.AddRequest("1_SERVEUR_STATUT_CMP", ?, ?); 
+        ENDIF;
+   ENDIF;
+
+
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

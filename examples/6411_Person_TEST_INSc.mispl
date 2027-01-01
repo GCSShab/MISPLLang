@@ -1,0 +1,2 @@
+/* ID: 6411 | Context: Person | Name: TEST_INSc */
+RETURN .Correspondent.IdentificationList("INS-C", ?, ?);

@@ -1,0 +1,2 @@
+/* ID: 87 | Context: PackageItem | Name: COLISAGE_DATE_COLLECT */
+RETURN IfKnownString(DateTimeToString(.Package.CollectTime,"%d/%m/%y %H:%M")) ;

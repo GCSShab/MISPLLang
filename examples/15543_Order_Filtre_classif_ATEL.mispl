@@ -1,0 +1,9 @@
+/* ID: 15543 | Context: Order | Name: Filtre_classif_ATEL */
+/*Filtre/classification d'analyse*/
+
+IF .PropertyList(?, ?, ?, "M_ATEL", YES) <> ""  THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

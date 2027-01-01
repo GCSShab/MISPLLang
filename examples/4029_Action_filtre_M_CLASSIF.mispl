@@ -1,0 +1,14 @@
+/* ID: 4029 | Context: Action | Name: filtre_M_CLASSIF */
+/* Filtre selon classif*/
+
+STRING sD,sA;
+
+sD := .Order().Department.Mnemonic;
+sA := .Order().Attribute("PropertyClassification");
+
+
+IF sD = "D_MAUBEUGE" AND LookUp ("M_ENVOI_VALENCIENNES",sA,"," ) > 0 THEN
+  RETURN  yes;
+  ELSE
+  RETURN  NO;
+ENDIF;

@@ -1,0 +1,11 @@
+/* ID: 29332 | Context: Order | Name: Z_V_UF */
+STRING sUF;
+LOGICAL lRep;
+
+sUF := .Issuer.Ward().Mnemonic;
+IF sUF = "ADIBB" THEN
+  lRep :=yes;
+ENDIF;
+
+
+RETURN lRep;

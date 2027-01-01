@@ -1,0 +1,2 @@
+/* ID: 11010 | Context: Order | Name: TYPE_SEJOUR_HOSPITALISATION */
+RETURN .Encounter.ExternalId <> ? AND .Encounter.Type.ResidenceType = 1;

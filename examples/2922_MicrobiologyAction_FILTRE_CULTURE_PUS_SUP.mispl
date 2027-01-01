@@ -1,0 +1,13 @@
+/* ID: 2922 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_PUS_SUP */
+/*Filtre pour sélectionner les prélèvements de Bactériologie : GENIST - LTM - NEONAT - KT - PUSSUP*/
+STRING sProcedure;
+LOGICAL lRep;
+
+sProcedure :=.Procedure.Mnemonic;
+lRep :=no;
+
+IF sProcedure = "GENIST" OR sProcedure = "NEONAT" OR sProcedure = "LTM" OR sProcedure = "KT" OR sProcedure = "PUSSUP" THEN
+	lRep:=yes;
+ENDIF;
+
+Return lRep;

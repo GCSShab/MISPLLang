@@ -1,0 +1,17 @@
+/* ID: 3180 | Context: Result | Name: CONV_GENEXPERT_MRSA_SCC */
+/*** Conversion des réponses GeneXpert pour les analyses MRSA ***/
+
+STRING sRes;
+
+sRes	:=.RawValue;
+
+IF sRes = "POSITIF" THEN
+		sRes := "Présence de la cassette SCCmec";
+
+		ELSE	IF sRes = "NEGATIF" THEN
+					sRes :="Absence de la cassette SCCmec";
+
+				ENDIF;
+ENDIF;
+
+RETURN sRes;

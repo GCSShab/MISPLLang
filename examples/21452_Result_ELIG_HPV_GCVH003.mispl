@@ -1,0 +1,6 @@
+/* ID: 21452 | Context: Result | Name: ELIG_HPV_GCVH003 */
+IF .Order.Issuer.InternalId = "GCHV003" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

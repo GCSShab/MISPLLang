@@ -1,0 +1,46 @@
+/* ID: 18023 | Context: Invoice | Name: ELIG_MSR_VALENCIENNES_HORS_DECRET_COVID */
+LOGICAL lReturn;
+STRING sInstitution, sListeUFUrg;
+ORDER oOrder;
+ENCOUNTER oEncounter;
+
+LOGICAL lIsCovidBloque;
+INTEGER i;
+ORDERSET oOrderSet;
+DATE dDatePrel, dDateBlocageCovid;
+
+lIsCovidBloque := NO;
+i := 1;
+dDateBlocageCovid := StringToDate("28/02/2023");
+
+lReturn := FALSE;
+
+/****************************/
+sInstitution := "I_VALENCIENNES";
+
+sListeUFUrg := "V0991,V0998,V3102,V3113,V3114";
+/****************************/
+
+oOrderSet := .OrderSet;
+oEncounter := .Order.Encounter;
+
+IF oEncounter.Type.ResidenceType = 2 AND oEncounter.Institution.Mnemonic = sInstitution AND oEncounter.ExternalId <> ? THEN
+	IF Lookup(.Order.Issuer.Ward().Mnemonic, sListeUFUrg, ",") > 0 THEN
+		oOrder := oOrderSet.LinkedOrder(i);
+		dDatePrel := DateTimeToDate(oOrder.LowestObjectTime);
+		
+		/*	Balayage des dossiers du groupe de dossiers	*/
+		WHILE oOrder <> ? AND lIsCovidBloque = NO DO
+			/*	Recherche du code acte 5271 COVID dans le dossier s'il est postérieur à la date de blocage	*/
+			IF dDatePrel > dDateBlocageCovid AND Lookup("5271", oOrder.InvoiceItemsData(?, ?, ?, "NomenclatureCodes", ?), ",") > 0 THEN
+				lIsCovidBloque := TRUE;
+			ENDIF;
+		    i := i+1;
+			oOrder := oOrderSet.LinkedOrder(i);
+		DONE;
+		
+		lReturn := !lIsCovidBloque;
+	ENDIF;
+ENDIF;
+
+RETURN lReturn;

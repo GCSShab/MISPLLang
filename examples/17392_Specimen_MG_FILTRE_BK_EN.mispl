@@ -1,0 +1,18 @@
+/* ID: 17392 | Context: Specimen | Name: MG_FILTRE_BK_EN */
+/*Filtre les dossiers avec recherche de BK et Environnement*/
+
+STRING sMat;
+LOGICAL lRep;
+ORDER cORd;
+
+
+cOrd	:=.LastRequest(?).Order;
+sMat	:=.Material.Mnemonic;
+
+lRep :=yes;
+
+IF sMat = "MG_BK" OR substr(sMat,1,2) = "EN" THEN 
+	lRep :=no;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,2 @@
+/* ID: 22829 | Context: Request | Name: DECL_AJOUT_MAT_ACTINO_ACC */
+Return .Order.AddRequest("MG_MAT_ACTINO_ACC", ?, ?);

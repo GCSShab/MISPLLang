@@ -1,0 +1,14 @@
+/* ID: 4623 | Context: AntibioticResult | Name: ELIG_EXCLUSION_CANDIDA_FLUCO */
+/*Exclure les Candida : C. glabrate, S. cerevisiae, C. krusei.*/
+STRING sSpecies;
+LOGICAL lRep;
+
+sSpecies	:=.Isolation.MicroOrganism.Mnemonic;
+
+lRep	:=yes;
+
+IF sSpecies ="CANGLA" OR sSpecies ="CANKRU" OR sSpecies ="SACCER" THEN
+	lRep :=no;
+ENDIF;
+
+RETURN lRep;

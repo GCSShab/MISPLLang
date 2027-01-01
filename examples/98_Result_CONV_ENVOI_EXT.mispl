@@ -1,0 +1,21 @@
+/* ID: 98 | Context: Result | Name: CONV_ENVOI_EXT */
+STRING sValeur;
+
+sValeur :=.RawValue;
+
+
+If sValeur ="E" then 
+	sValeur := "Envoyé le  " + DateToString(Today(),"%d/%m/%y");
+	ELSE
+If sValeur ="G" then
+ 	sValeur :="Résultat de génétique envoyé au prescripteur le " + DateToString(Today(),"%d/%m/%y");
+	ELSE
+If sValeur ="R" then
+ 	sValeur :="Reçu le  " + DateToString(Today(),"%d/%m/%y");
+Endif;
+Endif;
+Endif;
+
+
+
+Return sValeur;

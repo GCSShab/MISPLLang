@@ -1,0 +1,28 @@
+/* ID: 8975 | Context: Invoice | Name: Send_enteteMessage_Values */
+STRING sRet;
+STRING sInstitution;
+
+sInstitution := .Order.Encounter.Institution.Mnemonic;
+
+sRet := "\enteteMessage/emetteur/agents/agent/code=GLIMS";
+sRet := + sRet + "\enteteMessage/emetteur/agents/agent/libelle=";
+
+IF sInstitution = "I_VALENCIENNES" THEN
+  sRet := sRet + "D_VALENCIENNES";
+  RETURN sRet ;
+ELSE
+  IF sInstitution = "I_DENAIN" THEN
+    sRet := sRet + "D_DENAIN";
+	RETURN sRet ;
+  ELSE
+    IF sInstitution = "I_MAUBEUGE" THEN
+      sRet := sRet + "D_MAUBEUGE";
+	  RETURN sRet ;
+	ELSE
+	  IF sInstitution = "I_GCS" THEN
+        sRet := sRet + "D_GCS";
+	    RETURN sRet ;
+      ENDIF;
+    ENDIF;
+  ENDIF;
+ENDIF;

@@ -1,0 +1,2 @@
+/* ID: 15752 | Context: Tariff | Name: EUROS */
+RETURN LookUp(.PriceCode.Mnemonic, "E", ",") > 0;

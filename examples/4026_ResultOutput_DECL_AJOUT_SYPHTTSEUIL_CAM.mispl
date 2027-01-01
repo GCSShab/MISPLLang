@@ -1,0 +1,61 @@
+/* ID: 4026 | Context: ResultOutput | Name: DECL_AJOUT_SYPHTTSEUIL_CAM */
+/*si Cambrai ajout seuil en commentaire externe */
+
+String sDi, sCom, sCom3, sCom4, sCam, sFil,CODE;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+sCam :="<1 : négatif  ; >ou= 1 : positif";
+
+sFil := "_ En cas de dépistage sérologique négatif, un controle sur un nouveau prélèvement dans 3 à 5 semaines serait souhaitable, surtout s'il existe un contexte clinique de primoinfection" +CHR(10)+ "_ Le VDRL et  autres techniques non tréponémiques ne sont plus recommandées lors de la sérologie de dépistage et sont à réaliser uniquement si le test tréponémique est positif (HAS 2015)";
+
+sCom := .Result.ExternalComment;
+sCom3 := sCom +CHR(10)+CHR(10)+ sCam;
+sCom4 := sCom +CHR(10)+CHR(10)+ sFil;
+CODE := .Result.Action().Procedure.Code;
+
+IF sDi ="D_CAMBRA" Then
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("<1 : négatif  ; >ou= 1 : positif", ?);
+
+  ELSE IF sCom <> sCam THEN
+
+.Result.AddExternalComment(sCom3, ?);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+IF sDi = "D_HENIN_"  OR  sDi = "D_LIEVIN" OR sDi = "D_DIVION" THEN
+  IF sCom = ? THEN
+
+.Result.AddExternalComment("_ En cas de dépistage sérologique négatif, un controle sur un nouveau prélèvement dans 3 à 5 semaines serait souhaitable, surtout s'il existe un contexte clinique de primoinfection" +CHR(10)+ "_ Le VDRL et  autres techniques non tréponémiques ne sont plus recommandées lors de la sérologie de dépistage et sont à réaliser uniquement si le test tréponémique est positif (HAS 2015)", ?);
+
+  ELSE IF sCom <> sFil THEN
+
+.Result.AddExternalComment(sCom4, yes);
+
+  ENDIF;
+  ENDIF;
+ENDIF;
+
+IF sDi = "D_VALENC"  THEN
+     IF CODE = "LIAISONMPL" THEN
+
+.Result.AddExternalComment("Interprétation: Négatif < 0.8 - Douteux entre 0.8 et 1.2 - Positif >= 1.2", yes);
+
+
+ENDIF;
+ENDIF;
+
+RETURN YES;
+
+
+
+
+
+
+
+

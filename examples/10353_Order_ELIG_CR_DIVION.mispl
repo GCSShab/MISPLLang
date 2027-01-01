@@ -1,0 +1,2 @@
+/* ID: 10353 | Context: Order | Name: ELIG_CR_DIVION */
+RETURN .Department.Mnemonic = "D_DIVION";

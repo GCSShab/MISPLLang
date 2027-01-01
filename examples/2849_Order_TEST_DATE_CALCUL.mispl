@@ -1,0 +1,18 @@
+/* ID: 2849 | Context: Order | Name: TEST DATE CALCUL */
+DATE Date1,Date2;
+
+Date1 := DateTimeToDate(.CreationTime);
+
+Date2 := Today();
+
+
+/* par defaut un an/365 jours = 1 
+1 mois = 0.082 1 jour = 0.005*/ 
+
+
+IF DateDiffInYears( Date2,Date1 ) > 0.0109 
+THEN  RETURN YES;
+ELSE
+
+RETURN NO;
+ENDIF;

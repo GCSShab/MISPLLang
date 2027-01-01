@@ -1,0 +1,10 @@
+/* ID: 28513 | Context: ResultOutput | Name: CANCEL_REPEAT_AUTO_FORM72 */
+.Action.Order().Result("HH_EDTA_PNNPC_QT", ?, ?).Cancel( "Repeat",  "Repeat");
+.Action.Order().Result("HH_EDTA_PNEPC_QT", ?, ?).Cancel( "Repeat",  "Repeat");
+.Action.Order().Result("HH_EDTA_PNBPC_QT", ?, ?).Cancel( "Repeat",  "Repeat");
+.Action.Order().Result("HH_EDTA_LCPC_QT", ?, ?).Cancel( "Repeat",  "Repeat");
+.Action.Order().Result("HH_EDTA_MONOPC_QT", ?, ?).Cancel( "Repeat",  "Repeat");
+.Action.Order().Result("HH_EDTA_FCOMM1_QL", ?, ?).Cancel( "Discontinue",  "Discontinue");
+
+
+RETURN YES;

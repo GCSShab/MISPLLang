@@ -1,0 +1,20 @@
+/* ID: 20575 | Context: ResultOutput | Name: DECL_AJOUT_COM_RAI */
+/*Ajout commentaires RAI si Rophylac*/
+string sRophy, sListAna, sCom;
+
+/*sListAna := .Action.Order().Attribute("Propertylist");*/
+/*sRophy := IfKnownString(.Result.RelatedResult("HX_EDTA_ROPHY_DATE").RawValue);*/
+sRophy := .Result.RawValue;
+sCom := "Injection de Rophylace le : " + sRophy;
+
+
+
+/*IF LookUp ("HX_EDTA_ROPHY_DATE",sListAna,"," ) > 0 THEN*/
+
+
+.result.AddInternalComment(sCom, ?);   
+ 
+ /*ENDIF;*/
+
+
+RETURN yes;

@@ -1,0 +1,16 @@
+/* ID: 1552 | Context: Specimen | Name: MG_ELIG_ECBC_HAEM_GS_D_LBA */
+/*Générer une gélose Haemophilus au pur et une GS Diluée si VALENCIENNES et LBA*/
+STRING sVariable,sDiscipline;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+IF sDiscipline <> "D_CAMBRAI" THEN
+	IF sVariable = "LBA" THEN 
+		lReponse := yes;
+	ENDIF;
+ENDIF;
+
+RETURN lReponse ;

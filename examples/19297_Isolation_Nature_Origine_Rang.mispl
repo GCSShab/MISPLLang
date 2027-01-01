@@ -1,0 +1,32 @@
+/* ID: 19297 | Context: Isolation | Name: Nature|Origine|Rang */
+/*Affichage statistiques : Thèse WINSAL*/
+
+STRING sMat,sVar,sRang; 
+ 
+MICROBIOLOGYACTION cMba; 
+ORDER cOrd; 
+SPECIMEN cSpec;
+MATERIAL cMat;
+ 
+cMba	:= .Action;
+cOrd	:= cMba.Order; 
+cSpec	:= .Specimen; 
+cMat	:= cSpec.Material; 
+
+sMat	:=IfKnownString(cMat.ShortName);
+sVar	:=IfKnownString(Substr(cSpec.Variable("1").Choice.Mnemonic,1,6));
+sRang	:=IfKnownString(IntegerToString(.InternalSequencer,"%d"));
+ 
+IF sMat = ? or sMat = "" THEN
+sMat := " - " ;
+ENDIF; 
+
+	IF sVar = ? or sVar = "" THEN
+	sVar := " - ";
+	ENDIF; 
+	
+		IF sRang = ? or sRang = "" THEN
+		sRang := " - ";
+		ENDIF; 
+ 
+RETURN sMat + "|" + sVar + "|" + sRang; 

@@ -1,0 +1,15 @@
+/* ID: 4765 | Context: ResultOutput | Name: DECL_AJOUT_COM_TUBE_PLUS_M */
+String sDi,sMat;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sMat := .Result.Action().SpecimenInput().Specimen.Variable("Nature du tube").Choice.Value();
+
+
+
+IF sDi = "D_MAUBEUGE" THEN
+
+.Result.AddExternalComment(sMat, ?);
+
+
+ENDIF;
+RETURN yes ;

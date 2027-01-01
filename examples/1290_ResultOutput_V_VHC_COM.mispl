@@ -1,0 +1,16 @@
+/* ID: 1290 | Context: ResultOutput | Name: V_VHC_COM */
+/*Declenchement com HCV*/
+
+String sRES;
+Fractional fRES;
+fRES := .Action.Order().Result("IS_ROUGE_VHC_QT", ?, ?).NumericValue();
+sRES := FractionalToString(fRES,"%4.2f%");
+
+If fRES  >= 0.9 then
+ .Action.Order().AddRequest("IS_ROUGE_VHC_CLS", ?, ?) ;
+
+
+ endif;
+RETURN yes ;
+
+

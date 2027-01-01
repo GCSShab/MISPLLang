@@ -1,0 +1,12 @@
+/* ID: 24752 | Context: ResultOutput | Name: DECL_CONFIRM_PCR_MECOS */
+String sRes;
+
+sRes := .Result.Attribute("Value");
+
+
+IF sRes <> "En cours" AND sRes <> "{<CCL_MECOS_A_SAISIR}" THEN
+.CascadeRequest("MG_IOA_PCR_STAAUR_MECG_QL");
+.Action.Order().Result("MG_IOA_PCR_STAAUR_CCLG_QL", ?, ?).Confirm();
+ENDIF;
+
+RETURN Yes;

@@ -1,0 +1,5 @@
+/* ID: 17264 | Context: ResultOutput | Name: DECL_COMM_AGHBSV */
+.Result.AddExternalComment("<0.13 : négatif; > ou = 0.13: positif", ?);
+
+RETURN yes ;
+

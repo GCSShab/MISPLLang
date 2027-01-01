@@ -1,0 +1,2 @@
+/* ID: 11972 | Context: Order | Name: CODE_UF|VISITE|INSTITUTION */
+RETURN IfKnownString(.Issuer.Ward().Mnemonic) + "|" + IfKnownString(.Encounter.ExternalId) + "|" + IfKnownString(.Encounter.Institution.Mnemonic);

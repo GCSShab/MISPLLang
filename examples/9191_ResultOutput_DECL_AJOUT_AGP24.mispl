@@ -1,0 +1,29 @@
+/* ID: 9191 | Context: ResultOutput | Name: DECL_AJOUT_AGP24 */
+/* si IS_ROUGE_HIVAGI_QT > 0.8 --> déclenchement AGP24  */ 
+
+Fractional fR1;
+String sDi, sListeAna;
+
+sDi:= .Action.Order().Department.Mnemonic;
+sListeAna:= .Action.Order().Attribute("Propertylist");
+fR1 := .Result.NumericValue();
+
+
+/*IF sDi = "D_MAUBEUGE" OR sDi = "D_VALENCIENNES" OR sDi = "D_DENAIN" THEN
+  If fR1 > 0.8 then
+
+    .Result.Order.AddRequests("IS_PANEL_AGP24", ?);
+
+Endif;
+Endif;*/
+
+
+  IF LookUp ("IS_ROUGE_HIVAG_QL",sListeAna,"," ) = 0 THEN
+.Action.Order().Result("IS_ROUGE_HIVAGI_QT", ?, ?).Specimen.AddRequest("IS_ROUGE_HIVAG_QL,IS_ROUGE_HIVAC_QL,IS_ROUGE_HIVD_QL", ?, ?);
+  ENDIF;
+
+  			
+
+RETURN YES;
+
+

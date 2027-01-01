@@ -1,0 +1,13 @@
+/* ID: 30012 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_HEMOC */
+/*Filtre pour sélectionner les cultures des matériels Hémoc  */
+
+STRING sMateriel;
+
+sMateriel := .Specimen.Material.Mnemonic;
+
+IF sMateriel = "MG_HEMOC" OR sMateriel ="MG_HEMOC_AE" OR sMateriel ="MG_HEMOC_ANA" OR sMateriel = "MG_HEMOC_PED" OR sMateriel ="MG_HEMOC_MYCO" OR sMateriel ="MG_HEMOC_BK" THEN 
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

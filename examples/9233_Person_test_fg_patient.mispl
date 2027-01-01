@@ -1,0 +1,2 @@
+/* ID: 9233 | Context: Person | Name: test_fg_patient */
+RETURN "LastName :" + .LastName + CHR(10) + "spouselastname :" + IfKnownString(.SpouseLastName) + CHR(10) + "displaylastname :" + IfKnownString(.DisplayLastName);

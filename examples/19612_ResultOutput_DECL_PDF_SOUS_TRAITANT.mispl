@@ -1,0 +1,18 @@
+/* ID: 19612 | Context: ResultOutput | Name: DECL_PDF_SOUS_TRAITANT */
+Logical lRep;
+String sRes;
+
+lRep := yes;
+sRes := .Result.Attribute("Value");
+
+IF sRes = "LILLE_CBP" THEN
+.Action.Order().AddRequest("XX_PDF_LILLE_CBP" , ?, ?);
+ENDIF;
+IF sRes = "BIOMNIS" THEN
+.Action.Order().AddRequest("XX_PDF_BIOMNIS" , ?, ?);
+ENDIF;
+IF sRes = "AUTRES" THEN
+.Action.Order().AddRequest("XX_PDF_GENERIQUE" , ?, ?);
+ENDIF;
+
+RETURN lRep;

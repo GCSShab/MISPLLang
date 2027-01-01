@@ -1,0 +1,46 @@
+/* ID: 1606 | Context: ResultOutput | Name: groupe_double_saisie */
+/* désactivé le 08/06/20
+/*vérification double saisie par 2 personnes différents*/
+STRING sResPrecedent,sResActuel,stexte1,stexte2,sNomSaisie1,sNomSaisie2;
+
+sResprecedent := .Result.Predecessor.Attribute("value")  ; 
+sResActuel    := .Result.Attribute("value");
+sNomSaisie1   := .Result.Predecessor.LastUpdateUser.LoginName;
+sNomSaisie2   := CurrentUser();
+
+stexte1   := "Attention, la saisie doit être réalisée par 2 personnes différentes" + chr(10);
+stexte1   := stexte1 + " Merci de saisir à nouveau ce résultat par 2 personnes différentes (Ne pas oublier d'actualiser via la touche F5)";
+
+
+stexte2   := "Attention : la valeur saisie est différente de la valeur saisie précédemment" + chr(10);
+stexte2   := stexte2 + " Merci de vérifier les résultats, et de saisir à nouveau ce résultat par 2 personnes différentes (Ne pas oublier d'actualiser via la touche F5)";
+
+
+/*condition applicable uniquement si résultat ne provient pas de l'automate="batch"*/
+IF sNomSaisie2   <> "batch" THEN 
+
+	/*vérification si résultat déjà existant*/
+	If sResprecedent  =  ? THEN
+Message("Saisie manuelle d'un résultat : il s'agit de la première saisie.");
+.Result.Cancel("repeat", "Double saisie");
+	ENDIF;
+
+	/*Si seconde saisie, vérification de la personne qui saisie*/
+			If sResprecedent <> ? THEN 
+  			IF sNomSaisie1 = sNomSaisie2   THEN
+  Message(stexte1);
+  .Result.Cancel("repeat", "Double saisie");
+  			ENDIF;
+  
+  	/*Concordance entre les 2 résultats*/
+  		IF sResprecedent <> sResactuel THEN
+  Message(stexte2);
+   .Result.Cancel("repeat", "Double saisie");
+  		ENDIF;
+  
+		ENDIF;
+ENDIF;
+*/
+
+RETURN Yes;
+

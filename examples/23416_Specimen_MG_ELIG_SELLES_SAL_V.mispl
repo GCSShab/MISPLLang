@@ -1,0 +1,24 @@
+/* ID: 23416 | Context: Specimen | Name: MG_ELIG_SELLES_SAL_V */
+/*Générer gélose si code de demande Coproculture (SELLES_NEONAT_V)*/
+STRING sDiscipline, sCode,sAna1,sAna2,sAna3,sAna4,sAna5,sAna6,sAna7,sAna8;
+LOGICAL lReponse;
+ORDER cOrd;
+
+cOrd     := .LastRequest(?).Order;
+sAna1	 := .Result("MG_SELLES_PCR_COPRO_RC_QL", ?, ?, cOrd).Attribute("Value");
+sAna2	 := .Result("MG_SELLES_PCR_SHEI_QL", ?, ?, cOrd).Attribute("Value");
+sAna3	 := .Result("MG_SELLES_PCR_CAM_QL", ?, ?, cOrd).Attribute("Value");
+sAna4	 := .Result("MG_SELLES_PCR_YER_QL", ?, ?, cOrd).Attribute("Value");
+sAna5	 := .Result("MG_SELLES_PCR_VIB_QL", ?, ?, cOrd).Attribute("Value");
+sAna6	 := .Result("MG_SELLES_PCR_CDB_QL", ?, ?, cOrd).Attribute("Value");
+sAna7	 := .Result("MG_SELLES_PCR_AER_QL", ?, ?, cOrd).Attribute("Value");
+sAna8	 := .Result("MG_SELLES_PCR_SAL_QL", ?, ?, cOrd).Attribute("Value");
+sCode	 :=.LastRequest(?).RequestedCode.Code;	
+lReponse :=  no;
+
+   
+IF sCode <> "SELLES_NEONAT_V" AND ((sAna8 = "Positif" OR sAna8 = "Ininterprétable" OR sAna1="{<ININT}") OR sCode = "SELLES_SELLES_BACK_UP_V" OR sCode = "MG_PANEL_PCR_COPRO_QIASTAT") THEN
+          lReponse := yes;
+ENDIF;
+
+Return lReponse ;

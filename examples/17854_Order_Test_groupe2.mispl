@@ -1,0 +1,25 @@
+/* ID: 17854 | Context: Order | Name: Test_groupe2 */
+/*Recherche date détermination groupe2*/
+String sGr,sText,sEra;
+Date dGr,dEra;
+
+dGr := .Object.Person().GetMedicalRecord().DeterminationDate2;
+sGr := DateToString (dGr,"%d/%m/%Y");
+sEra:= "22/02/2023";
+dEra:= StringToDate("22/02/2022");
+
+If dGr < dEra then 
+sText := "carte avant 22/02/2022";
+
+else
+if dGr >= dEra then
+sText := "carte aprés 22/02/2022";
+
+
+endif;
+endif;
+Return sText;
+
+
+
+

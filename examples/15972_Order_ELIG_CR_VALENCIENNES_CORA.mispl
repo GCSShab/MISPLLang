@@ -1,0 +1,16 @@
+/* ID: 15972 | Context: Order | Name: ELIG_CR_VALENCIENNES_CORA */
+STRING sUF;
+LOGICAL lRep;
+
+lRep := NO;
+
+sUF := .Issuer.Ward().Mnemonic;
+
+IF .Encounter.Institution.Mnemonic = "I_VALENCIENNES" THEN
+	lRep :=yes;
+	IF sUF = "ETOYOTA" OR sUF = "EVAFC" OR sUF = "ECLUBHANDBALL" OR sUF = "ECLUBHAND"  OR sUF = "EJEUVA" THEN
+		lRep :=no;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

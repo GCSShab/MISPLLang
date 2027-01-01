@@ -1,0 +1,21 @@
+/* ID: 20813 | Context: Result | Name: V_CONV_PCRVHC2_V */
+/* Conversion pour édition */
+FRACTIONAL fValeur;
+STRING sValeur;
+
+sValeur :=.RawValue;
+fValeur := StringToFractional(sValeur);
+
+IF sValeur = "NON DÉTE" THEN
+	sValeur := "0";
+ENDIF;
+
+IF (fValeur >= 0 and fValeur < 10) or sValeur = "DÉTECTÉ"  THEN
+                sValeur := "< 10";
+endif;
+
+IF sValeur = ">10\8" THEN
+   sValeur := ">= 100 000 000";
+ ENDIF;
+
+RETURN sValeur ;

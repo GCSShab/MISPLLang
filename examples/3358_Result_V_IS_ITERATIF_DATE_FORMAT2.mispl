@@ -1,0 +1,25 @@
+/* ID: 3358 | Context: Result | Name: V_IS_ITERATIF_DATE_FORMAT2 */
+String sDate, sResult;
+String sJour, sMois, sAnnee;
+ 
+sDate := .RawValue;
+ 
+IF SDate="INCONNUE" Then
+sResult := "INCONNUE";
+ 
+Else IF len(sDate) = 6 Then
+sJour := SubStr(sDate, 1, 2);
+sMois := SubStr(sDate, 3, 2);
+sAnnee := SubStr(sDate, 5, 2);
+sResult := sJour + "/" + sMois + "/" + "20" + sAnnee ;
+ 
+ELSE IF len(sDate) = 8 Then 
+sJour := SubStr(sDate, 1, 2);
+sMois := SubStr(sDate, 3, 2);
+sAnnee := SubStr(sDate, 5, 4);
+sResult := sJour + "/" + sMois + "/" + sAnnee ; 
+ENDIF;
+ENDIF;
+ENDIF;
+ 
+Return sResult;

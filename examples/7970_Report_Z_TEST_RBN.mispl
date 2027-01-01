@@ -1,0 +1,2 @@
+/* ID: 7970 | Context: Report | Name: Z_TEST_RBN */
+RETURN .ResponsibleHCProvider.Title + " " + .ResponsibleHCProvider.Signature;

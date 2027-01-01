@@ -1,0 +1,31 @@
+/* ID: 1520 | Context: ResultOutput | Name: DECL_AJOUT_AUTOMATIQUE_ANALYSE_MICROMVA */
+/* si MICROMPC% > 0 --> déclenchement MICROMVA  */ 
+
+fractional fResult;
+String sListeAna ;
+
+sListeAna      := .Action.Order().Attribute("Propertylist");
+fResult := StringToFractional(.Result.Attribute("Value"));
+
+
+
+	IF fResult > 0 AND LookUp ("HH_EDTA_MICROMVA_QT",sListeAna,"," ) = 0 THEN 
+		/*.Result.Order.AddRequests("HH_EDTA_MICROMVA_QT", ?);*/
+		.Action.Order().Result("HH_EDTA_GB_QT", ?, ?).Specimen.AddRequest("HH_EDTA_MICROMVA_QT", ?, ?);
+	ENDIF;	
+
+/*DECL_AJOUT_AUTOMATIQUE_ANALYSE*/	
+
+.Result.MarkAsSolicited();
+
+/*MISE A JOUR analyses de comptage de cellules TOTAL et TOTALPC*/
+
+IF .Action.Order().Result("HH_EDTA_TOTAL_QT", ?, ?).Attribute("Value") <> ? THEN
+.Action.Order().Result("HH_EDTA_TOTAL_QT", ?, ?).Cancel("repeat", "total 100 %");
+ENDIF;
+IF .Action.Order().Result("HH_EDTA_TOTALPC_QT", ?, ?).Attribute("Value") <> ? THEN
+.Action.Order().Result("HH_EDTA_TOTALPC_QT", ?, ?).Cancel("repeat", "total 100 %");
+ENDIF;
+
+
+RETURN YES;

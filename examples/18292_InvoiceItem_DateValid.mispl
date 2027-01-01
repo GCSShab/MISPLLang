@@ -1,0 +1,2 @@
+/* ID: 18292 | Context: InvoiceItem | Name: DateValid */
+RETURN DateTimeToString(.BillingItem.Order.CompletionTime,"%x"); 

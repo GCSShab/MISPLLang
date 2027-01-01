@@ -1,0 +1,6 @@
+/* ID: 18393 | Context: Report | Name: ELIG_UF_QUESNOY */
+IF substr(.Order.Issuer.InternalId,1,2) = "LQ" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

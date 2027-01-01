@@ -1,0 +1,48 @@
+/* ID: 21252 | Context: ResultOutput | Name: DECL_AJOUT_FACT_FW_HEPACONTA */
+String sListeAna, sTT, sDi;
+fractional fRTCA, fTP;
+
+sListeAna:= .Action.Order().Attribute("Propertylist");
+sTT:= .Action.Order().Result("HC_CIT_TTTHC_RC", ?, ?).Attribute("Value");
+sDi := .Action.Order().Department.Mnemonic;
+fRTCA:= .Result.NumericValue();
+fTP:= .Action.Order().Result("HC_CIT_TP_QT", ?, ?).NumericValue();
+
+IF LookUp ("HC_CIT_TCAFACT_RC",sListeAna,"," ) > 0 THEN
+  IF fRTCA > 1.26 THEN
+          .Action.Order().AddRequests("BATCA", true);
+  Endif;
+Endif;
+
+IF LookUp ("HC_CIT_TCAFACTWF_RC",sListeAna,"," ) > 0 THEN
+  IF fRTCA > 1.26 THEN
+          .Action.Order().AddRequests("BATCA,BFW", true);
+  Endif;
+Endif;
+
+IF LookUp ("HC_CIT_TCAACC_RC",sListeAna,"," ) > 0 THEN
+  IF fRTCA > 1.26 THEN
+          .Action.Order().AddRequests("BATCA,ACC", true);
+  Endif;
+Endif;
+
+
+/*AJOUT Recherche Anti Xa*/
+
+IF
+/*(.Action.Order().Object.Person().LastName = "JBTEST") AND*/
+(sDi = "D_VALENCIENNES" OR sDi = "D_DENAIN") AND
+LookUp ("HC_CIT_HEPACONTA_QT",sListeAna,"," ) = 0 AND
+LookUp ("HC_CIT_HEPA_QT",sListeAna,"," ) = 0 AND LookUp ("HC_CIT_XARELTO_QT",sListeAna,"," ) = 0 AND LookUp ("HC_CIT_APIXABAN_QT",sListeAna,"," ) = 0 AND
+fRTCA > 1.5 AND
+fTP>70 AND
+(sTT = "Non renseigné__" or sTT = "Absence traitement") AND
+/*(.Action.Order().Result("HC_CIT_RTCA_QT", ?, ?).GetPriorResult(1, ?).NumericValue() <= 1.5 or .Action.Order().Result("HC_CIT_RTCA_QT", ?, ?).GetPriorResult(1, ?).Attribute("Value") = ?)*/
+((.Action.Order().CreationTime - .Action.Order().Result("HC_CIT_RTCA_QT", ?, ?).GetPriorResult(1, ?).CreationTime > 5) or (.Action.Order().Result("HC_CIT_RTCA_QT", ?, ?).GetPriorResult(1, ?).Attribute("Value")= ?))
+THEN
+
+.Action.Order().AddRequests("HC_CIT_HEPACONTA_QT", true);
+Endif;
+
+
+RETURN yes;

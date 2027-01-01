@@ -1,0 +1,12 @@
+/* ID: 20795 | Context: Result | Name: d_enr|h_enr|num_dossier */
+/*Date et heure de prélèvement-N° dossier stat*/
+STRING sDate, sHeure, sDossier;
+Order cOrd;
+
+cOrd	 :=.Action().Order();
+sDate    :=IfKnownString(DateTimeToString(cOrd.CreationTime,"%x"));
+sHeure   := IfKnownString(DateTimeToString(cOrd.CreationTime,"%X"));
+sDossier :=cOrd.InternalId;
+
+
+RETURN sDate + "|" + sHeure + "|" + sDossier;

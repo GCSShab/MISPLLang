@@ -1,0 +1,2 @@
+/* ID: 12533 | Context: Order | Name: DOSSIERS_SANS_VISITE */
+RETURN .Encounter.Id = ? OR .Encounter.ExternalId = ?;

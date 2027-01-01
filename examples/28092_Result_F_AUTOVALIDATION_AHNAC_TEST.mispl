@@ -1,0 +1,24 @@
+/* ID: 28092 | Context: Result | Name: F_AUTOVALIDATION_AHNAC_TEST */
+/*IF .Order.CreationUser.LoginName = "vpresco" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;*/
+
+STRING sListeAna,sResHIV, sResagleg;
+LOGICAL lRep;
+
+sListeAna	:= .LastRequest(?).Order.Attribute("Propertylist");
+sResHIV		:= .LastRequest(?).Order.Result("IS_ROUGE_HIVD_QL", ?, ?).Attribute("Value");
+sResagleg		:= .LastRequest(?).Order.Result("MG_URI_AGLEG_QL", ?, ?).Attribute("Value");
+
+/*HIV*/
+	IF (LookUp ("IS_ROUGE_HIVD_QL",sListeAna,"," ) > 0 AND sResHIV <> "Négatif") OR (LookUp ("MG_URI_AGLEG_QL",sListeAna,"," ) > 0 AND sResagleg <> "Négatif") THEN
+		lRep:= NO;
+	 	ELSE
+			.validate();		
+			lRep:= YES;
+	ENDIF;
+
+
+RETURN lRep;

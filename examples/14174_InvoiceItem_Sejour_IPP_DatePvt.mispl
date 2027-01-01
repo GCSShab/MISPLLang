@@ -1,0 +1,2 @@
+/* ID: 14174 | Context: InvoiceItem | Name: Sejour|IPP|DatePvt */
+RETURN .BillingItem.Order.Encounter.ExternalId + "|" + .BillingItem.Order.Object.PIN(.BillingItem.Order.Encounter.Institution.Mnemonic) + "|" +  DateTimeToString(.BillingItem.Order.LowestObjectTime,"%x"); 

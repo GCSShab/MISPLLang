@@ -1,0 +1,69 @@
+/* ID: 2494 | Context: IsolationTest | Name: DECL_AJOUT_BMR_EPC */
+/*Si réponse autre que "-" au test ICarba, alors déclenche test sur isolement BMR_EPC si isolat = Entérobactérie*/
+STRING sRes, sMicOrg, sParent1, sParent2, sParent3, sParent4, sParent5, sCode,sCom, sCom2, sVal;
+ISOLATIOn cIsol;
+MICROORGANISM cMicOrg;
+ORDER cOrd;
+
+cIsol		:=.Isolation;
+cMicOrg		:=cIsol.MicroOrganism.Parent;
+cOrd		:=cIsol.Action.Order;
+sRes 		:=.Choice.Mnemonic;
+sMicOrg		:=cMicOrg.Mnemonic;
+sParent1	:=cMicOrg.Parent.Mnemonic;
+sParent2	:=cMicOrg.Parent.Parent.Mnemonic;
+sParent3	:=cMicOrg.Parent.Parent.Parent.Mnemonic;
+sParent4	:=cMicOrg.Parent.Parent.Parent.Parent.Mnemonic;
+sParent5	:=cMicOrg.Parent.Parent.Parent.Parent.Parent.Mnemonic;
+sCode		:=cIsol.Specimen.LastRequest(?).RequestedCode.Code;
+sVal 		:= "{<MG_METHODE_EVAL_CARBA}";
+sCom 		:= cIsol.ExternalComment;
+sCom2 		:= sCom + sVal;
+
+IF sRes <> "-" THEN
+	IF sMicOrg = "ENTEROB" OR sParent1 = "ENTEROB" OR sParent2 = "ENTEROB" OR sParent3 = "ENTEROB" OR sParent4 = "ENTEROB" OR sParent5 = "ENTEROB" THEN
+			.AddSubtest("BMR_EPC");
+		IF sCode = "DEPIST_BMRPHAR_V" OR sCode = "DEPIST_BMRRECT_V" THEN
+			.Isolation.Specimen.AddRequests("MG_DEPIST_EPC_QL", cOrd);
+		ENDIF;
+	ENDIF;
+ENDIF;
+
+IF sRes = "OXA23" THEN
+	IF sMicOrg = "ACIBCX" OR sParent1 = "ACIBCX" THEN
+		.AddSubtest("BMR_ACINETO");
+	ENDIF;
+ENDIF;
+
+IF sCom = ? THEN
+	cIsol.SetExternalComment(sVal);
+	ELSE IF Index(sCom,"{<MG_METHODE_EVAL_CARBA}") = 0 THEN
+		cIsol.SetExternalComment(sCom2);
+		ENDIF;
+ENDIF;
+		
+
+/*Ajustement interprétation antibiotiques chez Enterobacterales si présence de carbapénèmase*/
+/*IF sRes <> "-" THEN
+	IF sMicOrg = "ENTEROB" OR sParent1 = "ENTEROB" OR sParent2 = "ENTEROB" OR sParent3 = "ENTEROB" OR sParent4 = "ENTEROB" OR sParent5 = "ENTEROB" THEN
+		
+		IF cIsol.AntibioticResult("IMP").RISReportValue = 3 THEN
+			cIsol.SetRIS("IMP", "I", no);
+		ENDIF;
+		
+			IF cIsol.AntibioticResult("IMPC").RISReportValue = 3 THEN
+				cIsol.SetRIS("IMPC", "I", no);
+			ENDIF;
+		
+				IF cIsol.AntibioticResult("MER").RISReportValue = 3 THEN
+					cIsol.SetRIS("MER", "I", no);
+				ENDIF;
+		
+					IF cIsol.AntibioticResult("MERC").RISReportValue = 3 THEN
+						cIsol.SetRIS("MERC", "I", no);
+					ENDIF;
+		
+	ENDIF;
+ENDIF;*/
+
+RETURN yes;

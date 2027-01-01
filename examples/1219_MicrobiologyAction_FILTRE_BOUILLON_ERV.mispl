@@ -1,0 +1,10 @@
+/* ID: 1219 | Context: MicrobiologyAction | Name: FILTRE_BOUILLON_ERV */
+LOGICAL lRet;
+
+lRet := No;
+
+IF LOOKUP("B_ERG_1",.CarrierList(?),",") > 0 THEN
+lRet := Yes;
+ENDIF;
+
+RETURN lRet ;

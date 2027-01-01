@@ -1,0 +1,2 @@
+/* ID: 437 | Context: Order | Name: BrunoDum chercher si analyse présente ds liste */
+RETURN LookUp ("BG_URI24_PHOSMG_QT", .Attribute("PropertyList"), "," );

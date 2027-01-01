@@ -1,0 +1,18 @@
+/* ID: 13913 | Context: Order | Name: Filtre_M_PANEL_AEV */
+/* STRING sInstitution; 
+
+
+sInstitution := .Issuer.Ward().Institution.Mnemonic;
+
+If 	sInstitution = "I_MAUBEUGE" 
+	
+THEN*/
+If lookup("IS_AEVS_V",.Attribute("PropertyList"),",") > 0 or
+ 	lookup("IS_AEVV_V",.Attribute("PropertyList"),",") > 0 then
+  RETURN yes;
+ELSE
+  RETURN NO;
+ENDIF;
+
+ 
+ 

@@ -1,0 +1,4 @@
+/* ID: 1566 | Context: ResultOutput | Name: V_FRM_INT */
+.Result.AddExternalComment("Négatif: <3.5 UI/ml,  Equivoque: 3.5 - 5 UI/ml,  Positif: >5 UI/ml",?);
+
+RETURN YES;

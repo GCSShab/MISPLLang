@@ -1,0 +1,22 @@
+/* ID: 2290 | Context: Result | Name: V_CONV_Virtuo */
+String sValeur, sDate;
+
+sDate   := IfKnownString("Le" + DateToString(Today(),"%d/%m/%Y"));
+sValeur := .RawValue;
+
+	If sValeur = "Pos" Then
+	sValeur := "POS";
+
+		Else If sValeur = "Neg" Then
+		sValeur := "NEG";
+
+			Else If sValeur = "Unk" Then
+			sValeur := "EC";
+
+	Else sValeur := ?;
+
+	EndIf;
+		EndIf;
+			EndIf;
+
+RETURN sValeur;

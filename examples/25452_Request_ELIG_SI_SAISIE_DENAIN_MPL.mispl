@@ -1,0 +1,6 @@
+/* ID: 25452 | Context: Request | Name: ELIG_SI_SAISIE_DENAIN_MPL */
+IF (.Order.Department.Mnemonic = "D_DENAIN" AND .Order.CreationUser.Initials <> "v_poc") THEN
+	RETURN YES;
+ELSE
+	RETURN NO;
+ENDIF;

@@ -1,0 +1,32 @@
+/* ID: 1218 | Context: ResultOutput | Name: DECL_AJOUT_Ratio FWact/FWag si FWact>0_FWACT */
+/*DECL_AJOUT_Ratio FWact/FWag si FWact>0_FWACT*/
+/*AJOUT RWACTWAG*/
+
+ORDER cORD;
+Fractional fResult, fFWAG;
+cORD := .Action.Order();
+
+fResult:=.Result.NumericValue();
+
+IF LOOKUP("HC_CIT_FVWAG_QT", .Action.Order().Attribute("PropertyList"),",") > 0 THEN
+
+/*MESSAGE("FVWAG Présent");*/
+
+fFWAG := cORD.Result("HC_CIT_FVWAG_QT", ?, ?).NumericValue();
+ENDIF;
+
+IF fResult>=0 AND fFWAG> 0 THEN
+
+
+/*MESSAGE("FVWAG>0, FVWACT>0");*/
+
+ .Action.Order().AddRequests("HC_CIT_RWACTWAG_QT", ?);
+
+ENDIF;
+
+/*DECL_AJOUT_AUTOMATIQUE_ANALYSE*/	
+
+.Result.MarkAsSolicited();
+
+
+RETURN yes;

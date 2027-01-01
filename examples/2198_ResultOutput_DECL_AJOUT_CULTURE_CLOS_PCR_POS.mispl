@@ -1,0 +1,16 @@
+/* ID: 2198 | Context: ResultOutput | Name: DECL_AJOUT_CULTURE_CLOS_PCR_POS */
+STRING sResult, sDiscipline;
+
+sResult :=.Result.Attribute("VALUE");
+sDiscipline:=.Action.Procedure.Department.Mnemonic;
+
+
+
+/*Déclenchment panel toxine B et culture pour Cambrai*/
+IF sDiscipline ="D_CAMBRAI" AND sResult = "Suspicion clône épidémique O27" THEN
+	.CascadeRequest("MG_SELLES-CLOS");
+ENDIF;
+
+
+
+RETURN yes;

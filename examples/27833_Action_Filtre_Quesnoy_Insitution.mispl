@@ -1,0 +1,6 @@
+/* ID: 27833 | Context: Action | Name: Filtre_Quesnoy_Insitution */
+ If .Order().Object.PIN("I_QUESNOY") <> ? THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+ ENDIF;

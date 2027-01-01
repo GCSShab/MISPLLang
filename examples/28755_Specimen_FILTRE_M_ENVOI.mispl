@@ -1,0 +1,9 @@
+/* ID: 28755 | Context: Specimen | Name: FILTRE_M_ENVOI */
+/*Filtre classifI*/
+
+ If INDEX(.Attribute("PropertyClassification"),"V_claiif") > 0 THEN
+  RETURN YES;
+ELSE
+ RETURN NO;
+
+ENDIF;

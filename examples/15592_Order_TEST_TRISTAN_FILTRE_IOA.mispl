@@ -1,0 +1,57 @@
+/* ID: 15592 | Context: Order | Name: TEST_TRISTAN_FILTRE_IOA */
+/* Déclaration des variables */
+STRING slAna, sAna, sRes;
+LOGICAL lRep;
+INTEGER i;
+
+
+
+/* initialisaiton des variables */
+lRep    := no;
+
+
+
+sLAna    := IfKnownString(/*.Order*/.Attribute("PropertyList"));
+i        := 1;
+sAna    := Entry(i, sLana, ",");
+/*message("Analyse 1 : " + sAna);*/
+
+
+
+/* TRAITEMENT */
+/* démarrage de la bouche */
+while sAna <> ? AND sAna <> "" Do
+
+
+
+/* je teste que l'analyse a un des mnémonics suivants : MG_IOA_TRAIT, MG_IOA_AE_TRAIT, MG_IOA_ANA_TRAIT */
+
+
+
+IF sAna = "MG_IOA_TRAIT" OR sAna = "MG_IOA_AE_TRAIT" OR sAna = "MG_IOA_ANA_TRAIT" THEN
+        /*sRes := .Result(sAna, ?, ?).Status;*/
+        IF .Result(sAna, ?, ?).Status = 5 THEN
+            lRep := Yes;
+            i    := i + 1;
+            sAna := Entry(i,sLana,",");
+            /* message("analyse suivante, status validé");*/
+        ELSE
+            lRep := No;
+            /*message("résultat non validé, je quitte la boucle");  */
+            RETURN lRep; /* je quitte la boucle car status non validé */
+        ENDIF;
+    ELSE
+        /* je passe à l'analyse suivante */
+        i    := i + 1;
+        sAna := Entry(i,sLana,",");
+        /*message("analyse suivante car analyse <> Mnémonique souhaité, analyse suivante : " + sAna);*/
+    ENDIF;
+
+
+
+Done;
+/* fin de boucle */
+
+
+
+RETURN lRep;

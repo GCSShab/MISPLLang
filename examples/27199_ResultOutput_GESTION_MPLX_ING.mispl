@@ -1,0 +1,30 @@
+/* ID: 27199 | Context: ResultOutput | Name: GESTION_MPLX_ING */
+/*Gestion automate INGENIUS*/
+
+IF .Result.Action().Procedure.Station.Code = "INGENIUS" THEN
+
+.Action.Order().Result("MV_RESPI_MPLX_COVIDCT_QL", ?, ?).Cancel("Discontinue", "INGENIUS");
+.Action.Order().Result("MV_RESPI_MPLXCT_QL", ?, ?).Cancel("Discontinue", "INGENIUS");
+.Action.Order().Result("MV_RESPI_MPLX_QL", ?, ?).Cancel("Discontinue", "INGENIUS");
+.Action.Order().Result("MV_RESPI_MPLX_FLUACT_QL", ?, ?).Cancel("Discontinue", "INGENIUS");
+.Action.Order().Result("MV_RESPI_MPLX_FLUBCT_QL", ?, ?).Cancel("Discontinue", "INGENIUS");
+.Action.Order().Result("MV_RESPI_MPLX_VRSCT_QL", ?, ?).Cancel("Discontinue", "INGENIUS");
+.Action.Order().Result("MV_RESPI_COV2R_RC", ?, ?).Cancel("Discontinue", "INGENIUS");
+.Action.Order().Result("MV_RESPI_COV2C_RC", ?, ?).Cancel("Discontinue", "INGENIUS");
+
+.Action.Order().Result("MV_RESPI_MPLX_COVID_QL", ?, ?).Specimen.AddRequests("MV_RESPI_COV2R_RC,MV_RESPI_COV2C_RC", ?);
+
+Endif;
+
+
+/*Gestion automate C6800*/
+
+IF .Result.Action().Procedure.Station.Code = "COBAS680" THEN
+.Action.Order().Result("MV_RESPI_MPLXCT_QL", ?, ?).Cancel( "Discontinue", "Non demandé");
+.Action.Order().Result("MV_RESPI_MPLX_QL", ?, ?).Cancel( "Discontinue", "Non demandé");
+.Action.Order().Result("MV_RESPI_MPLX_FLUACT_QL", ?, ?).Cancel( "Discontinue", "Non demandé");
+Endif;
+
+
+
+RETURN yes ;

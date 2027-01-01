@@ -1,0 +1,29 @@
+/* ID: 10011 | Context: MicrobiologyAction | Name: Séjour|IPP|Date de prélèvement */
+/*Affichage séjour, IPP et date de prélèvement sur statistiques*/
+
+STRING sSejour,dPrlvt,sIPP;
+
+ORDER cOrd;
+OBJECT cObj;
+
+cOrd	:=.Order;
+cObj	:=.Object;
+
+sSejour	:=IfKnownString(cOrd.Encounter.ExternalId);
+dPrlvt	:=IfKnownString(ToString(cOrd.LowestObjectTime, "%d/%m/%Y "));
+sIPP	:=IfKnownString(cObj.PIN("I_VALENCIENNES"));
+
+
+	IF sSejour = ? or sSejour = "" THEN
+		sSejour := " - ";
+	ENDIF;
+	
+		IF dPrlvt = ? or dPrlvt = "" THEN
+		dPrlvt := " - ";
+		ENDIF;
+		
+			IF sIPP = ? or sIPP = "" THEN
+			sIPP := " - ";
+			ENDIF;
+		
+RETURN sSejour + "|" + sIPP + "|" + dPrlvt;

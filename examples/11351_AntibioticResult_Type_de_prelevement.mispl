@@ -1,0 +1,29 @@
+/* ID: 11351 | Context: AntibioticResult | Name: Type de prélèvement */
+/*Affichage statistiques Epidémiologie CHM*/
+
+STRING dPrlvt,sMat,sVar; 
+ 
+ISOLATION cIsol; 
+MICROBIOLOGYACTION cMba; 
+ORDER cOrd; 
+SPECIMEN cSpec;
+MATERIAL cMat;
+ 
+cIsol	:= .Isolation;
+cMba	:= cIsol.Action;
+cOrd	:= cMba.Order; 
+cSpec	:= cIsol.Specimen; 
+cMat	:= cSpec.Material; 
+
+dPrlvt	:= ToString(cOrd.LowestObjectTime, "%d/%m/%Y ");
+sMat	:= IfKnownString(cMat.Description());
+sVar	:= IfKnownString(cSpec.Variable("1").Choice.Value());
+ 
+
+		
+		IF sMat = ? or sMat = "" THEN
+			sMat := " - " ;
+		ENDIF; 
+
+
+RETURN sMat; 

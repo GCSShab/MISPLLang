@@ -1,0 +1,2 @@
+/* ID: 29312 | Context: Order | Name: ELIG_DPI_NEPHROCARE */
+RETURN .Issuer.IsGroupMember("NEPHROCARE") ; 

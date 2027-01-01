@@ -1,0 +1,2 @@
+/* ID: 20952 | Context: BillingItem | Name: type_visite */
+RETURN .Order.Encounter.Type.Description;

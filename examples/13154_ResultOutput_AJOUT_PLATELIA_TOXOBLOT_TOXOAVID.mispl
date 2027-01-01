@@ -1,0 +1,49 @@
+/* ID: 13154 | Context: ResultOutput | Name: AJOUT_PLATELIA_TOXOBLOT_TOXOAVID */
+
+String sDi,Code;
+Fractional fResult;
+
+sDi := .Action.Order().Department.Mnemonic;
+Code := .Result.Action().Procedure.Code;
+fResult:=.Result.NumericValue();
+
+
+   /* IF Code = "LIAISONMPL" Then
+        IF fResult>6 and .Action.Order().Result("IS_ROUGE_TOXOG_QT", ?, ?).NumericValue()<6 then
+	.CascadeRequest("IS_PANEL_TOXOA_V,IS_PANEL_TOXOMCONF_V,IS_PANEL_TOXOBLOT_V");	
+else
+		 IF fResult>6 THEN		
+.CascadeRequest("IS_PANEL_TOXOA_V,IS_PANEL_TOXOMCONF_V");
+
+        ENDIF;
+    ENDIF;
+ENDIF;*/
+
+/*MAJ 22/03/2023 Ajout platelia IgA, IgM si IgM toxo >6 */
+    IF Code = "LIAISONMPL" Then
+		 IF fResult>=6 THEN/*MAJ 07/01/2025 KH ajout Platelia si IgM toxo > OU = à 6 ticket Claire 2025010314*/
+/*.CascadeRequest("IS_PANEL_TOXOA_V,IS_PANEL_TOXOMCONF_V");*/ 
+.CascadeRequest("IS_PANEL_TOXOMCONF_V");/*maj par KH le 15/12/2023 ticket joséphine*/
+         ENDIF;
+    ENDIF;
+
+
+
+If CODE = "LIAISONMPL" Then
+
+     If fResult >6 and .Action.Order().Result("IS_ROUGE_TOXOG_QT", ?, ?).NumericValue()>7.2 then
+  
+/*.CascadeRequest("IS_PANEL_TOXOAVID_V");*/
+.Action.Order().AddRequest("IS_PANEL_TOXOAVID_V", ?, ?);
+
+   Endif;
+Endif;
+
+/* Ajout de Blot TOXO si IgG -/D, IgM +/D, Platelia +/D  JB 20/09/2023 */
+IF .Action.Order().Result("IS_ROUGE_TOXOG_QT", ?, ?).NumericValue() < 8.8 AND
+    fResult >=6 AND
+   .Action.Order().Result("IS_ROUGE_CTOXOMCONF_QT", ?, ?).NumericValue() >= 0.8 THEN
+.CascadeRequest("IS_PANEL_TOXOBLOT_V");
+Endif;
+
+RETURN yes;

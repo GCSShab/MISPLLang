@@ -1,0 +1,2 @@
+/* ID: 10912 | Context: Order | Name: DEPARTEMENT_VALENCIENNES_OU_DENAIN */
+RETURN .Department.Mnemonic="D_VALENCIENNES" OR .Department.Mnemonic="D_DENAIN";

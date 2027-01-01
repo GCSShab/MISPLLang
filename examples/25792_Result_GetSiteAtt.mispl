@@ -1,0 +1,2 @@
+/* ID: 25792 | Context: Result | Name: GetSiteAtt */
+RETURN getSiteAttribute("Property",.id,"DELAI");

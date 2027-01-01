@@ -1,0 +1,13 @@
+/* ID: 2250 | Context: ResultOutput | Name: DECL_AJOUT_COMUMETA */
+String sDi;
+
+
+sDi  := Substr(.Action.Procedure.Department.Mnemonic, 1, 8);
+
+IF sDi = "D_VALENC" OR sDi = "D_MAUBEU" OR sDi = "D_HENIN_" OR sDi ="D_LIEVIN" OR sDi ="D_DIVION" then
+
+
+.Result.AddExternalComment("Seuil de positivité : 1000 ng/mL équivalent métamphétamine", ?);
+
+ENDIF;
+RETURN yes ;

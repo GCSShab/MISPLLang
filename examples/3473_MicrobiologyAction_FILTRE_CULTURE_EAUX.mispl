@@ -1,0 +1,13 @@
+/* ID: 3473 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_EAUX */
+/*Filtre pour sélectionner les procédures de EAUX*/
+
+STRING sProcedure;
+
+sProcedure :=.Procedure.Mnemonic;
+
+IF sProcedure = "EAUX_EAUFI" OR sProcedure = "EAUX_EAUNONFI" OR sProcedure = "EAUX_HEMODIAL" OR sProcedure = "EAUX_HEMOFI" THEN
+                        
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

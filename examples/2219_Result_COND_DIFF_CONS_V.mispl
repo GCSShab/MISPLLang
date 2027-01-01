@@ -1,0 +1,9 @@
+/* ID: 2219 | Context: Result | Name: COND_DIFF_CONS_V */
+IF .Order.Issuer.Ward().Mnemonic = "V8004"
+THEN
+
+RETURN NO;
+ELSE 
+RETURN YES;
+
+ENDIF ;

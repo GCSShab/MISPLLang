@@ -1,0 +1,10 @@
+/* ID: 30173 | Context: Result | Name: FILTRE_UF_NEPHRO */
+
+
+IF .Action().Order().Issuer.IsGroupMember("V_NEPHRO") then
+
+return YES;
+else
+return NO;
+
+Endif;

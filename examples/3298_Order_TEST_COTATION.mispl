@@ -1,0 +1,19 @@
+/* ID: 3298 | Context: Order | Name: TEST COTATION */
+/* Facturation Testostérone si homme > 15 ans */
+
+STRING sR1,sR2;
+FRACTIONAL fR2;
+
+
+sR1 := EnumeratedToString ("sex", .Object.Person().Sex);
+fR2 := .Object.AgeInYears(Today());
+
+/*fR2 := StringToFractional (sR2);*/
+
+
+IF sR1 = "Male" AND fR2 > 15 THEN
+  RETURN 1;
+ELSE
+  RETURN 0;
+ENDIF;
+	

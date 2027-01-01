@@ -1,0 +1,14 @@
+/* ID: 23436 | Context: Order | Name: TEST LIST */
+/*+
+
+"DepartmentList" ou "DepartmentMnemonicList"
+
+
+
+RETURN .Attribute("StationCodeList");*/
+
+
+
+RETURN .Attribute("DepartmentList");
+
+

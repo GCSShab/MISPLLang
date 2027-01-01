@@ -1,0 +1,32 @@
+/* ID: 4425 | Context: IsolationTest | Name: DECL_AJOUT_COMM_METHODE_MALDI */
+/*Déclenche commentaire externe méthode d'évaluation identification MALDI*/
+
+STRING sCom, sCom2, sVal,sPar,sMat,sPar2,sIso,sAna;
+ISOLATIOn cIsol;
+
+cIsol :=.Isolation;
+sVal := "{<MG_METHODE_EVAL_MALDI}";
+sCom := cIsol.ExternalComment;
+sCom2 := sCom + sVal;
+sPar := cIsol.MicroOrganism.Parent.Parent.Mnemonic;
+sPar2 := cIsol.MicroOrganism.Parent.Mnemonic;
+sIso := cIsol.MicroOrganism.Mnemonic;
+sMat := cIsol.Specimen.Material.Mnemonic;
+sAna := .Isolation.Action.Order.Attribute("PropertyList");
+
+IF sCom = ? THEN
+	cIsol.SetExternalComment(sVal);
+	ELSE IF Index(sCom,"{<MG_METHODE_EVAL_MALDI}") = 0 THEN
+		cIsol.SetExternalComment(sCom2);
+		ENDIF;
+ENDIF;
+
+
+/*IF sMAT = "EN_ENDO" AND LOOKUP("EN_ENDO_DENOMB_QT",sAna,",")> 0 AND (sPar = "ENTEROB" OR sPar2 = "CANSPE" OR sPar2 = "ACISPE" OR sPar2 = "PSESPE" OR sIso = "STEMAL" OR sIso = "STAAUR") THEN
+.Isolation.Action.Order.AddRequests("EN_ENDO_GERMPATHO_QL", No);
+ENDIF;*/
+
+.Confirm ();
+/*.Isolation.Action.SetStatus("ReadConfirmed", "Validation ATB ou Ident");*/
+
+RETURN yes;

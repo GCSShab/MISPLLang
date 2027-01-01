@@ -1,0 +1,14 @@
+/* ID: 23033 | Context: Order | Name: ELIG_CR_VALENCIENNES_DENAIN_LIFEN_VKHEKAR */
+String sDi,sUser;
+
+sDi := .Department.Mnemonic;
+sUser := .CreationUser.LoginName;
+
+IF  sDi = "D_VALENCIENNES" OR  sDi  = "D_DENAIN" THEN
+	/*IF .Agent.Name <> "MEDECIN UNITE" THEN*/
+  IF sUser = "VKHEKAR" THEN
+  RETURN YES;
+  ELSE
+  RETURN NO;
+  ENDIF;
+  ENDIF;

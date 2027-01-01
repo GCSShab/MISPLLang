@@ -1,0 +1,2 @@
+/* ID: 14112 | Context: Action | Name: Tri par échantillon_C */
+RETURN .SpecimenInput().Specimen.InternalId;

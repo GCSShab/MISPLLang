@@ -1,0 +1,6 @@
+/* ID: 8951 | Context: Report | Name: ELIG_ISSUERINTERNALID */
+IF .Order.Issuer.InternalId = "ETOYOTA" THEN
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

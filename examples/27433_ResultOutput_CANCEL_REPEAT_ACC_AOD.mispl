@@ -1,0 +1,88 @@
+/* ID: 27433 | Context: ResultOutput | Name: CANCEL_REPEAT_ACC_AOD */
+String sListeAna;
+Fractional fXAR, fELI;
+
+sListeAna:= .Action.Order().Attribute("Propertylist");
+fXAR:= .Action.Order().Result("HC_CIT_XARELTO_QT", ?, ?).NumericValue();
+fELI:= .Action.Order().Result("HC_CIT_APIXABAN_QT", ?, ?).NumericValue();
+
+/*Répéter ACC,ProtC, ProtS pour calcul conclusion si XAR > 75ng/mL ou ELI > 75ng/mL */
+
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_ACCTCK_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_ACCTCK_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_ACCTCK_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_ACCTCKM_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_ACCTCKM_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_ACCTCKM_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_ACCTCKMT_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_ACCTCKMT_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_ACCTCKMT_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_ACCTCKR_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_ACCTCKR_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_ACCTCKR_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_ACCTCKR2_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_ACCTCKR2_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_ACCTCKR2_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_ACCTCKC_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_ACCTCKC_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_ACCTCKC_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_SCREENP_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_SCREENP_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_SCREENP_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_SCREENM_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_SCREENM_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_SCREENM_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_SCREENR_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_SCREENR_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_SCREENR_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_SCREAVKP_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_SCREAVKP_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_SCREAVKP_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_SCREAVKMT_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_SCREAVKMT_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_SCREAVKMT_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_SCREAVKR_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_SCREAVKR_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_SCREAVKR_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_ACCC1_QL",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_ACCC1_QL", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_ACCC1_QL");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_ACCTUBE2_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_ACCTUBE2_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_ACCTUBE2_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_ACCTUBE3_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_ACCTUBE3_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_ACCTUBE3_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_MTERTUBE3_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_MTERTUBE3_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_MTERTUBE3_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_MTERTUBE4_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_MTERTUBE4_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_MTERTUBE4_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_PCA1_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_PCA1_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_PCA1_QT");
+Endif;
+IF (fXAR > 75 or fELI > 75) and LookUp ("HC_CIT_PSAC_QT",sListeAna,"," ) > 0 THEN
+.Action.Order().Result("HC_CIT_PSAC_QT", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.CascadeRequest("HC_CIT_PSAC_QT");
+Endif;
+
+RETURN yes;

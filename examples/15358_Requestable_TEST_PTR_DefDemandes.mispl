@@ -1,0 +1,2 @@
+/* ID: 15358 | Context: Requestable | Name: TEST_PTR_DefDemandes */
+RETURN .ToCharge = NO AND .Type = 3;

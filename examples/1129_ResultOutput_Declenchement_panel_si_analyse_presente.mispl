@@ -1,0 +1,9 @@
+/* ID: 1129 | Context: ResultOutput | Name: Declenchement panel si analyse présente */
+/*Declaration des variables*/
+string CD34GB;
+CD34GB :=.Result.RawValue;
+
+IF CD34GB ="?" THEN .CascadeRequest("NFP");
+ENDIF;
+RETURN YES;
+

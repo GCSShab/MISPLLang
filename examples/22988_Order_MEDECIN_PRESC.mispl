@@ -1,0 +1,2 @@
+/* ID: 22988 | Context: Order | Name: MEDECIN PRESC */
+RETURN DateTimeToString(.CompletionTime,"%d/%m/%Y");

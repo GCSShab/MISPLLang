@@ -1,0 +1,19 @@
+/* ID: 1361 | Context: ResultOutput | Name: DECL_AJOUT_COM_IS_HSV1+2 */
+/*DECL_AJOUT_COM_IS_HSV1+2*/
+
+String sDi;
+Fractional fR1;
+
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+fR1 := .Result.NumericValue();
+
+
+
+
+
+IF sDi = "D_VALENCIENNES"  THEN
+
+.Result.AddExternalComment("Interprétation: Négatif < 20 - Equivoque entre 20 et 25 - Positif >= 25", ?);
+ENDIF;
+RETURN yes ;

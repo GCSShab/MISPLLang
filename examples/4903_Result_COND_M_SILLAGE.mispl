@@ -1,0 +1,10 @@
+/* ID: 4903 | Context: Result | Name: COND_M_SILLAGE */
+/*Filtre Sillage analyses cultures */
+IF .Order.Department.Mnemonic = "D_MAUBEUGE"  AND 
+
+Substr(.Property.Class.Mnemonic,1,2) = "BG" then
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

@@ -1,0 +1,2 @@
+/* ID: 24952 | Context: Report | Name: ELIG_DISCIPLINE_DENAIN */
+RETURN .Order.Department.Mnemonic = "D_DENAIN";

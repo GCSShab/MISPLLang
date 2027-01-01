@@ -1,0 +1,11 @@
+/* ID: 3395 | Context: MicrobiologyAction | Name: OEIL_5226 */
+/*OEIL = 5226 Si différent de Conjonctive*/
+STRING sVariable;
+
+sVariable := .Specimen.Variable("1").Choice.Mnemonic;
+
+IF sVariable <> "CONJ" THEN
+RETURN 1;
+ELSE
+RETURN 0;
+ENDIF;

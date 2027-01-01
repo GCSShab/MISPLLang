@@ -1,0 +1,12 @@
+/* ID: 12652 | Context: Specimen | Name: FILTRE_V_VALIDATION_SousTraites_MICROBIO */
+/*Filtre pour sélectionner les analyses sous traitées de Microbiologie*/
+
+LOGICAL lRep;
+
+lRep :=no;
+
+IF .LastRequest(?).Order.PropertyList(1, 4, ?, "RESPONSABILITE ENVOI MICROBIOLOGIE", no) <> "" THEN
+	lRep :=yes;
+ENDIF;
+
+RETURN lRep;

@@ -1,0 +1,27 @@
+/* ID: 1499 | Context: ResultOutput | Name: DECL_AJOUT_COMBENZO */
+String sDi,sRes, sListeAuto, sAuto;
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+sRes := .Result.Attribute("value");
+
+
+
+IF LookUp(sAuto,sListeAuto,",") = 0 THEN
+IF sDi = "D_VALENCIENNES" THEN
+
+.Result.AddExternalComment("Equivalent Benzodiazepine, seuil de positivité: 200ng/ml. Un résultat supérieur au seuil avec ce dosage indique la présence de benzodiazépines mais ne reflète pas le degré d'intoxication.Ce dépistage des benzodiazépines ne permet pas de détecter toutes les benzodiazépines commercialisées en France. Une recherche chromatographique peut compléter ce dépistage.", ?);
+
+ENDIF;
+ENDIF;
+
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+/*IF sDi = "D_MAUBEUGE" THEN*/
+
+.Result.AddExternalComment("Seuil de positivité à 200 ng/mL équivalent Nordiazépam."+CHR(10)+"Un résultat supérieur au seuil avec ce test indique la présence de benzodiazépines mais ne reflète pas le degré d'intoxication. Ce dépistage des benzodiazépines ne permet pas de détecter toutes les benzodiazépines commercialisées en France. Une recherche chromatographique peut compléter ce dépistage.", ?);
+
+ENDIF;
+RETURN yes ;

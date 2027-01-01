@@ -1,0 +1,22 @@
+/* ID: 3581 | Context: Specimen | Name: EN_ELIG_GS_ECOUVILLON_C */
+/*Générer gélose GS 30°C si écouvillon = analyse <> 25cm2 */
+STRING sAnalyse, sDiscipline;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd 		:=.LastRequest(?).Order;
+sAnalyse    :=.Attribute("PropertyList");
+sAnalyse    :=Substr(sAnalyse, Index(sAnalyse, ":")+1, -1);
+sDiscipline :=cOrd.Department.Mnemonic;
+
+lRep := no;
+
+IF sDiscipline= "D_CAMBRAI" THEN
+	IF Lookup("EN_SURFACE_FLORE_F_QT",sAnalyse,",") > 0 THEN
+		lRep := yes;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;
+
+Return yes;

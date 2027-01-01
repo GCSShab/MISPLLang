@@ -1,0 +1,11 @@
+/* ID: 2958 | Context: Action | Name: C_CYTO_SAUF_PH */
+
+IF 
+lookup("MG_URI_PH_QT", .Order().Attribute("PropertyList"),",")>0 
+
+
+THEN
+RETURN no ;
+else
+RETURN yes;
+ENDIF;

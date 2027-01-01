@@ -1,0 +1,2 @@
+/* ID: 4166 | Context: Order | Name: ELIG_CR_JEUMONT */
+RETURN .Encounter.Institution.Mnemonic = "I_JEUMONT";

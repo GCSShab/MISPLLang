@@ -1,0 +1,12 @@
+/* ID: 2491 | Context: IsolationTest | Name: DECL_AJOUT_BMR_PYOCAZR */
+/*Si réponse résistant au test CAZ10, alors déclenche test sur isolement Type BMR si isolat = P. aeruginosa*/
+STRING sRes, sMicOrg;
+
+sRes 	:=.Choice.Mnemonic;
+sMicOrg :=.Isolation.MicroOrganism.Mnemonic;
+
+IF sRes = "R" AND sMicOrg = "PSEAER" THEN
+	.AddSubtest("BMR_PYO");
+ENDIF;
+
+RETURN yes;

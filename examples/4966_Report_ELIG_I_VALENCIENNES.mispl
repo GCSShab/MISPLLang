@@ -1,0 +1,13 @@
+/* ID: 4966 | Context: Report | Name: ELIG_I_VALENCIENNES */
+/*FILTRE INSTITUTION VALENCIENNES*/
+String sDi;
+/* Modification par ASM le 20/08/2021. Ne plus filtrer sur la discipline de saisie mais sur l'institution de l'UF*/
+/*sDi := .Order.Department.Mnemonic;*/
+/*IF sDi = "D_VALENCIENNES" AND .Order.Object.PIN("I_VALENCIENNES") <> ?  THEN*/
+
+sDi := .Order.Issuer.Ward().Institution.Mnemonic;
+IF sDi = "I_VALENCIENNES" AND .Order.Object.PIN("I_VALENCIENNES") <> ? /*AND .Usage = 2*/ THEN
+    RETURN YES;
+ELSE
+    RETURN NO;
+ENDIF;

@@ -1,0 +1,15 @@
+/* ID: 9172 | Context: ResultOutput | Name: DECL_AJOUT_COMGLCR_M */
+String sDi, sListeAuto, sAuto;
+
+sListeAuto:= "COBPROA,COBPROB,COBPURD,COBASPUR,COBASPRO,MANUEL";
+sAuto:= .Action.Procedure.Station.Code;
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+
+IF LookUp(sAuto,sListeAuto,",") > 0 THEN
+/*If sDi = "D_MAUBEUGE" THEN*/
+
+.Result.AddExternalComment("La valeur de la glycorachie correspond environ aux 2/3 de la valeur de la glycémie prélevée au même moment (REMIC).", ?);
+
+EndIf;
+Return YES;

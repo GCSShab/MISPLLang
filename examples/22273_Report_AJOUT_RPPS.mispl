@@ -1,0 +1,9 @@
+/* ID: 22273 | Context: Report | Name: AJOUT_RPPS */
+IF GetSiteAttribute("HCProvider",.Order.Agent.HCProvider(),"RPPS") <> ? THEN
+	IF .Order.Status = 4 THEN
+.Order.AddRequest("1_RPPS", ?, ?);
+	RETURN YES;
+	ELSE
+	RETURN NO;
+	ENDIF;
+ENDIF;

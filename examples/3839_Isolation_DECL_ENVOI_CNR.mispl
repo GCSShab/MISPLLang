@@ -1,0 +1,3 @@
+/* ID: 3839 | Context: Isolation | Name: DECL_ENVOI_CNR */
+.AddTest("ENVOI_CNR");
+RETURN yes;

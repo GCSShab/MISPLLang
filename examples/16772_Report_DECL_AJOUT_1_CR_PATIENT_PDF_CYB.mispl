@@ -1,0 +1,6 @@
+/* ID: 16772 | Context: Report | Name: DECL_AJOUT_1_CR_PATIENT_PDF_CYB */
+IF .NeedsChecking = no THEN
+.Order.AddRequests("1_CR_PATIENT_PDF_CYB", ?);
+ENDIF;
+
+RETURN YES;

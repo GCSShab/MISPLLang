@@ -1,0 +1,19 @@
+/* ID: 1992 | Context: ResultOutput | Name: DECL_STATUT_CONFIRME_LIQPON_AE */
+/*Déclenchement confirmation statut confimé provisoire pour validation examen direct*/
+
+STRING sRes;
+RESULT rRes;
+
+
+rRes  := .Result;
+sRes  := rRes.Attribute("Value");
+
+
+
+
+If sRes = "OK" THEN
+	rRes.RelatedResult("MG_LIQPON_AE_MIC").Action().MicrobiologyAction().SetStatus("Readconfirmed", "Examen direct confirmé");
+	rRes.Validate();
+ENDIF;
+
+RETURN yes;

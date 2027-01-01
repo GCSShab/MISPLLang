@@ -1,0 +1,30 @@
+/* ID: 18775 | Context: Result | Name: CONV_HPV_CIBLES_C6800 */
+String sR1, sRes;
+
+sR1 := .RawValue;
+
+IF sR1 <> "?" THEN
+
+IF (sR1 = "+") or (sR1 = "POS") THEN
+sRes := "POS";
+RETURN sRes ;
+
+ELSE
+
+IF (sR1 = "-") or (sR1 = "NEG")  THEN
+sRes := "NEG";
+RETURN sRes ;
+
+ELSE
+
+IF (sR1 = "ANINT") or (sR1 = "ININT")THEN
+sRes := "ININT";
+RETURN sRes ;
+
+Endif;
+Endif;
+Endif;
+Endif;
+
+
+

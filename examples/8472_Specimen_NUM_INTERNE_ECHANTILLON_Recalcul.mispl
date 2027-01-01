@@ -1,0 +1,55 @@
+/* ID: 8472 | Context: Specimen | Name: NUM. INTERNE ECHANTILLON Recalcul */
+String Demande, sUsr, sTotal, sMat,sUsrCreatOrder;
+STRING SpecimenInternalId ;
+Integer iUsr,Ivpresco;
+Fractional Fvpresco;
+/*-------------------------------------------------------------------------------
+on vérifie si l'utilisateur a activé la procédure dégradée
+--------------------------------------------------------------------------------*/
+sUsr := CurrentUser();
+sUsrCreatOrder :=.LastRequest(?).Order.CreationUser.LoginName;
+iUsr := GetUser(sUsr);
+sTotal := GetSiteAttribute("sc_user",iUsr,"MD");
+
+/*if sUsr="vpresco" then
+   return .Externalid;
+endif;*/
+
+IF sTotal = "OUI" THEN
+/*MESSAGE ("MD");*/
+	sMat := IfKnownString(.Material.ShortName) + IfKnownString(" / " +
+			.Variable("1").Choice.Value()) + IfKnownString(" / " + .Discriminator)+ IfKnownString(" / " +
+			.SpecimenOutput().Action.Procedure.Station.Name);
+	SpecimenInternalId := AskString("Saisissez le numéro de l'échantillon " + sMat,"Mode dégradé(c.f attribut conf. sur sc_user)",Yes,"");
+/*-------------------------------------------------------------------------------
+si différent de "OUI" alors on utilise le compteur habituel
+--------------------------------------------------------------------------------*/
+ELSE
+/*MESSAGE ("PASMD");*/
+
+	Demande := .Attribute("Order");
+	/* If Demande = ? then
+		Return Demande;
+	endif; */
+	
+	SpecimenInternalId := Identifier("Specimen", Demande, 2);
+	
+	/*If sUsr <> "vpresco" and sUsrCreatOrder ="vpresco"
+	THEN 
+	Fvpresco := StringToFractional(SpecimenInternalId) + 50;
+	SpecimenInternalId := FractionalToString(Fvpresco,"%12.0f");
+	message (SpecimenInternalId);
+	ENDIF;*/
+	/*message ("SpecimenInternalId : " + SpecimenInternalId);*/
+/* ENDIF */
+RETURN SpecimenInternalId;
+ENDIF;
+
+
+
+
+
+
+
+
+

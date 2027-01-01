@@ -1,0 +1,38 @@
+/* ID: 25033 | Context: ResultOutput | Name: AJOUT_ATEL_IS_BRUCEROSE */
+Fractional fR1, fAge;
+string sDi,sPresc,sListeAna, sSex;
+
+sDi := .Action.Procedure.Department.Mnemonic;
+fR1 := .Result.NumericValue();
+sPresc := .Action.Order().Agent.Name;
+sListeAna:= .Action.Order().Attribute("Propertylist");
+sSex := .Action.Order().Object.GetData("Sex");
+
+fAge := .Action.Object.AgeInYears(Today());
+
+
+
+/*Ajout analyse 1_ATEL_IS*/
+IF .Action.Order().Object.Person().LastName = "JBTEST" THEN
+
+	IF ((.Result.Attribute("Value")= "Positif") or
+		(.Result.Attribute("Value")= "Positif faible") or
+		(.Result.Attribute("Value")= "Recherche positive faible.") or
+		(.Result.Attribute("Value")= "Recherche positive.") or
+		(.Result.Attribute("Value")= "Très positif")) and
+		LookUp ("1_ATEL_IS",sListeAna,"," ) = 0 THEN
+	.Action.Order().AddRequest("1_ATEL_IS", ?, ?);
+	ENDIF;
+
+	IF ((.Result.Attribute("Value")= "Positif") or
+		(.Result.Attribute("Value")= "Positif faible") or
+		(.Result.Attribute("Value")= "Recherche positive faible.") or
+		(.Result.Attribute("Value")= "Recherche positive.") or
+		(.Result.Attribute("Value")= "Très positif")) and
+	LookUp ("1_ATEL_IS",sListeAna,"," ) > 0 AND .Action.Order().Result("1_ATEL_IS", ?, ?).Attribute("Value") <> ? THEN
+	.Action.Order().Result("1_ATEL_IS", ?, ?).Cancel("Repeat", "Repeat");
+	ENDIF;
+ENDIF;
+
+
+RETURN YES;

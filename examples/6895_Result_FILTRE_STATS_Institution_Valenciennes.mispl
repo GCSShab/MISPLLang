@@ -1,0 +1,13 @@
+/* ID: 6895 | Context: Result | Name: FILTRE_STATS_Institution_Valenciennes */
+/*Filtre pour ne sélectionner que les analyses faites pour des patients de Valenciennes : Statistiques PCR EPC/ERG ; DIM Infections Respiratoires*/
+STRING sInstitution;
+LOGICAL lRep;
+
+sInstitution	:=.Action().Order().Encounter.Institution.Mnemonic;
+
+IF sInstitution = "I_VALENCIENNES" THEN
+	lRep :=yes;
+	ELSE lRep :=no;
+ENDIF;
+
+RETURN lRep;

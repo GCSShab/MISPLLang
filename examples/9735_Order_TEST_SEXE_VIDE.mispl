@@ -1,0 +1,6 @@
+/* ID: 9735 | Context: Order | Name: TEST_SEXE_VIDE */
+String sSex;
+OBJECT cOBJ;
+cOBJ  := .Object;
+sSex := Substr(EnumeratedToString("Sex",cOBJ.Sex()),1,1);
+RETURN sSex ;

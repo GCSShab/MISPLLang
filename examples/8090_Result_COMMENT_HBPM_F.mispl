@@ -1,0 +1,4 @@
+/* ID: 8090 | Context: Result | Name: COMMENT_HBPM_F */
+.AddExternalComment("  Valeurs attendues d'un prélèvement effectué le 2ème jour du traitement , 4 heures après l'injection d'HBPM. Valeurs données à titre indicatif: pour chaque HBPM et chaque schéma thérapeutique, l'activité Anti-Xa est différente."+CHR(10)+ "FRAXIPARINE  : trait. curatif: 0.8 à 1.2 UI/mL      Trait.préventif: 0.1 à 0.5 UI/mL  "  +CHR(10)+"FRAGMINE     :                      0.4 à 0.8 UI/mL                             Non utilisé"+CHR(10)+"LOVENOX      :                      0.9 à 1.2 UI/mL                             0.1 à 0.5 UI/mL"+CHR(10)+"INNOHEP      :                       0.7 à 1 UI/mL                                0.1 à 0.5 UI/mL"+CHR(10)+"FRAXODI      :                       < 1.5  UI/mL                                  Non utilisé"+CHR(10)+ "Dosage ininterprétable pour Orgaran et Arixtra *Attention actualisation des valeurs pour le traitement préventif*  ", YES);
+
+RETURN YES;

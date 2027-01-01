@@ -1,0 +1,16 @@
+/* ID: 16212 | Context: Specimen | Name: FILTRE_CRYOG_SP */
+String sListeAna ;
+
+sListeAna:= .Attribute("Propertylist");
+/*IF LookUp ("II_ROUGE_CRYOGSP",sListeAna,"," ) > 0 THEN*/
+
+/*IF .Result("II_ROUGE_CRYOGSP", ?, ?, ?).Attribute("Value") = "CRYOG ?" THEN*/
+
+IF .LastRequest(?).Order.Result("II_ROUGE_CRYOGSP", ?, ?).Attribute("Value") = "CRYOG ?" THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;
+
+

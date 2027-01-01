@@ -1,0 +1,9 @@
+/* ID: 5004 | Context: Report | Name: ELIG_I_CAMBRAI */
+/*FILTRE INSTITUTION CAMBRAI*/
+
+IF .Order.Object.PIN("I_CAMBRAI") <> ? THEN
+
+RETURN YES;
+ELSE
+RETURN NO;
+ENDIF;

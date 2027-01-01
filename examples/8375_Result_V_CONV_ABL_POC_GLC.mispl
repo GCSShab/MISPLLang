@@ -1,0 +1,29 @@
+/* ID: 8375 | Context: Result | Name: V_CONV_ABL_POC_GLC */
+STRING sResF, sRes, sRPOC,sDi;
+
+
+sDi := .Action().Order().Department.Mnemonic;
+sRes :=.RawValue;
+sRPOC := .InternalComment;
+
+
+IF sRes = "?....." or sRes = "?-100000.0" or sRes = "..." THEN
+sResF := "Examen non réalisable";
+ELSE
+	IF sRPOC = "?" or (sRPOC <> "{<>}" and sRPOC <> "{<<}") THEN
+	sResF := sRes ;
+	ELSE
+		IF sRPOC = "{<>}" THEN
+		sResF := ">" + " " + sRes ;
+		ENDIF;
+	ENDIF;
+			IF sRes = ">847" THEN
+			sResF := "848";
+			ELSE
+    			IF sRPOC = "{<<}" THEN
+    			sResF := "<" + " " + sRes ;
+				ENDIF;
+			ENDIF;
+ENDIF;
+
+RETURN sResF;

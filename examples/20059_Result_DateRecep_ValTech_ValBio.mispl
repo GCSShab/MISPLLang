@@ -1,0 +1,21 @@
+/* ID: 20059 | Context: Result | Name: DateRecep|ValTech|ValBio */
+STRING sSejour, sUF, sDossier, sDr,  sDconf, sDate, sDbio, sDrE;
+Order cOrd;
+CORRESPONDENT cIssuer;
+
+cIssuer	:=.Action().Order().Issuer;
+
+sDossier :=.Action().Order().InternalId;
+sUF	:=IfKnownString(cIssuer.Ward().Name);
+sSejour :=IfKnownString(.Order.Encounter.ExternalId);
+sDr := IfKnownString(ToString(.Order.ReceiptTime,"%d/%m/%Y  %H:%M"));
+sDrE := IfKnownString(ToString(.Action().Order().Result("MV_RESPI_COV2R_RC", ?, ?).Specimen.ReceiptTime,"%d/%m/%Y  %H:%M"));
+sDconf:= IfKnownString(ToString(.Action().Order().Result("MV_RESPI_COV2R_RC", ?, ?).ConfirmationTime,"%d/%m/%Y  %H:%M"));
+sDate	:=IfKnownString(ToString(.Action().Order().LowestObjectTime,"%d/%m/%Y  %H:%M"));
+sDbio:= IfKnownString(ToString(.Action().Order().Result("MV_RESPI_COV2R_RC", ?, ?).ValidationTime,"%d/%m/%Y  %H:%M"));
+
+
+
+
+RETURN sDrE +"|"+ sDconf+"|"+ sDbio;
+

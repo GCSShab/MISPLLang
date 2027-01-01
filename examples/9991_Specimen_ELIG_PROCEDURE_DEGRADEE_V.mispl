@@ -1,0 +1,10 @@
+/* ID: 9991 | Context: Specimen | Name: ELIG_PROCEDURE_DEGRADEE_V */
+STRING sNPD;
+
+sNPD:= Substr(.InternalId,6,1);
+
+IF sNPD ="8" THEN;
+  RETURN YES;
+else
+  Return NO;
+endif;

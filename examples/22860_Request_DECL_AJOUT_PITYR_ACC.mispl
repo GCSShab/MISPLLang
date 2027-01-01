@@ -1,0 +1,2 @@
+/* ID: 22860 | Context: Request | Name: DECL_AJOUT_PITYR_ACC */
+Return .Order.AddRequest("MP_PITYR_ACC", ?, ?);

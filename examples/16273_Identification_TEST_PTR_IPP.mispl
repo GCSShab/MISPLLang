@@ -1,0 +1,4 @@
+/* ID: 16273 | Context: Identification | Name: TEST PTR IPP */
+RETURN index(.Code, "999999") > 0;
+/*
+RETURN .Source.name = "AHNAC";*/

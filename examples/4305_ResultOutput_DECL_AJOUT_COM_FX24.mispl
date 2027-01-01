@@ -1,0 +1,12 @@
+/* ID: 4305 | Context: ResultOutput | Name: DECL_AJOUT_COM_FX24 */
+/*DECL_AJOUT_COM_FX24*/
+
+String sDi;
+
+sDi  := .Action.Procedure.Department.Mnemonic;
+
+
+.Result.AddExternalComment("kiwi (f84), banane (f92), crevette (f24), arachide (f17)", ?);
+
+
+RETURN yes ;

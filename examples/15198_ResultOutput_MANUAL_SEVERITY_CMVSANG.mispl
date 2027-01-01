@@ -1,0 +1,21 @@
+/* ID: 15198 | Context: ResultOutput | Name: MANUAL_SEVERITY_CMVSANG */
+String sRes;
+
+sRes:= .Result.Attribute("Value");
+
+IF sRes ="< 178, détectable mais non quantifiable" OR
+    sRes ="Positif +++" OR
+	sRes ="<109 UI/mL.Très faiblement positive. A interpréter en fonction du contexte clinique et à contrôler sur un nouveau prélèvement." OR	
+	sRes =">100 000 000 UI/mL"
+	
+	THEN 
+
+         .Result.SetManualSeverity(10);
+
+else
+         .Result.SetManualSeverity(0);
+Endif;
+
+
+RETURN Yes;
+

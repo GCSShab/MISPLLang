@@ -1,0 +1,57 @@
+/* ID: 1780 | Context: ResultOutput | Name: DECL_AJOUT_IOA_ACTINO_NOCA_PANEL */
+/*** Ajout de panel Actino/Nocardia pour les IOA ***/
+
+STRING sRes;
+
+sRes := .Result.Attribute("Value");
+
+IF sRes = "1" THEN
+.CascadeRequest("ACTINO_NOCA_IOA_PVT1_V");
+ELSE
+	IF sRes = "2" THEN
+	.CascadeRequest("ACTINO_NOCA_IOA_PVT1_V");
+	.CascadeRequest("ACTINO_NOCA_IOA_PVT2_V");
+	ELSE
+		IF sRes = "3" THEN
+		.CascadeRequest("ACTINO_NOCA_IOA_PVT1_V");
+		.CascadeRequest("ACTINO_NOCA_IOA_PVT2_V");
+		.CascadeRequest("ACTINO_NOCA_IOA_PVT3_V");
+		ELSE
+			IF sRes = "4" THEN
+			.CascadeRequest("ACTINO_NOCA_IOA_PVT1_V");
+			.CascadeRequest("ACTINO_NOCA_IOA_PVT2_V");
+			.CascadeRequest("ACTINO_NOCA_IOA_PVT3_V");
+			.CascadeRequest("ACTINO_NOCA_IOA_PVT4_V");
+			ELSE
+				IF sRes = "5" THEN
+				.CascadeRequest("ACTINO_NOCA_IOA_PVT1_V");
+				.CascadeRequest("ACTINO_NOCA_IOA_PVT2_V");
+				.CascadeRequest("ACTINO_NOCA_IOA_PVT3_V");
+				.CascadeRequest("ACTINO_NOCA_IOA_PVT4_V");
+				.CascadeRequest("ACTINO_NOCA_IOA_PVT5_V");
+				ELSE
+					IF sRes = "6" THEN
+					.CascadeRequest("ACTINO_NOCA_IOA_PVT1_V");
+					.CascadeRequest("ACTINO_NOCA_IOA_PVT2_V");
+					.CascadeRequest("ACTINO_NOCA_IOA_PVT3_V");
+					.CascadeRequest("ACTINO_NOCA_IOA_PVT4_V");
+					.CascadeRequest("ACTINO_NOCA_IOA_PVT5_V");
+					.CascadeRequest("ACTINO_NOCA_IOA_PVT6_V");
+					ELSE
+						IF sRes = "7" THEN
+						.CascadeRequest("ACTINO_NOCA_IOA_PVT1_V");
+						.CascadeRequest("ACTINO_NOCA_IOA_PVT2_V");
+						.CascadeRequest("ACTINO_NOCA_IOA_PVT3_V");
+						.CascadeRequest("ACTINO_NOCA_IOA_PVT4_V");
+						.CascadeRequest("ACTINO_NOCA_IOA_PVT5_V");
+						.CascadeRequest("ACTINO_NOCA_IOA_PVT6_V");
+						.CascadeRequest("ACTINO_NOCA_IOA_PVT7_V");
+						ENDIF;
+					ENDIF;
+				ENDIF;
+			ENDIF;
+		ENDIF;	
+	ENDIF;
+ENDIF;
+
+RETURN YES;

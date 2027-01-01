@@ -1,0 +1,16 @@
+/* ID: 1422 | Context: ResultOutput | Name: DECL_AJOUT_PCR_BK */
+/* Declaration des variables */ 
+
+string sDi,sResult;
+
+sResult := .Result.Attribute("Value");
+sDi := .Action.Procedure.Department.Mnemonic;
+
+/* si résultat Oui alors ajouter PANEL d'analyses  */ 
+
+IF sResult = "Oui" THEN
+	 .Result.Specimen.AddRequests("PCR_BK_V", ?);
+		
+ENDIF;
+	
+RETURN YES;

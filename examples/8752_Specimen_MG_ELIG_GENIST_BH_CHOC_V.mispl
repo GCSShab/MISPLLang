@@ -1,0 +1,16 @@
+/* ID: 8752 | Context: Specimen | Name: MG_ELIG_GENIST_BH_CHOC_V */
+/*Générer une gélose CHOC ou un BH si Valenciennes et Variable = ANAL ou GORGE ou 1J*/
+STRING sVariable,sDiscipline;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+
+IF sVariable = "ANAL" OR sVariable = "GORGE" OR sVariable = "1J"  THEN 
+	lReponse := yes;
+ENDIF;
+
+
+Return lReponse ;

@@ -1,0 +1,12 @@
+/* ID: 16084 | Context: Isolation | Name: DECL_ENVOI_CNR_LEGIO */
+STRING sMat;
+
+sMat	:=Substr(.Specimen.Material.Mnemonic,1,2);
+
+IF sMat <> "EN" THEN
+
+.AddTest("ENVOI_CNR");
+
+ENDIF;
+
+RETURN yes;

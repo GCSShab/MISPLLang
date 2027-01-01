@@ -1,0 +1,18 @@
+/* ID: 22033 | Context: ResultOutput | Name: DECL_AJOUT_CALC_PROTOZOAIRE */
+STRING sIC,sAna1,sAna2,sAna3,sAna4,sAna5,sAna6,sAna7;
+
+
+sIC  := .Action.Order().Result("MP_SELLES_MPXSELLES_PARAIC_QL", ?, ?).Attribute("Value");
+sAna1:= .Action.Order().Result("MP_SELLES_MPXSELLES_BLAHOM_QL", ?, ?).Attribute("Value");
+sAna2:= .Action.Order().Result("MP_SELLES_MPXSELLES_CPTSPE_QL", ?, ?).Attribute("Value");
+sAna3:= .Action.Order().Result("MP_SELLES_MPXSELLES_CYCCAY_QL", ?, ?).Attribute("Value");
+sAna4:= .Action.Order().Result("MP_SELLES_MPXSELLES_DIEFRA_QL", ?, ?).Attribute("Value");
+sAna5:= .Action.Order().Result("MP_SELLES_MPXSELLES_ENMHIS_QL", ?, ?).Attribute("Value");
+sAna6:= .Action.Order().Result("MP_SELLES_MPXSELLES_GIAINT_QL", ?, ?).Attribute("Value");
+
+
+IF sIC <> ? AND sAna1 <> ? AND sAna2 <> ? AND sAna3 <> ? AND sAna4 <> ? AND sAna5 <> ? AND sAna6 <> ? THEN
+.Action.Order().Result("MP_SELLES_MPXSELLES_PARASITE_QL", ?, ?).Cancel("Repeat", "Calcul");
+ENDIF;
+
+Return Yes;

@@ -1,0 +1,19 @@
+/* ID: 5830 | Context: Report | Name: ELIG_I_ARRAS */
+/*RETURN .Encounter.Institution.Mnemonic = "I_ARRAS";*/
+
+STRING sListeAnalyse;
+
+IF .Order.Issuer.Ward().Institution.Mnemonic = "I_ARRAS" THEN
+    sListeAnalyse := .Order.Attribute("propertylist");
+    IF INDEX(sListeAnalyse,"1_SERVEUR_STATUT_INI") = 0 THEN
+        .Order.AddRequest("1_SERVEUR_STATUT_INI", ?, ?);
+    ENDIF;
+    IF .Order.Status > 3 THEN
+        IF INDEX(sListeAnalyse,"1_SERVEUR_STATUT_CMP") = 0 THEN
+            .Order.AddRequest("1_SERVEUR_STATUT_CMP", ?, ?);
+        ENDIF;
+    ENDIF;
+    RETURN YES;
+ELSE
+    RETURN NO;
+ENDIF;

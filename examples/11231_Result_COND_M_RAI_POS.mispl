@@ -1,0 +1,16 @@
+/* ID: 11231 | Context: Result | Name: COND_M_RAI_POS */
+String sAna,sRes;
+
+sAna := .Property.Mnemonic;
+sRes := .RawValue;
+
+IF sAna = "HI_EDTA_RAI_QL" and
+sRes ="POS" and
+.Order.Department.Mnemonic = "D_MAUBEUGE" 
+THEN
+
+	RETURN YES;
+	ELSE 
+	RETURN NO;
+	
+ENDIF ;

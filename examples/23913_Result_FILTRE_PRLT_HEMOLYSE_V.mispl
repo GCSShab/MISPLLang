@@ -1,0 +1,20 @@
+/* ID: 23913 | Context: Result | Name: FILTRE_PRLT_HEMOLYSE_V */
+/*Filtre pour ne sélectionner que les analyses faites pour des patients de Valenciennes*/
+STRING sInstitution,sUF,sRes;
+LOGICAL lRep;
+
+sInstitution	:=.Action().Order().Encounter.Institution.Mnemonic;
+sUF 			:=.Order.Issuer.Ward().Mnemonic;
+sRes := .Attribute("Value");
+
+lRep :=no;
+
+IF sInstitution <> "I_VALENCIENNES" THEN
+	lRep :=no;
+	ELSE 
+	IF sInstitution = "I_VALENCIENNES" AND (sRes ="{<PHEM}" OR sRes ="{<HEM}" OR sRes ="{<PRLVH}") THEN
+	lRep :=yes;
+	ENDIF;
+ENDIF;
+
+RETURN lRep;

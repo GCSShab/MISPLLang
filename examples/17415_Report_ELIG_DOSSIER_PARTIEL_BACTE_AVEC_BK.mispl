@@ -1,0 +1,57 @@
+/* ID: 17415 | Context: Report | Name: ELIG_DOSSIER_PARTIEL_BACTE_AVEC_BK */
+/* Déclaration des variables */
+STRING slAna, sAna, sRes;
+LOGICAL lRep;
+INTEGER i;
+
+
+
+/* initialisaiton des variables */
+lRep    := no;
+
+
+
+sLAna    := IfKnownString(.Order.Attribute("PropertyList"));
+i        := 1;
+sAna    := Entry(i, sLana, ",");
+/*message("Analyse 1 : " + sAna);*/
+
+IF .Encounter.Institution.Mnemonic = "Y_VALENCIENNES" OR .Order.Agent.Name = "MEDECIN UNITE" THEN
+lRep := No;
+ENDIF;
+
+/* TRAITEMENT */
+/* démarrage de la boucle */
+while sAna <> ? AND sAna <> "" Do
+
+
+
+/* je teste que l'analyse a un des mnémonics suivants : MG_ECBC_ACTINO_TRAIT, MG_ECBC_LEGIO_TRAIT, MG_ECBC_MYCO_TRAIT, MG_ECBC_NOCA_TRAIT, MG_ECBC_TRAIT */
+
+
+
+IF sAna = "MG_ECBC_ACTINO_TRAIT" OR sAna = "MG_ECBC_LEGIO_TRAIT" OR sAna = "MG_ECBC_MYCO_TRAIT" OR sAna = "MG_ECBC_NOCA_TRAIT" OR sAna = "MG_ECBC_TRAIT" THEN
+        IF .Order.Result(sAna, ?, ?).Status = 5 THEN
+        /*IF .RelatedResult("sAna").Status /*.Result(sAna, ?, ?).Status*/ = 5 THEN*/
+            lRep := Yes;
+            i    := i + 1;
+            sAna := Entry(i,sLana,",");
+            /* message("analyse suivante, status validé");*/
+        ELSE
+            lRep := No;
+            /*message("résultat non validé, je quitte la boucle");  */
+            RETURN lRep; /* je quitte la boucle car status non validé */
+        ENDIF;
+    ELSE
+        /* je passe à l'analyse suivante */
+        i    := i + 1;
+        sAna := Entry(i,sLana,",");
+        /*message("analyse suivante car analyse <> Mnémonique souhaité, analyse suivante : " + sAna);*/
+    ENDIF;
+
+
+
+Done;
+/* fin de boucle */
+
+RETURN lRep;

@@ -1,0 +1,2 @@
+/* ID: 6631 | Context: Order | Name: TRI_DATE_CREATION */
+RETURN .ReceiptTime;

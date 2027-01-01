@@ -1,0 +1,27 @@
+/* ID: 3580 | Context: Specimen | Name: EN_ELIG_AIR_ESET_C */
+
+/*Générer gélose TSA si prélèvement avec gélose Contact*/
+STRING sAnalyse, sDiscipline;
+LOGICAL lRep;
+ORDER cOrd;
+
+cOrd 		:=.LastRequest(?).Order;
+sAnalyse    :=.Attribute("PropertyList");
+sAnalyse    :=Substr(sAnalyse, Index(sAnalyse, ":")+1, -1);
+sDiscipline :=cOrd.Department.Mnemonic;
+
+lRep := no;
+
+IF sDiscipline = "D_CAMBRAI" THEN
+	IF Lookup("EN_AIR_FLORE_F_C1_QT",sAnalyse,",") > 0 OR
+	 Lookup("EN_AIR_FLORE_F_C2_QT",sAnalyse,",") > 0 OR
+	 Lookup("EN_AIR_FLORE_F_C3_QT",sAnalyse,",") > 0 OR
+	 Lookup("EN_AIR_FLORE_F_C4_QT",sAnalyse,",") > 0 THEN
+		lRep :=yes;
+ENDIF;
+	ENDIF;
+	
+
+RETURN lRep;
+
+Return yes;

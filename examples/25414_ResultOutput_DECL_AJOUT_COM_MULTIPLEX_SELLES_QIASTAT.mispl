@@ -1,0 +1,27 @@
+/* ID: 25414 | Context: ResultOutput | Name: DECL_AJOUT_COM_MULTIPLEX_SELLES_QIASTAT */
+STRING sRes,sAna1, sAna2, sAna3, sAna4, sAna5, sAna6, sAna7, sAna8, sAna9;
+ORDER cOrd;
+
+cOrd := .Action.Order();
+sRes := .Result.Attribute("Value");
+sAna1 := .Result.Specimen.Result("MG_SELLES_MPLX_CAMPY_QL", ?, ?, cOrd).Attribute("Value");
+sAna2 := .Result.Specimen.Result("MG_SELLES_MPLX_SALMO_QL", ?, ?, cOrd).Attribute("Value");
+sAna3 := .Result.Specimen.Result("MG_SELLES_MPLX_YERSI_QL", ?, ?, cOrd).Attribute("Value");
+sAna4 := .Result.Specimen.Result("MG_SELLES_MPLX_PLESIO_QL", ?, ?, cOrd).Attribute("Value");
+sAna5 := .Result.Specimen.Result("MG_SELLES_MPLX_EIEC_QL", ?, ?, cOrd).Attribute("Value");
+sAna6 := .Result.Specimen.Result("MG_SELLES_MPLX_STEC_QL", ?, ?, cOrd).Attribute("Value");
+sAna7 := .Result.Specimen.Result("MG_SELLES_MPLX_CHOLERAE_QL", ?, ?, cOrd).Attribute("Value");
+sAna8 := .Result.Specimen.Result("MG_SELLES_MPLX_PARAHAE_QL", ?, ?, cOrd).Attribute("Value");
+sAna9 := .Result.Specimen.Result("MG_SELLES_MPLX_VULNI_QL", ?, ?, cOrd).Attribute("Value");
+
+IF Index(sRes,"CAMPY") > 0 OR Index(sRes,"SALMO") > 0 OR Index(sRes,"YERSI") > 0 OR Index(sRes,"PLESIO") > 0 OR Index(sRes,"EIEC") > 0 OR Index(sRes,"STEC") > 0 OR Index(sRes,"CHOLERAE") > 0 OR Index(sRes,"PARAHAE") > 0 OR Index(sRes,"VULNI") > 0 THEN
+.CascadeRequest("MG_MIL_SELLES_CR");
+.Action.Order().Result("MG_SELLES_MPLX_COPRO_RC_QL", ?, ?).Specimen.AddRequests("MG_WASP_RENS_SELLES,MG_SELLES-SELLES,MG_SELLES_ACC,MG_SELLES_ASP_QL,MG_SELLES_SALMO_QL,MG_SELLES_SHIGE_QL,MG_SELLES_CAMPY_QL,MG_SELLES_YERS_QL", cOrd);
+ENDIF;
+
+
+IF Index (sRes, "YERSI") > 0 THEN
+.Action.Order().Result("MG_SELLES_MPLX_COPRO_RC_QL", ?, ?).Specimen.AddRequests("MG_COMM_SELLES_PCR", cOrd);
+ENDIF;
+
+Return yes;

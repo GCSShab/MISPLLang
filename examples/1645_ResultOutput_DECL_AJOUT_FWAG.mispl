@@ -1,0 +1,13 @@
+/* ID: 1645 | Context: ResultOutput | Name: DECL_AJOUT_FWAG */
+/*Declenchement fact Willebrand Act si "Oui" */
+
+STRING sRES;
+sRES :=  .Result.Attribute("VALUE");
+
+If sRES  = "Oui" then
+.Result.Order.AddRequests("V_HC_PANEL_FVWAG", ?);
+
+ENDIF;
+
+
+RETURN yes ;

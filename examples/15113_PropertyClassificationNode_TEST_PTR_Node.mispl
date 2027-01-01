@@ -1,0 +1,2 @@
+/* ID: 15113 | Context: PropertyClassificationNode | Name: TEST PTR Node */
+RETURN .Property.Mnemonic + "|" + .Parent.Property.Mnemonic + "|"  + .Classification.Name;

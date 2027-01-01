@@ -1,0 +1,6 @@
+/* ID: 18204 | Context: Isolation | Name: SIGNAL_ANA_Dsp */
+/*Récupère la date et heure de disponibilité du signal aérobie*/
+ORDER cOrd;
+cOrd :=.Action.Order;
+
+RETURN  IfKnownString(ToString(.Specimen.Result("MG_HEMOC_ANA_SIGNAL_QL", ?, ?, cOrd).AvailabilityTime, "%d/%m/%Y %H:%M"));

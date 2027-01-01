@@ -1,0 +1,16 @@
+/* ID: 18096 | Context: Result | Name: COND_SEUIL_ALERTE_POS */
+STRING sDi,sRes;
+LOGICAL lRep;
+
+
+sRes  := .RawValue;
+
+
+/*Afficher en rouge avec seuil alerte à 1 si Covid positif*/
+
+	IF sRes = "p"  THEN
+lRep := YES;
+	ENDIF;
+
+
+RETURN lRep;

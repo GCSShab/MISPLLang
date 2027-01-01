@@ -1,0 +1,25 @@
+/* ID: 20498 | Context: MicrobiologyAction | Name: FILTRE_LIQPON_INVERSION_ETIQUETTE */
+STRING sProc, sLiqAero, sLiqAna, sLiqAeroF, sLiqAnaF, sDialAero, sDialAeroF, sDialAna, sDialAnaF,sMat;
+
+
+sLiqAero := .Specimen.Result("MG_LIQPON_AE_NUMFLC_QL", ?, ?, .Order).Attribute("Value");
+sLiqAna := .Specimen.Result("MG_LIQPON_ANA_NUMFLC_QL", ?, ?, .Order).Attribute("Value");
+sDialAero := .Specimen.Result("MG_DIALYSE_AE_NUMFLC_QL", ?, ?, .Order).Attribute("Value");
+sDialAna := .Specimen.Result("MG_DIALYSE_ANA_NUMFLC_QL", ?, ?, .Order).Attribute("Value");
+sDialAeroF := Substr(sDialAero,1,1);
+sDialAnaF := Substr(sDialAna,1,1);
+sLiqAeroF := Substr(sLiqAero,1,1);
+sLiqAnaF := Substr(sLiqAna,1,1);
+sProc := .Procedure.Mnemonic;
+sMat := .Specimen.Material.Mnemonic;
+
+IF sMat = "MG_LIQPON" OR sMat = "MG_DIALYSE" THEN
+	IF (sProc = "LIQ_DIALYSE_AE" AND sDialAnaF = "N") OR (sProc = "LIQPON_AE" AND sLiqAnaF = "N") OR (sProc = "LIQPON_ANA" AND sLiqAeroF = "A") OR (sProc = "LIQ_DIALYSE_ANA" AND sDialAeroF = "A") THEN
+	Return Yes;
+	ELSE
+	RETURN No;
+	ENDIF;
+ENDIF;
+
+
+RETURN no;

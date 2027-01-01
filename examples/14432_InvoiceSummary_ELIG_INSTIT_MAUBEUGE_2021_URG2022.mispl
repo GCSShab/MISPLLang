@@ -1,0 +1,33 @@
+/* ID: 14432 | Context: InvoiceSummary | Name: ELIG_INSTIT_MAUBEUGE_2021_URG2022 */
+LOGICAL lReturn;
+DATE dDatePrel, dDateDebut2021, dDateDebut2022;
+STRING sInstitution, sListeUFUrg;
+
+ORDER oOrder;
+
+lReturn := FALSE;
+
+/****************************/
+sInstitution := "I_MAUBEUGE";
+
+dDateDebut2021 := StringToDate("18/10/2021");
+dDateDebut2022:= StringToDate("01/01/2022");
+
+sListeUFUrg := "M5300,M5310";
+
+oOrder := .FirstInvoice().Order;
+/****************************/
+
+dDatePrel := DateTimeToDate(oOrder.LowestObjectTime);
+
+IF oOrder.Encounter.Institution.Mnemonic = sInstitution AND oOrder.Encounter.Type.ResidenceType = 2 AND oOrder.Encounter.ExternalId <> ? AND dDatePrel >= dDateDebut2021 THEN
+	/* 2021 */
+	IF dDatePrel < dDateDebut2022 THEN
+		lReturn := TRUE;
+	ELSE
+	/* 2022 URG */
+		lReturn := Lookup(oOrder.Issuer.Ward().Mnemonic, sListeUFUrg, ",") > 0;
+	ENDIF;
+ENDIF;
+
+RETURN lReturn;

@@ -1,0 +1,29 @@
+/* ============================================================================
+ * 05_contexte.mispl — Accès au contexte objet du moteur MISPL.
+ *
+ * Les membres introduits par un point (`.Id`, `.Order.Issuer`) sont résolus
+ * dynamiquement par le runtime. Au moment de l'exécution, on injecte des
+ * valeurs avec --ctx cle=valeur (le runtime les reçoit via son propre --ctx).
+ *
+ * Exemple :
+ *   java -jar MISPLLang.jar -r \
+ *        --ctx Id=42 --ctx Order.Issuer=LABO_X \
+ *        --ctx Issuer.Ward=CARDIO samples/05_contexte.mispl
+ * ==========================================================================*/
+
+Message("Id=" + .Id);
+Message("Issuer=" + .Order.Issuer);
+Message("Ward=" + .Issuer.Ward());
+
+/* Indexation type énumération : MailPriority["High"] -> "High" */
+Message("Priorite=" + MailPriority["High"]);
+
+/* Affectation d'un membre racine puis relecture (store de contexte) */
+.Counter := 10;
+.Counter := .Counter + 5;
+Message("Counter=" + .Counter);
+
+/* Methode avec argument : la surcharge exacte est fournie par --ctx */
+Message("Groupe=" + .Issuer.IsGroupMember("P1"));
+
+RETURN ?;

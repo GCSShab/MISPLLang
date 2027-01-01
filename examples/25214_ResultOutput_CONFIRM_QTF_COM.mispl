@@ -1,0 +1,11 @@
+/* ID: 25214 | Context: ResultOutput | Name: CONFIRM_QTF_COM */
+string sRes;
+sRes:= .Result.Attribute("Value");
+
+
+/*IF sRes <> "En cours" then
+.Action.Order().Result("II_QTFR_COM", ?, ?).Confirm();
+ENDIF;*/
+
+
+RETURN YES;

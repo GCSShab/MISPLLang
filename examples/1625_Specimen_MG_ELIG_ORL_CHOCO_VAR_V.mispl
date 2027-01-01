@@ -1,0 +1,16 @@
+/* ID: 1625 | Context: Specimen | Name: MG_ELIG_ORL_CHOCO_VAR_V */
+/*Générer une gélose Chocolat VALENCIENNES et variable SINUS ou PHLAM*/
+STRING sVariable,sDiscipline;
+LOGICAL lReponse; 
+
+sVariable   := .Variable("1").Choice.Mnemonic;
+sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
+lReponse    :=  no;
+
+IF sDiscipline <> "D_CAMBRAI" THEN
+	IF sVariable = "SINUS" OR sVariable = "PHLAM" THEN 
+		lReponse := yes;
+	ENDIF;
+ENDIF;
+
+RETURN lReponse ;

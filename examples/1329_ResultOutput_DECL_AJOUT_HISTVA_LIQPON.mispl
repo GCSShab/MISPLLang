@@ -1,0 +1,18 @@
+/* ID: 1329 | Context: ResultOutput | Name: DECL_AJOUT_HISTVA_LIQPON */
+/* si %HIST > 0 --> déclenchement Val abs HIST  */ 
+fractional fResult;
+string sDi,sCellnuc;
+ORDER cOrd;
+
+cOrd  := .Action.Order();
+fResult := StringToFractional(.Result.Attribute("Value"));
+sDi := .Action.Procedure.Department.Mnemonic;
+sCellnuc := .Result.Specimen.Result("MG_LIQPON_CELLNUC_QT", ?, ?, cOrd).Attribute("Value");
+
+IF sDi <> "D_CAMBRAI" THEN
+	IF (sCellnuc <> "{<INNOM}" AND sCellnuc <> "{<COAGL}" AND sCellnuc <> "{<NRL}" AND sCellnuc <> "{<QI}") AND fResult >= 0  THEN
+			.Result.Order.AddRequests("MG_LIQPON_HISTVA_QT", ?);	
+	ENDIF;
+ENDIF;
+
+RETURN YES;

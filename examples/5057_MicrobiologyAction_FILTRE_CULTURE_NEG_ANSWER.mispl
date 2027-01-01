@@ -1,0 +1,22 @@
+/* ID: 5057 | Context: MicrobiologyAction | Name: FILTRE_CULTURE_NEG_ANSWER */
+/*Filtre pour validation des dossiers Stérile, conta, flore, culture non réalisée"*/
+
+String sRepNeg,sWasp,sProcMicrobio,sVariable;
+
+
+sRepNeg := .ExplicitNegAnswer.Mnemonic;
+sWasp := .Specimen.Result("MG_WASP_READ_STAT", ?, ?, .Order).Attribute("Value");
+sProcMicrobio := .Procedure.Mnemonic;
+sVariable := .Specimen.Variable("1").Choice.Mnemonic;
+
+
+
+IF sProcMicrobio = "OEIL" OR sProcMicrobio = "ORL" OR sProcMicrobio = "PUPROF" OR sProcMicrobio = "ECOUOP" OR sProcMicrobio = "SELLES" THEN
+Return no;
+	ELSE
+	IF((sRepNeg = "STERILE_NEG" OR sRepNeg = "CONTA" OR sRepNeg = "FLORE" OR sRepNeg = "CULT_NR") AND .IsolationCount(?, ?, ?, yes, ?, ?) = 0 AND sWasp = "Final") OR (sRepNeg = "CONTA" AND .IsolationCount(?, ?, ?, yes, ?, ?) = 0 AND sWasp = "Provisoire") OR (sProcMicrobio = "SOUCHE" AND (sVariable = "CQ_WASP" OR sVariable = "CQ_WASP_HAE") AND sRepNeg = "CULT_NR") THEN
+Return yes;
+ELSE
+RETURN no;
+	ENDIF;
+ENDIF;

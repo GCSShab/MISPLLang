@@ -1,0 +1,12 @@
+/* ID: 29012 | Context: Request | Name: ELIG_RAI_AUTO_M */
+String sSAISIE ;
+sSAISIE :=  .Order.Department.Mnemonic;
+
+IF lookup ("HX_RAI_EFS",.Order.Attribute("RequestList"),",") = 0  and
+sSAISIE = "D_MAUBEUGE" then
+
+RETURN YES;
+ELSE
+RETURN NO;
+
+ENDIF;

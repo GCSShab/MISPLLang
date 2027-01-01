@@ -1,0 +1,18 @@
+/* ID: 1415 | Context: Result | Name: V_SAISIE_FORMAT_DATE */
+/*Format de saisie de date*/
+STRING sVal;
+LOGICAL l,z;
+
+
+sVal := .RawValue;
+
+/*If   StringToDate(Entry(1,sVal," ")) = ?  Then*/
+/*sVal := ?;*/
+/*Endif;*/
+
+If StringToDate(Entry(1,sVal," ")) = ? then
+/*message("Veuillez saisir la date au format: JJ/MM/AAAA" +chr(10) + "        SVP, merci");*/
+sVal := ?;
+Endif;
+
+RETURN sVal;

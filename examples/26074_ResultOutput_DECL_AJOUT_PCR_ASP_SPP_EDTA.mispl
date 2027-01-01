@@ -1,0 +1,23 @@
+/* ID: 26074 | Context: ResultOutput | Name: DECL_AJOUT_PCR_ASP_SPP_EDTA */
+String sRes;
+
+sRes := .Result.Attribute("Value");
+
+/*IF sRes = "Positif inférieur à la limite de détection" OR sRes = "Positif faible" OR sRes = "Positif" THEN
+.CascadeRequest("MP_EDTA_PCR_ASPSPPCCL_CT_QL,MP_EDTA_PCR_ASPSPPCOM_QL");
+ENDIF;
+
+IF sRes = "Négatif" THEN
+.CascadeRequest("MP_EDTA_PCR_ASPSPPCOM_QL");
+ENDIF;*/
+
+IF sRes = "Négatif" THEN
+.Action.Order().Result("MP_EDTA_PCR_ASPSPPCCL_CT_QL", ?, ?).Cancel("Discontinue", "Négatif");
+ENDIF;
+
+IF sRes = "Ininterprétable, prélèvement contaminé" THEN
+.Action.Order().Result("MP_EDTA_PCR_ASPSPPCCL_CT_QL", ?, ?).Cancel("Discontinue", "Ininterprétable");
+.Action.Order().Result("MP_EDTA_PCR_ASPSPPCOM_QL", ?, ?).Cancel("Discontinue", "Ininterprétable");
+ENDIF;
+
+Return Yes;

@@ -1,0 +1,19 @@
+/* ID: 26732 | Context: ResultOutput | Name: AJOUT_COMM_ANCA */
+String sListeAna, sANCA1, sANCA2;
+
+sListeAna:= .Action.Order().Attribute("Propertylist");
+sANCA1:=.Action.Order().Result("II_ROUGE_ANCA1_QL", ?, ?).Attribute("Value");
+sANCA2:=.Action.Order().Result("II_ROUGE_ANCA2_QL", ?, ?).Attribute("Value");
+
+
+IF (sANCA1 = "Neg") AND
+(sANCA2 = "Neg") AND
+(LookUp ("II_ROUGE_PR3ANCA_QT",sListeAna,"," ) = 0) AND
+(LookUp ("II_ROUGE_ACMPO_QT",sListeAna,"," ) = 0) THEN
+
+.Result.AddExternalComment("Devant la négativité du test d'immunofluorescence indirecte, la recherche spécifique des anticorps MPO-ANCA et PR3-ANCA n'a pas été réalisée. En cas de forte suspicion de vascularite, contacter le biologiste pour poursuivre le bilan.", YES);
+ENDIF;
+
+
+
+RETURN yes ;

@@ -1,0 +1,13 @@
+/* ID: 14460 | Context: Result | Name: FILTRE_STATS_WS */
+STRING sListAna ; 
+LOGICAL lRes ; 
+
+lRes := NO ; 
+
+sListAna := .Order.PropertyList(?, ?, ?, ?, ?) ; 
+
+IF LookUp("MG_WASP_ENS_STAT", sListAna, ",") <> 0 or LookUp("MG_WASP_READ_STAT", sListAna, ",") <> 0  THEN 
+	lRes := YES ; 
+ENDIF ; 
+
+RETURN lRes;
