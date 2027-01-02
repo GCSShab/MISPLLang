@@ -1,2 +1,0 @@
-/* ID: 26133 | Context: Order | Name: DOSSIER_PROCEDURE_DEGRADEE */
-RETURN .Object.PIN("D_VALENCIENNES") <> ? OR .Object.PIN("D_DENAIN")  <> ? OR .Object.PIN("D_MAUBEUGE") <> ?;

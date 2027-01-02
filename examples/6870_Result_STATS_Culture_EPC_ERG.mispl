@@ -1,8 +1,0 @@
-/* ID: 6870 | Context: Result | Name: STATS_Culture_EPC_ERG */
-/*Affichage Potitive si présence d'un germe rapportable et Négative si absence de germes rapportables*/
-/*STRING sCultPos, sCultNeg;
-
-sCultPos	:=ToString(.Action().MicrobiologyAction().IsolationCount(?, ?, ?, yes, ?, ?)), "%d");
-sCultNeg	:=*/
-
-RETURN "En cours de finalisation";

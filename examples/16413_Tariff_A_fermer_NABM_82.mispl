@@ -1,2 +1,0 @@
-/* ID: 16413 | Context: Tariff | Name: A_fermer_NABM_82 */
-RETURN LookUp(.BillingCode.Code,"3311,1311,0805",",") > 0 AND .EndDate = ?;

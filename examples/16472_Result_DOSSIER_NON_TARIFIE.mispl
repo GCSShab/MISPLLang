@@ -1,6 +1,0 @@
-/* ID: 16472 | Context: Result | Name: DOSSIER_NON_TARIFIE */
-if (.Order.Status=4) and (.Order.TariffingStatus<3) then
-	return yes;
-else
-	RETURN no;
-endif;

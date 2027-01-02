@@ -1,2 +1,0 @@
-/* ID: 12053 | Context: BillingItem | Name: Filtre Cotation RIHN LC */
-RETURN LookUp(.Tariff.PriceCode.Mnemonic, "HN_RIHN,HN_LC", ",") > 0;

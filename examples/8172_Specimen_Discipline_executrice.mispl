@@ -1,2 +1,0 @@
-/* ID: 8172 | Context: Specimen | Name: Discipline_executrice */
-RETURN .LastRequest(?).Order.Department.Mnemonic;

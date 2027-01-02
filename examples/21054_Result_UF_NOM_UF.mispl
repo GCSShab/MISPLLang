@@ -1,2 +1,0 @@
-/* ID: 21054 | Context: Result | Name: UF|NOM_UF */
-RETURN .Order.Issuer.Ward().Mnemonic + "|" + .Order.Issuer.Ward().Name;

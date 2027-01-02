@@ -1,9 +1,0 @@
-/* ID: 105 | Context: ResultOutput | Name: DMP_ajout_Log */
-String  Log;
-
-   Log := DatetoString(Today(),"%d/%m/%Y ") + TimetoString(Now(), "%H:%M ") + "- " + .Result.RawValue +" (" + currentuser() + ")" ;
-   
-
-SetSiteAttribute("Order",.Action.Order().Id,"DMPLog",IfknownString(getSiteAttribute("Order",.Action.Order().Id,"DMPLog") + chr(10)) + Log);
-
-RETURN Yes;

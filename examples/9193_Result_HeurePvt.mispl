@@ -1,7 +1,0 @@
-/* ID: 9193 | Context: Result | Name: HeurePvt */
-/*Affichage l'heure de prélèvement sur statistiques*/
-STRING sHeure;
-
-sHeure	:=IfKnownString(ToString(.Order.LowestObjectTime,"%H:%M"));
-
-RETURN sHeure;

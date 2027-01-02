@@ -1,2 +1,0 @@
-/* ID: 27159 | Context: Specimen | Name: Institution */
-RETURN .LastRequest(?).Order.Encounter.Institution.Mnemonic;

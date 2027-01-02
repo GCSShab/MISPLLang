@@ -1,6 +1,0 @@
-/* ID: 25757 | Context: Result | Name: Z_V_AUTOMATE */
-String sAUTO;
-
-sAUTO := .Action().Procedure.Station.Mnemonic;
-
-RETURN sAUTO;

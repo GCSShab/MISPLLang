@@ -1,9 +1,0 @@
-/* ID: 16036 | Context: Specimen | Name: ELIG_REV_ECH_CBP */
-STRING sNPD, sSCAN;
-
-sNPD  := Substr(.InternalId,6,1);
-sSCAN := IfKnownString(Substr(.LastLocation,2,8));
-
-IF sNPD = "2" THEN
-  RETURN YES;
-ENDIF;

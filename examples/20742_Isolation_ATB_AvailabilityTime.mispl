@@ -1,2 +1,0 @@
-/* ID: 20742 | Context: Isolation | Name: ATB_AvailabilityTime */
-RETURN IfKnownString(ToString(.Test("ATB").AvailabilityTime, "%d/%m/%Y %H:%M"));

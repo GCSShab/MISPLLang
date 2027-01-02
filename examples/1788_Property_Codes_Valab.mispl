@@ -1,9 +1,0 @@
-/* ID: 1788 | Context: Property | Name: Codes_Valab */
-STRING sMnemonic;
-INTEGER iTaille;
-
-sMnemonic := .Mnemonic;
-
-Itaille := len(sMnemonic); 
-
-Return  Substr(sMnemonic,Itaille-1,-1) ;

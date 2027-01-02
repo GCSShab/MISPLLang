@@ -1,2 +1,0 @@
-/* ID: 19205 | Context: Result | Name: RERURN AGE */
-RETURN .Object.AgeInYears(today());

@@ -1,5 +1,0 @@
-/* ID: 17262 | Context: ResultOutput | Name: DECL_COMM_HBCIGM */
-.Result.AddExternalComment("<5 : négatif; entre 5 et 10: douteux; > ou = 10: positif", ?);
-
-RETURN yes ;
-

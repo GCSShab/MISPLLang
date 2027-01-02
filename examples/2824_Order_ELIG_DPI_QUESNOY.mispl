@@ -1,3 +1,0 @@
-/* ID: 2824 | Context: Order | Name: ELIG_DPI_QUESNOY */
-RETURN .object.pin("I_QUESNOY")<> ? ;
-/*RETURN .Issuer.Ward().Correspondent.IsGroupMember("V_QUESNOY_UF_DPI");*/

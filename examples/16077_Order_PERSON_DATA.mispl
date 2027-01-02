@@ -1,3 +1,0 @@
-/* ID: 16077 | Context: Order | Name: PERSON_DATA */
-/*RETURN .Object.PersonData("MobilePhone");*/
-RETURN .Object.PersonData("Email");

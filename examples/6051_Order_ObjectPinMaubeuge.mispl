@@ -1,7 +1,0 @@
-/* ID: 6051 | Context: Order | Name: ObjectPinMaubeuge */
-IF .Encounter.Institution.Mnemonic = "I_MAUBEUGE" THEN
-RETURN yes;
-
-ELSE
-RETURN NO;
-ENDIF;

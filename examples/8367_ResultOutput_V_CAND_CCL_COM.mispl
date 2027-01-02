@@ -1,4 +1,0 @@
-/* ID: 8367 | Context: ResultOutput | Name: V_CAND_CCL_COM */
-.Result.AddExternalComment("Le sérodiagnostic doit être surveillé de façon cinétique." +chr(10) + "Il ne constitue pas un diagnostic de certitude de candidose systémique." + chr(10) + "Le résultat est à analyser en fonction des facteurs de risque du patient",? );
-
-RETURN YES ;

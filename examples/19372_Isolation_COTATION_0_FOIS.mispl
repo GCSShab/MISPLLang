@@ -1,4 +1,0 @@
-/* ID: 19372 | Context: Isolation | Name: COTATION_0_FOIS */
-/*Création d'une fausse cotation non ajoutée pour utilisation MISPL analyse TRAITEMENT*/
-
-RETURN 0;

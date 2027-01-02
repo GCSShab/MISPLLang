@@ -1,2 +1,0 @@
-/* ID: 19152 | Context: Order | Name: PRESCRIPTEUR|UF */
-RETURN  .Issuer.Name + "|" + .Issuer.InternalId;

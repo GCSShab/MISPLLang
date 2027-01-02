@@ -1,9 +1,0 @@
-/* ID: 8478 | Context: ResultOutput | Name: V_DECL_HELI_INT */
-/*.Result.AddExternalComment("Négatif si <= 0.74, équivoque entre 0.75 et 0.99, positif si >= 1",? );*/
-
-.Result.AddExternalComment("Négatif si <= 0.74, équivoque entre 0.75 et 0.99, positif si >= 1"+CHR(10)+CHR(10)+"La sérologie Helicobacter pylori est indiquée en cas de primo-infection, d'ulcère hémorragique, de traitement récent par IPP ou antibiotiques, ou en cas de charge bactérienne faible (atrophie gastrique ou MALT)."+CHR(10)+"Il est inutile de réaliser une sérologie Helicobacter pylori dans le cadre du suivi thérapeutique, en raison de la persistance fréquente des anticorps après traitement antibiotique efficace. Un résultat positif confirme la présence d'anticorps anti-Helicobacter pylori mais ne permet pas de différencier une infection active d'une colonisation asymptomatique par Helicobacter pylori, et ne confirme donc pas l'existence d'une maladie gastro-intestinale."+CHR(10)+"Référence: REMIC (référentiel en Microbiologie médicale) - 6ème édition 2018."+CHR(10)+" ",? ); 
-
-RETURN YES ;
-
-
-

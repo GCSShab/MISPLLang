@@ -1,5 +1,0 @@
-/* ID: 30257 | Context: Result | Name: Com_patient */
-/*Commentaire patient*/
-String sPat;
-sPat := IfKnownString(.LastRequest(?).Order.Object.Comment);
-Return  sPat;

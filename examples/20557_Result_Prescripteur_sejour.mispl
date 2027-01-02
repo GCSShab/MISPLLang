@@ -1,7 +1,0 @@
-/* ID: 20557 | Context: Result | Name: Prescripteur | sejour */
-String sPresc, sSejour;
-
-sPresc := .order.Issuer.Ward().Mnemonic;
-sSejour := IfKnownString(.Order.Encounter.ExternalId);
-
-Return sPresc + "|" + sSejour;

@@ -1,9 +1,0 @@
-/* ID: 15875 | Context: ResultOutput | Name: DECL_CCL_VARIANT_COVID */
-String sRes;
-sRes := .Result.Attribute("Value");
-
-IF sRes = "Non connu ?" THEN
-.CascadeRequest("MV_RESPI_CLSCRIB_QL");
-ENDIF;
-
-RETURN YES;

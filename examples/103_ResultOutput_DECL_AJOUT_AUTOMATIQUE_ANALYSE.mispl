@@ -1,6 +1,0 @@
-/* ID: 103 | Context: ResultOutput | Name: DECL_AJOUT_AUTOMATIQUE_ANALYSE */
-/*NE PAS MODIFIER DECL_AJOUT_AUTOMATIQUE_ANALYSE*/	
-
-.Result.MarkAsSolicited();
-
-RETURN YES;

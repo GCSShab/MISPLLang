@@ -1,9 +1,0 @@
-/* ID: 9493 | Context: Result | Name: COND_CAMBRAI_ET_CAMBRAI_UFEXT */
-
-IF .Order.Department.Mnemonic = "D_CAMBRAI"  and .Order.Issuer.Ward().Mnemonic = "UFEXTERIEUR" THEN
-    RETURN NO;
-   ELSE 
-IF .Order.Department.Mnemonic = "D_CAMBRAI" and .Order.Issuer.Ward().Mnemonic <> "UFEXTERIEUR" THEN
-     RETURN YES;
-  endif;
-endif;

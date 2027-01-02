@@ -1,7 +1,0 @@
-/* ID: 9771 | Context: BillingItem | Name: Sous-traitance */
-return .ExecutingLab.Mnemonic;
-IF Substr(.ExecutingLab.Mnemonic, 0, 1) = "X" THEN
-  RETURN "*";
-ELSE
-  RETURN "";
-ENDIF;

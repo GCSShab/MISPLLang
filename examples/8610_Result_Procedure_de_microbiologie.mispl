@@ -1,3 +1,0 @@
-/* ID: 8610 | Context: Result | Name: Procédure de microbiologie */
-/*Affichage Procédure de microbiologie sur statistiques*/
-RETURN .MicrobiologyAction().Procedure.Mnemonic;

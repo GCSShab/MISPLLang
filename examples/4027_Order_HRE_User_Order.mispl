@@ -1,2 +1,0 @@
-/* ID: 4027 | Context: Order | Name: HRE_User_Order */
-RETURN .CreationUser.LoginName;

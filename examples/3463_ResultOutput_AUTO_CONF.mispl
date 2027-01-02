@@ -1,8 +1,0 @@
-/* ID: 3463 | Context: ResultOutput | Name: AUTO_CONF */
-/*Auto_confirmation du code spécifique*/
-STRING sRes;
-sRes := .Result.Attribute("Expanded Value");
-
-.Result.SetAutomaticConfirmation(?);
-
-Return yes;

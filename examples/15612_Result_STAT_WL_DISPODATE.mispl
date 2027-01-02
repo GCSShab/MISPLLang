@@ -1,2 +1,0 @@
-/* ID: 15612 | Context: Result | Name: STAT_WL_DISPODATE */
-RETURN DateTimeToString(.AvailabilityTime, "%d/%m/%Y %H:%M")  ;

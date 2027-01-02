@@ -1,9 +1,0 @@
-/* ID: 13854 | Context: InvoiceItem | Name: Urgence */
-STRING sListUFUrg;
-
-sListUFUrg:= "V0991,V0998,V3102,V3103,V3113,V3114,M5300,M5310,DE4400,DE6030,ADIS1,AHBS1,ARCS1";
-
-IF Index(sListUFUrg, .BillingItem.Order.Issuer.Ward().Mnemonic) > 0 THEN
-	RETURN "Urgence";
-ENDIF;
-RETURN "Non Urgence";

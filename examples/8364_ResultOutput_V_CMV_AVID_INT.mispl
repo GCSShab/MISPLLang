@@ -1,4 +1,0 @@
-/* ID: 8364 | Context: ResultOutput | Name: V_CMV_AVID_INT */
-.Result.AddExternalComment("Interprétation Indice de l'avidité IgG:" +chr(10) + "  Indice < 0.40 IgG de faible avidité" + chr(10) + "  0.40 < ou = Indice < 0.65 Avidité intermédiaire" + chr(10) + "  Indice > ou = 0.65 IgG de forte avidité",? );
-
-RETURN YES ;

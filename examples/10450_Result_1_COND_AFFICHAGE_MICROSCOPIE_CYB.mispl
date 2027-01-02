@@ -1,9 +1,0 @@
-/* ID: 10450 | Context: Result | Name: 1_COND_AFFICHAGE_MICROSCOPIE_CYB */
-/* mispl pour ne pas rapporter si action microbio en relecture ou confirmé provisoire.
-Permet de ne pas supprimer les germes et atb envoyés avant la relecture */
-
-STRING AMBStatut;
-
-AMBStatut := EnumeratedToString("MicrobiologyActionStatus",.MicrobiologyAction().Status);
-
-RETURN LookUp(AMBStatut,"ReReading,ReadConfirmed",",") < 1;

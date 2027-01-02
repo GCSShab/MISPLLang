@@ -1,5 +1,0 @@
-/* ID: 1383 | Context: Request | Name: ELIG_NUMIQ200_NON_LIQPON_V */
-/*Numération manuelle si pas fait sur IQ200*/
-
-
-RETURN Lookup("NUMMAN_LIQPON_V",.Order.Attribute("RequestList"),",")>0 ;

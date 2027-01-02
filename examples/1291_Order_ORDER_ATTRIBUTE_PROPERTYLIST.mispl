@@ -1,2 +1,0 @@
-/* ID: 1291 | Context: Order | Name: ORDER_ATTRIBUTE_PROPERTYLIST */
-RETURN .Attribute("Propertylist") ;

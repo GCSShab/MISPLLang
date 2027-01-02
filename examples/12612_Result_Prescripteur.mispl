@@ -1,2 +1,0 @@
-/* ID: 12612 | Context: Result | Name: Prescripteur */
-RETURN .order.Issuer.Ward().Mnemonic;

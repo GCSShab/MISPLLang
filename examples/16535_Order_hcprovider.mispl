@@ -1,2 +1,0 @@
-/* ID: 16535 | Context: Order | Name: hcprovider */
-RETURN .Encounter.ExternalId ;

@@ -1,9 +1,0 @@
-/* ID: 14312 | Context: Order | Name: FILTRE BILANS PRESCO */
-/*FILTRE PRESCO VALENCIENNES*/
-
-IF lookup(Substr(.InternalId,6,1),"0",",")>0 THEN 
-
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

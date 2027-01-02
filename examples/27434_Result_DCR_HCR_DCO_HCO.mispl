@@ -1,9 +1,0 @@
-/* ID: 27434 | Context: Result | Name: DCR|HCR|DCO|HCO */
-STRING sDateCreation;
-STRING sDateConfirmation;
-
-sDateCreation	:=IfKnownString(ToString(.CreationTime,"%d/%m/%Y ")) + "|" + IfKnownString(ToString(.Order.CreationTime,"%H:%M"));
-sDateConfirmation	:=IfKnownString(ToString(.ConfirmationTime,"%d/%m/%Y ")) + "|" + IfKnownString(ToString(.ConfirmationTime,"%H:%M"));
-
-
-RETURN sDateCreation + "|" + sDateConfirmation;

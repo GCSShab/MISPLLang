@@ -1,7 +1,0 @@
-/* ID: 29213 | Context: Result | Name: Z_V_RELATEDRESULT */
-String sRes, sCont;
-
-
-sRes :=  .Attribute("Value");
-sCont := .Property.Description();
-RETURN sCont + ": " + sRes + " " + "mL/24H" ;

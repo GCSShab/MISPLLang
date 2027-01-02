@@ -1,8 +1,0 @@
-/* ID: 3619 | Context: Action | Name: C_ACREER_EXCLURE_ANALYSES_PARTIES */
-/*Filtre à créer pour exclure les analyses transmises qui ont déjà E pour "envoyé", sinon à chaque fois que c'est généré les analyses déjà parties ressortent. Et on peut pas s'en sortir avec des dates (cf le WE etc...*/
-If  .Order().Department.Mnemonic = "D_CAMBRAI" 
-THEN
-RETURN YES ;
-ELSE
-RETURN NO;
-ENDIF;

@@ -1,7 +1,0 @@
-/* ID: 27214 | Context: Order | Name: FILTRE_USER_M */
-If .CreationUser.LoginName = "MLEFVAL" then
-
-RETURN YES;
-ELSE
-RETURN NO;
- ENDIF; 

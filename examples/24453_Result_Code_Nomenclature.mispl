@@ -1,3 +1,0 @@
-/* ID: 24453 | Context: Result | Name: Code_Nomenclature */
-/*RETURN .LastRequest(?).DefaultTariff("NABM", ?).NomenclatureCode;*/
-RETURN .LastRequest(?).DefaultTariff(?, ?).NomenclatureCode;

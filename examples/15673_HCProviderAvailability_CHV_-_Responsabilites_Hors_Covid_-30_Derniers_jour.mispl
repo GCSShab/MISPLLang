@@ -1,2 +1,0 @@
-/* ID: 15673 | Context: HCProviderAvailability | Name: CHV - Responsabilités Hors Covid -30 Derniers jour */
-RETURN SUBSTR(.HCProvider.Mnemonic,1,1) = "V" AND .StartDate  >= Today() - 30 AND .EndDate  <= Today() + 40;

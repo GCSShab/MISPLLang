@@ -1,2 +1,0 @@
-/* ID: 9179 | Context: gp_Translator | Name: ActifAndNotJava */
-RETURN .AutoStart AND EnumeratedToString("DriverType", .DriverType) <> "Java";

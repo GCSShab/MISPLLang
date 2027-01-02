@@ -1,2 +1,0 @@
-/* ID: 8351 | Context: Order | Name: TYPE DESTINATAIRE */
-RETURN .ReportList(?, ?, "V_CR_PAPIER_PATIENTS", ?, ?);

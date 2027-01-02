@@ -1,2 +1,0 @@
-/* ID: 154 | Context: Order | Name: Si patient plus de 6 mois */
-RETURN .Object.AgeInMonths(DateTimeToDate(.LowestObjectTime)) >= 6;

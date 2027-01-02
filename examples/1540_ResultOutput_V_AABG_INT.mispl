@@ -1,4 +1,0 @@
-/* ID: 1540 | Context: ResultOutput | Name: V_AABG_INT */
-.Result.AddExternalComment("Négatif : < 7 U/ml; Equivoque : 7 - 10 U/ml; Positif : > 10 U/ml." + chr(10) + "Sur une population de sujets sains (donneurs de sang) les 95ème et 99ème percentiles sont respectivement de 8.2 et 17.7 U/ml.",? );
-
-RETURN YES ;

@@ -1,6 +1,0 @@
-/* ID: 10513 | Context: Result | Name: STATUT_DEMANDE_EST_PARTIEL */
-IF .Order.Status = 4 THEN
-  RETURN YES;
-ELSE
-  RETURN NO;
-ENDIF;

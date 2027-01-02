@@ -1,3 +1,0 @@
-/* ID: 420 | Context: Order | Name: benoit discipline executrice */
-
-RETURN DateTimeToString (.CreationTime,"%x") + .Department.Mnemonic +.Department.Name;

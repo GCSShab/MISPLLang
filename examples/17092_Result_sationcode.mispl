@@ -1,2 +1,0 @@
-/* ID: 17092 | Context: Result | Name: sationcode */
-RETURN .Action().Procedure.Station.Code;

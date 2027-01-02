@@ -1,9 +1,0 @@
-/* ID: 12452 | Context: Order | Name: Filtre_NC */
-/*Filtre classifI*/
-
- If INDEX(.Attribute("PropertyClassification"),"M_NC") > 0 THEN
-  RETURN YES;
-ELSE
- RETURN NO;
-
-ENDIF;

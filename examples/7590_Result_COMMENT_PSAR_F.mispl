@@ -1,4 +1,0 @@
-/* ID: 7590 | Context: Result | Name: COMMENT_PSAR_F */
-.AddExternalComment("Rapport interprétable pour des valeurs de PSA  total comprises entre 4 et 10 ng/ml", YES);
-
-RETURN YES;

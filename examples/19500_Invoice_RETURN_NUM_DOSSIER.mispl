@@ -1,6 +1,0 @@
-/* ID: 19500 | Context: Invoice | Name: RETURN_NUM_DOSSIER */
-STRING numDossier;
-
-numDossier:=IntegerToString(.Order.Id,"%d");
-
-RETURN numDossier;

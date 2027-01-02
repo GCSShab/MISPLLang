@@ -1,9 +1,0 @@
-/* ID: 5006 | Context: Report | Name: ELIG_I_HAUTMONT */
-/*FILTRE INSTITUTION HAUTMONT*/
-
-IF .Order.Object.PIN("I_HAUTMONT") <> ? THEN
-
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

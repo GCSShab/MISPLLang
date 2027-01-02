@@ -1,6 +1,0 @@
-/* ID: 2827 | Context: Result | Name: DOSSIER_COMPLET */
-if (.Order.Status=4) then
-	return yes;
-else
-	RETURN no;
-endif;

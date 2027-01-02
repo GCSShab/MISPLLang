@@ -1,4 +1,0 @@
-/* ID: 17261 | Context: ResultOutput | Name: DECL_COMM_AGHBE */
-.Result.AddExternalComment("<0.1 : négatif; > ou = 0.1: positif", ?);
-
-RETURN yes ;

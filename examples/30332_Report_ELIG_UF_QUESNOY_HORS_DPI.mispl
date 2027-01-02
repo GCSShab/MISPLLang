@@ -1,6 +1,0 @@
-/* ID: 30332 | Context: Report | Name: ELIG_UF_QUESNOY_HORS_DPI */
-IF .Order.Issuer.IsGroupMember("LQ_UF_QUESNOY_HORS_DPI") THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

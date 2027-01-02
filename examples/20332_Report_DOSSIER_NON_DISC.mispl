@@ -1,2 +1,0 @@
-/* ID: 20332 | Context: Report | Name: DOSSIER_NON_DISC */
-RETURN .Order.Status < 6;

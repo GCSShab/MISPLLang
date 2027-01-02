@@ -1,2 +1,0 @@
-/* ID: 24655 | Context: Order | Name: USER_TYPE */
-RETURN .CreationUser.SessionType;

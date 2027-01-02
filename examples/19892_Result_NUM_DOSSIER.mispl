@@ -1,2 +1,0 @@
-/* ID: 19892 | Context: Result | Name: NUM_DOSSIER */
-RETURN .Order.InternalId;

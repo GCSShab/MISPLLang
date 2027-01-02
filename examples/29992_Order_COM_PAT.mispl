@@ -1,5 +1,0 @@
-/* ID: 29992 | Context: Order | Name: COM_PAT */
-/*Commentaire patient*/
-String sPat;
-sPat := IfKnownString(.Object.Comment);
-Return  sPat;

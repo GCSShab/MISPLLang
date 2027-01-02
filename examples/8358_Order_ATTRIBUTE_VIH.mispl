@@ -1,2 +1,0 @@
-/* ID: 8358 | Context: Order | Name: ATTRIBUTE VIH */
-RETURN .Result("IS_ROUGE_VIH_QL", ?, ?).Attribute("Value");

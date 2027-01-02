@@ -1,3 +1,0 @@
-/* ID: 1558 | Context: ResultOutput | Name: V_ADN_INT */
-.Result.AddExternalComment("Négatif : < 10 UI/ml ; Equivoque : 10 - 15 UI/ml ; Positif : >= 15 UI/ml." + Chr(10) + "Sur une population de sujets sains (donneurs de sang) les 95ème et 99ème percentiles sont respectivement de 6.3 et 17.3 UI/ml.",?);
-RETURN YES;

@@ -1,2 +1,0 @@
-/* ID: 13554 | Context: Specimen | Name: ELIG_ORDER_LIEVIN */
-RETURN .LastRequest(?).Order.Department.Mnemonic = "D_LIEVIN";

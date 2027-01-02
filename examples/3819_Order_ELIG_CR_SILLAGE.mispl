@@ -1,9 +1,0 @@
-/* ID: 3819 | Context: Order | Name: ELIG_CR_SILLAGE */
-String sNom, sPrenom;
-
-sNom := .Object.Person().LastName;
-sPrenom := .Object.Person().FirstName;
-
-if Substr(sNom,1,4) = "TEST" and Substr(sPrenom,1,7) = "PATIENT" then
-RETURN  yes;
-EndIf;

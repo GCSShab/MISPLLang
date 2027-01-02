@@ -1,3 +1,0 @@
-/* ID: 8611 | Context: Specimen | Name: Procédure de microbiologie */
-/*Affichage procédure de microbiologie sur statistiques*/
-RETURN .LastRequest(?).MicrobiologyAction.Procedure.Mnemonic;

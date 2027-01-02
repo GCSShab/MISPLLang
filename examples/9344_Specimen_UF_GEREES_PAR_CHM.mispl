@@ -1,8 +1,0 @@
-/* ID: 9344 | Context: Specimen | Name: UF_GEREES_PAR_CHM */
-STRING sInstitution;
-sInstitution := .LastRequest(?).Order.Issuer.Ward().Institution.Mnemonic;
-IF sInstitution = "I_MAUBEUGE" OR sInstitution = "I_HAUTMONT" OR sInstitution = "I_JEUMONT" THEN
-  RETURN yes;
-ELSE
-  RETURN no;
-ENDIF;

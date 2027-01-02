@@ -1,2 +1,0 @@
-/* ID: 117 | Context: BudgetItem | Name: DOSSIER */
-RETURN .BudgetInvoice.Order.InternalId;

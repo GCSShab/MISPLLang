@@ -1,3 +1,0 @@
-/* ID: 18275 | Context: Result | Name: FILTRE_DISCIPLINE_LIEVIN */
-/*Filtre pour sélectionner les dossiers saisis en discipline D_LIEVIN*/
-RETURN .Order.Department.Mnemonic = "D_LIEVIN";

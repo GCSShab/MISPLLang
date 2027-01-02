@@ -1,2 +1,0 @@
-/* ID: 27200 | Context: Order | Name: D_P | H_P | D_C | H_C | D_CO | H_CO | DOS */
-RETURN DateTimeToString(.LowestObjectTime,"%x") + "|" + DateTimeToString(.LowestObjectTime,"%X") + "|" + DateTimeToString(.CreationTime,"%x") + "|" + DateTimeToString(.CreationTime,"%X") + "|" + DateTimeToString(.CompletionTime,"%x") + "|" + DateTimeToString(.CompletionTime,"%X") + "|" + .InternalId;

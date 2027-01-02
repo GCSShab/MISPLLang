@@ -1,2 +1,0 @@
-/* ID: 22517 | Context: Action | Name: Tri par Nom */
-RETURN .Order().Object.Person().LastName;

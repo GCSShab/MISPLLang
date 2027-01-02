@@ -1,7 +1,0 @@
-/* ID: 23532 | Context: Report | Name: ReportUsage<>2 */
-/*FILTRE ReportUsage <>2*/
-IF .Usage <> 2 THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

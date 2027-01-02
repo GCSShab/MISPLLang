@@ -1,4 +1,0 @@
-/* ID: 8070 | Context: Result | Name: COMMENT_DDIM_F */
-.AddExternalComment("Une concentration plasmatique inférieure au seuil décisionnel ci-dessus adapté à la tranche d'age permet d'exclure une maladie thromboembolique avec une sensibilité d'environ 95%. Une augmentation physiologique du taux de D-Dimères est observée au cours de la grossesse et à partir de 50 ans.", YES);
-
-RETURN YES;

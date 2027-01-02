@@ -1,5 +1,0 @@
-/* ID: 16012 | Context: ResultOutput | Name: AJOUT_COMM_CTDPI */
-.Result.AddExternalComment("Gène N", ?);
-
-
-RETURN Yes ;

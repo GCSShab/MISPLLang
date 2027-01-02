@@ -1,6 +1,0 @@
-/* ID: 15732 | Context: Specimen | Name: STATUS DOSSIER SUP OU EGAL 3 */
-IF .LastRequest(?).Order.Status >= 3 THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

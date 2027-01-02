@@ -1,2 +1,0 @@
-/* ID: 13872 | Context: Order | Name: DOSSIERS_AHNAC_AVEC_PATIENT_SANS_IPP */
-RETURN .Issuer.Ward().Institution.Mnemonic = "I_AHNAC" AND .Object.PIN("I_AHNAC") = ?;

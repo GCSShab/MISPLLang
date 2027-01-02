@@ -1,2 +1,0 @@
-/* ID: 13172 | Context: AssessmentMethod | Name: MIPS_NotSynchro */
-RETURN NOT (.Station.EvtPrcdResultCnf OR .Station.EvtPrcdResultDis OR .Station.EvtPrpoResultDis OR .Station.EvtPrpoResultMod);

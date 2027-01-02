@@ -1,9 +1,0 @@
-/* ID: 11110 | Context: Result | Name: COND_M_HAUTMONT */
-IF .Order.Issuer.Ward().Institution.Mnemonic = "I_HAUTMONT"
-THEN
-
-RETURN YES;
-ELSE 
-RETURN NO;
-
- ENDIF ;

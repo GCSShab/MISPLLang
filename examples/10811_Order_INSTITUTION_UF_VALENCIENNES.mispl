@@ -1,2 +1,0 @@
-/* ID: 10811 | Context: Order | Name: INSTITUTION_UF_VALENCIENNES */
-RETURN .Issuer.Ward().Institution.Mnemonic = "I_VALENCIENNES";

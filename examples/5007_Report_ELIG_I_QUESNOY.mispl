@@ -1,9 +1,0 @@
-/* ID: 5007 | Context: Report | Name: ELIG_I_QUESNOY */
-/*FILTRE INSTITUTION QUESNOY*/
-
-IF .Order.Object.PIN("I_QUESNOY") <> ? THEN
-
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

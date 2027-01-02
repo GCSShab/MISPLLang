@@ -1,2 +1,0 @@
-/* ID: 129 | Context: BillingItem | Name: IPP */
-RETURN .Order.Object.PIN("I_DEMO") ;

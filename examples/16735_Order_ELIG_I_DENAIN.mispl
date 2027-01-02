@@ -1,2 +1,0 @@
-/* ID: 16735 | Context: Order | Name: ELIG_I_DENAIN */
-RETURN .Issuer.Ward().Institution.Mnemonic = "I_DENAIN";

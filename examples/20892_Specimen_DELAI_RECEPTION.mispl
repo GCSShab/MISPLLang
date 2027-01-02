@@ -1,2 +1,0 @@
-/* ID: 20892 | Context: Specimen | Name: DELAI_RECEPTION */
-RETURN .ReceiptTime - .SamplingTime;

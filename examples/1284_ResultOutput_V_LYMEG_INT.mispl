@@ -1,4 +1,0 @@
-/* ID: 1284 | Context: ResultOutput | Name: V_LYMEG_INT */
-.Result.AddExternalComment("Interprétation: Négatif < 0.20 - Positif >= 0.20",?);
-
-RETURN YES;

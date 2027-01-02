@@ -1,2 +1,0 @@
-/* ID: 115 | Context: Order | Name: DMP_SUIVI_OK */
-RETURN .Result("DMP_AJOUT_RETOUR_STATUS", "Validated", "Validated").Attribute("Value") = "{<SUCCESS}";

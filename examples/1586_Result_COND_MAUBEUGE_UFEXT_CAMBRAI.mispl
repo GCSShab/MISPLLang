@@ -1,3 +1,0 @@
-/* ID: 1586 | Context: Result | Name: COND_MAUBEUGE_UFEXT_CAMBRAI */
-/*Condition affichage si calculable*/
-RETURN .Attribute("Value") <> "non calculable";

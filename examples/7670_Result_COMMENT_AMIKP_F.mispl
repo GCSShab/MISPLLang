@@ -1,4 +1,0 @@
-/* ID: 7670 | Context: Result | Name: COMMENT_AMIKP_F */
-.AddExternalComment(" Recommandations AFSSAPS 2011: _ prélèvement effectué au pic 30 mn aprés la fin d'une perfusion de 30 mn _ 60 mg/l < pic amikacine < 80 mg/l", YES);
-
-RETURN YES;

@@ -1,4 +1,0 @@
-/* ID: 17472 | Context: Result | Name: Age */
-/*Affichage age sur statistiques*/
-
-RETURN .Object.Age(?);

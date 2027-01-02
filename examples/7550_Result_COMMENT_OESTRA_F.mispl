@@ -1,4 +1,0 @@
-/* ID: 7550 | Context: Result | Name: COMMENT_OESTRA_F */
-.AddExternalComment("**En cas de Traitement par Fulvestrant, le suivi des taux d'Oestradiol par technique LC-MS **est recommandé, en raison d'un risque de réaction croisée avec la technique Electrochimiluminescence.** *Chez les patients traités par de fortes doses de biotine, une interférence dans  le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible,  erci de contacter le laboratoire pour la réalisation d'un dosage par une technique différente.*", YES);
-
-RETURN YES;

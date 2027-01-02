@@ -1,2 +1,0 @@
-/* ID: 22853 | Context: Request | Name: DECL_AJOUT_DIALYSE_ANA_ACC */
-Return .Order.AddRequest("MG_DIALYSE_ANA_ACC", ?, ?);

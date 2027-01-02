@@ -1,6 +1,0 @@
-/* ID: 13312 | Context: Report | Name: ELIG_HENIN */
-IF .Order.Department.Mnemonic = "D_HENIN_BEAUMONT" THEN
-  RETURN YES;
-ELSE
-  RETURN NO;
-ENDIF;

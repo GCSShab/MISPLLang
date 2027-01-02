@@ -1,2 +1,0 @@
-/* ID: 30013 | Context: Result | Name: DISCIPLINE_SAISIE_MAUBEUGE */
-RETURN .Order.Department.Mnemonic = "D_MAUBEUGE";

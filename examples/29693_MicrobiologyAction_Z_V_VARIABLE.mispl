@@ -1,3 +1,0 @@
-/* ID: 29693 | Context: MicrobiologyAction | Name: Z_V_VARIABLE */
-
-RETURN .Order.GetSpecimen(?, ?).Variable(?).Choice.Mnemonic;

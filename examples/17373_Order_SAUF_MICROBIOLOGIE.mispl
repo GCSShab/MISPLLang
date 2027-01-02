@@ -1,7 +1,0 @@
-/* ID: 17373 | Context: Order | Name: SAUF MICROBIOLOGIE */
-IF .PropertyList(1, 6, "shortname", "V_MG_MICROBIOLOGIE", YES) <> "" THEN
-
-RETURN No;
-ELSE
-RETURN yes;
-ENDIF;

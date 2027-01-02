@@ -1,6 +1,0 @@
-/* ID: 106 | Context: ResultOutput | Name: DMP_annulation */
-String Log;
-Log := IfknownString(GetSiteAttribute("Order",.Action.Order().Id,"DMPLog"));
-Log := Log + DatetoString(Today(),"%x") + " | " + TimetoString(Now(),"%H:%M") + " | " +  lpad(currentuser(),10," ") + " | " + " Annulation de la demande d'ajout du CR du dossier dans le DMP du Patient" + chr(10);
-SetSiteAttribute("Order",.Action.Order().Id,"DMPLog",Log);
-RETURN yes;

@@ -1,2 +1,0 @@
-/* ID: 13192 | Context: Order | Name: INSTITUTION_VISITE_GCS */
-RETURN .Encounter.Institution.Mnemonic = "I_GCS" AND .Encounter.ExternalId <> ?;

@@ -1,4 +1,0 @@
-/* ID: 1559 | Context: ResultOutput | Name: V_GBM_INT */
-.Result.AddExternalComment("Négatif <20 U/ml  -  Positif  >=20 U/ml",?);
-
-RETURN YES;

@@ -1,6 +1,0 @@
-/* ID: 139 | Context: BillingItem | Name: No Interne|No Externe|Date de prélévement */
-RETURN .Order.InternalId
-+ "|"
-+ IfKnownString(.Order.ShortId)
-+ "|"
-+ DateTimeToString(.Order.LowestObjectTime,"%d/%m/%Y");

@@ -1,6 +1,0 @@
-/* ID: 18712 | Context: Order | Name: QUESNOY */
-IF substr(.Issuer.InternalId,1,2) = "LQ" THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

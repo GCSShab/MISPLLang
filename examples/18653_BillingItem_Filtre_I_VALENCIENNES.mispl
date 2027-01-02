@@ -1,2 +1,0 @@
-/* ID: 18653 | Context: BillingItem | Name: Filtre I_VALENCIENNES */
-RETURN .Order.Encounter.Institution.Mnemonic = "I_VALENCIENNES";

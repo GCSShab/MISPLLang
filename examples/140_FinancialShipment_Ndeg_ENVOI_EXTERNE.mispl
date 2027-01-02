@@ -1,6 +1,0 @@
-/* ID: 140 | Context: FinancialShipment | Name: N° ENVOI EXTERNE */
-STRING sFirme;
-
-sFirme :=SubStr(.Firm.Mnemonic,3,1);
-
-RETURN (Identifier("Ext_",sFirme + "_Ex"+DateTimeToString(.CreationTime, "%y%m%d") + "/", 3));

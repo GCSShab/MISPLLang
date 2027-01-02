@@ -1,6 +1,0 @@
-/* ID: 27613 | Context: Order | Name: Z_V_RETURN_UF */
-/*RETURN .Issuer.Ward().Mnemonic ;*/
-
-/*RETURN .Issuer.Phone;*/
-
-RETURN .Issuer.Phone2;

@@ -1,6 +1,0 @@
-/* ID: 8791 | Context: Order | Name: V_BECKMAN_STAT_BIOCHIMIE */
-String sListana, sNom;
-
-sListAna	:= IfKnownString(.PropertyList(1, 2, "ShortName", "V_BECKMAN_BIOCHIMIE", YES));
-
-RETURN sListana ;

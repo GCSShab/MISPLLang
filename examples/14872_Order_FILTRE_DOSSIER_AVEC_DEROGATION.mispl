@@ -1,6 +1,0 @@
-/* ID: 14872 | Context: Order | Name: FILTRE DOSSIER AVEC DEROGATION */
-IF .Result("NC_DEROG_TX_01", ?, ?).Attribute("Value") = "oui" OR .Result("NC_DEROG_TX_02", ?, ?).Attribute("Value") = "oui" OR .Result("NC_DEROG_TX_03", ?, ?).Attribute("Value") = "oui" THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

@@ -1,6 +1,0 @@
-/* ID: 16916 | Context: Result | Name: 1_COND_LIB_CONSENTEMENT_JOKE4 */
-IF .Order.Result("RENS_SIDEP_COV2_JOKE4_RC", ?, ?).Attribute("Value") = "OUI" THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

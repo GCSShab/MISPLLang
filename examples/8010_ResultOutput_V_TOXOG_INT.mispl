@@ -1,4 +1,0 @@
-/* ID: 8010 | Context: ResultOutput | Name: V_TOXOG_INT */
-.Result.AddExternalComment("Négatif < 4 UI/ml, Equivoque entre 4 et 8, Positif si supérieur ou égal à 8 UI/ml",?);
-
-RETURN yes;

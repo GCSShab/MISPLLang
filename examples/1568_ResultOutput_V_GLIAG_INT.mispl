@@ -1,4 +1,0 @@
-/* ID: 1568 | Context: ResultOutput | Name: V_GLIAG_INT */
-.Result.AddExternalComment("Négatif < 7 U EliA/ml, Equivoque 7-10 U EliA/ml, Positif >= 10 U EliA/ml.",?);
-
-RETURN YES;

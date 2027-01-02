@@ -1,9 +1,0 @@
-/* ID: 779 | Context: ResultOutput | Name: DECL_HI_ATTRIBUT_OBJET_RAIPOS */
-if .Result.Attribute("Value") = "ACID" THEN
-.Action.Object.SetAttribute("RAI", ?);
-Message ("ajout RAI");
-endif;
-
-
-
-RETURN yes;

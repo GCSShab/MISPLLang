@@ -1,2 +1,0 @@
-/* ID: 12092 | Context: Lab | Name: FINESS */
-RETURN GetSiteAttribute("Lab", .Id, "FINESS_JURIDIQUE");

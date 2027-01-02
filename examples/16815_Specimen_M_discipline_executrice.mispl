@@ -1,3 +1,0 @@
-/* ID: 16815 | Context: Specimen | Name: M_discipline_executrice */
-RETURN .LastRequest(?).DepartmentToExecute.Mnemonic;
-

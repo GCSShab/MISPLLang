@@ -1,6 +1,0 @@
-/* ID: 30094 | Context: Specimen | Name: FILTRE_BIOMOL_MUTATION */
-IF .Material.Mnemonic ="XX_HIMG" THEN
-Return No;
-Else
-Return Yes;
-ENDIF;

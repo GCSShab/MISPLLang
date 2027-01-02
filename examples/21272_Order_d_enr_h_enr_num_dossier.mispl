@@ -1,2 +1,0 @@
-/* ID: 21272 | Context: Order | Name: d_enr|h_enr|num_dossier */
-RETURN DateTimeToString(.CreationTime,"%x") + "|" + DateTimeToString(.CreationTime,"%X") + "|" + .InternalId;

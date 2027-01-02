@@ -1,9 +1,0 @@
-/* ID: 1939 | Context: Result | Name: COND_CONSULT_ANTERIEUR_CREAT_V */
-IF .Order.Department.Mnemonic = "D_VALENCIENNES"  AND .Order.Issuer.Ward().Mnemonic = "V8004" AND .GetPriorResult(1, ?).NumericValue() < 25 OR  .GetPriorResult(1, ?).NumericValue() = ? OR .Order.Result("BG_HEPA_CREAT_QT", ?, ?).NumericValue() - .GetPriorResult(1, ?).NumericValue() > 10 THEN
-
-	RETURN YES;
-	ELSE 
-	RETURN NO;
-	
-	/*ENDIF ;*/
-ENDIF ;

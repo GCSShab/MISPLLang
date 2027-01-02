@@ -1,2 +1,0 @@
-/* ID: 2790 | Context: Action | Name: Tri par numéro */
-RETURN .Order().InternalId;

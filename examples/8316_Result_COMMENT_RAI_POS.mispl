@@ -1,4 +1,0 @@
-/* ID: 8316 | Context: Result | Name: COMMENT_RAI_POS */
-.AddExternalComment("RAI+", YES);
-
-RETURN YES;

@@ -1,7 +1,0 @@
-/* ID: 14454 | Context: Result | Name: STAT_WL_PRESCRIPT|DATETIME-PRV */
-STRING sDateTime, sPrescripteur; 
-
-sPrescripteur := Substr(.Order.Issuer.Name, 1, 25);
-sDateTime := DateTimeToString(.Order.LowestObjectTime, "%d/%m/%Y %H:%M");
-
-RETURN sPrescripteur + "|" + sDateTime;

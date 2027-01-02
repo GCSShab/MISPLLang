@@ -1,5 +1,0 @@
-/* ID: 1612 | Context: ResultOutput | Name: DECL_AJOUT_COMCHOLT */
-
-.Result.AddExternalComment("Recommandé: < 2 g/L" + CHR (10)+ "Limite: 2 à 2,4 g/L"  + CHR(10) +  "Elevé: > ou = 2,4 g/L", ?);
-
-RETURN yes ;

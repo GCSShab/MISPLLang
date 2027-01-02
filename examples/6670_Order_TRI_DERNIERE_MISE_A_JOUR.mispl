@@ -1,2 +1,0 @@
-/* ID: 6670 | Context: Order | Name: TRI_DERNIERE_MISE_A_JOUR */
-RETURN .LastUpdateTime;

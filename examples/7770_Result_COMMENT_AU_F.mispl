@@ -1,4 +1,0 @@
-/* ID: 7770 | Context: Result | Name: COMMENT_AU_F */
-.AddExternalComment(" Sous traitement hypo-uricémiant un taux d'acide urique inférieur à 60mg/l est recommandé (EULAR, evidence based recommendations for gout 2006)", YES);
-
-RETURN YES;

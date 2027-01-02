@@ -1,4 +1,0 @@
-/* ID: 6834 | Context: Isolation | Name: Microorganisme */
-/*Affichage du Microorganisme statistiques SPIADI CHV - CHD - CHLQ - AHNAC - FILIERIS - Fourmies - Thèse MAP*/
-
-RETURN .MicroOrganism.Name;

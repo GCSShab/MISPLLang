@@ -1,2 +1,0 @@
-/* ID: 25473 | Context: Result | Name: User login name */
-RETURN .AvailabilityUser.LoginName;

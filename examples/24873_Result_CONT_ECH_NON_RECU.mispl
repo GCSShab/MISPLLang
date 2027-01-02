@@ -1,8 +1,0 @@
-/* ID: 24873 | Context: Result | Name: CONT_ECH_NON_RECU */
-/*Commentaire échantillons non reçus*/
-
-STRING sEchNR;
-
-sEchNR := .Attribute("Value");
-
-RETURN "Le(s) échantillon(s) suivant(s) n'ont pas été reçus au laboratoire ce jour : " + sEchNR;

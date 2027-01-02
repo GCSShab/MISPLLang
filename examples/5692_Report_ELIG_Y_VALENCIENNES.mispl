@@ -1,6 +1,0 @@
-/* ID: 5692 | Context: Report | Name: ELIG_Y_VALENCIENNES */
-IF .Encounter.Institution.Mnemonic = "Y_VALENCIENNES" OR .Order.Issuer.Ward().Mnemonic = "DE3120" THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

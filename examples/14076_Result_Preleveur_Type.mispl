@@ -1,4 +1,0 @@
-/* ID: 14076 | Context: Result | Name: Preleveur|Type */
-HCProvider cSam;
-cSam := .Order.Sampler;
-RETURN IfKnownString(cSam.Mnemonic) + "-" + IfKnownString(cSam.LastName) + " " + IfKnownString(cSam.FirstName) + "|" + IfKnownString(cSam.Correspondent.Class.Name);

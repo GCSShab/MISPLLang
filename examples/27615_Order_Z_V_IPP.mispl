@@ -1,6 +1,0 @@
-/* ID: 27615 | Context: Order | Name: Z_V_IPP */
-String sIPP;
-
-sIPP := .Object.PIN("I_VALENCIENNES");
-
-Return sIPP;

@@ -1,4 +1,0 @@
-/* ID: 1582 | Context: ResultOutput | Name: V_CKL_COM */
-.Result.AddExternalComment("En cas d'insuffisance rénale chronique, les valeurs de référence pour le ratio K/L sont comprises entre 0,37 et 3,1.",?);
-
-RETURN YES;

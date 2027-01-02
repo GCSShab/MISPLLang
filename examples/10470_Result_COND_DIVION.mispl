@@ -1,8 +1,0 @@
-/* ID: 10470 | Context: Result | Name: COND_DIVION */
-IF .Order.Department.Mnemonic ="D_DIVION"
-THEN
-RETURN YES;
-ELSE
-RETURN NO;
-
-ENDIF;

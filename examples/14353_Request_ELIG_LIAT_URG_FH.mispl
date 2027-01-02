@@ -1,8 +1,0 @@
-/* ID: 14353 | Context: Request | Name: ELIG LIAT URG FH */
-IF .Order.Result("MV_RESPI_COV2R_RC", ?, ?).Action().Procedure.Station.Mnemonic = "FH_MV_LIATURG" THEN
-	
-
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

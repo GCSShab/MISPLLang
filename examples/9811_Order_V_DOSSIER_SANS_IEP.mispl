@@ -1,5 +1,0 @@
-/* ID: 9811 | Context: Order | Name: V_DOSSIER_SANS_IEP */
-if  .Encounter.ExternalId = ? then
-RETURN yes;
-else return no;
-endif;

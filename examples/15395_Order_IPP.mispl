@@ -1,2 +1,0 @@
-/* ID: 15395 | Context: Order | Name: IPP */
-RETURN .Object.PIN(.Encounter.Institution.Mnemonic);

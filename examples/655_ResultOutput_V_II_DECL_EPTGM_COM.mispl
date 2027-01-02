@@ -1,8 +1,0 @@
-/* ID: 655 | Context: ResultOutput | Name: V_II_DECL_EPTGM_COM */
-/*Declenchement APTG COM*/
-
-
- .Action.Order().AddRequests(" II_ROUGE_APTG_COM ", ?);
-
-
-RETURN yes ;

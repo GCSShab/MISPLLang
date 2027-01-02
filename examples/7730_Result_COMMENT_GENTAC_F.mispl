@@ -1,4 +1,0 @@
-/* ID: 7730 | Context: Result | Name: COMMENT_GENTAC_F */
-.AddExternalComment(" Recommandations AFSSAPS 2011: _ prélèvement effectué au creux juste avant l'injection suivante _ creux gentamicine < 0.5 mg/l", YES);
-
-RETURN YES;

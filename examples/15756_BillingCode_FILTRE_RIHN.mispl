@@ -1,9 +1,0 @@
-/* ID: 15756 | Context: BillingCode | Name: FILTRE_RIHN */
-LOGICAL lret;
-if (.ReimbursementClass.Mnemonic="RIHN") Then
-	lret:=YES;
-else
-	lret:=NO;
-EndIf;
-
-RETURN lret;

@@ -1,8 +1,0 @@
-/* ID: 2118 | Context: Result | Name: COND_RES_POS_NEG_V */
-IF .Attribute("Value") = "BT_SUP" THEN
-
-	RETURN YES;
-	ELSE 
-	RETURN NO;
-	
-ENDIF ;

@@ -1,2 +1,0 @@
-/* ID: 25533 | Context: Tariff | Name: A_fermer_NABM_95 */
-RETURN LookUp(.NomenclatureCode,"9006,9007,9008,9009,9058,9059,9060,4274",",") > 0 AND .EndDate = ? ;

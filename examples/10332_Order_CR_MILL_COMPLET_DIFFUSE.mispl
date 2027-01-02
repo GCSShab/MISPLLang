@@ -1,6 +1,0 @@
-/* ID: 10332 | Context: Order | Name: CR_MILL_COMPLET_DIFFUSE */
-IF (.ReportList(ReportScope["Order"], ?, "V_LAB3_MILL_COMPLET", ?, ?) <> "") THEN
-  RETURN "Diffusé vers Millennium";
-ELSE
-  RETURN "Pas diffusé vers Millennium";
-ENDIF;

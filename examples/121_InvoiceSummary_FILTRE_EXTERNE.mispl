@@ -1,2 +1,0 @@
-/* ID: 121 | Context: InvoiceSummary | Name: FILTRE_EXTERNE */
-RETURN .FirstInvoice().PaymentAgreement.PolicyName.Code="EXTERNE";

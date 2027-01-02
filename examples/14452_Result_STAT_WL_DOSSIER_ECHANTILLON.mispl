@@ -1,2 +1,0 @@
-/* ID: 14452 | Context: Result | Name: STAT_WL_DOSSIER|ECHANTILLON */
-RETURN .Order.InternalId + "|" + .Specimen.InternalId ;

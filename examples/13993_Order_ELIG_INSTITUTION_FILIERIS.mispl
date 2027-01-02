@@ -1,2 +1,0 @@
-/* ID: 13993 | Context: Order | Name: ELIG_INSTITUTION_FILIERIS */
-RETURN .Encounter.Institution.Mnemonic = "I_FILIERIS";

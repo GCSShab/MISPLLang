@@ -1,2 +1,0 @@
-/* ID: 15394 | Context: Correspondent | Name: MNEMONIQUE | NOM | ADR1 | ADR2 */
-RETURN .HCProvider().Mnemonic + "|" + .HCProvider().FirstName + " " + .HCProvider().LastName + "|" + .HCProvider().Correspondent.AddressLine1 + "|" + .HCProvider().Correspondent.AddressLine2;

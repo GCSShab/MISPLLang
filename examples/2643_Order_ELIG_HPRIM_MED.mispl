@@ -1,2 +1,0 @@
-/* ID: 2643 | Context: Order | Name: ELIG_HPRIM_MED */
-RETURN .Issuer.HCProvider().Correspondent.IsGroupMember("HPRIM_MED");

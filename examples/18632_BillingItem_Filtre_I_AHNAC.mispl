@@ -1,2 +1,0 @@
-/* ID: 18632 | Context: BillingItem | Name: Filtre I_AHNAC */
-RETURN .Order.Encounter.Institution.Mnemonic = "I_AHNAC";

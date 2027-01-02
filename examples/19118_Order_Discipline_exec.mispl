@@ -1,2 +1,0 @@
-/* ID: 19118 | Context: Order | Name: Discipline_exec */
-RETURN .Agent.Department().Name;

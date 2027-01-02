@@ -1,9 +1,0 @@
-/* ID: 28996 | Context: Result | Name: Z_V_DATE_TIME */
-/*RETURN .Order.LowestObjectTime ;*/
-/*RETURN .Order.ReceiptTime;*/
-
-/*RETURN .Specimen.ReceiptTime;*/
-
-/*RETURN .Order.PrescriptionTime;*/
-
-RETURN .Specimen.ReceiptTime;

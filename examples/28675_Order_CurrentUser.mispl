@@ -1,2 +1,0 @@
-/* ID: 28675 | Context: Order | Name: CurrentUser() */
-RETURN CurrentUser();

@@ -1,8 +1,0 @@
-/* ID: 29594 | Context: Specimen | Name: Z_V_REA_ICCA */
-
-
-IF .CreationUser.LoginName = "cyberlab" then
-RETURN yes ;
-else
-RETURN no;
-endif;

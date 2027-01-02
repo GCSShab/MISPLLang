@@ -1,6 +1,0 @@
-/* ID: 8532 | Context: Result | Name: SIDEP_CHOICE_MNEMONIC_JOKE2_MUTATIONS2 */
-STRING sVal;
-
-sVal := .RawValue;
-
-RETURN sVal ;

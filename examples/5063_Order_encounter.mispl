@@ -1,2 +1,0 @@
-/* ID: 5063 | Context: Order | Name: encounter */
-RETURN .Encounter.Institution.Mnemonic;

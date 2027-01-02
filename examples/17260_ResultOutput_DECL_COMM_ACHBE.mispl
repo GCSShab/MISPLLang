@@ -1,5 +1,0 @@
-/* ID: 17260 | Context: ResultOutput | Name: DECL_COMM_ACHBE */
-.Result.AddExternalComment("<0.4 : positif; entre 0.4 et 0.5: douteux; > ou = 0.5: négatif", ?);
-
-RETURN yes ;
-

@@ -1,9 +1,0 @@
-/* ID: 28875 | Context: Order | Name: DECL_ETIQ_HEMATO */
-rp_Printer ThePrinter;
-
-ThePrinter := GetPrinterId("DEST_ETIQ_ECH");
-
-.PrintLabels(NO,NO,?,NO,NO,YES,1,NO,NO, ThePrinter);
-
-
-RETURN YES;

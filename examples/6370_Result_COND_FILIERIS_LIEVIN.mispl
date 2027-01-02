@@ -1,9 +1,0 @@
-/* ID: 6370 | Context: Result | Name: COND_FILIERIS_LIEVIN */
-IF .Order.Department.Mnemonic = "D_LIEVIN"
-THEN
-
-RETURN YES;
-ELSE 
-RETURN NO;
-
-ENDIF ;

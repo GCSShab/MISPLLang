@@ -1,4 +1,0 @@
-/* ID: 7630 | Context: Result | Name: COMMENT_FERRIT_F */
-.AddExternalComment("*En cas de suspicion de carence martiale, cette analyse se substitue à l'initiative du biologiste médical au dosage sanguin du fer ou du couple fer + ferritine (JO du 22 juin 2017)*", YES);
-
-RETURN YES;

@@ -1,9 +1,0 @@
-/* ID: 26674 | Context: Result | Name: Z_V_LISTE_ANA */
-/*Liste analyse demande V_ESROMANU  V_IGE_REALISES_VALENCIENNES*/
-STRING sListAnaA;
-
-if .Order.PropertyList(1, 9, "mnemonic", "V_IGE_REALISES_VALENCIENNES", YES)<> "" then
-sListAnaA   := .Order.Attribute("RequestList");
-message ("LISTE: " + sListAnaA);
-endif;
-Return sListAnaA;

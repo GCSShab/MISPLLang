@@ -1,6 +1,0 @@
-/* ID: 8935 | Context: Order | Name: Envoi_Prescripteur_MPL */
-STRING List;
-STRING AgentId;
-AgentId := .Agent.InternalId;
-List := PutTag("Ward2", AgentId, List, "\");
-RETURN List;

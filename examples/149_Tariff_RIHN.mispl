@@ -1,2 +1,0 @@
-/* ID: 149 | Context: Tariff | Name: RIHN */
-RETURN GetSiteAttribute("BillingCode",.BillingCode.Id,"BHN")="RIHN" ;

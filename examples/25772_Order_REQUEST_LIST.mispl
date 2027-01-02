@@ -1,3 +1,0 @@
-/* ID: 25772 | Context: Order | Name: REQUEST_LIST */
-/*RETURN .PropertyList(?, ?,"RequestListDescription","CLASSIFICATION GENERALE", YES);*/
-RETURN .Attribute("RequestListDescription");

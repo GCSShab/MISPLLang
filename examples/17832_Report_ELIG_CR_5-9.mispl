@@ -1,9 +1,0 @@
-/* ID: 17832 | Context: Report | Name: ELIG_CR_5-9 */
-/*FILTRE CR AVEC UN NUMERO SE FINISSANT ENTRE 5 ET 9*/
-
-IF lookup(Substr(.Order.InternalId,10,1),"5,6,7,8,9",",")>0 THEN 
-
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

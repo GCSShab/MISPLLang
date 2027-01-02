@@ -1,8 +1,0 @@
-/* ID: 18377 | Context: Specimen | Name: BarCodeHimg1 */
-string sDos;
-
-sDos:=substr(.lastrequest(?).Order.getspecimen(?,"XX_HIMG_B").InternalId,1,10);
-
-Return sDos + "B";
-
-/*RETURN .Attribute("Order"); */

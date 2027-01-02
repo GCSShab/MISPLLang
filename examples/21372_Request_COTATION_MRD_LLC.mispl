@@ -1,9 +1,0 @@
-/* ID: 21372 | Context: Request | Name: COTATION_MRD_LLC */
-String sListeAna;
-sListeAna:= .Order.Attribute("Propertylist");
-
-IF LookUp ("HF_EDTA_SLPS3CD22_QT",sListeAna,"," ) = 0 Then
-  Return 5;
-Else
-  Return 0;
-Endif;

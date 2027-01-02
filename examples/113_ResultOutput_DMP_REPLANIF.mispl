@@ -1,3 +1,0 @@
-/* ID: 113 | Context: ResultOutput | Name: DMP_REPLANIF */
-.Result.Order.ScheduleReports();
-RETURN YES;

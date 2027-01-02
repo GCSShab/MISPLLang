@@ -1,2 +1,0 @@
-/* ID: 9312 | Context: Result | Name: User | Nom */
-RETURN .Order.CreationUser.LoginName + "|" + .Order.CreationUser.LastName + " " +.Order.CreationUser.FirstName;

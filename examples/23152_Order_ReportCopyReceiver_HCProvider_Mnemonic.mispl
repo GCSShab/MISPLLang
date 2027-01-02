@@ -1,3 +1,0 @@
-/* ID: 23152 | Context: Order | Name: .ReportCopyReceiver.HCProvider().Mnemonic */
-/*RETURN .ReportCopyReceiver.HCProvider().Mnemonic;*/
-RETURN GetSiteAttribute("HCProvider",.ReportCopyReceiver.HCProvider(),"RPPS");

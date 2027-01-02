@@ -1,8 +1,0 @@
-/* ID: 27752 | Context: Result | Name: FILTRE_DISCIPLINE_ARTOIS */
-/*Filtre pour sélectionner les dossiers saisis en discipline Artois*/
-
-IF  .Order.Department.Mnemonic = "D_LIEVIN" or  .Order.Department.Mnemonic = "D_DIVION" or  .Order.Department.Mnemonic = "D_HENIN_BEAUMONT" THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

@@ -1,2 +1,0 @@
-/* ID: 8556 | Context: HCProviderAvailability | Name: Responsables du jour */
-RETURN .StartDate >= Today() AND .EndDate <= Today();

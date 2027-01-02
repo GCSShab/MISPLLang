@@ -1,4 +1,0 @@
-/* ID: 7350 | Context: Result | Name: COMMENT1_F */
-.AddExternalComment("Chez les patients traités par de fortes doses de biotine, une interférence dans le dosage de cette analyse est possible. Il est recommandé d'effectuer le prélèvement après un arret du traitement de plusieurs jours. En cas d'arret impossible, merci de contacter le le laboratoire pour la réalisation d'un dosage par une technique différente.", YES);
-
-RETURN YES;

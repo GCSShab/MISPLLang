@@ -1,2 +1,0 @@
-/* ID: 8410 | Context: Order | Name: PHYSICIAN */
-RETURN .Encounter.Physician.Mnemonic;

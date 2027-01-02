@@ -1,9 +1,0 @@
-/* ID: 5531 | Context: Order | Name: ELIG_SEUL_CKE */
-If CurrentUser() = "ckervarec" THEN
-
-
-RETURN yes;
-else
-RETURN No;
-
-ENDIF;

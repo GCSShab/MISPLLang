@@ -1,6 +1,0 @@
-/* ID: 5693 | Context: Report | Name: EXCLUSION_Y_VALENCIENNES */
-IF .Encounter.Institution.Mnemonic = "Y_VALENCIENNES" THEN
-RETURN NO;
-ELSE
-RETURN YES;
-ENDIF;

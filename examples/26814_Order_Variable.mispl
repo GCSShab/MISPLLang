@@ -1,4 +1,0 @@
-/* ID: 26814 | Context: Order | Name: Variable */
-IF .GetSpecimen(?, ?).Material.Mnemonic = "MG_GENIST" THEN
-Return .GetSpecimen(?, ?).Variable(?).Choice.Value();
-ENDIF;

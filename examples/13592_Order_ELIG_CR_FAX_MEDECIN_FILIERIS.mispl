@@ -1,9 +1,0 @@
-/* ID: 13592 | Context: Order | Name: ELIG_CR_FAX_MEDECIN_FILIERIS */
-String sListeAna;
-
-sListeAna := .Attribute("Propertylist");
-IF LookUp ("SCAN_FAX_F",sListeAna,"," ) > 0 then
-  RETURN YES;
-ELSE
-  RETURN NO;
-ENDIF;

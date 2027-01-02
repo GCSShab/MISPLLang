@@ -1,8 +1,0 @@
-/* ID: 3328 | Context: ResultOutput | Name: DECL_LIMULUS_COM */
-STRING sCom;
-
-sCom := .Action.SpecimenInput().Specimen.Variable("1").Choice.Value();
-
-  .Result.AddInternalComment(scom, ?);
-
-RETURN yes;

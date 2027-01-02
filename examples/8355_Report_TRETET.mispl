@@ -1,9 +1,0 @@
-/* ID: 8355 | Context: Report | Name: TRETET */
-/*RETURN .DefaultReport.Template.Mnemonic;*/
-
-RETURN IfKnownString(.Order.Department.Correspondent.Name) + " " +
-IfKnownString(.Target.AddressLine1) + " " +
-IfKnownString(.Order.Department.Correspondent.AddressLine2) + " " + 
-IfKnownString(.Order.Department.Correspondent.NameExtension) 
-
-;

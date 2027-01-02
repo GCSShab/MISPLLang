@@ -1,4 +1,0 @@
-/* ID: 21074 | Context: ResultOutput | Name: AJOUT_COM_TROPO_AQT */
-.Result.AddExternalComment("Examen de biologie médicale délocalisée (Troponine I) : la technique et le seuil sont différents de la technique employée par le laboratoire central (Troponine T)."+CHR(10)+"La valeur de dosage de la Troponine I égal à 0.023 µg/L correspond au 99e percentile de la limite supérieure de référence d'une population saine."+CHR(10)+"Mesure cinétique à 3h entre 2 dosages."+CHR(10)+"Une élévation de la troponine est toujours d'origine cardiaque mais pas forcément d'origine coronaire.", YES);
-
-RETURN yes ;

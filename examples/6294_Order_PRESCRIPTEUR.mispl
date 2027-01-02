@@ -1,2 +1,0 @@
-/* ID: 6294 | Context: Order | Name: PRESCRIPTEUR */
-RETURN .Issuer.InternalId;

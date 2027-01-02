@@ -1,2 +1,0 @@
-/* ID: 12554 | Context: BillingItem | Name: Filtre Hospit Valenciennes */
-RETURN .Order.Encounter.Institution.Mnemonic = "I_VALENCIENNES" AND .Order.Encounter.Type.ResidenceType = 1;

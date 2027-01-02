@@ -1,2 +1,0 @@
-/* ID: 16732 | Context: Order | Name: INSTITUTION_EXTGCS */
-RETURN .Issuer.Ward().Institution.Mnemonic = "Y_VALENCIENNES";

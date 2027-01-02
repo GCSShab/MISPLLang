@@ -1,2 +1,0 @@
-/* ID: 8250 | Context: Order | Name: SUBSTR_FILIERIS */
-RETURN Substr(.Issuer.Ward().Mnemonic,1,1);

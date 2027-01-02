@@ -1,2 +1,0 @@
-/* ID: 24753 | Context: Report | Name: DOSSIERS COMPLETS */
-RETURN .Order.Status > 3;

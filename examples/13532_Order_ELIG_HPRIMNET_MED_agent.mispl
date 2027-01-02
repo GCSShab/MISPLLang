@@ -1,2 +1,0 @@
-/* ID: 13532 | Context: Order | Name: ELIG_HPRIMNET_MED_agent */
-RETURN .Agent.Type = 3 and .Agent.IsGroupMember("HPRIM_NET_MED");

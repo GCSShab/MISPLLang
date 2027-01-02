@@ -1,7 +1,0 @@
-/* ID: 29593 | Context: ResultOutput | Name: DECL_COM_ACTPO2 */
-/*DECL_COM_ACTPO2*/
-
-
-.Result.AddExternalComment("Valeur de référence établie sur une population de sujets euthyroïdiens âgés de 22 à 79 ans (Données fournisseurs)", yes);
-
-Return YES;

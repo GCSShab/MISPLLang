@@ -1,2 +1,0 @@
-/* ID: 17592 | Context: BillingItem | Name: heure_dossier */
-RETURN  DateTimeToString(.Order.LowestObjectTime,"%H");

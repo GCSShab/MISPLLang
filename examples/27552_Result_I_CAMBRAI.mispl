@@ -1,6 +1,0 @@
-/* ID: 27552 | Context: Result | Name: I_CAMBRAI */
-IF .Order.Encounter.Institution.Mnemonic = "I_CAMBRAI" THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

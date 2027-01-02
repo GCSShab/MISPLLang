@@ -1,8 +1,0 @@
-/* ID: 3438 | Context: Specimen | Name: MG_AJOUT_PANEL_ATB_WASPLAB_V */
-STRING sDiscipline;
-
-sDiscipline := .LastRequest(?).Order.Department.Mnemonic;
-
-IF sDiscipline <> "D_CAMBRAI" THEN
-RETURN yes ;
-ENDIF;

@@ -1,6 +1,0 @@
-/* ID: 26392 | Context: Order | Name: FILTRE_MEDECIN2 */
-/*IF .Agent.HCProvider().Mnemonic ="JOUVRMATHI" THEN*/
-IF .Agent.HCProvider().Mnemonic ="H0000425" or  .Agent.HCProvider().Mnemonic ="LEMAICHRIS3" THEN
-
-RETURN yes;
-ENDIF;

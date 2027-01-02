@@ -1,2 +1,0 @@
-/* ID: 13534 | Context: Order | Name: ELIG_HPRIMNET_MED_issuer */
-RETURN .Issuer.Type = 4  and .Issuer.IsGroupMember("HPRIM_NET_MED");

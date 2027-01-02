@@ -1,6 +1,0 @@
-/* ID: 29472 | Context: Result | Name: CONT_FORM_ENVOI_EFS */
-String sContenu;
-
-sContenu :=  IfKnownString (.Order.Description);
-
-Return sContenu ;

@@ -1,3 +1,0 @@
-/* ID: 23454 | Context: Order | Name: SetDept */
-.SetDepartment("D_DIVION");
-RETURN YES;

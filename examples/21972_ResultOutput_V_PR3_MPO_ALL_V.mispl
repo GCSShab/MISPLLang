@@ -1,5 +1,0 @@
-/* ID: 21972 | Context: ResultOutput | Name: V_PR3_MPO_ALL_V */
-.Result.AddExternalComment("Positif >= 5 U/ml",?);
-
-RETURN YES;
-

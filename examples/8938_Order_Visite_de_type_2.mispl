@@ -1,2 +1,0 @@
-/* ID: 8938 | Context: Order | Name: Visite de type 2 */
-RETURN .Encounter.Type.ResidenceType = 2 ;

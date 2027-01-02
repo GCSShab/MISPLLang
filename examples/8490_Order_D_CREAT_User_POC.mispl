@@ -1,2 +1,0 @@
-/* ID: 8490 | Context: Order | Name: D_CREAT_User_POC */
-RETURN .CreationUser.LoginName = "v_poc";

@@ -1,3 +1,0 @@
-/* ID: 26294 | Context: Result | Name: Discriminateur */
-/*Affichage signe distinctif sur statistiques*/
-RETURN IfKnownString (.LastRequest(?).Discriminator);

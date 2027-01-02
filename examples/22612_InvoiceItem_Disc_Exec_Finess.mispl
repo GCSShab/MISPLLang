@@ -1,2 +1,0 @@
-/* ID: 22612 | Context: InvoiceItem | Name: Disc. Exec. Finess */
-RETURN GetSiteAttribute("Lab", .BillingItem.ExecutingLab.Id, "FINESS_JURIDIQUE");

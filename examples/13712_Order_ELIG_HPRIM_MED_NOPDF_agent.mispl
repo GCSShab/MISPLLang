@@ -1,2 +1,0 @@
-/* ID: 13712 | Context: Order | Name: ELIG_HPRIM_MED_NOPDF_agent */
-RETURN .Agent.Type = 3 and .Agent.IsGroupMember("HPRIM_MED_NOPDF");

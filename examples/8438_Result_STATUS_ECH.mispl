@@ -1,6 +1,0 @@
-/* ID: 8438 | Context: Result | Name: STATUS ECH */
-IF .Order.GetSpecimen(?, ?).Status <2 THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

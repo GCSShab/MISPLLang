@@ -1,8 +1,0 @@
-/* ID: 387 | Context: Order | Name: David age et sexe */
-/*age du patient*/
-
-
-
-
-
-RETURN .Object.AgeInYears(today());

@@ -1,4 +1,0 @@
-/* ID: 11815 | Context: BillingItem | Name: Filtre Facturation I_GCS */
-/***********************************************************/
-
-RETURN .Order.Encounter.Type.ResidenceType = 2;

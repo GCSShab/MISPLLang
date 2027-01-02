@@ -1,2 +1,0 @@
-/* ID: 18742 | Context: Order | Name: Get Type */
-RETURN .Agent.Type  ;

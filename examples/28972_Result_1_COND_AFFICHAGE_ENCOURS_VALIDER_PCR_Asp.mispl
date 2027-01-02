@@ -1,2 +1,0 @@
-/* ID: 28972 | Context: Result | Name: 1_COND_AFFICHAGE_ENCOURS_VALIDER_PCR_Asp */
-Return DateTimeToDate(.Order.CreationTime) < StringToDate("07/01/2026");

@@ -1,6 +1,0 @@
-/* ID: 23615 | Context: ResultOutput | Name: V_RAPP_PRU_CRU2 */
-.Result.AddExternalComment("Nouvelle expression du rapport protéinurie/Créatininurie en g/g à partir du 08/10/2024 "+chr(10)+"Rapport Protéinurie/Créatininurie :" + chr(10) + "- interprétable si la créatininurie sur échantillon est supérieure à 1,8 mmol/L ou 0,2 g/L." + chr(10) + "- Indication d'un dosage de la protéinurie sur urines des 24h si le rapport P/C est supérieur au seuil.",?);
-
-RETURN YES;
-
-

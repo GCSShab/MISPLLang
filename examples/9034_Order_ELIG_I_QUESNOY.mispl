@@ -1,2 +1,0 @@
-/* ID: 9034 | Context: Order | Name: ELIG_I_QUESNOY */
-RETURN .Issuer.Ward().Institution.Mnemonic = "I_QUESNOY";

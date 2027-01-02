@@ -1,9 +1,0 @@
-/* ID: 29372 | Context: Result | Name: Z_V_RESULTAT_POINT_INTERRO */
-String sPP, sTT;
-
-sPP := .Action().Order().Result("CONS_POIDS", ?, ?).Attribute("Value");
-sTT := .Action().Order().Result("CONS_TAILLE", ?, ?).Attribute("Value");
-
-IF sPP = ? or sTT = ? then
-  RETURN Yes ;
-ENDIF;

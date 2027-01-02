@@ -1,6 +1,0 @@
-/* ID: 24452 | Context: ResultOutput | Name: MANUAL_SEVERITY_GVHC */
-IF .Result.NumericValue() = 10 THEN
-         .Result.SetManualSeverity(1);
-Endif;
-
-RETURN YES;

@@ -1,2 +1,0 @@
-/* ID: 18532 | Context: Result | Name: RAWVALUE|CHOIX */
-RETURN .RawValue + "|" + .Original.Choice.Mnemonic;

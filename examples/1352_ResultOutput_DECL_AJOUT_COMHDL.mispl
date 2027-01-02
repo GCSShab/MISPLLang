@@ -1,5 +1,0 @@
-/* ID: 1352 | Context: ResultOutput | Name: DECL_AJOUT_COMHDL */
-
-.Result.AddExternalComment("{<BG_LDLOBJECTIF}", ?);
-
-RETURN yes ;

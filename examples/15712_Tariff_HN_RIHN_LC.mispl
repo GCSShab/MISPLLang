@@ -1,2 +1,0 @@
-/* ID: 15712 | Context: Tariff | Name: HN_RIHN_LC */
-RETURN LookUp(.PriceCode.Mnemonic, "HN_RIHN,HN_LC", ",") > 0;

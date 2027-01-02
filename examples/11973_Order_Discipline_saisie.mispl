@@ -1,2 +1,0 @@
-/* ID: 11973 | Context: Order | Name: Discipline_saisie */
-RETURN .Department.Mnemonic;

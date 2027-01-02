@@ -1,8 +1,0 @@
-/* ID: 24775 | Context: Report | Name: IPP DENAIN = ? */
-/*FILTRE INSTITUTION VALENCIENNES*/
-
-IF .Order.Object.PIN("I_DENAIN") = ? THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

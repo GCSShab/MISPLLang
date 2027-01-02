@@ -1,6 +1,0 @@
-/* ID: 14759 | Context: Result | Name: STATUS ECH DSP OU DOSSIER PARTIEL */
-IF /*.Specimen.Status = 1  AND*/ .Order.Status = 4 THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

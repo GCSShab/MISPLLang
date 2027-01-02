@@ -1,2 +1,0 @@
-/* ID: 12512 | Context: Result | Name: Procédure */
-RETURN .Action().Procedure.Name;

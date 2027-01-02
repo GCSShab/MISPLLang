@@ -1,2 +1,0 @@
-/* ID: 148 | Context: BillingCodeGroupMember | Name: RIHN */
-RETURN GetSiteAttribute("BillingCode",.BillingCode.Id,"BHN")="RHN" ;

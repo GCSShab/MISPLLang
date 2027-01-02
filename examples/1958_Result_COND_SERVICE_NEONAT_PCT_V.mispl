@@ -1,9 +1,0 @@
-/* ID: 1958 | Context: Result | Name: COND_SERVICE_NEONAT_PCT_V */
-IF .Order.Department.Mnemonic = "D_VALENCIENNES"  AND .Order.Issuer.Ward().Mnemonic = "V3201,V3202,V3203,V3204,V3205,V3206"
-THEN
-
-RETURN YES;
-ELSE 
-RETURN NO;
-
-ENDIF ;

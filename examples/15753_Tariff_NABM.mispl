@@ -1,2 +1,0 @@
-/* ID: 15753 | Context: Tariff | Name: NABM */
-RETURN LookUp(.PriceCode.Mnemonic, "B", ",") > 0;

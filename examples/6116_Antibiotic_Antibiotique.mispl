@@ -1,4 +1,0 @@
-/* ID: 6116 | Context: Antibiotic | Name: Antibiotique */
-/*Affichage du nom de l'antibiotique sur la requête*/
-
-RETURN .Name ; 

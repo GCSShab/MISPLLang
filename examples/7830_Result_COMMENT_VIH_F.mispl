@@ -1,4 +1,0 @@
-/* ID: 7830 | Context: Result | Name: COMMENT_VIH_F */
-.AddExternalComment("Un résultat négatif avec le test de dépistage combiné, 6 semaines après l'exposition supposée, pourra etre considéré comme signant l'absence d'infection par le VIH. En cas de traitement prophylactique post-exposition, le délai reste de 3 mois après l'arret du traitement. (Recommandations HAS Octobre 2009)", YES);
-
-RETURN YES;

@@ -1,6 +1,0 @@
-/* ID: 8830 | Context: Request | Name: ELIG_SI_SAISIE_HENIN */
-IF .Order.Department.Mnemonic = "D_HENIN_BEAUMONT" THEN
-  RETURN  Yes;
-Else
-  RETURN  No;
-Endif;

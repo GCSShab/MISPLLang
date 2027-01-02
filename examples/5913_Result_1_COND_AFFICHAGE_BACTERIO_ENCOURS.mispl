@@ -1,9 +1,0 @@
-/* ID: 5913 | Context: Result | Name: 1_COND_AFFICHAGE_BACTERIO_ENCOURS */
-IF  .Order.status > 3  THEN
-
-
-
-RETURN no;
-ELSE
-RETURN yes;
-ENDIF;

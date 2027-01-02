@@ -1,6 +1,0 @@
-/* ID: 19634 | Context: Request | Name: ELIG_GENERIQUE_LILLE_CBP */
-IF .Order.Result("1_DECL_PDF_ST", ?, ?).Attribute("Value") = "LILLE_CBP" THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

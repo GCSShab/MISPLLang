@@ -1,2 +1,0 @@
-/* ID: 26574 | Context: Result | Name: Date prélèvement échantimlon */
-RETURN DateTimeToString(.Specimen.SamplingTime,"%x %X");

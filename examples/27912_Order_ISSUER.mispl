@@ -1,2 +1,0 @@
-/* ID: 27912 | Context: Order | Name: ISSUER */
-RETURN .Issuer.InternalId;

@@ -1,2 +1,0 @@
-/* ID: 22844 | Context: Request | Name: DECL_AJOUT_SELLES_ACC */
-Return .Order.AddRequest("MG_SELLES_ACC", ?, ?);

@@ -1,6 +1,0 @@
-/* ID: 27834 | Context: Action | Name: Filtre_Maubeuge_Insitution */
- If .Order().Object.PIN("I_MAUBEUGE") <> ? THEN
-  RETURN YES;
-ELSE
- RETURN NO;
- ENDIF;

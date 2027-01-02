@@ -1,2 +1,0 @@
-/* ID: 10230 | Context: Order | Name: V_CONSULTATIONS_DEGRADE */
-RETURN .Issuer.Ward().Correspondent.IsGroupMember("V_CONSULTATIONS") AND SUBSTR(.InternalId, 6, 1) = "8";

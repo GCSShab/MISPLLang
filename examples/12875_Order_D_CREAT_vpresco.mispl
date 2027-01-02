@@ -1,2 +1,0 @@
-/* ID: 12875 | Context: Order | Name: D_CREAT_vpresco */
-RETURN  .CreationUser.LoginName = "vpresco";

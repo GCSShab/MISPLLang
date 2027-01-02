@@ -1,7 +1,0 @@
-/* ID: 18313 | Context: Result | Name: Dossier|DateVal */
-STRING sDateE, sDossier;
-
-sDossier :=.Action().Order().InternalId;
-sDateE :=IfKnownString(ToString(.ConfirmationTime,"%x"));
-
-RETURN sDossier + "|" + sDateE;

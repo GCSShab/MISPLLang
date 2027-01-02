@@ -1,7 +1,0 @@
-/* ID: 3467 | Context: Action | Name: Filtre_C_ENVOI_REF */
- If  .Order().Department.Mnemonic = "D_CAMBRAI"  and 
- .Procedure.SpecimenScope = "X_REF" THEN
-  RETURN YES;
-ELSE
- RETURN NO;
- ENDIF;

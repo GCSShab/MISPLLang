@@ -1,4 +1,0 @@
-/* ID: 16795 | Context: Specimen | Name: DateReception */
-/*RETURN .LastLocation ;*/
-
-RETURN DateTimeToString(.ReceiptTime,"%x %X");

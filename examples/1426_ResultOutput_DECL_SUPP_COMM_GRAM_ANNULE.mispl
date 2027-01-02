@@ -1,9 +1,0 @@
-/* ID: 1426 | Context: ResultOutput | Name: DECL_SUPP_COMM_GRAM_ANNULE */
-/* Annule le commentaire gram annulé si gram 3 a une réponse */
-
-
-IF .Result.Attribute("Value") <>?
-THEN .Result.RelatedResult("MG_LIQPON_GRAM_ANNULE_QL").Cancel("Discontinue", "Ajout gram");
-ENDIF;
-
-RETURN yes ;

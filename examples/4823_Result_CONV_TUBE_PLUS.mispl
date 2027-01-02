@@ -1,4 +1,0 @@
-/* ID: 4823 | Context: Result | Name: CONV_TUBE_PLUS */
-IF .Attribute("Value") = ? THEN RETURN "x" ;
-
-ENDIF;

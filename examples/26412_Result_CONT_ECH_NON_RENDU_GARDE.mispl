@@ -1,8 +1,0 @@
-/* ID: 26412 | Context: Result | Name: CONT_ECH_NON_RENDU_GARDE */
-/*Commentaire analyses non réalisées en garde*/
-
-STRING sEchNR;
-
-sEchNR := .Attribute("Value");
-
-RETURN "Les analyses suivantes ne sont pas réalisées en période de garde : " + sEchNR;

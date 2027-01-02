@@ -1,2 +1,0 @@
-/* ID: 12113 | Context: BillingItem | Name: Disc. Saisie. Finess */
-RETURN GetSiteAttribute("Lab", .Order.Department.Lab, "FINESS_JURIDIQUE");

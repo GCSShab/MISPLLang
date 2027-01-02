@@ -1,5 +1,0 @@
-/* ID: 1555 | Context: ResultOutput | Name: DECL_AJOUT_COMDEPDIABGEST */
-.Result.AddExternalComment("{<BG_DEPDIABGEST}", ?);
-
-
-RETURN yes ;

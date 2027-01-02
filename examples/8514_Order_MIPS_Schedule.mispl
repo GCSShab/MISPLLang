@@ -1,3 +1,0 @@
-/* ID: 8514 | Context: Order | Name: MIPS_Schedule */
-.schedule();
-RETURN YES;

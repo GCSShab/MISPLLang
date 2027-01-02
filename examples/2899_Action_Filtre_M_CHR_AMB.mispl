@@ -1,7 +1,0 @@
-/* ID: 2899 | Context: Action | Name: Filtre_M_CHR_AMB */
- If  .Order().Department.Mnemonic = "D_MAUBEUGE"  and 
- .Procedure.SpecimenScope = "X_AMB" THEN
-  RETURN YES;
-ELSE
- RETURN NO;
- ENDIF;

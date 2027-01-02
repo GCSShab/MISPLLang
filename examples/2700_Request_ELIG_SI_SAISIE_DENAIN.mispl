@@ -1,6 +1,0 @@
-/* ID: 2700 | Context: Request | Name: ELIG_SI_SAISIE_DENAIN */
-IF (.Order.Department.Mnemonic = "D_DENAIN" AND StringToInteger(Substr(.Order.InternalId, 8, 1)) < 5) THEN
-	RETURN YES;
-ELSE
-	RETURN NO;
-ENDIF;

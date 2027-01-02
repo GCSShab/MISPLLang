@@ -1,5 +1,0 @@
-/* ID: 12038 | Context: BillingItem | Name: Disc. Exec. Finess */
-RETURN GetSiteAttribute("Lab", .ExecutingLab.Id, "FINESS_JURIDIQUE");
-/*
-.ExecutingLab.Correspondent.Identification("FINESS");
-*/

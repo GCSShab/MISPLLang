@@ -1,7 +1,0 @@
-/* ID: 20414 | Context: Result | Name: CREATION_USER */
-IF .Order.CreationUser.LoginName = "VTURADE" THEN
-
-
-RETURN YES;
-
-ENDIF;

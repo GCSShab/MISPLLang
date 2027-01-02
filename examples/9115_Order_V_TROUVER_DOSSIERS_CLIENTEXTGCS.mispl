@@ -1,8 +1,0 @@
-/* ID: 9115 | Context: Order | Name: V_TROUVER_DOSSIERS_CLIENTEXTGCS */
-RETURN .Encounter.Institution.Mnemonic = "I_CLIENTEXTGCS" ;
-
- 
-
-
-
-

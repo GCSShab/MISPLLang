@@ -1,5 +1,0 @@
-/* ID: 28892 | Context: Order | Name: DECL_AJOUT_SUPPR_ETIQ_HEMATO_ECH */
-.AddRequest("1_ETIQ_HEMATO_VERIF", ?, ?);
-.CancelRequests("1_ETIQ_HEMATO", ?);
-
-RETURN YES;

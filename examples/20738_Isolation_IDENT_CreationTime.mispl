@@ -1,2 +1,0 @@
-/* ID: 20738 | Context: Isolation | Name: IDENT_CreationTime */
-RETURN IfKnownString(ToString(.Test("IDENT_MALDI").CreationTime, "%d/%m/%Y %H:%M"));

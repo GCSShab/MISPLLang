@@ -1,6 +1,0 @@
-/* ID: 26093 | Context: Result | Name: unite_resultat */
-String sunit;
-
-sunit:=.RawUnit.Name;
-
-RETURN sunit ;

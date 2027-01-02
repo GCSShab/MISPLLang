@@ -1,9 +1,0 @@
-/* ID: 16537 | Context: Result | Name: M_libellé|abréviation */
-/*Affichage analyse + libellé sur statistiques*/
-STRING sMnemo, sAbr, sLib;
-
-
-sAbr :=IfKnownString(.Property.ShortName);
-sLib :=IfKnownString(.Property.Description());
-
-RETURN   sLib + "|" + sAbr;

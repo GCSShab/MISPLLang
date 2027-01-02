@@ -1,2 +1,0 @@
-/* ID: 10354 | Context: Order | Name: ELIG_CR_HENIN */
-RETURN .Department.Mnemonic = "D_HENIN_BEAUMONT";

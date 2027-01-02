@@ -1,2 +1,0 @@
-/* ID: 10333 | Context: Order | Name: INSTITUTION_VISITE_VALENCIENNES */
-RETURN .Encounter.Institution.Mnemonic = "I_VALENCIENNES" AND .Encounter.ExternalId <> ?;

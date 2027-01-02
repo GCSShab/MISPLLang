@@ -1,2 +1,0 @@
-/* ID: 17115 | Context: AntibioticResult | Name: Microorganisme */
-RETURN .Isolation.MicroOrganism.Name;

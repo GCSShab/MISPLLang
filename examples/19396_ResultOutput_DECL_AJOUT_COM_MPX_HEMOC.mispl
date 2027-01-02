@@ -1,4 +1,0 @@
-/* ID: 19396 | Context: ResultOutput | Name: DECL_AJOUT_COM_MPX_HEMOC */
-.Result.AddExternalComment("{<MG_HEMOC_PCR_LISTE_MPX}", ?);
-
-RETURN Yes ;

@@ -1,8 +1,0 @@
-/* ID: 24776 | Context: Report | Name: IPP AHNAC = ? */
-/*FILTRE INSTITUTION VALENCIENNES*/
-
-IF .Order.Object.PIN("I_AHNAC") = ? THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

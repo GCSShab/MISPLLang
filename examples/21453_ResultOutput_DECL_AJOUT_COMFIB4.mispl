@@ -1,4 +1,0 @@
-/* ID: 21453 | Context: ResultOutput | Name: DECL_AJOUT_COMFIB4 */
-.Result.AddExternalComment("Interprétation du FIB-4 :" + CHR(10) + "Ce score est un test de dépistage de la fibrose hépatique. S'il existe une cause connue de cytolyse hépatique ou de thrombopénie, si le patient est âgé de plus de 70 ans, il ne faut pas tenir compte de ce résultat." + CHR(10) + "Dans les autres cas, si la valeur est >2.67, un avis en hépatologie est recommandé. Si la valeur est < 1.3, il n'existe pas de maladie hépatique sévère. Dans les autres cas, un contrôle à distance est recommandé", ?);
-
-RETURN yes ;

@@ -1,9 +1,0 @@
-/* ID: 2880 | Context: Action | Name: Filtre_M_Discipline */
- If  .Order().Department.Mnemonic = "D_MAUBEUGE" 
- 
- 
- THEN
-  RETURN YES;
-ELSE
- RETURN NO;
- ENDIF;

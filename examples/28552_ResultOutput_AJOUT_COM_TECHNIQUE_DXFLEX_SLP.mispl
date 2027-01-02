@@ -1,5 +1,0 @@
-/* ID: 28552 | Context: ResultOutput | Name: AJOUT_COM_TECHNIQUE_DXFLEX_SLP */
-.Result.AddExternalComment("(Changement de technique depuis le 11 décembre 2025)", ?);
-
-
-RETURN yes;

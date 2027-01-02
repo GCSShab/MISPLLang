@@ -1,4 +1,0 @@
-/* ID: 30192 | Context: Result | Name: CONT_COM_IH_EFS */
-/*Commentaire EFS*/
-
-RETURN "Examen réalisé par l'EFS. La consultation du <b>PDF émis par l'EFS</b> (joint en fin de compte-rendu) est OBLIGATOIRE car <b>les commentaires et conseils transfusionnels</b> y sont mentionnés.";

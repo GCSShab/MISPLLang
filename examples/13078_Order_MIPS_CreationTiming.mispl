@@ -1,2 +1,0 @@
-/* ID: 13078 | Context: Order | Name: MIPS_CreationTiming */
-RETURN GetSiteAttribute("Order", .Id, "_CreationTiming");

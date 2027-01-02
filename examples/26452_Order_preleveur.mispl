@@ -1,2 +1,0 @@
-/* ID: 26452 | Context: Order | Name: preleveur */
-RETURN .Sampler.Mnemonic+"|"+.Sampler.LastName;

@@ -1,4 +1,0 @@
-/* ID: 26815 | Context: Order | Name: UF_VALENCIENNES */
-IF .Encounter.Institution.Mnemonic = "I_VALENCIENNES" THEN
-RETURN .Issuer.Ward().Mnemonic;
-ENDIF;

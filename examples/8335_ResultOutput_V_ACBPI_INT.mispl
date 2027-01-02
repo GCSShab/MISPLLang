@@ -1,4 +1,0 @@
-/* ID: 8335 | Context: ResultOutput | Name: V_ACBPI_INT */
-.Result.AddExternalComment("Négatif < 10 U/mL - Positif >= 10 U/mL",? );
-
-RETURN YES ;

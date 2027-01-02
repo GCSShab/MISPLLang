@@ -1,3 +1,0 @@
-/* ID: 1206 | Context: Request | Name: ELIG_NUMIQ200_V */
-
-RETURN LOOKUP("NUMMAN_URI_V", .Order.Attribute("RequestList"),",")=0 ;

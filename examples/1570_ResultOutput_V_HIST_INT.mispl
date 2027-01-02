@@ -1,4 +1,0 @@
-/* ID: 1570 | Context: ResultOutput | Name: V_HIST_INT */
-.Result.AddExternalComment("Négatif: < 40 U/ml; Positif: >= 40 U/ml",?);
-
-RETURN YES;

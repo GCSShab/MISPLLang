@@ -1,5 +1,0 @@
-/* ID: 26214 | Context: Specimen | Name: Date|Heure */
-STRING sDate;
-
-sDate :=IfKnownString(ToString(.CreationTime,"%d/%m/%Y ")) + "|" + IfKnownString(ToString(.CreationTime,"%H:%M"));
-Return sDate;

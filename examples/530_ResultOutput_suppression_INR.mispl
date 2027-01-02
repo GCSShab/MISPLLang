@@ -1,8 +1,0 @@
-/* ID: 530 | Context: ResultOutput | Name: suppression INR */
-/*Declaration des variables*/
-string sttt;
-sttt :=.Result.RawValue;
-
-IF sttt ="previscan" THEN .Result.Cancel("HC_CIT_INR_QT", "non justifié");
-ENDIF;
-RETURN YES;

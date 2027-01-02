@@ -1,2 +1,0 @@
-/* ID: 17454 | Context: Property | Name: Libellé + Disponible */
-RETURN .ShortName + " (Disponible)";

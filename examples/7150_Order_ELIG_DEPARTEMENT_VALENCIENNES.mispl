@@ -1,2 +1,0 @@
-/* ID: 7150 | Context: Order | Name: ELIG_DEPARTEMENT_VALENCIENNES */
-RETURN .Department.Mnemonic="D_VALENCIENNES";

@@ -1,4 +1,0 @@
-/* ID: 4271 | Context: Action | Name: Tri par échantillon */
-/*RETURN .Order().InternalId;
- .SpecimenInput().Specimen.Id */
-RETURN .SpecimenInput().Specimen.InternalId;

@@ -1,5 +1,0 @@
-/* ID: 22634 | Context: Order | Name: FILTRE_MEDECIN */
-IF .Agent.HCProvider().Mnemonic ="JOUVRMATHI" THEN
-
-RETURN yes;
-ENDIF;

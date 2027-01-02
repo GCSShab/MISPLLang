@@ -1,8 +1,0 @@
-/* ID: 10732 | Context: Action | Name: Filtre_FD_Discipline */
- If  .Order().Department.Mnemonic = "D_DIVION"
- 
- THEN
-  RETURN YES;
-ELSE
- RETURN NO;
- ENDIF;

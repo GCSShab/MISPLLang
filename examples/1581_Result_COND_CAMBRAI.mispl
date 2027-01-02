@@ -1,9 +1,0 @@
-/* ID: 1581 | Context: Result | Name: COND_CAMBRAI */
-IF .Order.Department.Mnemonic = "D_CAMBRAI" 
-THEN
-
-RETURN YES;
-ELSE 
-RETURN NO;
-
- ENDIF ;

@@ -1,2 +1,0 @@
-/* ID: 28072 | Context: Result | Name: 20251103_ActivationCRLifenArtois */
-RETURN DateTimeToDate(.Order.CreationTime) > StringToDate("02/11/2025");

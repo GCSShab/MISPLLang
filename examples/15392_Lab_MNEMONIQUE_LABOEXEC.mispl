@@ -1,2 +1,0 @@
-/* ID: 15392 | Context: Lab | Name: MNEMONIQUE | LABOEXEC */
-RETURN .Mnemonic + "|" + .Name ;

@@ -1,6 +1,0 @@
-/* ID: 4743 | Context: Specimen | Name: V_ENVOI_CBP_LILLE_AMB */
-String sM, Sa ;
-
-sM := .Material.Description() ;
-
-RETURN yes ;

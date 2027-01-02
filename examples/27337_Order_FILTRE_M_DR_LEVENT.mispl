@@ -1,7 +1,0 @@
-/* ID: 27337 | Context: Order | Name: FILTRE_M_DR_LEVENT */
-/* Filtre prescripteur (agent) Dr Levent Rappel dentaire*/
-IF .Agent.InternalId = "MAT011015101" or
- .ReportCopyReceiver.InternalId = "MAT011015101" then
-RETURN yes;
-ELSE Return NO;
-ENDIF;

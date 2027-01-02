@@ -1,6 +1,0 @@
-/* ID: 30312 | Context: Order | Name: .Agent.IsGroupMember("F_TOURNEE_POLYCLINIQYE_DIVIO */
-if .Agent.IsGroupMember("F_TOURNEE_POLYCLINIQYE_DIVION") then
-return yes;
-else
-return no;
-endif;

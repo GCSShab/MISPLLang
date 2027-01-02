@@ -1,2 +1,0 @@
-/* ID: 10073 | Context: gp_SiteFunction | Name: SEARCH_TXT_IN_FUNCTION */
-RETURN  Index(.Definition, "!") > 0;

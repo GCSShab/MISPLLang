@@ -1,8 +1,0 @@
-/* ID: 26095 | Context: Result | Name: valeur_unite */
-String svaleur;
-String sunit;
-
-svaleur:=.RawValue;
-sunit:=.RawUnit.Name;
-
-RETURN svaleur + "|" + sunit;

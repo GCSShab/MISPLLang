@@ -1,8 +1,0 @@
-/* ID: 4244 | Context: AssessmentMethod | Name: RECUP ATT CONF */
-STRING sAttcfg;
-
-sAttcfg := GetSiteAttribute("AssessmentMethod",.id,"TEMPERATURE_TRANSPORT_LIST");
-
-message (sAttcfg);
-
-Return sAttcfg;

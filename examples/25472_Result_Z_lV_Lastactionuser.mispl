@@ -1,8 +1,0 @@
-/* ID: 25472 | Context: Result | Name: Z_lV_Lastactionuser */
-String sNom;
-
-sNom := .AvailabilityUser.LoginName;
-
-/*sNom := .LastUpdateUser.LoginName;*/
-
-RETURN sNom;

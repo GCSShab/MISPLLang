@@ -1,7 +1,0 @@
-/* ID: 15192 | Context: Order | Name: Identifiant_person */
-/*Trouver identité*/
-
-
-/*RETURN .Object.Person().ExternalId + "-" + .Object.Person().InternalId ;*/
-
-RETURN .Object.Person().DisplayLastName;

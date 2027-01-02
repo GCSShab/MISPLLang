@@ -1,4 +1,0 @@
-/* ID: 22175 | Context: ResultOutput | Name: AJOUT_EPU_PDF */
-/*.Action.Order().AddRequest("BG_URIECH_PDF_EPU_QL", ?, ?);*/
-Return YES;
-

@@ -1,9 +1,0 @@
-/* ID: 2876 | Context: Order | Name: Filtre_HI */
-/*Filtre Domaine HI*/
-
- If INDEX(.Attribute("PropertyClassMnemonicList"), "HI_IMMUNO_HEMATO") > 0 THEN
-  RETURN YES;
-ELSE
- RETURN NO;
-
-ENDIF;

@@ -1,2 +1,0 @@
-/* ID: 16372 | Context: Ward | Name: CHM_HAUT_JEU */
-RETURN Lookup(.Institution.Mnemonic,"I_HAUTMONT,I_JEUMONT,I_MAUBEUGE",",") >0 ;

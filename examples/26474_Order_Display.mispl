@@ -1,2 +1,0 @@
-/* ID: 26474 | Context: Order | Name: Display */
-RETURN .Object.Person().LastName ;

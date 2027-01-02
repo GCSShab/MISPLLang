@@ -1,2 +1,0 @@
-/* ID: 10055 | Context: FinancialShipment | Name: ELIG_INSTIT_VISITE_VALENCIENNES */
-RETURN .FinancialTransaction(1, TransactionType["Invoice summary"]).InvoiceSummary().FirstInvoice().Order.Encounter.Institution.Mnemonic = "I_VALENCIENNES"  AND .FinancialTransaction(1, TransactionType["Invoice summary"]).InvoiceSummary().FirstInvoice().Order.Encounter.ExternalId <> ?;

@@ -1,6 +1,0 @@
-/* ID: 24656 | Context: Order | Name: USER_TYPE_LOG */
-IF .CreationUser.SessionType = 1 THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

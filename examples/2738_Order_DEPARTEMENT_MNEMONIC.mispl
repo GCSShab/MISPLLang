@@ -1,2 +1,0 @@
-/* ID: 2738 | Context: Order | Name: DEPARTEMENT_MNEMONIC */
-RETURN .Department.Mnemonic;

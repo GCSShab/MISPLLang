@@ -1,8 +1,0 @@
-/* ID: 5005 | Context: Report | Name: ELIG_I_DENAIN */
-/*FILTRE INSTITUTION DENAIN*/
-
-IF .Encounter.Institution.Mnemonic = "I_DENAIN" THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

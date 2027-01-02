@@ -1,4 +1,0 @@
-/* ID: 17435 | Context: MicrobiologyAction | Name: Culture */
-/*Affichage valeur culture sur statistiques : Thèse MAP - Culture Fourmies - Hémocultures Denain - DIV*/
-
-RETURN .Value;

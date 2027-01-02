@@ -1,7 +1,0 @@
-/* ID: 17259 | Context: ResultOutput | Name: DECL_COMM_HBCTV */
-
-.Result.AddExternalComment("<1 : positif; entre 1 et 1.4: douteux; > ou = 1.4: négatif", ?);
-
-RETURN yes ;
-
-

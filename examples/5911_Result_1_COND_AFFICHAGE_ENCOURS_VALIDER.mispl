@@ -1,2 +1,0 @@
-/* ID: 5911 | Context: Result | Name: 1_COND_AFFICHAGE_ENCOURS_VALIDER */
-RETURN .Status <> 4;

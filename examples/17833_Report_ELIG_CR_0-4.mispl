@@ -1,9 +1,0 @@
-/* ID: 17833 | Context: Report | Name: ELIG_CR_0-4 */
-/*FILTRE CR AVEC UN NUMERO SE FINISSANT ENTRE 0 ET 4*/
-
-IF lookup(Substr(.Order.InternalId,10,1),"0,1,2,3,4",",")>0 THEN 
-
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

@@ -1,7 +1,0 @@
-/* ID: 28392 | Context: ResultOutput | Name: CANCEL_REPEAT_BPP */
-/*Pour recalcul BPP Coqueluche*/
-
-.Action.Order().Result("MG_ECBC_PCR_BORD_BORPAR_QL", ?, ?).Cancel("Discontinue", "Planification INGENIUS");
-  .CascadeRequest("MG_ECBC_PCR_BORD_BORPAR_QL");
-
-Return yes;

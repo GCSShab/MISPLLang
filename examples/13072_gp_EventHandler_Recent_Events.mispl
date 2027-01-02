@@ -1,2 +1,0 @@
-/* ID: 13072 | Context: gp_EventHandler | Name: Recent_Events */
-RETURN DateTimeToString(.CreationTime, "%Y%m%d") > "20220101" ;

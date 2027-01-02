@@ -1,8 +1,0 @@
-/* ID: 20179 | Context: Order | Name: ETAT|VALORISATION */
-OrderStatus etat;
-etat := .Status ;
-
-/*Integer tarif=.TariffingStatus;
-
-RETURN etat + "|" + tarif;*/
-RETURN "|";

@@ -1,2 +1,0 @@
-/* ID: 8940 | Context: Order | Name: FILTRE TYPE RESIDENCE 2 */
-RETURN .Encounter.Type.ResidenceType = 2;

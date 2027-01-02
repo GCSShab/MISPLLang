@@ -1,2 +1,0 @@
-/* ID: 13156 | Context: Station | Name: MIPS_Synchro */
-RETURN (.EvtPrcdResultCnf or .EvtPrcdResultDis or .EvtPrpoResultDis or .EvtPrpoResultMod) ;

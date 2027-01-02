@@ -1,9 +1,0 @@
-/* ID: 17676 | Context: Result | Name: COND_CONSULT_CHIR */
-IF  .Order.Issuer.IsGroupMember("V_CONSULT_CHIR") THEN
-
-RETURN YES;
-ELSE 
-RETURN NO;
-
-ENDIF ;
-

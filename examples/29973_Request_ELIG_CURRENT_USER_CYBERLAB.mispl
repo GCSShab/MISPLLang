@@ -1,6 +1,0 @@
-/* ID: 29973 | Context: Request | Name: ELIG_CURRENT_USER_CYBERLAB */
-IF .Order.CreationUser.LoginName = "cyberlab" AND .Order.Object.Person().LastName = "ICCATEST" THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

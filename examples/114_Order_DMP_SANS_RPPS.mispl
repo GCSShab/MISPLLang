@@ -1,2 +1,0 @@
-/* ID: 114 | Context: Order | Name: DMP_SANS_RPPS */
-RETURN .Object.PIN("INS-C") <> ? AND .Issuer.HCProvider().Correspondent.Identification("ASIP-SANTE") = ?;

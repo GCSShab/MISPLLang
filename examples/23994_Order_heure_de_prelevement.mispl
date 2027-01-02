@@ -1,8 +1,0 @@
-/* ID: 23994 | Context: Order | Name: heure de prélèvement */
-/*Affichage heure de prélèvement pour statistiques*/
-STRING sHr;
-
-sHr := IfKnownString(ToString(.GetSpecimen(?, ?).SamplingTime,"%H"));
-
-RETURN  sHr;
-

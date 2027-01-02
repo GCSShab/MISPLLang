@@ -1,6 +1,0 @@
-/* ID: 6150 | Context: Order | Name: STATUS ANALYSE */
-IF .Result("1_RENS_CRYOTEMP_QT", ?, ?).Status = 2 THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

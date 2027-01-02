@@ -1,5 +1,0 @@
-/* ID: 27837 | Context: ResultOutput | Name: AJOUT_COM_ACTLR */
-
-.Result.AddExternalComment(CHR(10)+"Cibles :"+CHR(10)+"-          Ablation de fibrillation atrial : ACT-LR = 300 sec"+CHR(10)+"-          Angioplastie coronaire : ACT-LR = 350 sec"+CHR(10)+CHR(10)+"Références :"+CHR(10)+"2021 ACC/AHA/SCAI Guideline for CoronaryArtery Revascularization: A Report of theAmerican College of Cardiology/American HeartAssociation Joint Committee on Clinical PracticeGuidelines, Lawton et al."+CHR(10)+"2024 European Heart Rhythm Association/Heart Rhythm Society/Asia PacificHeart Rhythm Society/Latin American Heart Rhythm Society expertconsensus statement on catheter and surgical ablation of atrial fibrillation"+CHR(10)+"Recommandations pour l'accréditation de l'Activated clotting time (ACT) pour la surveillance de l'anticoagulation par l'héparine non fractionnée selon la norme EN ISO 22870, Lasne et al. 2015", yes);
-
-Return yes;

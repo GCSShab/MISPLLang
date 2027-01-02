@@ -1,5 +1,0 @@
-/* ID: 20252 | Context: Order | Name: SUPP_RENS_GAZ_URG */
-IF .Result("BG_SERART_PH_QT", ?, ?).Status > 4 THEN
-.CancelRequests("1_RENS_GAZ_URG", "Analyse support");
-RETURN YES;
-ENDIF;

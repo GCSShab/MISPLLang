@@ -1,2 +1,0 @@
-/* ID: 11855 | Context: Invoice | Name: Avec BC 5271 */
-RETURN LookUp("5271",.OrderSet.BillingCodesCurrentlyPresent(?),",") >0;

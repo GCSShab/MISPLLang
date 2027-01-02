@@ -1,5 +1,0 @@
-/* ID: 1087 | Context: ResultOutput | Name: DECL_AJOUT_COMFM */
-.Result.AddExternalComment("{<HC_FMCONCLUSION}", ?);
-.Result.MarkAsSolicited();
-
-RETURN yes ;

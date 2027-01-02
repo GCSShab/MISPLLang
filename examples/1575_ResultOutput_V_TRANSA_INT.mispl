@@ -1,5 +1,0 @@
-/* ID: 1575 | Context: ResultOutput | Name: V_TRANSA_INT */
-.Result.AddExternalComment("Négatif  < 7 U EliA/ml,  Equivoque  7-10 U  EliA/ml,  Positif  >= 10 U EliA/ml." + CHR(10) +
-"Résultat ininterprétable en cas de déficit en IgA totales ou en cas de régime alimentaire sans gluten.",?);
-
-RETURN YES;

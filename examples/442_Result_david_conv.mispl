@@ -1,8 +1,0 @@
-/* ID: 442 | Context: Result | Name: david_conv */
-/*string sRAW;
-sRAW:=.RawValue;
-IF sRAW>"70"
-THEN sRAW:= "Positif";
-Endif;*/
-
-RETURN "x" ;

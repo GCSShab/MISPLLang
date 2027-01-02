@@ -1,4 +1,0 @@
-/* ID: 8369 | Context: ResultOutput | Name: V_CHPNE_INT */
-.Result.AddExternalComment("Négatif < 20 - Douteux entre 20 et 25 - Positif > 25. Présence de réactions croisées entre les espèces de Chlamydia.",?);
-
-RETURN YES;

@@ -1,4 +1,0 @@
-/* ID: 7650 | Context: Result | Name: COMMENT_AMIKC_F */
-.AddExternalComment(" Recommandations AFSSAPS 2011: _ prélèvement effectué au creux juste avant l'injection suivante  _ creux amikacine < 2.5 mg/l", YES);
-
-RETURN YES;

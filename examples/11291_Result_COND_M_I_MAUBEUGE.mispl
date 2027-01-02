@@ -1,9 +1,0 @@
-/* ID: 11291 | Context: Result | Name: COND_M_I_MAUBEUGE */
-IF .Order.Issuer.Ward().Institution.Mnemonic = "I_MAUBEUGE"
-THEN
-
-RETURN YES;
-ELSE 
-RETURN NO;
-
- ENDIF ;

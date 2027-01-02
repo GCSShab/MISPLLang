@@ -1,8 +1,0 @@
-/* ID: 29592 | Context: Order | Name: Z_V_RECEIPTIME */
-DATETIME dtReceipt;
-STRING sReceipt;
-
-
-dtReceipt	:= .ReceiptTime;
-sReceipt	:= DateTimeToString(dtReceipt, "%d/%m/%y à %H:%M");
-RETURN sReceipt  ;

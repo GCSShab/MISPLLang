@@ -1,6 +1,0 @@
-/* ID: 27210 | Context: ResultOutput | Name: RECALCUL_PCR_BORD */
-.Action.Order().Result("MG_ECBC_PCR_BORD_BORPER_QL", ?, ?).Cancel("Discontinue", "Recalcul INGENIUS");
-.Action.Order().Result("MG_ECBC_PCR_BORD_BORPAR_QL", ?, ?).Cancel("Discontinue", "Recalcul INGENIUS");
-.CascadeRequest("MG_ECBC_PCR_BORD_BORPER_QL,MG_ECBC_PCR_BORD_BORPAR_QL");
-
-RETURN yes;

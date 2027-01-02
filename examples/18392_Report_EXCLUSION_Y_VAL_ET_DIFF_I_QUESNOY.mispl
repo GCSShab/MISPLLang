@@ -1,6 +1,0 @@
-/* ID: 18392 | Context: Report | Name: EXCLUSION_Y_VAL_ET__DIFF_I_QUESNOY */
-IF .Encounter.Institution.Mnemonic = "Y_VALENCIENNES" OR .Order.Object.PIN("I_QUESNOY") <> ? THEN
-RETURN NO;
-ELSE
-RETURN YES;
-ENDIF;

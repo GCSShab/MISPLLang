@@ -1,7 +1,0 @@
-/* ID: 23212 | Context: Result | Name: V_STATS_QI_ICARR */
-IF .Attribute("Value")="{<QI}" OR .Attribute("Value")="{<QIT}"  THEN
-
-RETURN yes;
-ELSE
-RETURN no;
-ENDIF;

@@ -1,7 +1,0 @@
-/* ID: 23514 | Context: Report | Name: ReportUsage2 */
-/*FILTRE ReportUsage 2*/
-IF .Usage = 2 AND .Order.Status < 5 THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

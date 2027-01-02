@@ -1,8 +1,0 @@
-/* ID: 25954 | Context: Result | Name: M_FILTRE_IH */
-/*Filtre si analyses IH*/
-
-String sList;
-sList := .Attribute("Propertylist");
-
-
- RETURN NO;

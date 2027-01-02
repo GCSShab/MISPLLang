@@ -1,2 +1,0 @@
-/* ID: 8175 | Context: Isolation | Name: Institution */
-RETURN .Action.Order.Encounter.Institution.Mnemonic;

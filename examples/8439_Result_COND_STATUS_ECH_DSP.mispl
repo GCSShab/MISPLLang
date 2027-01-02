@@ -1,6 +1,0 @@
-/* ID: 8439 | Context: Result | Name: COND_STATUS_ECH_DSP */
-IF .Order.GetSpecimen(?, ?).Status > 1 THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

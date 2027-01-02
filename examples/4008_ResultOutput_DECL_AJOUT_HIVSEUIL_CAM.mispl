@@ -1,9 +1,0 @@
-/* ID: 4008 | Context: ResultOutput | Name: DECL_AJOUT_HIVSEUIL_CAM */
-String sDi ; 
-sDi := .Action.Procedure.Department.Mnemonic;
-
-/* si Discipline = D_CAMBRAI Ajout seuil */
-IF sDi ="D_CAMBRAI" THEN .Result.AddExternalComment("Négatif E/S < 0.90 ; Douteux E/S <ou= 0.90 et < 1.0 Positif E/S >ou= 1.0 ", ?);
-ENDIF; 
-
-RETURN YES ;

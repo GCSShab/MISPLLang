@@ -1,2 +1,0 @@
-/* ID: 26292 | Context: Property | Name: Analyse|Signe distinctif */
-RETURN .Description() + "|" + .DefaultRequestable.Requestable.Discriminator;

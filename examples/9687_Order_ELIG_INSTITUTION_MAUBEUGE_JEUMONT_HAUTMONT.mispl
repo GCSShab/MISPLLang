@@ -1,8 +1,0 @@
-/* ID: 9687 | Context: Order | Name: ELIG_INSTITUTION_MAUBEUGE_JEUMONT_HAUTMONT */
-STRING sTI;
-sTI := .Issuer.Ward().Institution.Mnemonic;
-IF sTI = "I_MAUBEUGE" or sTI = "I_JEUMONT" or sTI = "I_HAUTMONT "THEN
-  RETURN yes;
-ELSE
-  RETURN no;
-ENDIF;

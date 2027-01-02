@@ -1,6 +1,0 @@
-/* ID: 25117 | Context: Order | Name: ELIG_FILTRE_CMF */
-IF .PropertyList(1, 6, "shortname", "V CLASSIFICATION ATT CMF", YES) <> "" THEN
-RETURN yes;
-ELSE
-RETURN no;
-ENDIF;

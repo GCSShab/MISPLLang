@@ -1,6 +1,0 @@
-/* ID: 128 | Context: Person | Name: IDENTIFICATION_PERSONNE */
-STRING ID;
-If substr(.InternalId,1,2) = "__" Then
-   ID := Identifier("PERSON",DATETOSTRING(TODAY(),"%Y"),8);
-   RETURN ID;
-Endif;

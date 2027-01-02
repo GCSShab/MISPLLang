@@ -1,3 +1,0 @@
-/* ID: 28274 | Context: ResultOutput | Name: MANUAL_SEVERITY_2 */
-.Result.SetManualSeverity(2);
-Return YES;

@@ -1,4 +1,0 @@
-/* ID: 8365 | Context: ResultOutput | Name: V_TOXOA_INT */
-.Result.AddExternalComment("Négatif < 0.8, Douteux entre 0.80 et 1, Positif si supérieur ou égal à 1",?);
-
-RETURN yes;

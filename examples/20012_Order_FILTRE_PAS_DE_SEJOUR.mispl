@@ -1,2 +1,0 @@
-/* ID: 20012 | Context: Order | Name: FILTRE PAS DE SEJOUR */
-RETURN .Encounter.ExternalId = ?;

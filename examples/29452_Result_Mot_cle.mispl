@@ -1,9 +1,0 @@
-/* ID: 29452 | Context: Result | Name: Mot_cle */
-/*Affichage mot clé patient*/
-STRING sPat;
-
-
-sPat :=IfKnownString(.Order.Object.Person().Keyword);
-
-
-RETURN sPat;

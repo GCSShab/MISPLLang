@@ -1,2 +1,0 @@
-/* ID: 18734 | Context: Order | Name: Get Issuer */
-RETURN .Issuer.Ward().Mnemonic + " " + .Issuer.Ward().Name;

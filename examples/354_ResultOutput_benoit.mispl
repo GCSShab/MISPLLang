@@ -1,9 +1,0 @@
-/* ID: 354 | Context: ResultOutput | Name: benoit */
-Fractional fResult;
-fResult := .Result.NumericValue();
-
-if fResult > 2 then .Action.Order().AddRequests("BG_MIX_TRIGLY_QT",?);
-ENDIF;
-
-
-RETURN yes;

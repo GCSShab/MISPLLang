@@ -1,3 +1,0 @@
-/* ID: 8390 | Context: Result | Name: COND_HIMG_LILLE */
-/* sélection dossier avec analyse xx_pdf_lille_cbp disponible au minimum*/
-RETURN .Order.Result("XX_PDF_LILLE_CBP", ?, ?).Status>2 ;

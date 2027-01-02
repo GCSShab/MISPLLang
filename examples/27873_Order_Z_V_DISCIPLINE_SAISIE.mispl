@@ -1,2 +1,0 @@
-/* ID: 27873 | Context: Order | Name: Z_V_DISCIPLINE_SAISIE */
-RETURN .Department.Mnemonic;

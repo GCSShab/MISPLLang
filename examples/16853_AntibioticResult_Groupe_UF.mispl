@@ -1,8 +1,0 @@
-/* ID: 16853 | Context: AntibioticResult | Name: Groupe UF */
-STRING sCRO, sHB;
-
-sCro	:=IfKnownString(.Isolation.Action.Order.Issuer.GroupMembership("V_STATS_AHNAC_CRO", ?).Group.Name);
-sHB		:=IfKnownString(.Isolation.Action.Order.Issuer.GroupMembership("V_STATS_AHNAC_CRO", ?).Group.Name);
-
-
-RETURN "sCro" + "sHB";

@@ -1,2 +1,0 @@
-/* ID: 91 | Context: PackageItem | Name: COLISAGE_DATE_PRELEVEMENT_ECHANTILLON */
-RETURN IfKnownString(DateTimeToString(.Specimen.SamplingTime,"%d/%m/%y %H:%M")) ;

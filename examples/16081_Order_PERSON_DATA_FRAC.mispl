@@ -1,2 +1,0 @@
-/* ID: 16081 | Context: Order | Name: PERSON_DATA_FRAC */
-RETURN STRINGTOFRACTIONAL(.Object.PersonData("MobilePhone"));

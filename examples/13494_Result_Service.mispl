@@ -1,2 +1,0 @@
-/* ID: 13494 | Context: Result | Name: Service */
-RETURN .Order.Issuer.Ward().Name ;

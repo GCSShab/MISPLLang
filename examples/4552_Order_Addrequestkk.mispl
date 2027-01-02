@@ -1,9 +1,0 @@
-/* ID: 4552 | Context: Order | Name: Addrequestkk */
-STRING	sSta;
-
-sSta  := .PropertyList(1, 4, ?, ?, ?);
-
-if sSta = "" then .AddRequests("BG_HEPA_AU_QT", true);
-ENDIF;
-
-Return sSta;

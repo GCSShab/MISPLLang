@@ -1,8 +1,0 @@
-/* ID: 28813 | Context: Result | Name: Heure de réception */
-/*Affichage date de réception sur statistiques : Thèse MAP*/
-STRING sDate;
-
-sDate 			:=IfKnownString(datetimetostring(.Order.ReceiptTime, "%H"));
-
-
-RETURN sDate ;

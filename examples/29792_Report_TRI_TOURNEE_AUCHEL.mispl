@@ -1,2 +1,0 @@
-/* ID: 29792 | Context: Report | Name: TRI_TOURNEE_AUCHEL */
-RETURN .Target.GroupMembership(?, "F_TOURNEE_AUCHEL").SeqNo;

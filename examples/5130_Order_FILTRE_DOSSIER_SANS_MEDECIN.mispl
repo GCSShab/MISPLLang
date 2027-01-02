@@ -1,5 +1,0 @@
-/* ID: 5130 | Context: Order | Name: FILTRE_DOSSIER_SANS_MEDECIN */
-IF .Agent.HCProvider().Mnemonic ="MAT011079538" THEN
-
-RETURN yes;
-ENDIF;

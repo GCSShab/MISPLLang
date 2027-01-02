@@ -1,4 +1,0 @@
-/* ID: 16232 | Context: Result | Name: Journal */
-/*Affichage journal de résultat*/
-
-RETURN .Log;

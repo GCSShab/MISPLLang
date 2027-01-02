@@ -1,2 +1,0 @@
-/* ID: 16592 | Context: Order | Name: ELIG_MIPS */
-RETURN .Object.Person().LastName = "TEST ONE";

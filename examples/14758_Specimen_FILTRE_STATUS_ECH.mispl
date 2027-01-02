@@ -1,6 +1,0 @@
-/* ID: 14758 | Context: Specimen | Name: FILTRE STATUS ECH */
-IF .Status = 3 THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

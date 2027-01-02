@@ -1,2 +1,0 @@
-/* ID: 18375 | Context: Specimen | Name: RETURN_LABO */
-RETURN .LastRequest(?).Order.GetSpecimen(?, "XX_HIMG").InternalId;

@@ -1,2 +1,0 @@
-/* ID: 92 | Context: PackageItem | Name: COLISAGE_DATE_PREPARATION */
-RETURN IfKnownString(DateTimeToString(.Package.PrepareTime,"%d/%m/%y %H:%M")) ;

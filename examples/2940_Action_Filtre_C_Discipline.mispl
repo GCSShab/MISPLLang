@@ -1,6 +1,0 @@
-/* ID: 2940 | Context: Action | Name: Filtre_C_Discipline */
- If  .Order().Department.Mnemonic = "D_CAMBRAI"   THEN
-  RETURN YES;
-ELSE
- RETURN NO;
- ENDIF;

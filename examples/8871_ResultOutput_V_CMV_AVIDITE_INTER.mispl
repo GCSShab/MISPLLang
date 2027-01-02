@@ -1,4 +1,0 @@
-/* ID: 8871 | Context: ResultOutput | Name: V_CMV_AVIDITE_INTER */
-.Result.AddExternalComment("< 0.40 : IgG de faible avidité." + chr(10) + "Entre 0.40 et 0.65 : Avidité intermédiaire"+ chr(10) + ">= 0.65 : IgG de forte avidité",? );
-
-RETURN YES ;

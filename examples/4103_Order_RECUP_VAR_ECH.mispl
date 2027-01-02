@@ -1,6 +1,0 @@
-/* ID: 4103 | Context: Order | Name: RECUP VAR ECH */
-String sVar;
-
-sVar := .GetSpecimen(?, ?).Variable(?).Choice.Mnemonic;
-
-return sVar;

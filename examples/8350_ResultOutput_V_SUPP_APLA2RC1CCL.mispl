@@ -1,9 +1,0 @@
-/* ID: 8350 | Context: ResultOutput | Name: V_SUPP_APLA2RC1CCL */
-/*Calcul Résultat CCl APLA2R*/
-STRING sRes,sR2, sR1, sL , sV ;
-fRACTIONAL fR1 , fR2 ;
-/*cORD = .Order();*/
-
-  .Action.Order().CancelResults("II_ROUGE_APLA2RC1_CCL1", "IF+");
-
-RETURN yes ;

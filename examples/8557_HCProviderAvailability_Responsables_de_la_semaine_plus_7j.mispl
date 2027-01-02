@@ -1,2 +1,0 @@
-/* ID: 8557 | Context: HCProviderAvailability | Name: Responsables de la semaine (+7j) */
-RETURN .StartDate  >= Today() AND .EndDate  <= Today() + 7;

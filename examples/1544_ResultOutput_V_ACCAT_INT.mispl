@@ -1,4 +1,0 @@
-/* ID: 1544 | Context: ResultOutput | Name: V_ACCAT_INT */
-.Result.AddExternalComment("Négatif < 10 U/mL - Positif >= 10 U/mL",?);
-
-RETURN YES;
