@@ -1,0 +1,52 @@
+/* ============================================================================
+ * 21_modules_dynamiques.mispl — Chargement dynamique d'un module natif C.
+ *
+ * Pour tester le chargement réel du module de démonstration sous Linux :
+ *   clang -shared -fPIC -std=c11 -Isrc/main/resources/runtime \
+ *         samples/modules/demo_module.c -o /tmp/libdemo_module.so
+ *   ./misplc -r samples/21_modules_dynamiques.mispl --run-arg /tmp/libdemo_module.so
+ *
+ * Sans argument (ou si la bibliothèque n'est pas compilée), le script vérifie
+ * proprement le comportement d'erreur de LoadModule / ModuleLastError.
+ * ==========================================================================*/
+
+Arguments := Args();
+Chemin := IF Len(Arguments) > 0 THEN Arguments[0] ELSE "/tmp/libdemo_module.so";
+
+IF FileExists(Chemin) THEN
+    Info := LoadModule(Chemin);
+    IF Info <> ? THEN
+        Message("[OK] Module charge : " + Info.Path + " (ABI v" + Info.AbiVersion + ")");
+        Message("Modules actifs : " + ArrayJoin(LoadedModules(), ", "));
+        Message("DemoGreet => " + DemoGreet("MISPL"));
+        Message("DemoAdd(19, 23) => " + DemoAdd(19, 23));
+    ELSE
+        Message("[KO] Echec LoadModule : " + ModuleLastError());
+        Exit(1);
+    ENDIF;
+ELSE
+    Message("[INFO] Module absent : " + Chemin);
+    Message("[INFO] Compilez samples/modules/demo_module.c puis passez son chemin en argument.");
+    R := LoadModule(Chemin);
+    IF R = ? AND Len(ModuleLastError()) > 0 THEN
+        Message("[OK] Erreur de chargement correctement signalee : " + ModuleLastError());
+    ENDIF;
+ENDIF;
+
+RETURN ?;
+
+/*
+ * TONDEUR, Hervé, copyleft (c) 2027
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */

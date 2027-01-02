@@ -22,6 +22,7 @@ import fr.mispl.compiler.ir.MisplIrVisitor;
 import fr.mispl.compiler.parse.MisplParseService;
 import fr.mispl.compiler.target.TargetInfo;
 import fr.mispl.compiler.toolchain.ProcessResult;
+import fr.mispl.compiler.toolchain.RuntimeCache;
 import fr.mispl.compiler.toolchain.RuntimeResources;
 import fr.mispl.compiler.toolchain.Toolchain;
 import fr.mispl.parser.MISPLParser;
@@ -144,27 +145,45 @@ public final class MisplCompiler {
             case EXE -> {
                 verifyIfEnabled(options, reporter, paths.irFile());
                 ensureParent(artifact);
-                RuntimeResources.NativeBundle nativeBundle = RuntimeResources.extractBundle();
-                reporter.verbose("Runtime C extrait : " + nativeBundle.runtimeC()
-                        + " (modules : " + nativeBundle.moduleSources().size() + ")");
-                try {
-                    ProcessResult result = toolchain.linkExecutable(
-                            paths.irFile(), nativeBundle.runtimeC(), nativeBundle.moduleSources(),
+                String windowsHint = target.windows()
+                        ? "Pour produire un .exe Windows depuis Linux, installez une chaîne "
+                          + "MinGW-w64 (par exemple : sudo apt install gcc-mingw-w64-x86-64) "
+                          + "ou lancez le compilateur sur Windows. La génération d'assembleur "
+                          + "(--emit asm) et d'objet (--emit obj) Windows fonctionne sans."
+                        : null;
+
+                RuntimeCache.CachedRuntime cached = options.useRuntimeCache()
+                        ? RuntimeCache.getOrBuild(toolchain, target, options.optLevel(),
+                                options.runtimeCacheDir(), options.rebuildRuntime(), reporter)
+                        : null;
+
+                if (cached != null) {
+                    ProcessResult result = toolchain.linkWithArchive(
+                            paths.irFile(), cached.archive(),
                             artifact, options.optLevel(), target, options.clangArgs());
                     reporter.command(result.command());
                     if (!result.success()) {
-                        String hint = target.windows()
-                                ? "Pour produire un .exe Windows depuis Linux, installez une chaîne "
-                                  + "MinGW-w64 (par exemple : sudo apt install gcc-mingw-w64-x86-64) "
-                                  + "ou lancez le compilateur sur Windows. La génération d'assembleur "
-                                  + "(--emit asm) et d'objet (--emit obj) Windows fonctionne sans."
-                                : null;
-                        throw clangFailure("l'édition de liens", paths.irFile(), result, hint);
+                        throw clangFailure("l'édition de liens", paths.irFile(), result, windowsHint);
                     }
-                } finally {
-                    nativeBundle.close();
+                    reporter.verbose("Exécutable lié avec clang " + opt(options)
+                            + " + runtime précompilé (" + (cached.cacheHit() ? "cache" : "reconstruit") + ").");
+                } else {
+                    RuntimeResources.NativeBundle nativeBundle = RuntimeResources.extractBundle();
+                    reporter.verbose("Runtime C extrait : " + nativeBundle.runtimeC()
+                            + " (modules : " + nativeBundle.moduleSources().size() + ")");
+                    try {
+                        ProcessResult result = toolchain.linkExecutable(
+                                paths.irFile(), nativeBundle.runtimeC(), nativeBundle.moduleSources(),
+                                artifact, options.optLevel(), target, options.clangArgs());
+                        reporter.command(result.command());
+                        if (!result.success()) {
+                            throw clangFailure("l'édition de liens", paths.irFile(), result, windowsHint);
+                        }
+                    } finally {
+                        nativeBundle.close();
+                    }
+                    reporter.verbose("Exécutable lié avec clang " + opt(options) + " + runtime MISPL (sources C).");
                 }
-                reporter.verbose("Exécutable lié avec clang " + opt(options) + " + runtime MISPL.");
             }
 
             case PARSE -> throw new IllegalStateException("Le mode PARSE est traité en amont.");

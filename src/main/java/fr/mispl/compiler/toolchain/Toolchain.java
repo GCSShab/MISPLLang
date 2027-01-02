@@ -72,6 +72,111 @@ public final class Toolchain {
         return llc;
     }
 
+    /**
+     * Résout un archiveur statique ({@code MISPL_LLVM_AR}, {@code llvm-ar} à côté
+     * de {@code llvm-as} ou sur le {@code PATH}, sinon {@code ar}). Retourne
+     * {@code null} si aucun outil fonctionnel n'est disponible.
+     */
+    public String resolveArchiver() {
+        String explicit = System.getenv("MISPL_LLVM_AR");
+        if (explicit != null && !explicit.isBlank()) {
+            String candidate = explicit.trim();
+            if (run(List.of(candidate, "--version"), null, 15).success()) {
+                return candidate;
+            }
+        }
+        Path llvmAsPath = Path.of(llvmAs);
+        Path parent = llvmAsPath.getParent();
+        if (parent != null) {
+            Path sibling = parent.resolve("llvm-ar");
+            if (run(List.of(sibling.toString(), "--version"), null, 15).success()) {
+                return sibling.toString();
+            }
+        }
+        if (run(List.of("llvm-ar", "--version"), null, 15).success()) {
+            return "llvm-ar";
+        }
+        if (run(List.of("ar", "--version"), null, 15).success()) {
+            return "ar";
+        }
+        return null;
+    }
+
+    /** Compile une source C du runtime en fichier objet relocatable. */
+    public ProcessResult compileObjectC(Path sourceC, Path objectFile,
+                                        String optLevel, TargetInfo target) {
+        List<String> command = new ArrayList<>();
+        command.add(clang);
+        command.add("-c");
+        command.add(sourceC.toAbsolutePath().toString());
+        command.add(optFlag(optLevel));
+        command.add("-std=c11");
+        command.add("--target=" + target.triple());
+        if (!target.windows()) {
+            command.add("-fPIC");
+        }
+        command.add("-I" + sourceC.toAbsolutePath().getParent().toString());
+        command.add("-Wno-unused-function");
+        command.add("-Wno-unused-variable");
+        command.add("-Wno-unused-parameter");
+        command.add("-Wno-unused-but-set-variable");
+        command.add("-o");
+        command.add(objectFile.toAbsolutePath().toString());
+        return run(command, sourceC.getParent(), 300);
+    }
+
+    /** Crée une archive statique ({@code libmispl_runtime.a}) à partir de fichiers objets. */
+    public ProcessResult createStaticArchive(String archiver, Path archiveFile, List<Path> objectFiles) {
+        List<String> command = new ArrayList<>();
+        command.add(archiver);
+        command.add("rcs");
+        command.add(archiveFile.toAbsolutePath().toString());
+        for (Path obj : objectFiles) {
+            command.add(obj.toAbsolutePath().toString());
+        }
+        return run(command, archiveFile.getParent(), 120);
+    }
+
+    /**
+     * Lie le LLVM IR généré contre une archive runtime précompilée.
+     *
+     * <p>L'archive est entourée de {@code --whole-archive} / {@code --no-whole-archive}
+     * (ou {@code -force_load} sous macOS) afin de conserver systématiquement les
+     * constructeurs {@code __attribute__((constructor))} des modules embarqués
+     * (tels que {@code mispl_socket.c}).</p>
+     */
+    public ProcessResult linkWithArchive(Path irFile, Path runtimeArchive, Path executable,
+                                         String optLevel, TargetInfo target,
+                                         List<String> extraArgs) {
+        List<String> command = new ArrayList<>();
+        command.add(clang);
+        command.add(irFile.toAbsolutePath().toString());
+        String tripleLower = target.triple().toLowerCase(java.util.Locale.ROOT);
+        String archivePath = runtimeArchive.toAbsolutePath().toString();
+        if (tripleLower.contains("darwin") || tripleLower.contains("apple")) {
+            command.add("-Wl,-force_load," + archivePath);
+        } else {
+            command.add("-Wl,--whole-archive");
+            command.add(archivePath);
+            command.add("-Wl,--no-whole-archive");
+        }
+        command.add(optFlag(optLevel));
+        command.add("--target=" + target.triple());
+        if (target.linkLibm()) {
+            command.add("-lm");
+            command.add("-ldl");
+            command.add("-rdynamic");
+        }
+        if (target.windows()) {
+            command.add("-lws2_32");
+            command.add("-lbcrypt");
+        }
+        command.add("-o");
+        command.add(executable.toAbsolutePath().toString());
+        command.addAll(extraArgs);
+        return run(command, irFile.getParent(), 300);
+    }
+
     /** Vérifie que clang et llvm-as sont joignables ; erreur explicite sinon. */
     public void checkAvailable() {
         checkTool(clang, "clang", "Installez LLVM/Clang (paquet clang) ou passez --clang <chemin>.");
@@ -91,7 +196,10 @@ public final class Toolchain {
     // Opérations LLVM / Clang
     // ==================================================================
 
-    /** Valide le IR textuel avec llvm-as en produisant un bitcode temporaire. */
+    /** Valide le IR textuel avec llvm-as en produisant un bitcode temporaire.
+     * @param irFile
+     * @param bitcodeFile
+     * @return  */
     public ProcessResult verifyIr(Path irFile, Path bitcodeFile) {
         List<String> command = List.of(
                 llvmAs, irFile.toAbsolutePath().toString(),
@@ -99,7 +207,13 @@ public final class Toolchain {
         return run(command, irFile.getParent(), 120);
     }
 
-    /** Compile le .ll en assembleur via Clang (-S). */
+    /** Compile le .ll en assembleur via Clang (-S).
+     * @param irFile
+     * @param extraArgs
+     * @param optLevel
+     * @param asmFile
+     * @param target
+     * @return  */
     public ProcessResult emitAssembly(Path irFile, Path asmFile, String optLevel,
                                       TargetInfo target, List<String> extraArgs) {
         List<String> command = new ArrayList<>();
@@ -114,7 +228,13 @@ public final class Toolchain {
         return run(command, irFile.getParent(), 300);
     }
 
-    /** Compile le .ll en objet relocatable via Clang (-c). */
+    /** Compile le .ll en objet relocatable via Clang (-c).
+     * @param irFile
+     * @param objectFile
+     * @param optLevel
+     * @param extraArgs
+     * @param target
+     * @return  */
     public ProcessResult emitObject(Path irFile, Path objectFile, String optLevel,
                                     TargetInfo target, List<String> extraArgs) {
         List<String> command = new ArrayList<>();
@@ -129,7 +249,14 @@ public final class Toolchain {
         return run(command, irFile.getParent(), 300);
     }
 
-    /** Compile le .ll et le runtime C puis édite les liens en exécutable. */
+    /** Compile le .ll et le runtime C puis édite les liens en exécutable.
+     * @param irFile
+     * @param runtimeC
+     * @param extraArgs
+     * @param optLevel
+     * @param executable
+     * @param target
+     * @return  */
     public ProcessResult linkExecutable(Path irFile, Path runtimeC, Path executable,
                                         String optLevel, TargetInfo target,
                                         List<String> extraArgs) {
@@ -137,7 +264,15 @@ public final class Toolchain {
                 optLevel, target, extraArgs);
     }
 
-    /** Compile le .ll, le runtime et les modules natifs puis édite les liens. */
+    /** Compile le .ll, le runtime et les modules natifs puis édite les liens.
+     * @param irFile
+     * @param runtimeC
+     * @param executable
+     * @param nativeSources
+     * @param optLevel
+     * @param target
+     * @param extraArgs
+     * @return  */
     public ProcessResult linkExecutable(Path irFile, Path runtimeC,
                                         List<Path> nativeSources, Path executable,
                                         String optLevel, TargetInfo target,
@@ -159,9 +294,12 @@ public final class Toolchain {
         command.add("-Wno-unused-but-set-variable");
         if (target.linkLibm()) {
             command.add("-lm");
+            command.add("-ldl");
+            command.add("-rdynamic");
         }
         if (target.windows()) {
             command.add("-lws2_32");
+            command.add("-lbcrypt");
         }
         command.add("-o");
         command.add(executable.toAbsolutePath().toString());
@@ -177,6 +315,8 @@ public final class Toolchain {
     /**
      * Exécute un programme compilé en héritant des flux d'entrée/sortie.
      *
+     * @param command
+     * @param workDir
      * @return le code de sortie du programme
      */
     public int runInherited(List<String> command, Path workDir) {
@@ -201,7 +341,11 @@ public final class Toolchain {
     // Exécution générique avec capture
     // ==================================================================
 
-    /** Exécute une commande et capture sa sortie fusionnée. */
+    /** Exécute une commande et capture sa sortie fusionnée.
+     * @param command
+     * @param workDir
+     * @param timeoutSeconds
+     * @return  */
     public ProcessResult run(List<String> command, Path workDir, long timeoutSeconds) {
         ProcessBuilder pb = new ProcessBuilder(command);
         if (workDir != null) {

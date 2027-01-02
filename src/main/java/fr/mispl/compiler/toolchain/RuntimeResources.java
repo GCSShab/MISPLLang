@@ -22,9 +22,13 @@ import fr.mispl.compiler.CompilerException;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
 
 /**
@@ -61,6 +65,43 @@ public final class RuntimeResources {
                 // Le dossier temporaire sera nettoyé par le système.
             }
         }
+    }
+
+    /**
+     * Calcule une empreinte SHA-256 stable de l'ensemble des sources natives
+     * embarquées (runtime, SDK et modules) afin d'invalider automatiquement le
+     * cache {@code libmispl_runtime.a} dès qu'un fichier change.
+     */
+    public static String bundleHash() {
+        MessageDigest digest;
+        try {
+            digest = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 indisponible dans la JVM", e);
+        }
+        for (String resource : List.of(RUNTIME_RESOURCE, SDK_RESOURCE, SOCKET_RESOURCE)) {
+            byte[] nameBytes = resource.getBytes(StandardCharsets.UTF_8);
+            digest.update(nameBytes);
+            digest.update((byte) 0);
+            try (InputStream in = RuntimeResources.class.getResourceAsStream(resource)) {
+                if (in == null) {
+                    throw new CompilerException("RUNTIME",
+                            "Ressource native introuvable dans le classpath : " + resource);
+                }
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = in.read(buffer)) >= 0) {
+                    if (read > 0) {
+                        digest.update(buffer, 0, read);
+                    }
+                }
+            } catch (IOException e) {
+                throw new CompilerException("RUNTIME",
+                        "Lecture impossible de la ressource native : " + resource, e);
+            }
+            digest.update((byte) 0);
+        }
+        return HexFormat.of().formatHex(digest.digest());
     }
 
     /** Extrait le runtime, le SDK et les modules natifs dans un dossier commun. */

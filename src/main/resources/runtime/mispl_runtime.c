@@ -14,6 +14,15 @@
  * limitations under the License.
  */
 
+#ifndef _WIN32
+#  ifndef _POSIX_C_SOURCE
+#    define _POSIX_C_SOURCE 200809L
+#  endif
+#  ifndef _DEFAULT_SOURCE
+#    define _DEFAULT_SOURCE
+#  endif
+#endif
+
 #include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
@@ -31,8 +40,12 @@
 #include "mispl_sdk.h"
 
 #ifdef _WIN32
+#include <windows.h>
+#include <bcrypt.h>
 #include <direct.h>
 #else
+#include <dlfcn.h>
+#include <regex.h>
 #include <unistd.h>
 #endif
 
@@ -5339,6 +5352,27 @@ typedef struct {
     MisplBuiltinFn fn;
 } MisplBuiltinEntry;
 
+static MisplValue* fn_get_env(int32_t argc, MisplValue** argv);
+static MisplValue* fn_set_env(int32_t argc, MisplValue** argv);
+static MisplValue* fn_args(int32_t argc, MisplValue** argv);
+static MisplValue* fn_exit(int32_t argc, MisplValue** argv);
+static MisplValue* fn_sleep(int32_t argc, MisplValue** argv);
+static MisplValue* fn_monotonic_ms(int32_t argc, MisplValue** argv);
+static MisplValue* fn_sha256(int32_t argc, MisplValue** argv);
+static MisplValue* fn_sha256_bytes(int32_t argc, MisplValue** argv);
+static MisplValue* fn_hmac_sha256(int32_t argc, MisplValue** argv);
+static MisplValue* fn_hmac_sha256_bytes(int32_t argc, MisplValue** argv);
+static MisplValue* fn_random_bytes(int32_t argc, MisplValue** argv);
+static MisplValue* fn_uuid_v4(int32_t argc, MisplValue** argv);
+static MisplValue* fn_regex_match(int32_t argc, MisplValue** argv);
+static MisplValue* fn_regex_find(int32_t argc, MisplValue** argv);
+static MisplValue* fn_regex_find_all(int32_t argc, MisplValue** argv);
+static MisplValue* fn_regex_replace(int32_t argc, MisplValue** argv);
+static MisplValue* fn_regex_last_error(int32_t argc, MisplValue** argv);
+static MisplValue* fn_load_module(int32_t argc, MisplValue** argv);
+static MisplValue* fn_loaded_modules(int32_t argc, MisplValue** argv);
+static MisplValue* fn_module_last_error(int32_t argc, MisplValue** argv);
+
 static const MisplBuiltinEntry g_builtin_entries[] = {
     { "LOOKUP", builtin_impl_0 },
     { "ENTRY", builtin_impl_1 },
@@ -5569,6 +5603,31 @@ static const MisplBuiltinEntry g_builtin_entries[] = {
     { "MEMORYSTATS", fn_memory_stats },
     { "ISDECIMAL", builtin_is_decimal },
     { "ISDATE", builtin_is_date },
+    /* OS, processus et horloge */
+    { "GETENV", fn_get_env },
+    { "SETENV", fn_set_env },
+    { "ARGS", fn_args },
+    { "EXIT", fn_exit },
+    { "SLEEP", fn_sleep },
+    { "MONOTONICMS", fn_monotonic_ms },
+    /* Cryptographie, aléatoire et identifiants */
+    { "SHA256", fn_sha256 },
+    { "SHA256BYTES", fn_sha256_bytes },
+    { "HMACSHA256", fn_hmac_sha256 },
+    { "HMACSHA256BYTES", fn_hmac_sha256_bytes },
+    { "RANDOMBYTES", fn_random_bytes },
+    { "UUID", fn_uuid_v4 },
+    { "UUIDV4", fn_uuid_v4 },
+    /* Expressions régulières */
+    { "REGEXMATCH", fn_regex_match },
+    { "REGEXFIND", fn_regex_find },
+    { "REGEXFINDALL", fn_regex_find_all },
+    { "REGEXREPLACE", fn_regex_replace },
+    { "REGEXLASTERROR", fn_regex_last_error },
+    /* Modules natifs dynamiques */
+    { "LOADMODULE", fn_load_module },
+    { "LOADEDMODULES", fn_loaded_modules },
+    { "MODULELASTERROR", fn_module_last_error },
 };
 
 #define MISPL_BUILTIN_ENTRY_COUNT (sizeof(g_builtin_entries) / sizeof(g_builtin_entries[0]))
@@ -5634,6 +5693,763 @@ MisplValue* mispl_call_value_or_builtin(MisplValue* callable, const char* name,
 }
 
 /* ============================================================================
+ * Backend OS, cryptographie autonome, regex et chargement dynamique de modules
+ * ============================================================================ */
+
+static int g_cli_argc = 0;
+static char** g_cli_argv = NULL;
+
+static void mispl_cli_args_free(void) {
+    if (g_cli_argv) {
+        for (int i = 0; i < g_cli_argc; i++) {
+            free(g_cli_argv[i]);
+        }
+        free(g_cli_argv);
+        g_cli_argv = NULL;
+    }
+    g_cli_argc = 0;
+}
+
+static void mispl_cli_args_push(const char* value) {
+    if (!value) value = "";
+    char** grown = (char**)realloc(g_cli_argv, (size_t)(g_cli_argc + 1) * sizeof(char*));
+    if (!grown) {
+        fprintf(stderr, "MISPL runtime: out of memory\n");
+        exit(1);
+    }
+    size_t len = strlen(value);
+    char* copy = (char*)malloc(len + 1);
+    if (!copy) {
+        fprintf(stderr, "MISPL runtime: out of memory\n");
+        exit(1);
+    }
+    memcpy(copy, value, len + 1);
+    g_cli_argv = grown;
+    g_cli_argv[g_cli_argc++] = copy;
+}
+
+static MisplValue* fn_get_env(int32_t argc, MisplValue** argv) {
+    if (argc < 1 || !argv || !argv[0]) return mispl_unknown();
+    const char* name = val_to_cstr(argv[0]);
+    if (!name || name[0] == '\0') {
+        return (argc >= 2 && argv[1]) ? argv[1] : mispl_unknown();
+    }
+    const char* val = getenv(name);
+    if (!val) {
+        return (argc >= 2 && argv[1]) ? argv[1] : mispl_unknown();
+    }
+    return mispl_str(val);
+}
+
+static MisplValue* fn_set_env(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv || !argv[0]) return mispl_bool(0);
+    const char* name = val_to_cstr(argv[0]);
+    const char* value = argv[1] ? val_to_cstr(argv[1]) : "";
+    if (!name || name[0] == '\0' || strchr(name, '=') != NULL) {
+        return mispl_bool(0);
+    }
+#ifdef _WIN32
+    return mispl_bool(_putenv_s(name, value ? value : "") == 0 ? 1 : 0);
+#else
+    return mispl_bool(setenv(name, value ? value : "", 1) == 0 ? 1 : 0);
+#endif
+}
+
+static MisplValue* fn_args(int32_t argc, MisplValue** argv) {
+    (void)argc;
+    (void)argv;
+    MisplValue* arr = make_empty_array();
+    MisplArray* a = as_array(arr);
+    for (int i = 0; i < g_cli_argc; i++) {
+        array_push_raw(a, mispl_str(g_cli_argv[i]));
+    }
+    return arr;
+}
+
+static MisplValue* fn_exit(int32_t argc, MisplValue** argv) {
+    int64_t code = 0;
+    if (argc >= 1 && argv && argv[0] && argv[0]->kind != MISPL_UNKNOWN) {
+        if (!val_to_int(argv[0], &code)) code = 1;
+    }
+    mispl_cli_args_free();
+    mispl_runtime_cleanup();
+    exit((int)code);
+    return mispl_unknown();
+}
+
+static MisplValue* fn_sleep(int32_t argc, MisplValue** argv) {
+    if (argc < 1 || !argv || !argv[0]) return mispl_bool(0);
+    double ms = 0.0;
+    if (!val_to_double(argv[0], &ms) || ms < 0.0 || !isfinite(ms)) {
+        return mispl_bool(0);
+    }
+#ifdef _WIN32
+    Sleep((DWORD)ms);
+#else
+    struct timespec req;
+    req.tv_sec = (time_t)(ms / 1000.0);
+    double rem_ms = ms - ((double)req.tv_sec * 1000.0);
+    if (rem_ms < 0.0) rem_ms = 0.0;
+    req.tv_nsec = (long)(rem_ms * 1000000.0);
+    if (req.tv_nsec >= 1000000000L) {
+        req.tv_sec += 1;
+        req.tv_nsec -= 1000000000L;
+    }
+    struct timespec rem;
+    while (nanosleep(&req, &rem) == -1 && errno == EINTR) {
+        req = rem;
+    }
+#endif
+    return mispl_bool(1);
+}
+
+static MisplValue* fn_monotonic_ms(int32_t argc, MisplValue** argv) {
+    (void)argc;
+    (void)argv;
+#ifdef _WIN32
+    return mispl_int((int64_t)GetTickCount64());
+#else
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) {
+        return mispl_int(0);
+    }
+    int64_t ms = (int64_t)ts.tv_sec * 1000LL + (int64_t)(ts.tv_nsec / 1000000L);
+    return mispl_int(ms);
+#endif
+}
+
+/* ---- SHA-256 (FIPS 180-4) & HMAC-SHA-256 (RFC 2104) autonome ------------ */
+
+typedef struct {
+    uint32_t state[8];
+    uint64_t bitlen;
+    uint8_t data[64];
+    size_t datalen;
+} MisplSha256Ctx;
+
+static uint32_t sha256_rotr(uint32_t x, uint32_t n) {
+    return (x >> n) | (x << (32u - n));
+}
+
+static const uint32_t MISPL_SHA256_K[64] = {
+    0x428a2f98u, 0x71374491u, 0xb5c0fbcfu, 0xe9b5dba5u,
+    0x3956c25bu, 0x59f111f1u, 0x923f82a4u, 0xab1c5ed5u,
+    0xd807aa98u, 0x12835b01u, 0x243185beu, 0x550c7dc3u,
+    0x72be5d74u, 0x80deb1feu, 0x9bdc06a7u, 0xc19bf174u,
+    0xe49b69c1u, 0xefbe4786u, 0x0fc19dc6u, 0x240ca1ccu,
+    0x2de92c6fu, 0x4a7484aau, 0x5cb0a9dcu, 0x76f988dau,
+    0x983e5152u, 0xa831c66du, 0xb00327c8u, 0xbf597fc7u,
+    0xc6e00bf3u, 0xd5a79147u, 0x06ca6351u, 0x14292967u,
+    0x27b70a85u, 0x2e1b2138u, 0x4d2c6dfcu, 0x53380d13u,
+    0x650a7354u, 0x766a0abbu, 0x81c2c92eu, 0x92722c85u,
+    0xa2bfe8a1u, 0xa81a664bu, 0xc24b8b70u, 0xc76c51a3u,
+    0xd192e819u, 0xd6990624u, 0xf40e3585u, 0x106aa070u,
+    0x19a4c116u, 0x1e376c08u, 0x2748774cu, 0x34b0bcb5u,
+    0x391c0cb3u, 0x4ed8aa4au, 0x5b9cca4fu, 0x682e6ff3u,
+    0x748f82eeu, 0x78a5636fu, 0x84c87814u, 0x8cc70208u,
+    0x90befffau, 0xa4506cebu, 0xbef9a3f7u, 0xc67178f2u
+};
+
+static void sha256_transform(MisplSha256Ctx* ctx, const uint8_t data[64]) {
+    uint32_t m[64];
+    for (int i = 0; i < 16; i++) {
+        m[i] = ((uint32_t)data[i * 4] << 24)
+             | ((uint32_t)data[i * 4 + 1] << 16)
+             | ((uint32_t)data[i * 4 + 2] << 8)
+             | ((uint32_t)data[i * 4 + 3]);
+    }
+    for (int i = 16; i < 64; i++) {
+        uint32_t s0 = sha256_rotr(m[i - 15], 7) ^ sha256_rotr(m[i - 15], 18) ^ (m[i - 15] >> 3);
+        uint32_t s1 = sha256_rotr(m[i - 2], 17) ^ sha256_rotr(m[i - 2], 19) ^ (m[i - 2] >> 10);
+        m[i] = m[i - 16] + s0 + m[i - 7] + s1;
+    }
+
+    uint32_t a = ctx->state[0], b = ctx->state[1], c = ctx->state[2], d = ctx->state[3];
+    uint32_t e = ctx->state[4], f = ctx->state[5], g = ctx->state[6], h = ctx->state[7];
+    for (int i = 0; i < 64; i++) {
+        uint32_t s1 = sha256_rotr(e, 6) ^ sha256_rotr(e, 11) ^ sha256_rotr(e, 25);
+        uint32_t ch = (e & f) ^ ((~e) & g);
+        uint32_t temp1 = h + s1 + ch + MISPL_SHA256_K[i] + m[i];
+        uint32_t s0 = sha256_rotr(a, 2) ^ sha256_rotr(a, 13) ^ sha256_rotr(a, 22);
+        uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
+        uint32_t temp2 = s0 + maj;
+
+        h = g; g = f; f = e; e = d + temp1;
+        d = c; c = b; b = a; a = temp1 + temp2;
+    }
+
+    ctx->state[0] += a; ctx->state[1] += b; ctx->state[2] += c; ctx->state[3] += d;
+    ctx->state[4] += e; ctx->state[5] += f; ctx->state[6] += g; ctx->state[7] += h;
+}
+
+static void sha256_init(MisplSha256Ctx* ctx) {
+    ctx->datalen = 0;
+    ctx->bitlen = 0;
+    ctx->state[0] = 0x6a09e667u; ctx->state[1] = 0xbb67ae85u;
+    ctx->state[2] = 0x3c6ef372u; ctx->state[3] = 0xa54ff53au;
+    ctx->state[4] = 0x510e527fu; ctx->state[5] = 0x9b05688cu;
+    ctx->state[6] = 0x1f83d9abu; ctx->state[7] = 0x5be0cd19u;
+}
+
+static void sha256_update(MisplSha256Ctx* ctx, const uint8_t* data, size_t len) {
+    for (size_t i = 0; i < len; i++) {
+        ctx->data[ctx->datalen++] = data[i];
+        if (ctx->datalen == 64) {
+            sha256_transform(ctx, ctx->data);
+            ctx->bitlen += 512;
+            ctx->datalen = 0;
+        }
+    }
+}
+
+static void sha256_final(MisplSha256Ctx* ctx, uint8_t hash[32]) {
+    size_t i = ctx->datalen;
+    if (ctx->datalen < 56) {
+        ctx->data[i++] = 0x80;
+        while (i < 56) ctx->data[i++] = 0x00;
+    } else {
+        ctx->data[i++] = 0x80;
+        while (i < 64) ctx->data[i++] = 0x00;
+        sha256_transform(ctx, ctx->data);
+        memset(ctx->data, 0, 56);
+    }
+
+    ctx->bitlen += (uint64_t)ctx->datalen * 8ULL;
+    for (int k = 0; k < 8; k++) {
+        ctx->data[63 - k] = (uint8_t)((ctx->bitlen >> (k * 8)) & 0xFFu);
+    }
+    sha256_transform(ctx, ctx->data);
+
+    for (int k = 0; k < 8; k++) {
+        hash[k * 4]     = (uint8_t)((ctx->state[k] >> 24) & 0xFFu);
+        hash[k * 4 + 1] = (uint8_t)((ctx->state[k] >> 16) & 0xFFu);
+        hash[k * 4 + 2] = (uint8_t)((ctx->state[k] >> 8) & 0xFFu);
+        hash[k * 4 + 3] = (uint8_t)(ctx->state[k] & 0xFFu);
+    }
+}
+
+static void sha256_compute(const uint8_t* data, size_t len, uint8_t out[32]) {
+    MisplSha256Ctx ctx;
+    sha256_init(&ctx);
+    if (data && len > 0) sha256_update(&ctx, data, len);
+    sha256_final(&ctx, out);
+}
+
+static void hmac_sha256_compute(const uint8_t* key, size_t key_len,
+                                const uint8_t* data, size_t data_len,
+                                uint8_t out[32]) {
+    uint8_t k_block[64];
+    memset(k_block, 0, sizeof(k_block));
+    if (key_len > 64) {
+        sha256_compute(key, key_len, k_block);
+    } else if (key && key_len > 0) {
+        memcpy(k_block, key, key_len);
+    }
+
+    uint8_t ipad[64], opad[64];
+    for (int i = 0; i < 64; i++) {
+        ipad[i] = (uint8_t)(k_block[i] ^ 0x36u);
+        opad[i] = (uint8_t)(k_block[i] ^ 0x5cu);
+    }
+
+    uint8_t inner[32];
+    MisplSha256Ctx ctx;
+    sha256_init(&ctx);
+    sha256_update(&ctx, ipad, 64);
+    if (data && data_len > 0) sha256_update(&ctx, data, data_len);
+    sha256_final(&ctx, inner);
+
+    sha256_init(&ctx);
+    sha256_update(&ctx, opad, 64);
+    sha256_update(&ctx, inner, 32);
+    sha256_final(&ctx, out);
+}
+
+static int crypto_value_bytes(MisplValue* v, const uint8_t** data, size_t* len) {
+    if (!v) return 0;
+    if (v->kind == MISPL_BINARY) {
+        MisplBytes* b = (MisplBytes*)v->v.p;
+        *data = b ? (const uint8_t*)b->data : (const uint8_t*)"";
+        *len = b ? b->len : 0;
+        return 1;
+    }
+    const char* s = val_to_cstr(v);
+    *data = (const uint8_t*)(s ? s : "");
+    *len = s ? strlen(s) : 0;
+    return 1;
+}
+
+static MisplValue* bytes_to_hex_value(const uint8_t* bytes, size_t len) {
+    static const char HEX[] = "0123456789abcdef";
+    char* hex = (char*)mispl_malloc(len * 2 + 1);
+    for (size_t i = 0; i < len; i++) {
+        hex[i * 2]     = HEX[(bytes[i] >> 4) & 0x0Fu];
+        hex[i * 2 + 1] = HEX[bytes[i] & 0x0Fu];
+    }
+    hex[len * 2] = '\0';
+    MisplValue* r = alloc_value();
+    r->kind = MISPL_STRING;
+    r->v.s = hex;
+    return r;
+}
+
+static MisplValue* fn_sha256(int32_t argc, MisplValue** argv) {
+    const uint8_t* data = (const uint8_t*)"";
+    size_t len = 0;
+    if (argc >= 1 && argv && argv[0]) crypto_value_bytes(argv[0], &data, &len);
+    uint8_t digest[32];
+    sha256_compute(data, len, digest);
+    return bytes_to_hex_value(digest, 32);
+}
+
+static MisplValue* fn_sha256_bytes(int32_t argc, MisplValue** argv) {
+    const uint8_t* data = (const uint8_t*)"";
+    size_t len = 0;
+    if (argc >= 1 && argv && argv[0]) crypto_value_bytes(argv[0], &data, &len);
+    uint8_t digest[32];
+    sha256_compute(data, len, digest);
+    return make_bytes(digest, 32);
+}
+
+static MisplValue* fn_hmac_sha256(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv) return mispl_unknown();
+    const uint8_t* key = (const uint8_t*)"";
+    const uint8_t* data = (const uint8_t*)"";
+    size_t key_len = 0, data_len = 0;
+    crypto_value_bytes(argv[0], &key, &key_len);
+    crypto_value_bytes(argv[1], &data, &data_len);
+    uint8_t mac[32];
+    hmac_sha256_compute(key, key_len, data, data_len, mac);
+    return bytes_to_hex_value(mac, 32);
+}
+
+static MisplValue* fn_hmac_sha256_bytes(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv) return mispl_unknown();
+    const uint8_t* key = (const uint8_t*)"";
+    const uint8_t* data = (const uint8_t*)"";
+    size_t key_len = 0, data_len = 0;
+    crypto_value_bytes(argv[0], &key, &key_len);
+    crypto_value_bytes(argv[1], &data, &data_len);
+    uint8_t mac[32];
+    hmac_sha256_compute(key, key_len, data, data_len, mac);
+    return make_bytes(mac, 32);
+}
+
+static int mispl_fill_random_bytes(uint8_t* buf, size_t count) {
+    if (count == 0) return 1;
+#ifdef _WIN32
+    return BCryptGenRandom(NULL, buf, (ULONG)count, BCRYPT_USE_SYSTEM_PREFERRED_RNG) == 0 ? 1 : 0;
+#else
+    FILE* f = fopen("/dev/urandom", "rb");
+    if (!f) return 0;
+    size_t total = 0;
+    while (total < count) {
+        size_t n = fread(buf + total, 1, count - total, f);
+        if (n == 0) {
+            fclose(f);
+            return 0;
+        }
+        total += n;
+    }
+    fclose(f);
+    return 1;
+#endif
+}
+
+static MisplValue* fn_random_bytes(int32_t argc, MisplValue** argv) {
+    if (argc < 1 || !argv || !argv[0]) return mispl_unknown();
+    int64_t count = 0;
+    if (!val_to_int(argv[0], &count) || count < 0 || count > 1024 * 1024) {
+        return mispl_unknown();
+    }
+    if (count == 0) return make_bytes("", 0);
+    uint8_t* buf = (uint8_t*)malloc((size_t)count);
+    if (!buf) return mispl_unknown();
+    if (!mispl_fill_random_bytes(buf, (size_t)count)) {
+        free(buf);
+        return mispl_unknown();
+    }
+    MisplValue* result = make_bytes(buf, (size_t)count);
+    free(buf);
+    return result;
+}
+
+static MisplValue* fn_uuid_v4(int32_t argc, MisplValue** argv) {
+    (void)argc;
+    (void)argv;
+    uint8_t b[16];
+    if (!mispl_fill_random_bytes(b, sizeof(b))) return mispl_unknown();
+    b[6] = (uint8_t)((b[6] & 0x0Fu) | 0x40u); /* version 4 */
+    b[8] = (uint8_t)((b[8] & 0x3Fu) | 0x80u); /* variant RFC 4122 */
+    char buf[40];
+    snprintf(buf, sizeof(buf),
+             "%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x",
+             b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7],
+             b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]);
+    return mispl_str(buf);
+}
+
+/* ---- Expressions régulières (POSIX REG_EXTENDED sous Unix) -------------- */
+
+static _Thread_local char g_regex_last_error[256] = "";
+
+static void regex_clear_error(void) {
+    g_regex_last_error[0] = '\0';
+}
+
+static void regex_set_error(const char* msg) {
+    snprintf(g_regex_last_error, sizeof(g_regex_last_error), "%s", msg ? msg : "erreur regex");
+}
+
+static MisplValue* fn_regex_last_error(int32_t argc, MisplValue** argv) {
+    (void)argc;
+    (void)argv;
+    return mispl_str(g_regex_last_error);
+}
+
+#ifndef _WIN32
+static int regex_compile_flags(regex_t* rx, const char* pattern, const char* flags) {
+    int cflags = REG_EXTENDED;
+    if (flags) {
+        for (const char* p = flags; *p; p++) {
+            if (*p == 'i' || *p == 'I') cflags |= REG_ICASE;
+            else if (*p == 'n' || *p == 'N' || *p == 'm' || *p == 'M') cflags |= REG_NEWLINE;
+        }
+    }
+    int rc = regcomp(rx, pattern ? pattern : "", cflags);
+    if (rc != 0) {
+        regerror(rc, rx, g_regex_last_error, sizeof(g_regex_last_error));
+        return 0;
+    }
+    regex_clear_error();
+    return 1;
+}
+
+static int regex_flag_first_only(const char* flags) {
+    if (!flags) return 0;
+    for (const char* p = flags; *p; p++) {
+        if (*p == '1' || *p == 'f' || *p == 'F') return 1;
+    }
+    return 0;
+}
+
+static MisplValue* fn_regex_match(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv) return mispl_bool(0);
+    const char* text = argv[0] ? val_to_cstr(argv[0]) : "";
+    const char* pattern = argv[1] ? val_to_cstr(argv[1]) : "";
+    const char* flags = (argc >= 3 && argv[2]) ? val_to_cstr(argv[2]) : "";
+    regex_t rx;
+    if (!regex_compile_flags(&rx, pattern, flags)) return mispl_bool(0);
+    int rc = regexec(&rx, text, 0, NULL, 0);
+    regfree(&rx);
+    return mispl_bool(rc == 0 ? 1 : 0);
+}
+
+static MisplValue* fn_regex_find(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv) return mispl_unknown();
+    const char* text = argv[0] ? val_to_cstr(argv[0]) : "";
+    const char* pattern = argv[1] ? val_to_cstr(argv[1]) : "";
+    const char* flags = (argc >= 3 && argv[2]) ? val_to_cstr(argv[2]) : "";
+    regex_t rx;
+    if (!regex_compile_flags(&rx, pattern, flags)) return mispl_unknown();
+
+    size_t nmatch = rx.re_nsub + 1;
+    if (nmatch > 32) nmatch = 32;
+    regmatch_t matches[32];
+    int rc = regexec(&rx, text, nmatch, matches, 0);
+    if (rc != 0) {
+        regfree(&rx);
+        return mispl_unknown();
+    }
+
+    MisplValue* dict = make_empty_dict();
+    MisplDict* d = as_dict(dict);
+    regoff_t start = matches[0].rm_so;
+    regoff_t end = matches[0].rm_eo;
+    size_t mlen = (end >= start && start >= 0) ? (size_t)(end - start) : 0;
+    MisplValue* full = alloc_value();
+    full->kind = MISPL_STRING;
+    full->v.s = mispl_strndup(text + start, mlen);
+    dict_set_raw(d, "Match", full);
+    dict_set_raw(d, "Start", mispl_int((int64_t)start));
+    dict_set_raw(d, "End", mispl_int((int64_t)end));
+
+    MisplValue* groups = make_empty_array();
+    MisplArray* ga = as_array(groups);
+    for (size_t i = 1; i < nmatch; i++) {
+        if (matches[i].rm_so < 0 || matches[i].rm_eo < matches[i].rm_so) {
+            array_push_raw(ga, mispl_unknown());
+        } else {
+            size_t gl = (size_t)(matches[i].rm_eo - matches[i].rm_so);
+            MisplValue* g = alloc_value();
+            g->kind = MISPL_STRING;
+            g->v.s = mispl_strndup(text + matches[i].rm_so, gl);
+            array_push_raw(ga, g);
+        }
+    }
+    dict_set_raw(d, "Groups", groups);
+    regfree(&rx);
+    return dict;
+}
+
+static MisplValue* fn_regex_find_all(int32_t argc, MisplValue** argv) {
+    MisplValue* arr = make_empty_array();
+    if (argc < 2 || !argv) return arr;
+    const char* text = argv[0] ? val_to_cstr(argv[0]) : "";
+    const char* pattern = argv[1] ? val_to_cstr(argv[1]) : "";
+    const char* flags = (argc >= 3 && argv[2]) ? val_to_cstr(argv[2]) : "";
+    regex_t rx;
+    if (!regex_compile_flags(&rx, pattern, flags)) return arr;
+
+    MisplArray* out = as_array(arr);
+    const char* cursor = text;
+    size_t text_len = strlen(text);
+    const char* text_end = text + text_len;
+    regmatch_t m;
+    int eflags = 0;
+
+    while (cursor <= text_end) {
+        if (regexec(&rx, cursor, 1, &m, eflags) != 0) break;
+        if (m.rm_so < 0 || m.rm_eo < m.rm_so) break;
+        size_t mlen = (size_t)(m.rm_eo - m.rm_so);
+        MisplValue* item = alloc_value();
+        item->kind = MISPL_STRING;
+        item->v.s = mispl_strndup(cursor + m.rm_so, mlen);
+        array_push_raw(out, item);
+
+        if (mlen == 0) {
+            if (cursor >= text_end) break;
+            cursor += (size_t)m.rm_eo + 1;
+        } else {
+            cursor += (size_t)m.rm_eo;
+        }
+        eflags = REG_NOTBOL;
+    }
+
+    regfree(&rx);
+    return arr;
+}
+
+static void regex_append_replacement(MisplBuf* out, const char* replacement,
+                                     const char* base, const regmatch_t* matches,
+                                     size_t nmatch) {
+    for (const char* p = replacement; *p; p++) {
+        if (*p == '$' && p[1] != '\0') {
+            if (p[1] == '$') {
+                mbuf_putc(out, '$');
+                p++;
+                continue;
+            }
+            if (p[1] >= '0' && p[1] <= '9') {
+                size_t idx = (size_t)(p[1] - '0');
+                p++;
+                if (idx < nmatch && matches[idx].rm_so >= 0 && matches[idx].rm_eo >= matches[idx].rm_so) {
+                    mbuf_append_n(out, base + matches[idx].rm_so,
+                                  (size_t)(matches[idx].rm_eo - matches[idx].rm_so));
+                }
+                continue;
+            }
+        }
+        mbuf_putc(out, *p);
+    }
+}
+
+static MisplValue* fn_regex_replace(int32_t argc, MisplValue** argv) {
+    if (argc < 3 || !argv) return mispl_unknown();
+    const char* text = argv[0] ? val_to_cstr(argv[0]) : "";
+    const char* pattern = argv[1] ? val_to_cstr(argv[1]) : "";
+    const char* replacement = argv[2] ? val_to_cstr(argv[2]) : "";
+    const char* flags = (argc >= 4 && argv[3]) ? val_to_cstr(argv[3]) : "";
+    regex_t rx;
+    if (!regex_compile_flags(&rx, pattern, flags)) return mispl_unknown();
+
+    int first_only = regex_flag_first_only(flags);
+    size_t nmatch = rx.re_nsub + 1;
+    if (nmatch > 10) nmatch = 10;
+    regmatch_t matches[10];
+
+    MisplBuf out;
+    mbuf_init(&out);
+    const char* cursor = text;
+    const char* text_end = text + strlen(text);
+    int eflags = 0;
+
+    while (cursor <= text_end) {
+        if (regexec(&rx, cursor, nmatch, matches, eflags) != 0) {
+            mbuf_append(&out, cursor);
+            break;
+        }
+        if (matches[0].rm_so < 0 || matches[0].rm_eo < matches[0].rm_so) {
+            mbuf_append(&out, cursor);
+            break;
+        }
+        mbuf_append_n(&out, cursor, (size_t)matches[0].rm_so);
+        regex_append_replacement(&out, replacement, cursor, matches, nmatch);
+
+        size_t mlen = (size_t)(matches[0].rm_eo - matches[0].rm_so);
+        if (first_only) {
+            mbuf_append(&out, cursor + matches[0].rm_eo);
+            break;
+        }
+        if (mlen == 0) {
+            if (cursor + matches[0].rm_eo >= text_end) break;
+            mbuf_putc(&out, cursor[matches[0].rm_eo]);
+            cursor += (size_t)matches[0].rm_eo + 1;
+        } else {
+            cursor += (size_t)matches[0].rm_eo;
+        }
+        eflags = REG_NOTBOL;
+    }
+
+    regfree(&rx);
+    return mbuf_to_value(&out);
+}
+#else
+static MisplValue* regex_unsupported_value(void) {
+    regex_set_error("expressions regulieres POSIX non disponibles sur cette cible Windows");
+    return mispl_unknown();
+}
+static MisplValue* fn_regex_match(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    regex_set_error("expressions regulieres POSIX non disponibles sur cette cible Windows");
+    return mispl_bool(0);
+}
+static MisplValue* fn_regex_find(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return regex_unsupported_value();
+}
+static MisplValue* fn_regex_find_all(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    regex_set_error("expressions regulieres POSIX non disponibles sur cette cible Windows");
+    return make_empty_array();
+}
+static MisplValue* fn_regex_replace(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return regex_unsupported_value();
+}
+#endif
+
+/* ---- Chargement dynamique de modules natifs (dlopen / LoadLibrary) ------ */
+
+#define MISPL_MAX_LOADED_MODULES 64
+
+typedef struct {
+    char path[512];
+    void* handle;
+    int abi_version;
+} MisplLoadedModule;
+
+static MisplLoadedModule g_loaded_modules[MISPL_MAX_LOADED_MODULES];
+static int g_loaded_module_count = 0;
+static _Thread_local char g_module_last_error[512] = "";
+
+static void module_set_error(const char* fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(g_module_last_error, sizeof(g_module_last_error), fmt, args);
+    va_end(args);
+}
+
+static MisplValue* module_info_dict(const MisplLoadedModule* m) {
+    MisplValue* info = make_empty_dict();
+    MisplDict* d = as_dict(info);
+    dict_set_raw(d, "Path", mispl_str(m->path));
+    dict_set_raw(d, "AbiVersion", mispl_int((int64_t)m->abi_version));
+    dict_set_raw(d, "Loaded", mispl_bool(1));
+    return info;
+}
+
+static MisplValue* fn_load_module(int32_t argc, MisplValue** argv) {
+    g_module_last_error[0] = '\0';
+    if (argc < 1 || !argv || !argv[0]) {
+        module_set_error("LoadModule(chemin) requiert un chemin de bibliotheque");
+        return mispl_unknown();
+    }
+    const char* path = val_to_cstr(argv[0]);
+    if (!path || path[0] == '\0') {
+        module_set_error("LoadModule: chemin vide");
+        return mispl_unknown();
+    }
+
+    for (int i = 0; i < g_loaded_module_count; i++) {
+        if (strcmp(g_loaded_modules[i].path, path) == 0) {
+            return module_info_dict(&g_loaded_modules[i]);
+        }
+    }
+    if (g_loaded_module_count >= MISPL_MAX_LOADED_MODULES) {
+        module_set_error("nombre maximal de modules dynamiques atteint (%d)", MISPL_MAX_LOADED_MODULES);
+        return mispl_unknown();
+    }
+
+#ifdef _WIN32
+    HMODULE handle = LoadLibraryA(path);
+    if (!handle) {
+        module_set_error("LoadLibrary('%s') a echoue (code Windows %lu)", path, (unsigned long)GetLastError());
+        return mispl_unknown();
+    }
+    MisplNativeFn init_fn = (MisplNativeFn)(void*)GetProcAddress(handle, "mispl_module_init");
+    if (!init_fn) {
+        module_set_error("symbole 'mispl_module_init' introuvable dans '%s'", path);
+        FreeLibrary(handle);
+        return mispl_unknown();
+    }
+#else
+    dlerror();
+    void* handle = dlopen(path, RTLD_NOW | RTLD_GLOBAL);
+    if (!handle) {
+        const char* err = dlerror();
+        module_set_error("dlopen('%s') a echoue : %s", path, err ? err : "erreur inconnue");
+        return mispl_unknown();
+    }
+    dlerror();
+    void* sym = dlsym(handle, "mispl_module_init");
+    const char* sym_err = dlerror();
+    if (!sym || sym_err) {
+        module_set_error("symbole 'mispl_module_init' introuvable dans '%s' : %s",
+                         path, sym_err ? sym_err : "absent");
+        dlclose(handle);
+        return mispl_unknown();
+    }
+    MisplNativeFn init_fn = (MisplNativeFn)sym;
+#endif
+
+    MisplValue* abi_val = init_fn(0, NULL);
+    int64_t abi_ver = 0;
+    if (!abi_val || !val_to_int(abi_val, &abi_ver)) {
+        module_set_error("mispl_module_init('%s') n'a pas retourne de version ABI entiere", path);
+        return mispl_unknown();
+    }
+    if ((int)abi_ver != MISPL_SDK_ABI_VERSION) {
+        module_set_error("version ABI incompatible pour '%s' : recu %lld, attendu %d",
+                         path, (long long)abi_ver, MISPL_SDK_ABI_VERSION);
+        return mispl_unknown();
+    }
+
+    MisplLoadedModule* slot = &g_loaded_modules[g_loaded_module_count++];
+    snprintf(slot->path, sizeof(slot->path), "%s", path);
+    slot->handle = (void*)handle;
+    slot->abi_version = (int)abi_ver;
+    return module_info_dict(slot);
+}
+
+static MisplValue* fn_loaded_modules(int32_t argc, MisplValue** argv) {
+    (void)argc;
+    (void)argv;
+    MisplValue* arr = make_empty_array();
+    MisplArray* a = as_array(arr);
+    for (int i = 0; i < g_loaded_module_count; i++) {
+        array_push_raw(a, mispl_str(g_loaded_modules[i].path));
+    }
+    return arr;
+}
+
+static MisplValue* fn_module_last_error(int32_t argc, MisplValue** argv) {
+    (void)argc;
+    (void)argv;
+    return mispl_str(g_module_last_error);
+}
+
+/* ============================================================================
  * Native executable entry point
  * ============================================================================ */
 
@@ -5652,20 +6468,28 @@ static void print_value(MisplValue* v) {
 int main(int argc, char** argv) {
     char stack_marker = 0;
     mispl_runtime_thread_init(&stack_marker);
+    int after_dash = 0;
     for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--ctx") == 0 && i + 1 < argc) {
+        if (!after_dash && strcmp(argv[i], "--") == 0) {
+            after_dash = 1;
+            continue;
+        }
+        if (!after_dash && strcmp(argv[i], "--ctx") == 0 && i + 1 < argc) {
             const char* kv = argv[++i];
             const char* eq = strchr(kv, '=');
             if (eq) {
                 char* key = mispl_strndup(kv, (size_t)(eq - kv));
                 mispl_ctx_set(key, parse_ctx_value(eq + 1));
             }
+            continue;
         }
+        mispl_cli_args_push(argv[i]);
     }
 
     MisplValue* result = mispl_main();
     if (mispl_error_active()) mispl_fatal_error();
     print_value(result);
+    mispl_cli_args_free();
     mispl_runtime_cleanup();
     return 0;
 }

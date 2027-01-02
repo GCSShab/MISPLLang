@@ -2710,6 +2710,66 @@ Rappel des éléments lexicaux :
 
 ---
 
+## Socle backend : OS, cryptographie, regex et modules natifs dynamiques
+
+### Variables d'environnement, arguments CLI et horloge
+
+| Fonction | Rôle |
+|---|---|
+| `GetEnv(nom [, defaut])` | Lit une variable d'environnement. Retourne `defaut` ou `?` si elle est absente. |
+| `SetEnv(nom, valeur)` | Définit ou remplace une variable d'environnement (`TRUE`/`FALSE`). |
+| `Args()` | Retourne un tableau contenant les arguments CLI passés au programme (hors options `--ctx cle=valeur` ; utilisez `--` pour transmettre `--ctx` littéralement). |
+| `Exit([code])` | Libère le runtime et termine immédiatement le processus avec le code `code` (`0` par défaut). |
+| `Sleep(ms)` | Suspend l'exécution pendant `ms` millisecondes (entier ou flottant `>= 0`). |
+| `MonotonicMs()` | Retourne l'horloge monotone en millisecondes (adaptée aux mesures de durée et timeouts). |
+
+### Cryptographie autonome et identifiants
+
+Implémenté en C11 autonome sans dépendance externe (`STRING` ou `BINARY` en entrée) :
+
+| Fonction | Rôle |
+|---|---|
+| `Sha256(donnees)` | Empreinte SHA-256 (FIPS 180-4) en hexadécimal minuscule (64 caractères). |
+| `Sha256Bytes(donnees)` | Empreinte SHA-256 brute (`BINARY`, 32 octets). |
+| `HmacSha256(cle, donnees)` | Signature HMAC-SHA-256 (RFC 2104) en hexadécimal minuscule. |
+| `HmacSha256Bytes(cle, donnees)` | Signature HMAC-SHA-256 brute (`BINARY`, 32 octets). |
+| `RandomBytes(n)` | Génère `n` octets aléatoires cryptographiques (`BINARY`, `0 <= n <= 1048576`). Utilise `/dev/urandom` sous Unix et `BCryptGenRandom` sous Windows. |
+| `Uuid()` / `UuidV4()` | Génère un UUID v4 canonique (`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`). |
+
+### Expressions régulières
+
+Sous Linux/macOS, le runtime s'appuie sur POSIX `<regex.h>` (`REG_EXTENDED`). Sous Windows (cible MSVCRT sans `<regex.h>`), les appels échouent proprement et renseignent `RegexLastError()`.
+
+| Fonction | Rôle |
+|---|---|
+| `RegexMatch(texte, motif [, flags])` | Retourne `TRUE` si `motif` correspond dans `texte`. Flag `"i"` = insensible à la casse, `"m"`/`"n"` = mode multiligne. |
+| `RegexFind(texte, motif [, flags])` | Retourne `{"Match": ..., "Start": ..., "End": ..., "Groups": [...]}` (offsets en octets, 0-based) ou `?` si absent/invalide. |
+| `RegexFindAll(texte, motif [, flags])` | Retourne un tableau contenant toutes les correspondances. |
+| `RegexReplace(texte, motif, remplacement [, flags])` | Remplace toutes les occurrences (ou la première si flags contient `"1"` / `"f"`). Supporte `$0`, `$1`..`$9` et `$$`. |
+| `RegexLastError()` | Message d'erreur de la dernière opération regex (vide si succès). |
+
+Voir l'exemple exécutable [`samples/20_os_crypto_regex.mispl`](samples/20_os_crypto_regex.mispl).
+
+### Modules natifs dynamiques (`dlopen` / `LoadLibrary`)
+
+Les bibliothèques partagées compilées contre [`mispl_sdk.h`](src/main/resources/runtime/mispl_sdk.h) et exportant `MISPL_MODULE_ENTRY(fonction_enregistrement)` peuvent être chargées à l'exécution :
+
+| Fonction | Rôle |
+|---|---|
+| `LoadModule(chemin)` | Charge la bibliothèque `.so`/`.dylib`/`.dll`, vérifie `MISPL_SDK_ABI_VERSION`, appelle `mispl_module_init`, déduplique par chemin et retourne `{"Path": ..., "AbiVersion": ..., "Loaded": TRUE}` (ou `?` en cas d'erreur). |
+| `LoadedModules()` | Tableau des chemins des modules actuellement chargés. |
+| `ModuleLastError()` | Diagnostic détaillé du dernier échec de chargement. |
+
+Exemple Linux :
+
+```bash
+clang -shared -fPIC -std=c11 -Isrc/main/resources/runtime \
+      samples/modules/demo_module.c -o /tmp/libdemo_module.so
+./misplc -r samples/21_modules_dynamiques.mispl --run-arg /tmp/libdemo_module.so
+```
+
+---
+
 ## Pour aller plus loin
 
 - [`README.md`](README.md) : compilation, options de ligne de commande,

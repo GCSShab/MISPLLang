@@ -164,7 +164,10 @@ USAGE
 | `--delete-ir` | Supprime le `.ll` après une compilation **réussie**. En cas d'échec `llvm-as`/Clang, il est toujours conservé. |
 | `--print-ir` | Affiche le LLVM IR généré sur `stdout` (les diagnostics restent sur `stderr`). |
 | `--no-verify` | Saute le contrôle `llvm-as` (déconseillé). |
-| `--clang`, `--llvm-as`, `--llc <chemin>` | Remplace les exécutables d'outils (variables d'env. `MISPL_CLANG`, `MISPL_LLVM_AS`, `MISPL_LLC` également respectées). |
+| `--no-runtime-cache` | Désactive le cache `libmispl_runtime.a` et recompile directement les sources C du runtime. |
+| `--rebuild-runtime` | Force la reconstruction de l'archive précompilée `libmispl_runtime.a`. |
+| `--runtime-cache-dir <dir>` | Définit le dossier de cache du runtime précompilé (variable d'env. `MISPL_RUNTIME_CACHE_DIR`). |
+| `--clang`, `--llvm-as`, `--llc <chemin>` | Remplace les exécutables d'outils (variables d'env. `MISPL_CLANG`, `MISPL_LLVM_AS`, `MISPL_LLC`, `MISPL_LLVM_AR` également respectées). |
 
 ### Exécution après compilation
 
@@ -363,6 +366,20 @@ Extensions intégrées au runtime et au langage :
   `Apply`/`Call`.
 - **Mémoire** : `GC`, `MemoryStats` ; GC mark-sweep conservateur, tables de
   hachage FNV-1a pour les dictionnaires et le dispatch natif.
+- **OS, processus et horloge** : `GetEnv(nom [, defaut])`, `SetEnv(nom, valeur)`,
+  `Args()` (arguments CLI hors `--ctx` ; supporte `--` pour les arguments
+  littéraux), `Exit([code])`, `Sleep(ms)`, `MonotonicMs()`.
+- **Cryptographie, aléatoire et identifiants** (C11 autonome, sans dépendance
+  externe) : `Sha256`, `Sha256Bytes`, `HmacSha256`, `HmacSha256Bytes`,
+  `RandomBytes(n)`, `Uuid` / `UuidV4`.
+- **Expressions régulières** (POSIX `REG_EXTENDED` sous Linux/macOS) :
+  `RegexMatch`, `RegexFind`, `RegexFindAll`, `RegexReplace` (`$0`..`$9`, `$$`,
+  flags `"i"` / `"1"`), `RegexLastError`.
+- **Modules natifs dynamiques** (`dlopen` / `LoadLibrary`) :
+  `LoadModule(chemin)`, `LoadedModules()`, `ModuleLastError()`. Les exécutables
+  Linux sont liés avec `-rdynamic` et `-ldl` afin que les bibliothèques `.so`
+  exportant `MISPL_MODULE_ENTRY(...)` résolvent directement l'ABI publique de
+  `mispl_sdk.h`.
 
 La référence détaillée (paramètres, modes, exemples et sorties) se trouve dans
 le [`GUIDE_UTILISATEUR_MISPL.md`](GUIDE_UTILISATEUR_MISPL.md) (sections 7 et
@@ -371,9 +388,11 @@ le [`GUIDE_UTILISATEUR_MISPL.md`](GUIDE_UTILISATEUR_MISPL.md) (sections 7 et
 et
 [`samples/09_fonctions_collections_erreurs.mispl`](samples/09_fonctions_collections_erreurs.mispl).
 Le dossier [`samples/`](samples/README.md) contient également les cas unitaires
-`10_fonctions_utilisateur.mispl` à `19_*.mispl` couvrant fonctions, fichiers,
-répertoires, tableaux, dictionnaires, fonctions natives, erreurs structurées,
-boucles `FOREACH`, lambdas/closures et types avancés, avec leurs sorties
+`10_fonctions_utilisateur.mispl` à `21_modules_dynamiques.mispl` (plus le module
+C de démonstration `samples/modules/demo_module.c`) couvrant fonctions,
+fichiers, répertoires, tableaux, dictionnaires, fonctions natives, erreurs
+structurées, boucles `FOREACH`, lambdas/closures, types avancés, socle OS /
+crypto / regex et chargement dynamique de modules natifs, avec leurs sorties
 `[OK]` documentées.
 
 ---

@@ -50,6 +50,9 @@ public final class CliOptions {
     private String irFile;
     private boolean printIr = false;
     private boolean verify = true;
+    private boolean useRuntimeCache = true;
+    private boolean rebuildRuntime = false;
+    private String runtimeCacheDir;
 
     // ---- Exécution ---------------------------------------------------------
     private boolean run = false;
@@ -110,6 +113,8 @@ public final class CliOptions {
                 case "--delete-ir", "--clean-ir", "--no-keep-ir" -> o.keepIr = false;
                 case "--print-ir" -> o.printIr = true;
                 case "--no-verify", "--skip-verify" -> o.verify = false;
+                case "--no-runtime-cache" -> o.useRuntimeCache = false;
+                case "--rebuild-runtime" -> o.rebuildRuntime = true;
 
                 case "-S", "--assembly", "--asm" -> o.emitMode = EmitMode.ASM;
                 case "-c", "--object", "--obj" -> o.emitMode = EmitMode.OBJ;
@@ -193,6 +198,10 @@ public final class CliOptions {
                 case "--llc" -> {
                     String v = attachedValue != null ? attachedValue : nextValue(args, ++i, key, o);
                     if (v != null) o.llcPath = v;
+                }
+                case "--runtime-cache-dir" -> {
+                    String v = attachedValue != null ? attachedValue : nextValue(args, ++i, key, o);
+                    if (v != null) o.runtimeCacheDir = v;
                 }
                 case "--parse-all", "--validate-corpus" -> {
                     String v = attachedValue != null ? attachedValue : nextValue(args, ++i, key, o);
@@ -303,6 +312,11 @@ public final class CliOptions {
                   --delete-ir             Supprime le .ll après une compilation réussie.
                   --print-ir              Affiche le LLVM IR généré sur la sortie standard.
                   --no-verify             Saute le contrôle llvm-as (déconseillé).
+                  --no-runtime-cache      Recompile le runtime C directement sans utiliser
+                                          libmispl_runtime.a.
+                  --rebuild-runtime       Force la reconstruction de libmispl_runtime.a
+                                          dans le cache.
+                  --runtime-cache-dir <d> Dossier du cache runtime précompilé.
                   --clang <chemin>        Chemin de l'exécutable clang.
                   --llvm-as <chemin>      Chemin de l'exécutable llvm-as.
                   --llc <chemin>          Chemin de l'exécutable llc.
@@ -388,6 +402,18 @@ public final class CliOptions {
 
     public boolean verify() {
         return verify;
+    }
+
+    public boolean useRuntimeCache() {
+        return useRuntimeCache;
+    }
+
+    public boolean rebuildRuntime() {
+        return rebuildRuntime;
+    }
+
+    public String runtimeCacheDir() {
+        return runtimeCacheDir;
     }
 
     public boolean run() {

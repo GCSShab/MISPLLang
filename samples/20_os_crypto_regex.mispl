@@ -1,0 +1,77 @@
+/* ============================================================================
+ * 20_os_crypto_regex.mispl — Socle backend : OS, cryptographie et regex.
+ *
+ * Illustre GetEnv, SetEnv, Args, Sleep, MonotonicMs, Sha256, HmacSha256,
+ * RandomBytes, UuidV4, RegexMatch, RegexFind, RegexFindAll et RegexReplace.
+ * Aucune ressource externe ni contexte n'est nécessaire.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " : obtenu=" + Obtenu + " attendu=" + Attendu);
+    ENDIF;
+ENDFUNCTION
+
+/* --- Environnement, arguments et horloge monotone --- */
+Verif("GetEnv defaut", GetEnv("MISPL_SAMPLE_ABSENT", "dev"), "dev");
+Verif("SetEnv", SetEnv("MISPL_SAMPLE_ENV", "actif"), TRUE);
+Verif("GetEnv relu", GetEnv("MISPL_SAMPLE_ENV"), "actif");
+
+Arguments := Args();
+Message("Arguments CLI recus : " + Len(Arguments));
+
+T0 := MonotonicMs();
+Sleep(15);
+T1 := MonotonicMs();
+Verif("MonotonicMs >= 10ms", (T1 - T0) >= 10, TRUE);
+
+/* --- Cryptographie autonome (SHA-256, HMAC-SHA-256, aléatoire, UUID v4) --- */
+Verif("Sha256 vide", Sha256(""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+Verif("Sha256 abc", Sha256("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+Verif("HmacSha256",
+      HmacSha256("key", "The quick brown fox jumps over the lazy dog"),
+      "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8");
+
+Jeton := RandomBytes(16);
+Verif("RandomBytes longueur", ByteLen(Jeton), 16);
+
+Id1 := UuidV4();
+Id2 := Uuid();
+Message("UUID genere : " + Id1);
+Verif("UUID uniques", Id1 <> Id2, TRUE);
+
+/* --- Expressions régulières (POSIX sous Linux/macOS) --- */
+Verif("RegexMatch", RegexMatch("srv-prod-01", "^srv-[a-z]+-[0-9]{2}$"), TRUE);
+Verif("RegexMatch insensible", RegexMatch("PROD", "^prod$", "i"), TRUE);
+
+Trouve := RegexFind("code=ERR42 msg=timeout", "code=([A-Z]+[0-9]+)");
+IF Trouve <> ? THEN
+    Verif("RegexFind groupe", Trouve.Groups[0], "ERR42");
+    Verif("RegexReplace",
+          RegexReplace("2027-01-02", "([0-9]{4})-([0-9]{2})-([0-9]{2})", "$3/$2/$1"),
+          "02/01/2027");
+    Tous := RegexFindAll("p10 p20 p30", "[0-9]+");
+    Verif("RegexFindAll", ArrayJoin(Tous, ","), "10,20,30");
+ELSE
+    Message("[INFO] Regex non disponible : " + RegexLastError());
+ENDIF;
+
+RETURN ?;
+
+/*
+ * TONDEUR, Hervé, copyleft (c) 2027
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */

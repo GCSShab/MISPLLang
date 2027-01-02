@@ -39,3 +39,5 @@ target/
 .DS_Store
 /miscellaneous/
 !/src/main/java/fr/mispl/compiler/target/
+/examples/
+/generated/

@@ -125,4 +125,18 @@ class CliOptionsTest {
         CliOptions o = CliOptions.parse(new String[]{"--ctx", "CLE_SANS_VALEUR", "p.mispl"});
         assertTrue(o.parseErrors().stream().anyMatch(e -> e.contains("cle=valeur")));
     }
+
+    @Test
+    void runtimeCacheOptions() {
+        CliOptions defaults = CliOptions.parse(new String[]{"p.mispl"});
+        assertTrue(defaults.useRuntimeCache());
+        assertFalse(defaults.rebuildRuntime());
+
+        CliOptions custom = CliOptions.parse(new String[]{
+                "--no-runtime-cache", "--rebuild-runtime",
+                "--runtime-cache-dir", "/tmp/cache", "p.mispl"});
+        assertFalse(custom.useRuntimeCache());
+        assertTrue(custom.rebuildRuntime());
+        assertEquals("/tmp/cache", custom.runtimeCacheDir());
+    }
 }

@@ -44,6 +44,8 @@ for f in samples/*.mispl; do ./misplc -q -d build/samples "$f"; done
 | [`17_types_avances.mispl`](17_types_avances.mispl) | `NULL`, décimaux exacts, `DATE`/`DATETIME`, binaires Base64/Hex et JSON |
 | [`18_boucles_foreach_lambdas.mispl`](18_boucles_foreach_lambdas.mispl) | `FOREACH` sur tableaux/dictionnaires/texte/binaires, `BREAK`/`CONTINUE`, lambdas, closures et callbacks |
 | [`19_erreurs_finally_pile.mispl`](19_erreurs_finally_pile.mispl) | Filtres `CATCH ... WHEN`, `FINALLY` sur retour/erreur/boucle, champs `Line`/`Function`/`Stack` |
+| [`20_os_crypto_regex.mispl`](20_os_crypto_regex.mispl) | OS (`GetEnv`, `SetEnv`, `Args`, `Sleep`, `MonotonicMs`), crypto (`Sha256`, `HmacSha256`, `RandomBytes`, `UuidV4`) et regex POSIX (`RegexMatch`, `RegexFind`, `RegexFindAll`, `RegexReplace`) |
+| [`21_modules_dynamiques.mispl`](21_modules_dynamiques.mispl) | Chargement dynamique de module natif C (`LoadModule`, `LoadedModules`, `ModuleLastError`) avec [`modules/demo_module.c`](modules/demo_module.c) |
 
 ## Sorties attendues
 
@@ -645,6 +647,48 @@ Stack[0]=main:91
 Stack[1]=Risque:16
 === Termine ===
 ```
+
+#### 20_os_crypto_regex
+
+```text
+[OK] GetEnv defaut
+[OK] SetEnv
+[OK] GetEnv relu
+Arguments CLI recus : 0
+[OK] MonotonicMs >= 10ms
+[OK] Sha256 vide
+[OK] Sha256 abc
+[OK] HmacSha256
+[OK] RandomBytes longueur
+UUID genere : <uuid-v4>
+[OK] UUID uniques
+[OK] RegexMatch
+[OK] RegexMatch insensible
+[OK] RegexFind groupe
+[OK] RegexReplace
+[OK] RegexFindAll
+```
+
+#### 21_modules_dynamiques
+
+Compiler le module de démonstration sous Linux :
+
+```bash
+clang -shared -fPIC -std=c11 -Isrc/main/resources/runtime \
+      samples/modules/demo_module.c -o /tmp/libdemo_module.so
+./misplc -r samples/21_modules_dynamiques.mispl --run-arg /tmp/libdemo_module.so
+```
+
+Sortie attendue lorsque la bibliothèque est présente :
+
+```text
+[OK] Module charge : /tmp/libdemo_module.so (ABI v1)
+Modules actifs : /tmp/libdemo_module.so
+DemoGreet => Bonjour MISPL depuis un module dynamique !
+DemoAdd(19, 23) => 42
+```
+
+Sans la bibliothèque, le script vérifie proprement le diagnostic renvoyé par `ModuleLastError()`.
 
 ## Remarque sur les valeurs retournées
 
