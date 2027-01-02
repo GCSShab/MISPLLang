@@ -1,0 +1,84 @@
+/* ============================================================================
+ * 12_fichiers_repertoires.mispl — Cas unitaires de gestion des fichiers,
+ * des répertoires et des chemins.
+ *
+ * Crée une arborescence temporaire, teste copie, renommage, déplacement,
+ * listage, création/suppression de répertoires et manipulation des chemins.
+ * Toute l'arborescence est supprimée à la fin du script.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " | attendu=[" + Attendu + "] | obtenu=[" + Obtenu + "]");
+    ENDIF;
+ENDFUNCTION
+
+DIR := "mispl_sample_12_dir";
+SOUS := FilePathJoin(DIR, "sous");
+PROFOND := FilePathJoin(SOUS, "niveau");
+SOURCE := FilePathJoin(DIR, "source.txt");
+COPIE := FilePathJoin(DIR, "copie.txt");
+DEPLACE := FilePathJoin(DIR, "deplace.txt");
+RENOMME := FilePathJoin(DIR, "renomme.txt");
+BLOQUE := FilePathJoin(SOUS, "bloque.txt");
+
+/* Nettoyage préalable pour rendre le script réexécutable. */
+FileCloseAll();
+FileDelete(BLOQUE);
+FileDelete(RENOMME);
+FileDelete(DEPLACE);
+FileDelete(COPIE);
+FileDelete(SOURCE);
+FileRmdir(PROFOND);
+FileRmdir(SOUS);
+FileRmdir(DIR);
+
+Message("=== Repertoires ===");
+Verif("creation repertoire", FileMkdir(DIR), TRUE);
+Verif("repertoire existe", FileIsDirectory(DIR), TRUE);
+Verif("repertoire n'est pas un fichier", FileIsFile(DIR), FALSE);
+Verif("repertoire deja existant refuse", FileMkdir(DIR), FALSE);
+Verif("creation arborescence profonde", FileMkdirs(PROFOND), TRUE);
+Verif("niveau profond existe", FileIsDirectory(PROFOND), TRUE);
+
+Message("=== Fichiers : copie, renommage, deplacement ===");
+Verif("ecriture du fichier source", FileWriteAll(SOURCE, "contenu source"), TRUE);
+Verif("taille du fichier source", FileSize(SOURCE), 14);
+Verif("copie du fichier", FileCopy(SOURCE, COPIE), TRUE);
+Verif("contenu de la copie", FileReadAll(COPIE), "contenu source");
+Verif("copie visible", FileExists(COPIE), TRUE);
+Verif("renommage de la copie", FileRename(COPIE, DEPLACE), TRUE);
+Verif("copie absente apres renommage", FileExists(COPIE), FALSE);
+Verif("source toujours presente", FileExists(SOURCE), TRUE);
+Verif("deplacement du fichier", FileMove(DEPLACE, RENOMME), TRUE);
+Verif("ancien chemin absent", FileExists(DEPLACE), FALSE);
+Verif("nouveau chemin present", FileExists(RENOMME), TRUE);
+
+Message("=== Listage de repertoire ===");
+Verif("liste triee", FileList(DIR, ","), "renomme.txt,source.txt,sous");
+Verif("liste avec separateur personnalise", FileList(DIR, "|"), "renomme.txt|source.txt|sous");
+Verif("liste dossier absent inconnue", TypeOf(FileList(FilePathJoin(DIR, "absent"))), "UNKNOWN");
+
+Message("=== Chemins ===");
+Verif("nom du fichier", FilePathName("a/b/script.mispl"), "script.mispl");
+Verif("extension du fichier", FilePathExt("a/b/script.mispl"), ".mispl");
+Verif("dossier du fichier", FilePathDir("a/b/script.mispl"), "a/b");
+Verif("fichier sans extension", FilePathExt("README"), "");
+Verif("nom apres jointure", FilePathName(FilePathJoin("a", "b.txt")), "b.txt");
+Verif("dossier apres jointure", FilePathDir(FilePathJoin("a", "b.txt")), "a");
+
+Message("=== Suppression ===");
+Verif("suppression fichier source", FileDelete(SOURCE), TRUE);
+Verif("seconde suppression refusee", FileDelete(SOURCE), FALSE);
+Verif("suppression fichier renomme", FileDelete(RENOMME), TRUE);
+Verif("ecriture fichier bloquant", FileWriteAll(BLOQUE, "x"), TRUE);
+Verif("rmdir refuse dossier non vide", FileRmdir(SOUS), FALSE);
+Verif("suppression fichier bloquant", FileDelete(BLOQUE), TRUE);
+Verif("suppression niveau profond", FileRmdir(PROFOND), TRUE);
+Verif("suppression sous-dossier", FileRmdir(SOUS), TRUE);
+Verif("suppression repertoire principal", FileRmdir(DIR), TRUE);
+Verif("repertoire principal supprime", FileExists(DIR), FALSE);
+
+RETURN ?;

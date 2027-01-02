@@ -1,0 +1,70 @@
+/* ============================================================================
+ * 14_dictionnaires.mispl — Cas unitaires des dictionnaires natifs.
+ *
+ * Littéraux clé/valeur, accès par clé ou par membre, affectation, fonctions
+ * Dict*, dictionnaires et tableaux imbriqués.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " | attendu=[" + Attendu + "] | obtenu=[" + Obtenu + "]");
+    ENDIF;
+ENDFUNCTION
+
+Message("=== Creation et acces ===");
+D := {"Nom": "Alice", "Age": 30};
+Verif("type dictionnaire", TypeOf(D), "DICT");
+Verif("lecture par cle", D["Nom"], "Alice");
+Verif("lecture par membre", D.Nom, "Alice");
+Verif("lecture valeur numerique", D["Age"], 30);
+Verif("cle absente inconnue", TypeOf(D["Inconnu"]), "UNKNOWN");
+Verif("membre absent inconnu", TypeOf(D.Inconnu), "UNKNOWN");
+Verif("IsDict vrai", IsDict(D), TRUE);
+Verif("IsArray faux", IsArray(D), FALSE);
+D["Age"] := 31;
+Verif("affectation par cle", D.Age, 31);
+D.Ville := "Lyon";
+Verif("ajout par membre", D["Ville"], "Lyon");
+Verif("taille apres ajout", Len(D), 3);
+Verif("cle conservee apres mise a jour", ArrayJoin(DictKeys(D), ","), "Nom,Age,Ville");
+
+Message("=== Fonctions Dict* ===");
+Verif("DictHas present", DictHas(D, "Nom"), TRUE);
+Verif("DictContains absent", DictContains(D, "Inconnu"), FALSE);
+Verif("DictGet avec defaut", DictGet(D, "Inconnu", "defaut"), "defaut");
+Verif("DictGet absent sans defaut", TypeOf(DictGet(D, "Inconnu")), "UNKNOWN");
+Verif("DictSet", DictSet(D, "Age", 32), TRUE);
+Verif("DictSet relu", D["Age"], 32);
+Verif("DictKeys ordre insertion", ArrayJoin(DictKeys(D), ","), "Nom,Age,Ville");
+Verif("DictValues ordre insertion", ArrayJoin(DictValues(D), ","), "Alice,32,Lyon");
+Verif("type de DictKeys", TypeOf(DictKeys(D)), "ARRAY");
+Verif("DictSize", DictSize(D), 3);
+Verif("DictRemove present", DictRemove(D, "Age"), TRUE);
+Verif("DictRemove absent", DictRemove(D, "Age"), FALSE);
+Verif("DictHas apres suppression", DictHas(D, "Age"), FALSE);
+Verif("taille apres suppression", Len(D), 2);
+
+Message("=== Constructeurs ===");
+E := Dict("B", 2, "A", 1);
+Verif("constructeur cles", ArrayJoin(DictKeys(E), ""), "BA");
+Verif("constructeur valeur", E["A"], 1);
+Verif("alias Map", Map("X", 10).X, 10);
+Verif("alias NewDict", Len(NewDict()), 0);
+Verif("DictClear", DictClear(E), TRUE);
+Verif("taille apres DictClear", Len(E), 0);
+Verif("DictClear vide", DictClear(E), TRUE);
+
+Message("=== Collections imbriquees ===");
+D["Liste"] := [10, 20];
+D["Sous"] := {"X": 1};
+Verif("tableau dans dictionnaire", D["Liste"][1], 20);
+D["Liste"][0] := 15;
+Verif("affectation tableau imbrique", ArrayJoin(D["Liste"], ","), "15,20");
+Verif("dictionnaire imbrique", D["Sous"].X, 1);
+D.Sous.Y := 2;
+Verif("ajout dictionnaire imbrique", D["Sous"]["Y"], 2);
+Verif("cle finale Ville", D.Ville, "Lyon");
+
+RETURN ?;

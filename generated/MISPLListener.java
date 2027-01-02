@@ -65,6 +65,30 @@ public interface MISPLListener extends ParseTreeListener {
 	 */
 	void exitWhileStmt(MISPLParser.WhileStmtContext ctx);
 	/**
+	 * Enter a parse tree produced by the {@code TryStmt}
+	 * labeled alternative in {@link MISPLParser#statement}.
+	 * @param ctx the parse tree
+	 */
+	void enterTryStmt(MISPLParser.TryStmtContext ctx);
+	/**
+	 * Exit a parse tree produced by the {@code TryStmt}
+	 * labeled alternative in {@link MISPLParser#statement}.
+	 * @param ctx the parse tree
+	 */
+	void exitTryStmt(MISPLParser.TryStmtContext ctx);
+	/**
+	 * Enter a parse tree produced by the {@code ThrowStmt}
+	 * labeled alternative in {@link MISPLParser#statement}.
+	 * @param ctx the parse tree
+	 */
+	void enterThrowStmt(MISPLParser.ThrowStmtContext ctx);
+	/**
+	 * Exit a parse tree produced by the {@code ThrowStmt}
+	 * labeled alternative in {@link MISPLParser#statement}.
+	 * @param ctx the parse tree
+	 */
+	void exitThrowStmt(MISPLParser.ThrowStmtContext ctx);
+	/**
 	 * Enter a parse tree produced by the {@code ReturnStmt}
 	 * labeled alternative in {@link MISPLParser#statement}.
 	 * @param ctx the parse tree
@@ -100,6 +124,26 @@ public interface MISPLListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void exitEmptyStmt(MISPLParser.EmptyStmtContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link MISPLParser#functionDeclaration}.
+	 * @param ctx the parse tree
+	 */
+	void enterFunctionDeclaration(MISPLParser.FunctionDeclarationContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#functionDeclaration}.
+	 * @param ctx the parse tree
+	 */
+	void exitFunctionDeclaration(MISPLParser.FunctionDeclarationContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link MISPLParser#parameterList}.
+	 * @param ctx the parse tree
+	 */
+	void enterParameterList(MISPLParser.ParameterListContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#parameterList}.
+	 * @param ctx the parse tree
+	 */
+	void exitParameterList(MISPLParser.ParameterListContext ctx);
 	/**
 	 * Enter a parse tree produced by {@link MISPLParser#varDeclaration}.
 	 * @param ctx the parse tree
@@ -141,6 +185,36 @@ public interface MISPLListener extends ParseTreeListener {
 	 */
 	void exitAssignableTarget(MISPLParser.AssignableTargetContext ctx);
 	/**
+	 * Enter a parse tree produced by {@link MISPLParser#assignableBase}.
+	 * @param ctx the parse tree
+	 */
+	void enterAssignableBase(MISPLParser.AssignableBaseContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#assignableBase}.
+	 * @param ctx the parse tree
+	 */
+	void exitAssignableBase(MISPLParser.AssignableBaseContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link MISPLParser#assignSuffix}.
+	 * @param ctx the parse tree
+	 */
+	void enterAssignSuffix(MISPLParser.AssignSuffixContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#assignSuffix}.
+	 * @param ctx the parse tree
+	 */
+	void exitAssignSuffix(MISPLParser.AssignSuffixContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link MISPLParser#memberName}.
+	 * @param ctx the parse tree
+	 */
+	void enterMemberName(MISPLParser.MemberNameContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#memberName}.
+	 * @param ctx the parse tree
+	 */
+	void exitMemberName(MISPLParser.MemberNameContext ctx);
+	/**
 	 * Enter a parse tree produced by {@link MISPLParser#ifStatement}.
 	 * @param ctx the parse tree
 	 */
@@ -160,6 +234,36 @@ public interface MISPLListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void exitWhileStatement(MISPLParser.WhileStatementContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link MISPLParser#tryStatement}.
+	 * @param ctx the parse tree
+	 */
+	void enterTryStatement(MISPLParser.TryStatementContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#tryStatement}.
+	 * @param ctx the parse tree
+	 */
+	void exitTryStatement(MISPLParser.TryStatementContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link MISPLParser#catchClause}.
+	 * @param ctx the parse tree
+	 */
+	void enterCatchClause(MISPLParser.CatchClauseContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#catchClause}.
+	 * @param ctx the parse tree
+	 */
+	void exitCatchClause(MISPLParser.CatchClauseContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link MISPLParser#throwStatement}.
+	 * @param ctx the parse tree
+	 */
+	void enterThrowStatement(MISPLParser.ThrowStatementContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#throwStatement}.
+	 * @param ctx the parse tree
+	 */
+	void exitThrowStatement(MISPLParser.ThrowStatementContext ctx);
 	/**
 	 * Enter a parse tree produced by {@link MISPLParser#returnStatement}.
 	 * @param ctx the parse tree
@@ -391,6 +495,40 @@ public interface MISPLListener extends ParseTreeListener {
 	 */
 	void exitParenExpr(MISPLParser.ParenExprContext ctx);
 	/**
+	 * Enter a parse tree produced by the {@code ArrayLiteralExpr}
+	 * labeled alternative in {@link MISPLParser#primary}.
+	 * @param ctx the parse tree
+	 */
+	void enterArrayLiteralExpr(MISPLParser.ArrayLiteralExprContext ctx);
+	/**
+	 * Exit a parse tree produced by the {@code ArrayLiteralExpr}
+	 * labeled alternative in {@link MISPLParser#primary}.
+	 * @param ctx the parse tree
+	 */
+	void exitArrayLiteralExpr(MISPLParser.ArrayLiteralExprContext ctx);
+	/**
+	 * Enter a parse tree produced by the {@code DictLiteralExpr}
+	 * labeled alternative in {@link MISPLParser#primary}.
+	 * @param ctx the parse tree
+	 */
+	void enterDictLiteralExpr(MISPLParser.DictLiteralExprContext ctx);
+	/**
+	 * Exit a parse tree produced by the {@code DictLiteralExpr}
+	 * labeled alternative in {@link MISPLParser#primary}.
+	 * @param ctx the parse tree
+	 */
+	void exitDictLiteralExpr(MISPLParser.DictLiteralExprContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link MISPLParser#functionName}.
+	 * @param ctx the parse tree
+	 */
+	void enterFunctionName(MISPLParser.FunctionNameContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#functionName}.
+	 * @param ctx the parse tree
+	 */
+	void exitFunctionName(MISPLParser.FunctionNameContext ctx);
+	/**
 	 * Enter a parse tree produced by {@link MISPLParser#argumentList}.
 	 * @param ctx the parse tree
 	 */
@@ -400,6 +538,26 @@ public interface MISPLListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void exitArgumentList(MISPLParser.ArgumentListContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link MISPLParser#dictEntryList}.
+	 * @param ctx the parse tree
+	 */
+	void enterDictEntryList(MISPLParser.DictEntryListContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#dictEntryList}.
+	 * @param ctx the parse tree
+	 */
+	void exitDictEntryList(MISPLParser.DictEntryListContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link MISPLParser#dictEntry}.
+	 * @param ctx the parse tree
+	 */
+	void enterDictEntry(MISPLParser.DictEntryContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link MISPLParser#dictEntry}.
+	 * @param ctx the parse tree
+	 */
+	void exitDictEntry(MISPLParser.DictEntryContext ctx);
 	/**
 	 * Enter a parse tree produced by the {@code StringLit}
 	 * labeled alternative in {@link MISPLParser#literal}.

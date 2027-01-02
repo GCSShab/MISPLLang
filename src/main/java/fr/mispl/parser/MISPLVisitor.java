@@ -45,6 +45,20 @@ public interface MISPLVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitWhileStmt(MISPLParser.WhileStmtContext ctx);
 	/**
+	 * Visit a parse tree produced by the {@code TryStmt}
+	 * labeled alternative in {@link MISPLParser#statement}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitTryStmt(MISPLParser.TryStmtContext ctx);
+	/**
+	 * Visit a parse tree produced by the {@code ThrowStmt}
+	 * labeled alternative in {@link MISPLParser#statement}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitThrowStmt(MISPLParser.ThrowStmtContext ctx);
+	/**
 	 * Visit a parse tree produced by the {@code ReturnStmt}
 	 * labeled alternative in {@link MISPLParser#statement}.
 	 * @param ctx the parse tree
@@ -65,6 +79,18 @@ public interface MISPLVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitEmptyStmt(MISPLParser.EmptyStmtContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link MISPLParser#functionDeclaration}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitFunctionDeclaration(MISPLParser.FunctionDeclarationContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link MISPLParser#parameterList}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitParameterList(MISPLParser.ParameterListContext ctx);
 	/**
 	 * Visit a parse tree produced by {@link MISPLParser#varDeclaration}.
 	 * @param ctx the parse tree
@@ -90,6 +116,24 @@ public interface MISPLVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitAssignableTarget(MISPLParser.AssignableTargetContext ctx);
 	/**
+	 * Visit a parse tree produced by {@link MISPLParser#assignableBase}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitAssignableBase(MISPLParser.AssignableBaseContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link MISPLParser#assignSuffix}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitAssignSuffix(MISPLParser.AssignSuffixContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link MISPLParser#memberName}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitMemberName(MISPLParser.MemberNameContext ctx);
+	/**
 	 * Visit a parse tree produced by {@link MISPLParser#ifStatement}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
@@ -101,6 +145,24 @@ public interface MISPLVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitWhileStatement(MISPLParser.WhileStatementContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link MISPLParser#tryStatement}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitTryStatement(MISPLParser.TryStatementContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link MISPLParser#catchClause}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitCatchClause(MISPLParser.CatchClauseContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link MISPLParser#throwStatement}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitThrowStatement(MISPLParser.ThrowStatementContext ctx);
 	/**
 	 * Visit a parse tree produced by {@link MISPLParser#returnStatement}.
 	 * @param ctx the parse tree
@@ -237,11 +299,43 @@ public interface MISPLVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitParenExpr(MISPLParser.ParenExprContext ctx);
 	/**
+	 * Visit a parse tree produced by the {@code ArrayLiteralExpr}
+	 * labeled alternative in {@link MISPLParser#primary}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitArrayLiteralExpr(MISPLParser.ArrayLiteralExprContext ctx);
+	/**
+	 * Visit a parse tree produced by the {@code DictLiteralExpr}
+	 * labeled alternative in {@link MISPLParser#primary}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitDictLiteralExpr(MISPLParser.DictLiteralExprContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link MISPLParser#functionName}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitFunctionName(MISPLParser.FunctionNameContext ctx);
+	/**
 	 * Visit a parse tree produced by {@link MISPLParser#argumentList}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitArgumentList(MISPLParser.ArgumentListContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link MISPLParser#dictEntryList}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitDictEntryList(MISPLParser.DictEntryListContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link MISPLParser#dictEntry}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitDictEntry(MISPLParser.DictEntryContext ctx);
 	/**
 	 * Visit a parse tree produced by the {@code StringLit}
 	 * labeled alternative in {@link MISPLParser#literal}.

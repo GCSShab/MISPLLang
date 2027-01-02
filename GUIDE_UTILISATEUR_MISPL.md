@@ -33,9 +33,10 @@ compilateur/runtime **MISPLLang** fourni dans ce dépôt.
 ## 1. Découvrir MISPL en cinq minutes
 
 Un programme MISPL est un fichier texte d'extension `.mispl`, constitué d'une
-suite d'**instructions** exécutées de haut en bas. Il n'y a pas de fonction
-utilisateur à déclarer : le script lui-même est le programme. La valeur finale
-est produite par l'instruction `RETURN`.
+suite d'**instructions** exécutées de haut en bas. Le script lui-même est le
+programme et sa valeur finale est produite par l'instruction `RETURN`. Il est
+également possible de déclarer des fonctions utilisateur avec `FUNCTION ...
+ENDFUNCTION` (voir section 8.10).
 
 ### Premier programme
 
@@ -88,7 +89,11 @@ différences sont importantes :
 
 ### Où trouver des exemples
 
-- `samples/` contient six exemples pédagogiques compilables et exécutables ;
+- `samples/` contient seize exemples pédagogiques compilables et exécutables :
+  les exemples 01 à 09 illustrent le langage et les extensions, et les exemples
+  10 à 16 sont des cas unitaires sur les fonctions utilisateur, les fichiers et
+  répertoires, les collections natives, les fonctions natives et les erreurs
+  structurées (sorties attendues dans [`samples/README.md`](samples/README.md)) ;
 - `examples/` contient un grand corpus de scripts métier réels ;
 - les sections suivantes proposent de nombreux exemples autonomes.
 
@@ -759,13 +764,14 @@ Les noms de fonctions sont insensibles à la casse : `Message`, `MESSAGE` et
 `message` désignent la même fonction. Les arguments sont des expressions
 (littéraux, variables, calculs, appels, conditionnelles en ligne).
 
-**MISPL ne permet pas de définir ses propres fonctions dans un script.** Les
-appels possibles sont :
+Les appels possibles sont :
 
-1. les **fonctions intégrées** du runtime, décrites ci-dessous ;
-2. les **fonctions externes** fournies par le moteur hôte ou le contexte
-   (voir section 8.5) ;
-3. les **méthodes d'objets de contexte** appelées avec la syntaxe `.Methode(...)`
+1. les **fonctions utilisateur** déclarées dans le script avec `FUNCTION`
+   (voir section 8.10) ;
+2. les **fonctions intégrées** du runtime, décrites ci-dessous ;
+3. les **fonctions externes** fournies par le moteur hôte ou le contexte
+   (voir section 8.9) ;
+4. les **méthodes d'objets de contexte** appelées avec la syntaxe `.Methode(...)`
    (voir section 9).
 
 ### 8.2 `Message` et `RETURN`
@@ -773,7 +779,8 @@ appels possibles sont :
 Deux mécanismes produisent une sortie dans le runtime MISPLLang :
 
 - `Message(expression);` affiche immédiatement une ligne sur la sortie standard
-  et renvoie `TRUE` ;
+  et renvoie `TRUE`. La forme étendue `Message(texte, largeur, alignement,
+  remplissage, style)` permet la mise en page (voir section 8.8) ;
 - `RETURN expression;` termine le script et renvoie la valeur. Le runtime
   natif imprime cette valeur à la fin du programme, sauf si elle vaut `?`.
 
@@ -963,7 +970,246 @@ Message("Utilisateur : " + CurrentUser());
 `DateToString()` et `DateToString(Today(), ...)` dépendent de la date et du
 fuseau horaire de la machine : leur résultat n'est pas fixe.
 
-### 8.6 Fonctions externes et contexte
+### 8.6 Fonctions mathématiques
+
+Le runtime fournit une bibliothèque de calculs courante. Les fonctions
+retournent un **fractionnel** (`FRACTIONAL`) pour les résultats transcendants
+ou irrationnels, et un **entier** (`INTEGER`) lorsque le résultat est
+naturellement entier (`Abs` sur un entier, `Floor`, `Ceil`, `Round(x)`,
+`Factorial`, `Gcd`, ...). Un domaine invalide, une division par zéro ou un
+résultat non fini renvoie `?`.
+
+Les angles des fonctions trigonométriques sont exprimés en **radians** ;
+utilisez `Degrees` et `Radians` pour convertir.
+
+| Fonction | Description | Exemple | Résultat |
+|---|---|---|---|
+| `Abs(x)` | Valeur absolue (conserve le type entier si `x` est entier). | `Abs(-5)` | `5` |
+| `Sign(x)` | Signe : `-1`, `0` ou `1`. | `Sign(-3)` | `-1` |
+| `Min(a, b, ...)` | Plus petite valeur d'une liste d'arguments numériques. | `Min(3, 1, 7)` | `1` |
+| `Max(a, b, ...)` | Plus grande valeur d'une liste d'arguments numériques. | `Max(3, 1, 7)` | `7` |
+| `Clamp(x, min, max)` | Borne `x` dans l'intervalle `[min, max]`. | `Clamp(12, 0, 10)` | `10` |
+| `Sqrt(x)` | Racine carrée (`x >= 0`). | `Sqrt(9)` | `3` |
+| `Cbrt(x)` | Racine cubique. | `Cbrt(27)` | `3` |
+| `Pow(x, y)` | Puissance `x` élevée à `y`. | `Pow(2, 10)` | `1024` |
+| `Exp(x)` | Exponentielle `e^x`. | `Exp(1)` | `2.7182818...` |
+| `Log(x)` | Logarithme népérien (`x > 0`). | `Log(E())` | `1` |
+| `Log(x, base)` | Logarithme de `x` en base `base`. | `Log(81, 3)` | `4` |
+| `Log10(x)` | Logarithme décimal. | `Log10(1000)` | `3` |
+| `Log2(x)` | Logarithme binaire. | `Log2(8)` | `3` |
+| `Sin(x)`, `Cos(x)`, `Tan(x)` | Trigonométrie (radians). | `Sin(Radians(30))` | `0.5` |
+| `Asin(x)`, `Acos(x)`, `Atan(x)` | Trigonométrie inverse (`[-1, 1]` pour `Asin`/`Acos`). | `Degrees(Asin(0.5))` | `30` |
+| `Atan2(y, x)` | Angle du point `(x, y)` dans `]-pi, pi]`. | `Degrees(Atan2(1, 1))` | `45` |
+| `Sinh`, `Cosh`, `Tanh` | Fonctions hyperboliques. | `Tanh(0)` | `0` |
+| `Asinh`, `Acosh`, `Atanh` | Fonctions hyperboliques inverses (`Acosh(x >= 1)`, `Atanh(|x| < 1)`). | `Asinh(0)` | `0` |
+| `Degrees(x)` | Convertit des radians en degrés. | `Degrees(Pi())` | `180` |
+| `Radians(x)` | Convertit des degrés en radians. | `Radians(180)` | `3.14159...` |
+| `Floor(x)` | Plus grand entier inférieur ou égal à `x`. | `Floor(2.9)` | `2` |
+| `Ceil(x)` | Plus petit entier supérieur ou égal à `x`. | `Ceil(2.1)` | `3` |
+| `Trunc(x)` | Partie entière (troncature vers zéro). | `Trunc(-2.9)` | `-2` |
+| `Round(x)` | Arrondi à l'entier le plus proche (renvoie un entier). | `Round(2.6)` | `3` |
+| `Round(x, n)` | Arrondi à `n` décimales (renvoie un fractionnel). | `Round(3.14159, 2)` | `3.14` |
+| `Frac(x)` | Partie fractionnaire de `x`. | `Frac(3.25)` | `0.25` |
+| `Mod(a, b)` | Modulo (résultat du signe du diviseur ; `?` si `b = 0`). | `Mod(-1, 5)` | `4` |
+| `Hypot(x, y)` | Longueur de l'hypoténuse `sqrt(x² + y²)`. | `Hypot(3, 4)` | `5` |
+| `Factorial(n)` | Factorielle de l'entier `n` (`0 <= n <= 20`). | `Factorial(6)` | `720` |
+| `Gcd(a, b)` | Plus grand commun diviseur (entiers positifs ou négatifs). | `Gcd(12, 18)` | `6` |
+| `Lcm(a, b)` | Plus petit commun multiple (entiers positifs ou négatifs). | `Lcm(4, 6)` | `12` |
+| `Pi()` | Constante pi. | `Pi()` | `3.14159...` |
+| `E()` | Constante `e`. | `E()` | `2.71828...` |
+| `IsFinite(x)` | Renvoie `TRUE` si `x` est numérique et fini (ni `?`, ni infini). | `IsFinite(1)` | `TRUE` |
+
+Pour l'affichage avec un nombre fixe de décimales, combinez ces fonctions avec
+`FormatNumber(x, decimals)` (voir section 8.8) ou `FractionalToString`.
+
+Exemple :
+
+```mispl
+Message("sqrt(2)        = " + FormatNumber(Sqrt(2), 6));
+Message("sin(30 deg)    = " + FormatNumber(Sin(Radians(30)), 6));
+Message("ln(e)          = " + FormatNumber(Log(E()), 6));
+Message("2^10           = " + Pow(2, 10));
+Message("17 mod 5       = " + Mod(17, 5));
+Message("arrondi        = " + Round(3.14159, 2));
+Message("sqrt(-1) = ?   " + (Sqrt(-1) = ?));
+```
+
+### 8.7 Fichiers et répertoires
+
+Le runtime fournit une API de fichiers textuels par **descripteur entier** :
+`FileOpen` renvoie un entier positif (ou `?` en cas d'erreur), à transmettre
+aux fonctions de lecture/écriture puis à `FileClose`. Un descripteur est
+toujours valable jusqu'à sa fermeture ; les descripteurs restés ouverts sont
+refermés automatiquement à la fin du programme. Les fonctions de haut niveau
+(`FileWriteAll`, `FileAppendAll`, `FileReadAll`, `FileList`, ...) ouvrent et
+ferment le fichier elles-mêmes.
+
+En cas d'échec, les fonctions renvoient `?` ou `FALSE` et renseignent le
+dernier message d'erreur système, lisible avec `FileLastError()` (alias
+`LastError()`).
+
+#### Ouverture, lecture, écriture, fermeture
+
+| Fonction | Description |
+|---|---|
+| `FileOpen(chemin [, mode])` | Ouvre `chemin` et renvoie un descripteur entier, ou `?`. Mode par défaut `"r"`. Modes acceptés : `r`, `w`, `a`, `r+`, `w+`, `a+`, avec suffixe `b` optionnel (`rb`, `wb`, `ab`, ...). Le fichier est créé ou tronqué selon le mode, comme en C. |
+| `FileClose(descripteur)` | Ferme le descripteur. Renvoie `TRUE` ou `FALSE`. |
+| `FileCloseAll()` | Ferme tous les descripteurs ouverts. Renvoie `TRUE`. |
+| `FileRead(descripteur)` | Lit tout le reste du flux à partir de la position courante et renvoie le texte (chaîne vide en fin de fichier), ou `?` si le descripteur est invalide. |
+| `FileReadLine(descripteur)` | Lit une ligne et renvoie son texte **sans** le saut de ligne final (`\n` ou `\r\n`), ou `?` en fin de fichier / descripteur invalide. Une ligne vide renvoie `""`. |
+| `FileEOF(descripteur)` | Renvoie `TRUE` si la fin du fichier est atteinte, sinon `FALSE`. |
+| `FileWrite(descripteur, texte)` | Écrit `texte` sans saut de ligne et vide le tampon. Renvoie `TRUE` ou `FALSE`. |
+| `FileWriteLine(descripteur, texte)` | Écrit `texte` suivi d'un saut de ligne. Renvoie `TRUE` ou `FALSE`. |
+| `FileReadAll(chemin)` | Lit et renvoie tout le contenu du fichier, ou `?` en cas d'erreur. |
+| `FileWriteAll(chemin, texte)` | Crée/écrase le fichier avec `texte`. Renvoie `TRUE` ou `FALSE`. |
+| `FileAppendAll(chemin, texte)` | Ajoute `texte` à la fin du fichier (le crée si nécessaire). Renvoie `TRUE` ou `FALSE`. |
+| `FileSeek(descripteur, position)` | Positionne le curseur au décalage donné depuis le début (octets). Renvoie `TRUE` ou `FALSE`. |
+| `FileTell(descripteur)` | Renvoie la position courante (octets), ou `?`. |
+| `FileRewind(descripteur)` | Replace le curseur au début. Renvoie `TRUE`. |
+| `FileFlush(descripteur)` | Vide le tampon d'écriture. Renvoie `TRUE` ou `FALSE`. |
+
+#### Gestion des fichiers, répertoires et chemins
+
+| Fonction | Description |
+|---|---|
+| `FileExists(chemin)` | `TRUE` si le fichier ou répertoire existe. |
+| `FileIsFile(chemin)` | `TRUE` s'il s'agit d'un fichier ordinaire. |
+| `FileIsDirectory(chemin)` | `TRUE` s'il s'agit d'un répertoire. |
+| `FileSize(chemin)` | Taille du fichier en octets (entier), ou `?`. |
+| `FileDelete(chemin)` | Supprime un fichier (ou un répertoire vide). Renvoie `TRUE` ou `FALSE`. |
+| `FileRename(ancien, nouveau)` | Renomme/déplace dans le même système de fichiers. Renvoie `TRUE` ou `FALSE`. |
+| `FileMove(source, destination)` | Déplace un fichier ; en cas de changement de volume, effectue une copie puis supprime la source. Renvoie `TRUE` ou `FALSE`. |
+| `FileCopy(source, destination)` | Copie un fichier (octet par octet). Renvoie `TRUE` ou `FALSE`. |
+| `FileMkdir(chemin)` | Crée un répertoire (un seul niveau). Échoue si le répertoire existe déjà. |
+| `FileMkdirs(chemin)` | Crée un répertoire et tous ses parents manquants. Renvoie `TRUE` si le répertoire final existe. |
+| `FileRmdir(chemin)` | Supprime un répertoire **vide**. Renvoie `TRUE` ou `FALSE`. |
+| `FileList([chemin [, separateur]])` | Renvoie la liste triée des entrées du répertoire (`.` par défaut), séparées par `,` ou par le séparateur fourni. Exclut `.` et `..`. Renvoie `?` en cas d'erreur. |
+| `FileLastError()` / `LastError()` | Renvoie le dernier message d'erreur des opérations de fichiers et de chemins (chaîne vide si aucune erreur). |
+| `FilePathJoin(dossier, nom)` | Concatène un dossier et un nom avec le séparateur de la plateforme. |
+| `FilePathName(chemin)` | Nom de fichier final (sans le dossier). |
+| `FilePathDir(chemin)` | Partie répertoire du chemin (ou `"."`). |
+| `FilePathExt(chemin)` | Extension incluant le point (`.txt`), ou `""`. |
+
+Exemple :
+
+```mispl
+STRING chemin;
+INTEGER h;
+
+chemin := "exemple_io.txt";
+Message("ecriture = " + FileWriteAll(chemin, "alpha" + Chr(10) + "beta" + Chr(10)));
+Message("ajout    = " + FileAppendAll(chemin, "gamma" + Chr(10)));
+
+h := FileOpen(chemin, "r");
+IF h <> ? THEN
+    Message("ligne 1 = " + FileReadLine(h));
+    Message("ligne 2 = " + FileReadLine(h));
+    Message("reste   = " + Replace(Trim(FileRead(h)), Chr(10), " | "));
+    Message("ferme   = " + FileClose(h));
+ELSE
+    Message("erreur  : " + FileLastError());
+ENDIF;
+
+Message("copie = " + FileCopy(chemin, "copie.txt"));
+Message("move  = " + FileMove("copie.txt", "deplace.txt"));
+Message("suppr = " + FileDelete(chemin) + "/" + FileDelete("deplace.txt"));
+```
+
+> Les chaînes MISPL sont terminées par un octet nul : les fonctions de fichiers
+> sont destinées aux fichiers **texte** (ou aux données sans octet nul). Pour
+> les fichiers volumineux, préférez la lecture par `FileReadLine` dans une
+> boucle `WHILE` à `FileReadAll`.
+
+### 8.8 Affichage, mise en page et extension de `Message`
+
+`Message` reste compatible avec l'appel historique `Message(valeur)`. Sa forme
+étendue accepte des arguments optionnels de mise en page :
+
+```text
+Message(valeur)
+Message(valeur, largeur)
+Message(valeur, largeur, alignement)
+Message(valeur, largeur, alignement, remplissage)
+Message(valeur, largeur, alignement, remplissage, style)
+```
+
+- `largeur` : largeur totale souhaitée en colonnes (octets). Si le texte est
+  plus court, il est complété par `remplissage` ; il n'est **jamais tronqué**.
+- `alignement` : `LEFT` (`GAUCHE`), `RIGHT` (`DROITE`), `CENTER` (`CENTRE`), ou
+  les raccourcis `<`, `>`, `^`. Défaut : `LEFT`.
+- `remplissage` : chaîne répétée/ajustée pour compléter (défaut : un espace).
+- `style` : style ANSI optionnel appliqué au texte affiché : `BOLD` (`GRAS`),
+  `DIM`, `UNDERLINE` (`SOULIGNE`), `REVERSE` (`INVERSE`), couleurs `BLACK`,
+  `RED`, `GREEN`, `YELLOW`, `BLUE`, `MAGENTA`, `CYAN`, `WHITE`, `GRAY`
+  (noms français acceptés : `ROUGE`, `VERT`, `JAUNE`, `BLEU`, `BLANC`). Le
+  style est désactivé automatiquement par le terminal si celui-ci ne gère pas
+  les séquences ANSI ; pour des sorties purement textuelles, n'utilisez pas
+  ce cinquième argument.
+
+Fonctions et paramètres complémentaires :
+
+| Fonction | Description |
+|---|---|
+| `Print(valeur [, largeur, alignement, remplissage, style])` | Identique à `Message` étendu, mais **sans saut de ligne** final. |
+| `NewLine()` | Affiche un saut de ligne seul. |
+| `ClearScreen()` | Efface l'écran et place le curseur en haut à gauche (séquence ANSI `ESC[2J ESC[H`). |
+| `PadLeft(texte, largeur [, remplissage])` | Aligne à droite en complétant à gauche (ex. `PadLeft("7", 3, "0")` → `"007"`). |
+| `PadRight(texte, largeur [, remplissage])` | Aligne à gauche en complétant à droite. |
+| `Center(texte, largeur [, remplissage])` | Centre le texte dans la largeur (alias : `CenterText`). |
+| `WrapText(texte, largeur)` | Découpe les lignes/paragraphes en respectant les mots ; les mots trop longs sont coupés et les sauts de ligne existants (`Chr(10)`) sont conservés. |
+| `Repeat(texte, fois)` | Répète `texte` `fois` (alias : `RepeatText`). |
+| `Rule(largeur [, caractere])` | Renvoie une ligne de séparation (tirets `-` par défaut). |
+| `Box(texte [, largeur])` | Renvoie un cadre multi-lignes autour de `texte` (retour à la ligne automatique dans la largeur intérieure ; largeur automatique si omise). |
+| `FormatNumber(x, decimales)` | Formate un nombre avec un nombre fixe de décimales (`0` à `15`, arrondi standard). |
+| `ReadLine([invite])` | Affiche éventuellement `invite`, lit une ligne sur l'entrée standard et la renvoie sans le saut de ligne ; renvoie `?` en fin d'entrée. |
+
+Exemples :
+
+```mispl
+Message("OK", 10, "CENTER", ".");
+Message("42", 4, "RIGHT", "0");
+Message("Titre", 40, "CENTER", "=");
+Message("Alerte", 30, "LEFT", " ", "RED");
+
+Message("pad    = [" + PadLeft("7", 3, "0") + "]");
+Message("centre = [" + Center("MISPL", 11, "-") + "]");
+Message("regle  = " + Rule(20, "="));
+Message("nombre = " + FormatNumber(3.14159, 2));
+Message("coupe  = [" + WrapText("un deux trois quatre cinq", 10) + "]");
+Message(Box("Bonjour", 20));
+Message(Box("Texte long qui sera automatiquement renvoye a la ligne", 24));
+```
+
+Sorties (extraits) :
+
+```text
+....OK....
+0042
+=================Titre==================
+Alerte                        (texte rouge ANSI, non visible ici)
+pad    = [007]
+centre = [---MISPL---]
+regle  = ====================
+nombre = 3.14
+coupe  = [un deux
+trois
+quatre
+cinq]
++------------------+
+| Bonjour          |
++------------------+
++----------------------+
+| Texte long qui sera  |
+| automatiquement      |
+| renvoye a la ligne   |
++----------------------+
+```
+
+> Les largeurs et les chaînes sont manipulées en **octets**, comme `Len` et
+> `SubStr`. Pour un alignement parfait avec des accents, gardez des largeurs
+> suffisantes ou utilisez des caractères ASCII dans les bordures.
+
+### 8.9 Fonctions externes et contexte
 
 Toute fonction inconnue du runtime peut être rapprochée d'une valeur de
 contexte portant son nom :
@@ -987,6 +1233,180 @@ Les méthodes précédées d'un point (`.Action.Order()`, `.CascadeRequest("..."
 décrites à la section 9. Elles sont normalement fournies par le moteur MISPL
 métier ; le runtime autonome les renvoie sous forme de `?` si elles ne sont pas
 injectées.
+
+### 8.10 Fonctions utilisateur
+
+Un script peut déclarer une ou plusieurs fonctions au niveau supérieur avec
+`FUNCTION nom(paramètres) ... ENDFUNCTION;`. Le nom et les paramètres sont
+insensibles à la casse. Les fonctions peuvent s'appeler entre elles, y compris
+de façon récursive, quel que soit l'ordre de déclaration.
+
+```mispl
+FUNCTION Factorielle(N)
+    IF N <= 1 THEN
+        RETURN 1;
+    ENDIF;
+    RETURN N * Factorielle(N - 1);
+ENDFUNCTION;
+
+FUNCTION Addition(A, B)
+    RESULTAT := A + B;
+    RETURN RESULTAT;
+ENDFUNCTION;
+
+Message("6! = " + Factorielle(6));      /* 720 */
+Message("4 + 5 = " + Addition(4, 5));  /* 9 */
+```
+
+Règles de portée et de retour :
+
+- chaque fonction possède ses **propres variables locales** ; une variable du
+  script principal ou d'une autre fonction n'est pas visible directement ;
+- les paramètres sont des variables locales initialisées avec les arguments
+  passés ; un argument manquant vaut `?` ;
+- les tableaux et dictionnaires sont manipulés par référence : une fonction
+  qui modifie un tableau reçu en paramètre modifie le tableau de l'appelant ;
+- `RETURN expression;` renvoie la valeur et termine la fonction ; `RETURN;` ou
+  l'absence de `RETURN` renvoie `?` ;
+- les fonctions doivent être déclarées au niveau supérieur du script (pas à
+  l'intérieur d'un `IF` ou d'une `WHILE`).
+
+### 8.11 Tableaux et dictionnaires natifs
+
+MISPL dispose de deux collections natives, en plus des listes stockées dans des
+chaînes (section 8.4) :
+
+- **tableaux** : listes ordonnées indexées à partir de `0`, littéral
+  `[v1, v2, v3]` ou constructeur `Array()`, alias `ArrayNew`/`MakeArray` ;
+- **dictionnaires** : associations clé texte / valeur, littéral
+  `{"cle": valeur, ...}` ou constructeur `Dict()` (alias `NewDict`, `Map`).
+
+Les deux collections sont des valeurs dynamiques (`TypeOf` renvoie `ARRAY` ou
+`DICT`) et peuvent contenir n'importe quelle valeur MISPL, y compris d'autres
+collections.
+
+```mispl
+NOMBRES := [5, 2, 9];
+ArrayPush(NOMBRES, 4);
+ArraySort(NOMBRES);
+Message(ArrayJoin(NOMBRES, ", "));      /* 2, 4, 5, 9 */
+Message("Taille = " + Len(NOMBRES));   /* 4 */
+Message("Premier = " + NOMBRES[0]);    /* 2 */
+
+PATIENT := {"Nom": "Martin", "Age": 42};
+PATIENT.Ville := "Lille";
+Message(PATIENT.Nom + " a " + PATIENT["Age"] + " ans");
+DictSet(PATIENT, "Age", 43);
+Message("Age = " + PATIENT.Age);       /* 43 */
+
+/* Un tableau s'agrandit automatiquement lors d'une affectation hors limites */
+NOMBRES[5] := 7;
+Message("Dernier = " + NOMBRES[5]);    /* 7 */
+```
+
+Accès et affectation :
+
+- `tableau[i]` : index entier à partir de `0` ; un index négatif part de la fin
+  (`-1` = dernier élément) ; un index hors limites renvoie `?` ;
+- `tableau[i] := valeur;` : modifie l'élément ; si `i` dépasse la taille, le
+  tableau est complété par des `?` jusqu'à l'indice demandé ;
+- `dict[cle]` et `dict.cle` : renvoient la valeur associée ou `?` si la clé est
+  absente ; l'affectation `dict[cle] := valeur;` ou `dict.cle := valeur;`
+  ajoute ou remplace l'entrée ;
+- `tableau.Length` (ou `.Len`) renvoie la taille d'un tableau.
+
+Fonctions natives des tableaux :
+
+| Fonction | Description |
+|---|---|
+| `Array(v1, ...)` / `ArrayNew` / `MakeArray` | Crée un tableau à partir des arguments. |
+| `ArrayPush(t, v1, ...)` / `Push` | Ajoute une ou plusieurs valeurs en fin de tableau ; renvoie la nouvelle taille. |
+| `ArrayPop(t)` / `Pop` | Retire et renvoie le dernier élément (`?` si vide). |
+| `ArrayGet(t, i)` / `ArraySet(t, i, v)` | Lit / écrit un élément par index. |
+| `ArrayInsert(t, i, v)` | Insère `v` avant l'indice `i` (ou en fin si `i` est omis). |
+| `ArrayRemoveAt(t, i)` | Retire et renvoie l'élément à l'indice `i`. |
+| `ArrayRemove(t, v)` | Retire la première occurrence de `v` ; renvoie `TRUE`/`FALSE`. |
+| `ArrayClear(t)` | Vide le tableau. |
+| `ArrayContains(t, v)` / `ArrayIndexOf(t, v)` | Recherche une valeur ; `IndexOf` renvoie `-1` si absente. |
+| `ArraySlice(t, debut [, fin])` | Renvoie un nouveau tableau (indices `debut` inclus, `fin` exclu). |
+| `ArrayReverse(t)` / `ArraySort(t [, "DESC"])` | Inverse / trie le tableau sur place et le renvoie. |
+| `ArrayCopy(t)` | Renvoie une copie superficielle du tableau. |
+| `ArrayJoin(t [, separateur])` | Concatène les éléments en texte (séparateur `,` par défaut). |
+| `ArrayFromText(texte [, separateur])` / `Split` | Découpe un texte en tableau de chaînes. |
+| `Len(t)` / `ArrayLen` / `ArraySize` | Taille du tableau. |
+| `IsArray(v)` | Vrai si `v` est un tableau. |
+
+Fonctions natives des dictionnaires :
+
+| Fonction | Description |
+|---|---|
+| `Dict(k1, v1, ...)` / `DictNew` / `NewDict` / `Map` | Crée un dictionnaire à partir de paires clé/valeur. |
+| `DictGet(d, cle [, defaut])` | Lit une clé avec valeur par défaut optionnelle. |
+| `DictSet(d, cle, v)` | Ajoute ou remplace une entrée. |
+| `DictHas(d, cle)` / `DictContains` | Vrai si la clé existe (`FALSE` sinon). |
+| `DictRemove(d, cle)` | Supprime la clé ; renvoie `TRUE`/`FALSE`. |
+| `DictClear(d)` | Vide le dictionnaire. |
+| `DictKeys(d)` / `DictValues(d)` | Renvoie un tableau contenant les clés / les valeurs. |
+| `Len(d)` / `DictLen` / `DictSize` | Nombre d'entrées. |
+| `IsDict(v)` / `IsMap(v)` | Vrai si `v` est un dictionnaire. |
+
+`Len` et `TypeOf` fonctionnent aussi sur les chaînes et les autres valeurs :
+`Len("abc")` vaut `3` et `TypeOf(42)` vaut `"INTEGER"`.
+
+### 8.12 Gestion structurée des erreurs (`TRY` / `CATCH` / `THROW`)
+
+Une erreur structurée se compose de quatre champs : `Message` (texte), `Code`
+(texte court, `THROW` par défaut), `Type` (catégorie, `Error` par défaut) et
+`Value` (valeur libre éventuelle). L'instruction `TRY ... CATCH ... ENDTRY;`
+intercepte les erreurs levées dans son corps.
+
+```mispl
+FUNCTION VerifierAge(Age)
+    IF Age < 0 THEN
+        Error("age negatif", "E_AGE");
+    ENDIF;
+    RETURN Age;
+ENDFUNCTION;
+
+TRY
+    VerifierAge(-5);
+CATCH(E)
+    Message("Erreur [" + E.Code + "] : " + E.Message);
+ENDTRY;
+```
+
+Affichage : `Erreur [E_AGE] : age negatif`.
+
+Syntaxe et fonctions d'erreur :
+
+- `THROW expression;` (ou appel `Throw(expression)`) lève une erreur à partir
+  d'une expression :
+  - une chaîne devient le `Message` ;
+  - un dictionnaire peut fournir `Message`, `Code`, `Type` et `Value` ;
+  - toute autre valeur est convertie en texte pour `Message` ;
+- `THROW;` lève une erreur générique ;
+- `Error(message [, code])` lève une erreur avec le code donné (`ERROR` par
+  défaut) ;
+- `Assert(condition [, message])` lève une erreur de code `ASSERT` et de type
+  `AssertionError` si la condition est fausse ;
+- `TRY corps CATCH [(variable)] corpsCatch ENDTRY;` : la variable optionnelle
+  reçoit un dictionnaire contenant `Message`, `Code`, `Type` et `Value` ; si
+  elle est omise, l'erreur est simplement considérée comme traitée ;
+- un `THROW` ou un appel à une fonction qui lève une erreur interrompt
+  immédiatement l'exécution jusqu'au `CATCH` englobant le plus proche ; les
+  blocs `TRY` peuvent être imbriqués et un `CATCH` peut relancer l'erreur
+  (`THROW E;` ou `THROW "nouveau message";`) ;
+- une erreur levée dans une fonction utilisateur se propage à l'appelant ;
+- si aucune erreur ne survit au `CATCH`, le drapeau d'erreur est remis à zéro ;
+- `ErrorInfo([err])`, `ErrorMessage([err])`, `ErrorCode([err])`,
+  `ErrorType([err])`, `ErrorValue([err])`, `HasError()`, `ClearError()`
+  permettent d'inspecter ou de réinitialiser l'état d'erreur courant ;
+- une erreur **non capturée** en haut du script arrête le programme avec un
+  message sur la sortie d'erreur et un code de sortie non nul (`1`).
+
+Les opérations qui ne lèvent pas d'erreur structurée conservent leur
+comportement historique : division par zéro, domaine mathématique invalide ou
+accès hors limites renvoient toujours `?`.
 
 ---
 
@@ -1098,19 +1518,17 @@ identifiant modifie au contraire une variable locale au script.
 
 ### 9.5 Indexation `cible[clé]`
 
-La syntaxe `cible[clé]` s'utilise notamment pour référencer une valeur
-énumérée :
+La syntaxe `cible[clé]` sert à trois usages :
 
-```mispl
-Message(MailPriority["High"]);    /* affiche High */
-```
+1. référencer une valeur énumérée :
+   `Message(MailPriority["High"]); /* affiche High */` — si la cible n'est pas
+   une collection, l'indexation renvoie le texte de la clé comme auparavant ;
+2. lire un élément d'un tableau natif (`NOMBRES[0]`) ou une entrée de
+   dictionnaire (`PATIENT["Age"]`), voir section 8.11 ;
+3. affecter un élément : `NOMBRES[1] := 8;` ou `PATIENT["Age"] := 43;`.
 
-Dans le runtime MISPLLang actuel, l'indexation renvoie le texte de la clé
-(une clé chaîne est renvoyée telle quelle, une clé numérique est convertie en
-texte) ; la cible sert de repère de type ou d'énumération. **Ce n'est pas un
-accès à un tableau** : `[]` ne permet pas de stocker une collection indexée.
-Pour des listes, utilisez les chaînes délimitées et les fonctions de la
-section 8.4.
+Pour les listes stockées dans une chaîne, continuez d'utiliser les fonctions de
+la section 8.4.
 
 ### 9.6 Exemple de contexte complet
 
@@ -1623,14 +2041,19 @@ Dossier conforme : 4 analyses, TTC=405.00
 
 ### 11.1 Syntaxe
 
-- Ne pas oublier le point-virgule après `ENDIF` et `DONE`, ainsi qu'après
-  chaque déclaration, affectation, `RETURN` et appel de fonction :
-  `IF ... ENDIF;` et `WHILE ... DONE;`.
+- Ne pas oublier le point-virgule après `ENDIF`, `DONE`, `ENDTRY` et
+  `ENDFUNCTION` (le `;` après `ENDFUNCTION` est optionnel), ainsi qu'après
+  chaque déclaration, affectation, `RETURN`, `THROW` et appel de fonction :
+  `IF ... ENDIF;`, `WHILE ... DONE;`, `TRY ... ENDTRY;`.
 - L'affectation est `:=`, pas `=` ; l'égalité est `=`, l'inégalité `<>`.
 - Il n'y a pas de `ELSIF`, `ELSEIF`, `FOR`, `SWITCH`, `BREAK` ou `CONTINUE`.
 - Il n'y a pas de commentaire de ligne `//` ou `--`, seulement `/* ... */`.
 - Une déclaration n'accepte pas d'initialisation : `INTEGER x := 1;` est
   invalide ; écrivez `INTEGER x; x := 1;`.
+- Les mots-clés `FUNCTION`, `ENDFUNCTION`, `TRY`, `CATCH`, `ENDTRY` et `THROW`
+  sont réservés et ne peuvent pas servir de nom de variable. Ils restent
+  acceptés comme nom de membre après un point (par exemple `.Function.Description`
+  dans un script existant).
 - `IF` en début d'instruction ouvre un bloc terminé par `ENDIF;`. La
   conditionnelle en ligne `IF ... THEN ... ELSE ...` s'utilise dans une
   expression et doit être parenthésée lorsqu'elle est combinée à d'autres
@@ -1672,23 +2095,42 @@ Dossier conforme : 4 analyses, TTC=405.00
   méthodes du moteur MISPL métier. Exécutés avec le seul runtime MISPLLang,
   ils se compilent, mais ces accès valent `?` tant qu'ils ne sont pas fournis
   par `--ctx`.
-- Il n'y a pas de fonctions utilisateur : un script est une suite d'instructions
-  dont le résultat final est la valeur de `RETURN`.
-- `RETURN` termine tout le script, y compris depuis l'intérieur d'une boucle.
+- Les fonctions utilisateur sont déclarées au niveau supérieur avec
+  `FUNCTION ... ENDFUNCTION` ; leurs variables sont locales à la fonction. Le
+  script principal reste une suite d'instructions dont le résultat final est la
+  valeur de `RETURN`.
+- `RETURN` termine la fonction ou le script courant, y compris depuis
+  l'intérieur d'une boucle.
+- Un `THROW` ou une fonction d'erreur (`Error`, `Assert`) non capturé par un
+  `TRY/CATCH` arrête le programme avec un code de sortie non nul. Les erreurs
+  non structurées historiques (division par zéro, domaine invalide) continuent
+  de renvoyer `?`.
 - Le runtime natif imprime la valeur de `RETURN` à la fin. Si vous ne voulez
   aucune ligne supplémentaire, terminez par `RETURN ?;` ou `RETURN;`.
 - `Message` affiche immédiatement ; `RETURN` n'affiche qu'à la fin de
   l'exécution.
+- Les fonctions mathématiques renvoient `?` en cas de domaine invalide
+  (`Sqrt(-1)`, `Log(0)`, `Asin(2)`, division par zéro dans `Mod`, ...) : testez
+  le résultat avec `<> ?` si nécessaire. Les angles trigonométriques sont en
+  radians.
+- `FileOpen` renvoie un entier ou `?` ; fermez toujours le descripteur avec
+  `FileClose` (ou utilisez les fonctions `FileReadAll`/`FileWriteAll` qui
+  gèrent l'ouverture et la fermeture). En cas d'échec, `FileLastError()` donne
+  le détail système.
+- `Message` étendu ne tronque jamais : `largeur` sert uniquement à compléter
+  le texte. Les largeurs sont comptées en octets comme `Len`/`SubStr`.
 
-### 11.5 Listes et indexation
+### 11.5 Listes, tableaux et dictionnaires
 
-- Les listes sont des chaînes séparées par un séparateur ; il n'y a pas de
-  tableaux.
-- Les positions de `Lookup`, `Entry` et `RemoveEntry` commencent à 1.
+- Les « listes » historiques sont des chaînes séparées par un séparateur ; les
+  positions de `Lookup`, `Entry` et `RemoveEntry` commencent à **1**.
 - `Lookup` renvoie `0` quand l'élément est absent ; `Entry` renvoie `?` quand
   la position est hors limites.
-- `[]` sert à référencer une valeur énumérée (`MailPriority["High"]`), pas à
-  accéder à un tableau.
+- Les tableaux natifs (`[...]`) et dictionnaires (`{...}`) sont des valeurs
+  distinctes : leurs index de tableau commencent à **0**, et un index négatif
+  part de la fin. Ne mélangez pas les deux conventions dans une même variable.
+- `[]` sur une cible qui n'est ni tableau ni dictionnaire conserve l'ancien
+  comportement d'énumération (`MailPriority["High"]` renvoie `"High"`).
 
 ### 11.6 Bonnes pratiques
 
@@ -1703,6 +2145,18 @@ Dossier conforme : 4 analyses, TTC=405.00
 5. Parenthésez les conditions composées et les conditionnelles en ligne.
 6. Commentez les règles métier avec `/* ... */` et gardez une indentation
    régulière, même si elle est ignorée par le langage.
+7. Pour les sorties console structurées, centralisez la mise en page dans des
+   variables (`Rule`, `Box`, `PadLeft`, `Center`) et réutilisez-les dans
+   `Message` plutôt que de multiplier les espaces manuels.
+8. Utilisez `FormatNumber(x, n)` pour les résultats mathématiques et
+   `FractionalToString` pour les affichages à deux décimales existants ; pensez
+   à vérifier `FileLastError()` après un échec d'ouverture ou d'écriture.
+9. Pour les erreurs métier prévisibles, préférez `Error(message, code)` dans
+   une fonction et interceptez-les avec `TRY/CATCH` au niveau approprié ;
+   réservez `THROW` aux erreurs réellement exceptionnelles.
+10. Utilisez les tableaux et dictionnaires natifs pour les données structurées
+    (listes d'éléments, fiches clé/valeur) et gardez les chaînes délimitées
+    pour les formats textuels historiques (`Lookup`, `Entry`, `RemoveEntry`).
 
 ---
 
@@ -1714,22 +2168,30 @@ plusieurs fois », et `type` désigne n'importe quel identifiant utilisé comme
 nom de type.
 
 ```text
-script        : instruction* ;
+script        : (fonction | instruction)* ;
+
+fonction      : "FUNCTION" IDENT "(" [parametres] ")" instruction* "ENDFUNCTION" [";"] ;
+parametres    : IDENT ("," IDENT)* ;
 
 instruction   : type IDENT ("," IDENT)* ";"
               | cible ":=" expression ";"
               | "IF" expression "THEN" instruction* ["ELSE" instruction*] "ENDIF" ";"
               | "WHILE" expression "DO" instruction* "DONE" ";"
+              | "TRY" instruction* ["CATCH" ["(" [IDENT] ")"] instruction*] "ENDTRY" ";"
+              | "THROW" [expression] ";"
               | "RETURN" [expression] ";"
               | logicExpr ";"
               | ";" ;
 
-cible         : ["."] IDENT ("." IDENT)* ;
+cible         : baseSuffixe suffixe* ;
+baseSuffixe   : IDENT | "." membre | "(" expression ")" ;
+suffixe       : "." membre | "[" expression "]" ;
+membre        : IDENT | "FUNCTION" | "TRY" | "CATCH" | "ENDTRY" | "THROW" ;
 
 expression    : ifExpression | logicExpr ;
 ifExpression  : "IF" expression "THEN" expression "ELSE" expression ;
 
-logicExpr     : logicExpr "." IDENT ["(" [arguments] ")"]
+logicExpr     : logicExpr "." membre ["(" [arguments] ")"]
               | logicExpr "[" expression "]"
               | ("+" | "-") logicExpr
               | logicExpr ("*" | "/") logicExpr
@@ -1741,10 +2203,15 @@ logicExpr     : logicExpr "." IDENT ["(" [arguments] ")"]
               | primaire ;
 
 primaire      : litteral
-              | IDENT "(" [arguments] ")"
+              | (IDENT | "THROW") "(" [arguments] ")"
               | IDENT
-              | "." IDENT ["(" [arguments] ")"]
-              | "(" expression ")" ;
+              | "." membre ["(" [arguments] ")"]
+              | "(" expression ")"
+              | "[" [arguments] "]"
+              | "{" [entreesDictionnaire] "}" ;
+
+entreesDictionnaire : entree ("," entree)* ;
+entree        : expression ":" expression ;
 
 arguments     : expression ("," expression)* ;
 
@@ -1767,9 +2234,10 @@ OR
 Rappel des éléments lexicaux :
 
 - mots-clés : `IF`, `THEN`, `ELSE`, `ENDIF`, `WHILE`, `DO`, `DONE`, `RETURN`,
-  `AND`, `OR`, `NOT`, `YES`, `NO`, `TRUE`, `FALSE` (insensibles à la casse) ;
-- opérateurs : `:=`, `<>`, `<=`, `>=`, `=`, `<`, `>`, `+`, `-`, `*`, `/`, `!`,
-  `?`, `.`, `,`, `;`, `(`, `)`, `[`, `]` ;
+  `FUNCTION`, `ENDFUNCTION`, `TRY`, `CATCH`, `ENDTRY`, `THROW`, `AND`, `OR`,
+  `NOT`, `YES`, `NO`, `TRUE`, `FALSE` (insensibles à la casse) ;
+- opérateurs et ponctuation : `:=`, `<>`, `<=`, `>=`, `=`, `<`, `>`, `+`, `-`,
+  `*`, `/`, `!`, `?`, `.`, `,`, `;`, `:`, `(`, `)`, `[`, `]`, `{`, `}` ;
 - chaîne : `"..."`, avec `""` pour un guillemet et `\` littéral ;
 - nombre : chiffres, éventuellement suivis de `.` et de chiffres, ou `.` suivi
   de chiffres ;

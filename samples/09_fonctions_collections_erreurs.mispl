@@ -1,0 +1,54 @@
+/* ============================================================================
+ * Exemple 09 : fonctions utilisateur, collections natives et erreurs
+ * structurees (TRY / CATCH / THROW / Error).
+ * ============================================================================ */
+
+FUNCTION Factorielle(N)
+    IF N <= 1 THEN
+        RETURN 1;
+    ENDIF;
+    RETURN N * Factorielle(N - 1);
+ENDFUNCTION
+
+FUNCTION SommeTableau(T)
+    S := 0;
+    I := 0;
+    WHILE I < Len(T) DO
+        S := S + T[I];
+        I := I + 1;
+    DONE;
+    RETURN S;
+ENDFUNCTION
+
+FUNCTION VerifierAge(Age)
+    IF Age < 0 THEN
+        Error("age negatif", "E_AGE");
+    ENDIF;
+    IF Age > 150 THEN
+        Error("age invraisemblable", "E_AGE");
+    ENDIF;
+    RETURN Age;
+ENDFUNCTION
+
+Message("Factorielle(6) = " + Factorielle(6));
+
+NOMBRES := [5, 2, 9, 1];
+ArrayPush(NOMBRES, 4);
+ArraySort(NOMBRES);
+Message("Tableau trie = " + ArrayJoin(NOMBRES, ", "));
+Message("Somme = " + SommeTableau(NOMBRES));
+Message("Indice de 9 = " + ArrayIndexOf(NOMBRES, 9));
+
+PATIENT := {"Nom": "Martin", "Age": 42};
+PATIENT.Ville := "Lille";
+Message("Patient = " + PATIENT.Nom + ", " + PATIENT["Age"] + " ans, " + PATIENT.Ville);
+Message("Cles = " + ArrayJoin(DictKeys(PATIENT), ", "));
+
+TRY
+    VerifierAge(-5);
+CATCH(E)
+    Message("Erreur capturee [" + E.Code + "] : " + E.Message);
+ENDTRY;
+
+Message("Age valide = " + VerifierAge(30));
+RETURN ?;

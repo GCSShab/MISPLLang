@@ -1,0 +1,120 @@
+/* ============================================================================
+ * 16_erreurs_explicites.mispl — Cas unitaires des erreurs structurées.
+ *
+ * THROW, Error, Assert, dictionnaires d'erreur, propagation entre fonctions,
+ * TRY/CATCH imbriqués, relance et inspection de l'état d'erreur.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " | attendu=[" + Attendu + "] | obtenu=[" + Obtenu + "]");
+    ENDIF;
+ENDFUNCTION
+
+FUNCTION VerifierMontant(Montant)
+    IF Montant < 0 THEN
+        Error("montant negatif", "E_MONTANT");
+    ENDIF;
+    IF Montant > 1000 THEN
+        THROW {"Message": "montant trop eleve", "Code": "E_MAX", "Type": "Metier", "Value": Montant};
+    ENDIF;
+    RETURN Montant;
+ENDFUNCTION
+
+FUNCTION AppelerVerification(Montant)
+    RETURN VerifierMontant(Montant);
+ENDFUNCTION
+
+Message("=== THROW et Error ===");
+TRY
+    THROW "erreur simple";
+CATCH(E)
+    Verif("THROW chaine message", E.Message, "erreur simple");
+    Verif("THROW chaine code", E.Code, "THROW");
+    Verif("THROW chaine type", E.Type, "Error");
+ENDTRY;
+
+TRY
+    Error("disque plein", "E_DISK");
+CATCH(E)
+    Verif("Error message", E.Message, "disque plein");
+    Verif("Error code", E.Code, "E_DISK");
+    Verif("Error type", E.Type, "Error");
+    Verif("ErrorMessage", ErrorMessage(E), "disque plein");
+    Verif("ErrorCode", ErrorCode(E), "E_DISK");
+    Verif("ErrorType", ErrorType(E), "Error");
+ENDTRY;
+
+Message("=== Assert ===");
+TRY
+    ASSERT(FALSE, "invariant casse");
+CATCH(E)
+    Verif("Assert code", E.Code, "ASSERT");
+    Verif("Assert type", E.Type, "AssertionError");
+    Verif("Assert message", E.Message, "invariant casse");
+ENDTRY;
+Verif("Assert vrai", Assert(TRUE, "jamais"), TRUE);
+
+Message("=== Dictionnaire d'erreur ===");
+TRY
+    THROW {"Message": "via dict", "Code": "E_DICT", "Type": "Metier", "Value": 42};
+CATCH(E)
+    Verif("dict message", E.Message, "via dict");
+    Verif("dict code", E.Code, "E_DICT");
+    Verif("dict type", E.Type, "Metier");
+    Verif("dict value", E.Value, 42);
+ENDTRY;
+
+Message("=== Propagation entre fonctions ===");
+TRY
+    AppelerVerification(-5);
+    Message("[KO] code apres erreur execute");
+CATCH(E)
+    Verif("propagation message", E.Message, "montant negatif");
+    Verif("propagation code", E.Code, "E_MONTANT");
+ENDTRY;
+
+TRY
+    AppelerVerification(2000);
+CATCH(E)
+    Verif("throw dict fonction code", E.Code, "E_MAX");
+    Verif("throw dict fonction type", E.Type, "Metier");
+    Verif("throw dict fonction valeur", E.Value, 2000);
+ENDTRY;
+
+TRY
+    Verif("appel valide sans erreur", AppelerVerification(50), 50);
+CATCH(E)
+    Message("[KO] erreur inattendue sur appel valide");
+ENDTRY;
+
+Message("=== TRY imbriques et relance ===");
+TRY
+    TRY
+        Error("origine", "E_ORIGINE");
+    CATCH(E)
+        Verif("catch interne message", E.Message, "origine");
+        THROW E;
+    ENDTRY;
+    Message("[KO] code externe apres erreur");
+CATCH(E2)
+    Verif("relance code conserve", E2.Code, "E_ORIGINE");
+    Verif("relance message conserve", E2.Message, "origine");
+ENDTRY;
+
+TRY
+    Throw("sans variable");
+CATCH
+    Message("[OK] catch sans variable");
+ENDTRY;
+
+Message("=== Etat d'erreur apres capture ===");
+Verif("HasError faux apres catch", HasError(), FALSE);
+Verif("ClearError", ClearError(), TRUE);
+D := ErrorInfo();
+Verif("ErrorInfo dernier message", D.Message, "sans variable");
+Verif("ErrorInfo dernier code", D.Code, "THROW");
+
+RETURN ?;

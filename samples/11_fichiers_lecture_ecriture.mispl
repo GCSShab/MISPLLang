@@ -1,0 +1,92 @@
+/* ============================================================================
+ * 11_fichiers_lecture_ecriture.mispl — Cas unitaires de création, lecture et
+ * écriture de fichiers.
+ *
+ * Crée deux fichiers temporaires dans le répertoire courant, teste les
+ * écritures complètes ou incrémentales, les modes texte/binaire, les
+ * descripteurs, lignes, position, fin de fichier et erreurs de lecture.
+ * Les fichiers sont supprimés à la fin du script.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " | attendu=[" + Attendu + "] | obtenu=[" + Obtenu + "]");
+    ENDIF;
+ENDFUNCTION
+
+FICHIER := "mispl_sample_11_data.txt";
+FICHIER2 := "mispl_sample_11_write.txt";
+FileCloseAll();
+FileDelete(FICHIER);
+FileDelete(FICHIER2);
+
+Message("=== Ecriture et lecture completes ===");
+Verif("ecriture complete", FileWriteAll(FICHIER, "ligne1" + Chr(10) + "ligne2" + Chr(10)), TRUE);
+Verif("fichier cree", FileIsFile(FICHIER), TRUE);
+Verif("taille apres ecriture", FileSize(FICHIER), 14);
+Verif("lecture complete", Replace(FileReadAll(FICHIER), Chr(10), "|"), "ligne1|ligne2|");
+Verif("ajout en fin", FileAppendAll(FICHIER, "ligne3" + Chr(10)), TRUE);
+Verif("taille apres ajout", FileSize(FICHIER), 21);
+Verif("lecture apres ajout", Replace(FileReadAll(FICHIER), Chr(10), "|"), "ligne1|ligne2|ligne3|");
+
+Message("=== Descripteur en lecture ===");
+H := FileOpen(FICHIER, "r");
+IF H <> ? THEN
+    Verif("type du descripteur", TypeOf(H), "INTEGER");
+    Verif("premiere ligne", FileReadLine(H), "ligne1");
+    Verif("position apres ligne 1", FileTell(H), 7);
+    Verif("pas encore en fin", FileEOF(H), FALSE);
+    Verif("deuxieme ligne", FileReadLine(H), "ligne2");
+    Verif("troisieme ligne", FileReadLine(H), "ligne3");
+    Verif("fin de fichier atteinte", FileEOF(H), TRUE);
+    Verif("lecture apres fin inconnue", TypeOf(FileReadLine(H)), "UNKNOWN");
+    Verif("retour au debut", FileRewind(H), TRUE);
+    Verif("relecture premiere ligne", FileReadLine(H), "ligne1");
+    Verif("deplacement absolu", FileSeek(H, 14), TRUE);
+    Verif("lecture apres seek", FileReadLine(H), "ligne3");
+    Verif("flush descripteur", FileFlush(H), TRUE);
+    Verif("fermeture", FileClose(H), TRUE);
+    Verif("fermeture deja fermee", FileClose(H), FALSE);
+ELSE
+    Message("[KO] ouverture en lecture : " + FileLastError());
+ENDIF;
+
+Message("=== Descripteur en ecriture ===");
+H2 := FileOpen(FICHIER2, "w");
+IF H2 <> ? THEN
+    Verif("ecriture sans saut", FileWrite(H2, "alpha"), TRUE);
+    Verif("ecriture avec saut", FileWriteLine(H2, "beta"), TRUE);
+    Verif("flush ecriture", FileFlush(H2), TRUE);
+    Verif("fermeture ecriture", FileClose(H2), TRUE);
+    Verif("contenu du second fichier", Replace(FileReadAll(FICHIER2), Chr(10), "|"), "alphabeta|");
+ELSE
+    Message("[KO] ouverture en ecriture : " + FileLastError());
+ENDIF;
+
+Message("=== Lecture binaire et fermeture globale ===");
+H3 := FileOpen(FICHIER2, "rb");
+IF H3 <> ? THEN
+    Verif("FileRead complet", Replace(FileRead(H3), Chr(10), "|"), "alphabeta|");
+    HA := FileOpen(FICHIER, "r");
+    HB := FileOpen(FICHIER2, "r");
+    Verif("ouverture multiple", (HA <> ?) AND (HB <> ?), TRUE);
+    Verif("FileCloseAll", FileCloseAll(), TRUE);
+    Verif("descripteur ferme par FileCloseAll", FileClose(HA), FALSE);
+ELSE
+    Message("[KO] ouverture binaire : " + FileLastError());
+ENDIF;
+
+Message("=== Erreurs de lecture ===");
+Verif("lecture fichier absent inconnue", TypeOf(FileReadAll(FICHIER + ".absent")), "UNKNOWN");
+Verif("erreur fichier renseignee", Len(FileLastError()) > 0, TRUE);
+Verif("lecture dossier absent inconnue", TypeOf(FileOpen(FICHIER + ".absent", "r")), "UNKNOWN");
+
+Message("=== Nettoyage ===");
+Verif("suppression fichier 1", FileDelete(FICHIER), TRUE);
+Verif("suppression fichier 2", FileDelete(FICHIER2), TRUE);
+Verif("fichier 1 supprime", FileExists(FICHIER), FALSE);
+Verif("fichier 2 supprime", FileExists(FICHIER2), FALSE);
+
+RETURN ?;

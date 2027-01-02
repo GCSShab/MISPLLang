@@ -1,0 +1,60 @@
+/* ============================================================================
+ * 08_math_fichiers_formatage.mispl — Bibliothèque mathématique, fichiers et
+ * mise en page console.
+ *
+ * Illustre les fonctions ajoutées au runtime : calculs (trigonométrie,
+ * exponentielles, racines, logarithmes, arrondis), lecture/écriture de
+ * fichiers et formatage des messages (largeur, alignement, bordures).
+ * ==========================================================================*/
+
+STRING chemin, copie, contenu, ligne1, ligne2;
+INTEGER h;
+
+Message("=== Calculs mathematiques ===");
+Message("sqrt(2)        = " + FormatNumber(Sqrt(2), 6));
+Message("pi / e         = " + FormatNumber(Pi(), 6) + " / " + FormatNumber(E(), 6));
+Message("sin(30 deg)    = " + FormatNumber(Sin(Radians(30)), 6));
+Message("exp(1) / ln(e) = " + FormatNumber(Exp(1), 6) + " / " + FormatNumber(Log(E()), 6));
+Message("2^10 / 17 mod 5 = " + Pow(2, 10) + " / " + Mod(17, 5));
+Message("min / max      = " + Min(3, 7, 1) + " / " + Max(3, 7, 1));
+Message("arrondi        = " + Round(3.14159, 2));
+Message("domaine invalide -> ? : " + (Sqrt(-1) = ?));
+
+Message(Rule(52, "="));
+Message(Box("MISPL : math, fichiers et mise en page", 52));
+
+Message("=== Mise en page ===");
+Message("Titre", 40, "CENTER", "=");
+Message("Gauche", 20, "LEFT", ".") ;
+Message("Droite", 20, "RIGHT", ".");
+Message("centre=[" + Center("MISPL", 11, "-") + "]");
+Message("decoupe=[" + WrapText("un texte assez long a decouper en lignes", 20) + "]");
+Message("nombre=" + FormatNumber(1234.5, 2));
+
+Message("=== Fichiers ===");
+chemin := "mispl_sample_08_tmp.txt";
+copie := "mispl_sample_08_copy.txt";
+
+Message("ecriture = " + FileWriteAll(chemin, "alpha" + Chr(10) + "beta" + Chr(10)));
+Message("ajout    = " + FileAppendAll(chemin, "gamma" + Chr(10)));
+Message("taille   = " + FileSize(chemin));
+contenu := Trim(FileReadAll(chemin));
+Message("contenu  = [" + Replace(contenu, Chr(10), " | ") + "]");
+
+h := FileOpen(chemin, "r");
+IF h <> ? THEN
+    ligne1 := FileReadLine(h);
+    ligne2 := FileReadLine(h);
+    Message("ligne 1  = " + ligne1);
+    Message("ligne 2  = " + ligne2);
+    Message("ferme    = " + FileClose(h));
+ELSE
+    Message("ouverture impossible : " + FileLastError());
+ENDIF;
+
+Message("copie    = " + FileCopy(chemin, copie));
+Message("nom      = " + FilePathName(chemin) + " / " + FilePathExt(chemin));
+Message("supprime = " + FileDelete(chemin) + " / " + FileDelete(copie));
+Message("existe   = " + FileExists(chemin));
+
+RETURN ?;

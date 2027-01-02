@@ -1,18 +1,26 @@
 package fr.mispl.compiler.ir;
 
+import fr.mispl.compiler.CompilerException;
 import fr.mispl.parser.MISPLBaseVisitor;
 import fr.mispl.parser.MISPLParser;
 import fr.mispl.parser.MISPLParser.AddSubExprContext;
 import fr.mispl.parser.MISPLParser.AndExprContext;
 import fr.mispl.parser.MISPLParser.ArgumentListContext;
+import fr.mispl.parser.MISPLParser.ArrayLiteralExprContext;
+import fr.mispl.parser.MISPLParser.AssignSuffixContext;
+import fr.mispl.parser.MISPLParser.AssignableBaseContext;
 import fr.mispl.parser.MISPLParser.AssignableTargetContext;
 import fr.mispl.parser.MISPLParser.AssignmentStatementContext;
 import fr.mispl.parser.MISPLParser.BoolLitContext;
+import fr.mispl.parser.MISPLParser.CatchClauseContext;
 import fr.mispl.parser.MISPLParser.ComparisonExprContext;
 import fr.mispl.parser.MISPLParser.ContextMemberExprContext;
+import fr.mispl.parser.MISPLParser.DictEntryContext;
+import fr.mispl.parser.MISPLParser.DictLiteralExprContext;
 import fr.mispl.parser.MISPLParser.ExpressionContext;
 import fr.mispl.parser.MISPLParser.ExpressionStatementContext;
 import fr.mispl.parser.MISPLParser.FunctionCallExprContext;
+import fr.mispl.parser.MISPLParser.FunctionDeclarationContext;
 import fr.mispl.parser.MISPLParser.IdentifierExprContext;
 import fr.mispl.parser.MISPLParser.IfExpressionContext;
 import fr.mispl.parser.MISPLParser.IfStatementContext;
@@ -29,6 +37,8 @@ import fr.mispl.parser.MISPLParser.ReturnStatementContext;
 import fr.mispl.parser.MISPLParser.ScriptContext;
 import fr.mispl.parser.MISPLParser.StatementContext;
 import fr.mispl.parser.MISPLParser.StringLitContext;
+import fr.mispl.parser.MISPLParser.ThrowStatementContext;
+import fr.mispl.parser.MISPLParser.TryStatementContext;
 import fr.mispl.parser.MISPLParser.UnaryExprContext;
 import fr.mispl.parser.MISPLParser.UnknownLitContext;
 import fr.mispl.parser.MISPLParser.VarDeclarationContext;
@@ -36,15 +46,21 @@ import fr.mispl.parser.MISPLParser.WhileStatementContext;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import static fr.mispl.compiler.ir.RuntimeContract.ADD;
 import static fr.mispl.compiler.ir.RuntimeContract.BOOL;
 import static fr.mispl.compiler.ir.RuntimeContract.CALL_BUILTIN;
 import static fr.mispl.compiler.ir.RuntimeContract.CALL_METHOD;
+import static fr.mispl.compiler.ir.RuntimeContract.CAPTURE_ERROR;
 import static fr.mispl.compiler.ir.RuntimeContract.DIV;
 import static fr.mispl.compiler.ir.RuntimeContract.EQ;
+import static fr.mispl.compiler.ir.RuntimeContract.ERROR_ACTIVE;
+import static fr.mispl.compiler.ir.RuntimeContract.FATAL_ERROR;
+import static fr.mispl.compiler.ir.RuntimeContract.FLOAT;
 import static fr.mispl.compiler.ir.RuntimeContract.GE;
 import static fr.mispl.compiler.ir.RuntimeContract.GET_MEMBER;
 import static fr.mispl.compiler.ir.RuntimeContract.GT;
@@ -53,16 +69,19 @@ import static fr.mispl.compiler.ir.RuntimeContract.INT;
 import static fr.mispl.compiler.ir.RuntimeContract.IS_TRUE;
 import static fr.mispl.compiler.ir.RuntimeContract.LE;
 import static fr.mispl.compiler.ir.RuntimeContract.LT;
+import static fr.mispl.compiler.ir.RuntimeContract.MAKE_ARRAY;
+import static fr.mispl.compiler.ir.RuntimeContract.MAKE_DICT;
 import static fr.mispl.compiler.ir.RuntimeContract.MUL;
 import static fr.mispl.compiler.ir.RuntimeContract.NEQ;
 import static fr.mispl.compiler.ir.RuntimeContract.NEG;
 import static fr.mispl.compiler.ir.RuntimeContract.NOT;
 import static fr.mispl.compiler.ir.RuntimeContract.POS;
+import static fr.mispl.compiler.ir.RuntimeContract.SET_INDEX;
 import static fr.mispl.compiler.ir.RuntimeContract.SET_MEMBER;
 import static fr.mispl.compiler.ir.RuntimeContract.STR;
 import static fr.mispl.compiler.ir.RuntimeContract.SUB;
+import static fr.mispl.compiler.ir.RuntimeContract.THROW;
 import static fr.mispl.compiler.ir.RuntimeContract.UNKNOWN;
-import static fr.mispl.compiler.ir.RuntimeContract.FLOAT;
 
 /**
  * Visiteur ANTLR qui abaisse l'arbre syntaxique MISPL en LLVM IR textuel.
@@ -71,20 +90,94 @@ import static fr.mispl.compiler.ir.RuntimeContract.FLOAT;
  * (toujours un {@code ptr} vers une {@code MisplValue}, sauf les conditions
  * i1/i32 intermédiaires). Les méthodes d'instruction retournent {@code null}
  * et émettent des instructions/branches dans l'{@link IrBuilder}.</p>
+ *
+ * <p>Le script principal devient {@code @mispl_main}, chaque fonction
+ * utilisateur devient une fonction LLVM dédiée recevant ses paramètres en
+ * {@code ptr}. Les erreurs structurées sont propagées via un drapeau du
+ * runtime : chaque appel susceptible de lever une erreur est suivi d'un test
+ * qui branche vers le bloc {@code CATCH} courant (ou vers le bloc de sortie
+ * d'erreur de la fonction).</p>
  */
 public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
 
-    private final IrBuilder ir;
+    private record FunctionDef(String name, String symbol, List<String> params,
+                               FunctionDeclarationContext context) {
+    }
+
+    private final String sourceName;
+    private final String targetTriple;
+    private final IrBuilder.StringPool stringPool = new IrBuilder.StringPool();
+    private final Map<String, FunctionDef> functions = new LinkedHashMap<>();
+
+    private IrBuilder ir;
+    private IrBuilder.Block errorHandlerBlock;
 
     public MisplIrVisitor(String sourceName, String targetTriple) {
-        this.ir = new IrBuilder(sourceName, targetTriple);
+        this.sourceName = sourceName;
+        this.targetTriple = targetTriple;
     }
 
     /** Génère le module complet pour un script et retourne le texte .ll. */
     public String compile(ScriptContext script) {
+        functions.clear();
+
+        // 1) Inventaire des fonctions utilisateur (indépendant de l'ordre).
+        for (FunctionDeclarationContext declaration : script.functionDeclaration()) {
+            String name = declaration.IDENTIFIER().getText();
+            String key = name.toUpperCase(Locale.ROOT);
+            if (functions.containsKey(key)) {
+                throw new CompilerException("IR", "Fonction déjà définie : " + name);
+            }
+            List<String> params = new ArrayList<>();
+            if (declaration.parameterList() != null) {
+                for (TerminalNode identifier : declaration.parameterList().IDENTIFIER()) {
+                    String param = identifier.getText().toUpperCase(Locale.ROOT);
+                    if (params.contains(param)) {
+                        throw new CompilerException("IR", "Paramètre dupliqué dans la fonction "
+                                + name + " : " + identifier.getText());
+                    }
+                    params.add(param);
+                }
+            }
+            String symbol = "mispl_fn_" + name.toLowerCase(Locale.ROOT);
+            functions.put(key, new FunctionDef(name, symbol, params, declaration));
+        }
+
+        List<IrBuilder> builders = new ArrayList<>();
+
+        // 2) Corps principal (@mispl_main).
+        ir = new IrBuilder(sourceName, targetTriple, RuntimeContract.ENTRY_FUNCTION,
+                List.of(), stringPool);
+        IrBuilder.Block mainErrorBlock = ir.createBlock();
+        errorHandlerBlock = mainErrorBlock;
         visitStatements(script.statement());
         ir.finishFunction();
-        return ir.render();
+        ir.position(mainErrorBlock);
+        String fatal = ir.callPtr(FATAL_ERROR, List.of());
+        ir.returnPtr(fatal);
+        builders.add(ir);
+
+        // 3) Fonctions utilisateur.
+        for (FunctionDef def : functions.values()) {
+            List<String> llvmParams = new ArrayList<>();
+            for (int i = 0; i < def.params().size(); i++) {
+                llvmParams.add("arg" + i);
+            }
+            ir = new IrBuilder(sourceName, targetTriple, def.symbol(), llvmParams, stringPool);
+            for (int i = 0; i < def.params().size(); i++) {
+                ir.declareParameter(def.params().get(i), "%arg" + i);
+            }
+            IrBuilder.Block functionErrorBlock = ir.createBlock();
+            errorHandlerBlock = functionErrorBlock;
+            visitStatements(def.context().statement());
+            ir.finishFunction();
+            ir.position(functionErrorBlock);
+            String unknown = ir.callPtr(UNKNOWN, List.of());
+            ir.returnPtr(unknown);
+            builders.add(ir);
+        }
+
+        return IrBuilder.renderModule(sourceName, targetTriple, stringPool, builders);
     }
 
     // ==================================================================
@@ -114,36 +207,59 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
     public String visitAssignmentStatement(AssignmentStatementContext ctx) {
         String value = visit(ctx.expression());
         AssignableTargetContext target = ctx.assignableTarget();
-        List<TerminalNode> identifiers = target.IDENTIFIER();
-        List<TerminalNode> dots = target.DOT();
+        AssignableBaseContext base = target.assignableBase();
+        List<AssignSuffixContext> suffixes = target.assignSuffix();
 
-        // Seconde alternative de la règle : DOT IDENTIFIER (...)*  => point initial.
-        boolean leadingDot = dots.size() == identifiers.size();
-
-        if (!leadingDot && identifiers.size() == 1) {
-            // Affectation d'une variable locale.
-            ir.storeVariable(identifiers.get(0).getText(), value);
+        if (base.IDENTIFIER() != null) {
+            if (suffixes.isEmpty()) {
+                ir.storeVariable(base.IDENTIFIER().getText(), value);
+                return null;
+            }
+            String container = ir.loadVariable(base.IDENTIFIER().getText());
+            assignThroughSuffixes(container, suffixes, value);
             return null;
         }
 
-        // Affectation d'un chemin membre : a.b.c := v  ou  .a.b := v.
-        String container = "null";
-        int firstMember = 0;
-        if (!leadingDot) {
-            container = ir.loadVariable(identifiers.get(0).getText());
-            firstMember = 1;
+        if (base.DOT() != null) {
+            String firstMember = ir.internString(base.memberName().getText());
+            if (suffixes.isEmpty()) {
+                ir.callPtr(SET_MEMBER, List.of("ptr null", "ptr " + firstMember, "ptr " + value));
+                return null;
+            }
+            String container = ir.callPtr(GET_MEMBER, List.of("ptr null", "ptr " + firstMember));
+            assignThroughSuffixes(container, suffixes, value);
+            return null;
         }
-        // Tous les membres intermédiaires sont lus...
-        for (int i = firstMember; i < identifiers.size() - 1; i++) {
-            String memberName = ir.internString(identifiers.get(i).getText());
-            container = ir.callPtr(GET_MEMBER, List.of(
-                    "ptr " + container, "ptr " + memberName));
+
+        // Base parenthésée : (expression)[index] := valeur, etc.
+        String container = visit(base.expression());
+        if (!suffixes.isEmpty()) {
+            assignThroughSuffixes(container, suffixes, value);
         }
-        // ...et le dernier est écrit via le setter du runtime.
-        String lastMember = ir.internString(identifiers.get(identifiers.size() - 1).getText());
-        ir.callPtr(SET_MEMBER, List.of(
-                "ptr " + container, "ptr " + lastMember, "ptr " + value));
         return null;
+    }
+
+    private void assignThroughSuffixes(String container, List<AssignSuffixContext> suffixes,
+                                       String value) {
+        String current = container;
+        for (int i = 0; i < suffixes.size() - 1; i++) {
+            AssignSuffixContext suffix = suffixes.get(i);
+            if (suffix.DOT() != null) {
+                String member = ir.internString(suffix.memberName().getText());
+                current = ir.callPtr(GET_MEMBER, List.of("ptr " + current, "ptr " + member));
+            } else {
+                String key = visit(suffix.expression());
+                current = ir.callPtr(INDEX, List.of("ptr " + current, "ptr " + key));
+            }
+        }
+        AssignSuffixContext last = suffixes.get(suffixes.size() - 1);
+        if (last.DOT() != null) {
+            String member = ir.internString(last.memberName().getText());
+            ir.callPtr(SET_MEMBER, List.of("ptr " + current, "ptr " + member, "ptr " + value));
+        } else {
+            String key = visit(last.expression());
+            ir.callPtr(SET_INDEX, List.of("ptr " + current, "ptr " + key, "ptr " + value));
+        }
     }
 
     @Override
@@ -209,6 +325,53 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
         }
 
         ir.position(endBlock);
+        return null;
+    }
+
+    @Override
+    public String visitTryStatement(TryStatementContext ctx) {
+        IrBuilder.Block outerHandler = errorHandlerBlock;
+        CatchClauseContext catchClause = ctx.catchClause();
+
+        IrBuilder.Block endBlock = ir.createBlock();
+        IrBuilder.Block catchBlock = catchClause != null ? ir.createBlock() : null;
+
+        // Le corps de TRY redirige ses erreurs vers CATCH s'il existe, sinon
+        // vers le gestionnaire englobant.
+        errorHandlerBlock = catchBlock != null ? catchBlock : outerHandler;
+        visitStatements(ctx.statement());
+        if (!ir.isTerminated()) {
+            ir.branch(endBlock);
+        }
+
+        if (catchClause != null) {
+            ir.position(catchBlock);
+            // Une erreur survenue dans le CATCH lui-même remonte au gestionnaire
+            // englobant.
+            errorHandlerBlock = outerHandler;
+            String captured = ir.callPtr(CAPTURE_ERROR, List.of());
+            if (catchClause.IDENTIFIER() != null) {
+                ir.storeVariable(catchClause.IDENTIFIER().getText(), captured);
+            }
+            visitStatements(catchClause.statement());
+            if (!ir.isTerminated()) {
+                ir.branch(endBlock);
+            }
+        }
+
+        ir.position(endBlock);
+        errorHandlerBlock = outerHandler;
+        return null;
+    }
+
+    @Override
+    public String visitThrowStatement(ThrowStatementContext ctx) {
+        ExpressionContext expression = ctx.expression();
+        String value = expression != null ? visit(expression) : unknownValue();
+        ir.callPtr(THROW, List.of("ptr " + value));
+        if (!ir.isTerminated()) {
+            ir.branch(errorHandlerBlock);
+        }
         return null;
     }
 
@@ -372,17 +535,18 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
     @Override
     public String visitMemberOrMethodExpr(MemberOrMethodExprContext ctx) {
         String base = visit(ctx.logicExpr());
-        String member = ctx.IDENTIFIER().getText();
+        String member = ctx.memberName().getText();
         String memberGlobal = ir.internString(member);
 
         if (ctx.LPAREN() != null) {
             List<String> arguments = evaluateArguments(ctx.argumentList());
             String array = ir.buildArgumentArray(arguments);
-            return ir.callPtr(CALL_METHOD, List.of(
+            String result = ir.callPtr(CALL_METHOD, List.of(
                     "ptr " + base,
                     "ptr " + memberGlobal,
                     "i32 " + arguments.size(),
                     "ptr " + array));
+            return afterPotentialError(result);
         }
         return ir.callPtr(GET_MEMBER, List.of("ptr " + base, "ptr " + memberGlobal));
     }
@@ -406,14 +570,27 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
 
     @Override
     public String visitFunctionCallExpr(FunctionCallExprContext ctx) {
-        String name = ctx.IDENTIFIER().getText();
-        String nameGlobal = ir.internString(name);
+        String name = ctx.functionName().getText();
         List<String> arguments = evaluateArguments(ctx.argumentList());
+
+        FunctionDef userFunction = functions.get(name.toUpperCase(Locale.ROOT));
+        if (userFunction != null) {
+            List<String> callArguments = new ArrayList<>();
+            for (int i = 0; i < userFunction.params().size(); i++) {
+                String arg = i < arguments.size() ? arguments.get(i) : unknownValue();
+                callArguments.add("ptr " + arg);
+            }
+            String result = ir.callPtr(userFunction.symbol(), callArguments);
+            return afterPotentialError(result);
+        }
+
+        String nameGlobal = ir.internString(name);
         String array = ir.buildArgumentArray(arguments);
-        return ir.callPtr(CALL_BUILTIN, List.of(
+        String result = ir.callPtr(CALL_BUILTIN, List.of(
                 "ptr " + nameGlobal,
                 "i32 " + arguments.size(),
                 "ptr " + array));
+        return afterPotentialError(result);
     }
 
     @Override
@@ -424,19 +601,45 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
     @Override
     public String visitContextMemberExpr(ContextMemberExprContext ctx) {
         // Point initial : membre de l'objet contexte courant (racine => null).
-        String member = ctx.IDENTIFIER().getText();
+        String member = ctx.memberName().getText();
         String memberGlobal = ir.internString(member);
 
         if (ctx.LPAREN() != null) {
             List<String> arguments = evaluateArguments(ctx.argumentList());
             String array = ir.buildArgumentArray(arguments);
-            return ir.callPtr(CALL_METHOD, List.of(
+            String result = ir.callPtr(CALL_METHOD, List.of(
                     "ptr null",
                     "ptr " + memberGlobal,
                     "i32 " + arguments.size(),
                     "ptr " + array));
+            return afterPotentialError(result);
         }
         return ir.callPtr(GET_MEMBER, List.of("ptr null", "ptr " + memberGlobal));
+    }
+
+    @Override
+    public String visitArrayLiteralExpr(ArrayLiteralExprContext ctx) {
+        List<String> arguments = evaluateArguments(ctx.argumentList());
+        String array = ir.buildArgumentArray(arguments);
+        return ir.callPtr(MAKE_ARRAY, List.of(
+                "i32 " + arguments.size(),
+                "ptr " + array));
+    }
+
+    @Override
+    public String visitDictLiteralExpr(DictLiteralExprContext ctx) {
+        List<String> values = new ArrayList<>();
+        if (ctx.dictEntryList() != null) {
+            for (DictEntryContext entry : ctx.dictEntryList().dictEntry()) {
+                List<ExpressionContext> expressions = entry.expression();
+                values.add(visit(expressions.get(0)));
+                values.add(visit(expressions.get(1)));
+            }
+        }
+        String array = ir.buildArgumentArray(values);
+        return ir.callPtr(MAKE_DICT, List.of(
+                "i32 " + values.size(),
+                "ptr " + array));
     }
 
     @Override
@@ -500,6 +703,20 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
     private String truthI1(String ptrValue) {
         String i32 = ir.callI32(IS_TRUE, List.of("ptr " + ptrValue));
         return ir.i1NonZero(i32);
+    }
+
+    /**
+     * Après un appel susceptible de lever une erreur structurée, teste le
+     * drapeau du runtime et branche vers le gestionnaire courant si besoin.
+     * Le résultat de l'appel reste défini dans le bloc de continuation.
+     */
+    private String afterPotentialError(String value) {
+        String active = ir.callI32(ERROR_ACTIVE, List.of());
+        String condition = ir.i1NonZero(active);
+        IrBuilder.Block continuation = ir.createBlock();
+        ir.condBranch(condition, errorHandlerBlock, continuation);
+        ir.position(continuation);
+        return value;
     }
 
     private List<String> evaluateArguments(ArgumentListContext argumentList) {

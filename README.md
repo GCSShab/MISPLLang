@@ -215,6 +215,9 @@ Toutes les opérations sont des appels au runtime :
 | Comparaisons | `mispl_eq/neq/lt/le/gt/ge` |
 | Objets | `mispl_get_member`, `mispl_set_member`, `mispl_call_method`, `mispl_index` |
 | Fonctions natives | `mispl_call_builtin` (Lookup, Entry, SubStr, Replace, Trim, Upper, ...) |
+| Mathématiques | `mispl_call_builtin` (`Sqrt`, `Pow`, `Exp`, `Log`, `Sin`, `Cos`, `Atan2`, `Min`, `Max`, `Round`, `Mod`, `Gcd`, `Pi`, ...) |
+| Fichiers | `mispl_call_builtin` (`FileOpen/Read/Write/Close`, `FileReadAll/WriteAll`, `FileDelete/Rename/Move/Copy`, `FileMkdir/FileList`, ...) |
+| Mise en page console | `Message` étendu (largeur, alignement, remplissage, style), `Print`, `PadLeft/Right`, `Center`, `WrapText`, `Rule`, `Box`, `FormatNumber` |
 
 Le runtime fournit aussi le `main` natif : il parse les `--ctx cle=valeur`,
 appelle `mispl_main()` (la fonction générée), puis imprime la valeur retournée
@@ -262,11 +265,18 @@ dans ce contexte via `mispl_set_member`.
 Toutes les règles de la grammaire sont abaissées :
 
 - Déclarations `TYPE a, b, ...;` (type ignoré, typage dynamique).
-- Affectation simple `x := expr;` et de chemin `a.b.c := expr;`, `.x := ...`.
+- Affectation simple `x := expr;` et de chemin `a.b.c := expr;`, `.x := ...`,
+  ainsi que l'affectation indexée `t[i] := expr;` / `d[cle] := expr;`.
 - `IF cond THEN ... [ELSE ...] ENDIF;` (imbricables).
 - `WHILE cond DO ... DONE;`.
 - `RETURN [expr];`.
-- Expression conditionnelle inline `(IF c THEN e1 ELSE e2)`.
+- Fonctions utilisateur `FUNCTION nom(params) ... ENDFUNCTION;` avec portée
+  locale, appels directs et récursion.
+- Gestion d'erreurs structurée : `TRY ... CATCH [(e)] ... ENDTRY;`,
+  `THROW [expr];`, `Error(message, code)`, `Assert(condition, message)`.
+- Collections natives : tableaux `[...]`, dictionnaires `{cle: valeur, ...}`,
+  accès `t[i]`, `d[cle]` et `d.cle`, affectation indexée.
+- `IF` conditionnel inline `(IF c THEN e1 ELSE e2)`.
 - Opérateurs `+ - * /`, comparaisons `= <> < <= > >=`, `AND OR NOT !`,
   unaires `+ -`.
 - Littéraux entiers, décimaux (dont `.9`), chaînes (`""` échappé, antislash
@@ -283,10 +293,48 @@ Fonctions natives du runtime (entre autres) : `Message`, `Lookup`, `Entry`,
 `CurrentUser`, ... Toute fonction inconnue reçoit une valeur de contexte
 éponyme si elle existe, sinon `?`.
 
-> Note : la grammaire MISPL fournie ne définit **pas** de fonctions
-> utilisateur (`FUNCTION`/`SUB`) : un script est une séquence d'instructions
-> aboutissant à `mispl_main`. Les appels sont donc des fonctions natives ou
-> des méthodes/objets de contexte.
+Extensions intégrées au runtime et au langage :
+
+- **Mathématiques** : `Abs`, `Sign`, `Min`, `Max`, `Clamp`, `Sqrt`, `Cbrt`,
+  `Pow`, `Exp`, `Log`, `Log10`, `Log2`, `Sin`, `Cos`, `Tan`, `Asin`, `Acos`,
+  `Atan`, `Atan2`, `Sinh`, `Cosh`, `Tanh`, `Asinh`, `Acosh`, `Atanh`,
+  `Degrees`, `Radians`, `Floor`, `Ceil`, `Trunc`, `Round`, `Frac`, `Mod`,
+  `Hypot`, `Factorial`, `Gcd`, `Lcm`, `Pi`, `E`, `IsFinite`.
+- **Fichiers** : `FileOpen`, `FileClose`, `FileCloseAll`, `FileRead`,
+  `FileReadLine`, `FileEOF`, `FileReadAll`, `FileWrite`, `FileWriteLine`,
+  `FileWriteAll`, `FileAppendAll`, `FileExists`, `FileIsFile`,
+  `FileIsDirectory`, `FileSize`, `FileDelete`, `FileRename`, `FileMove`,
+  `FileCopy`, `FileMkdir`, `FileMkdirs`, `FileRmdir`, `FileList`, `FileSeek`,
+  `FileTell`, `FileRewind`, `FileFlush`, `FileLastError`/`LastError`,
+  `FilePathJoin`, `FilePathName`, `FilePathDir`, `FilePathExt`.
+- **Mise en page console** : `Message` étendu
+  (`Message(texte, largeur, alignement, remplissage, style)`), `Print`,
+  `NewLine`, `ClearScreen`, `PadLeft`, `PadRight`, `Center`/`CenterText`,
+  `WrapText`, `Repeat`/`RepeatText`, `Rule`, `Box`, `FormatNumber`,
+  `ReadLine`.
+- **Tableaux** : `Array`/`ArrayNew`/`MakeArray`, `ArrayPush`/`Push`,
+  `ArrayPop`/`Pop`, `ArrayGet`, `ArraySet`, `ArrayInsert`, `ArrayRemoveAt`,
+  `ArrayRemove`, `ArrayClear`, `ArrayContains`, `ArrayIndexOf`, `ArraySlice`,
+  `ArrayReverse`, `ArraySort`, `ArrayCopy`, `ArrayJoin`,
+  `ArrayFromText`/`Split`, `ArrayLen`/`ArraySize`, `IsArray`, plus `Len` et
+  `TypeOf` étendus aux collections.
+- **Dictionnaires** : `Dict`/`DictNew`/`NewDict`/`Map`/`MapNew`, `DictGet`,
+  `DictSet`, `DictHas`/`DictContains`, `DictRemove`, `DictClear`,
+  `DictKeys`, `DictValues`, `DictLen`/`DictSize`, `IsDict`/`IsMap`.
+- **Erreurs structurées** : `Throw`/`ThrowError`/`Raise`, `Error`/`Fail`,
+  `Assert`, `ErrorInfo`, `ErrorMessage`, `ErrorCode`, `ErrorType`,
+  `ErrorValue`, `HasError`, `ClearError` ; syntaxe `TRY`/`CATCH`/`THROW`.
+
+La référence détaillée (paramètres, modes, exemples et sorties) se trouve dans
+le [`GUIDE_UTILISATEUR_MISPL.md`](GUIDE_UTILISATEUR_MISPL.md) (sections 8.6 à
+8.12), avec des exemples complets dans
+[`samples/08_math_fichiers_formatage.mispl`](samples/08_math_fichiers_formatage.mispl)
+et
+[`samples/09_fonctions_collections_erreurs.mispl`](samples/09_fonctions_collections_erreurs.mispl).
+Le dossier [`samples/`](samples/README.md) contient également les cas unitaires
+`10_fonctions_utilisateur.mispl` à `16_erreurs_explicites.mispl` couvrant
+fonctions, fichiers, répertoires, tableaux, dictionnaires, fonctions natives
+et erreurs structurées, avec leurs sorties `[OK]` documentées.
 
 ---
 
@@ -307,6 +355,13 @@ La suite (JUnit 5) contient :
   `ir/asm/obj/bc`, `--delete-ir`, erreur de parsing).
 - `LlvmAsGateTest` : un faux `llvm-as` en échec prouve que Clang n'est pas
   appelé et que le `.ll` est conservé.
+- `BuiltinsExtensionsTest` : compile et exécute les fonctions mathématiques,
+  le cycle complet de fichiers/répertoires et la mise en page `Message`
+  (largeur, alignement, bordures, styles).
+- `UserFunctionsCollectionsErrorsTest` : fonctions utilisateur (paramètres,
+  récursion, portée locale), tableaux et dictionnaires natifs, erreurs
+  structurées `TRY/CATCH/THROW` (propagation, imbrication, erreur non
+  capturée).
 - `CorpusCodegenTest` : parse + génère l'IR des **4 302** scripts.
 
 Validation LLVM complète optionnelle du corpus via le test dédié :

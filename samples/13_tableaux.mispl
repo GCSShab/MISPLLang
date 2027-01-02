@@ -1,0 +1,82 @@
+/* ============================================================================
+ * 13_tableaux.mispl — Cas unitaires des tableaux natifs.
+ *
+ * Littéraux, lecture/écriture par index (positif, négatif, hors limites),
+ * extension automatique, fonctions Array* et tableaux imbriqués.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " | attendu=[" + Attendu + "] | obtenu=[" + Obtenu + "]");
+    ENDIF;
+ENDFUNCTION
+
+Message("=== Creation et acces ===");
+A := [3, 1, 2];
+Verif("type tableau", TypeOf(A), "ARRAY");
+Verif("taille initiale", Len(A), 3);
+Verif("propriete Length", A.Length, 3);
+Verif("lecture index 0", A[0], 3);
+Verif("lecture index negatif", A[-1], 2);
+Verif("index hors limites inconnu", TypeOf(A[9]), "UNKNOWN");
+A[1] := 7;
+Verif("affectation par index", ArrayJoin(A, ","), "3,7,2");
+A[5] := 9;
+Verif("extension automatique taille", Len(A), 6);
+Verif("extension automatique valeur", A[5], 9);
+Verif("trou rempli par inconnu", TypeOf(A[3]), "UNKNOWN");
+Verif("IsArray vrai", IsArray(A), TRUE);
+Verif("IsDict faux", IsDict(A), FALSE);
+Verif("constructeur vide", Len(Array()), 0);
+Verif("constructeur variadique", ArrayJoin(MakeArray(1, 2), ","), "1,2");
+Verif("alias ArrayNew", Len(ArrayNew()), 0);
+
+Message("=== Fonctions Array* ===");
+B := [5, 2, 9, 1];
+Verif("ArrayPush multiple", ArrayPush(B, 4, 7), 6);
+Verif("contenu apres ArrayPush", ArrayJoin(B, ","), "5,2,9,1,4,7");
+Verif("ArrayPop", ArrayPop(B), 7);
+Verif("taille apres ArrayPop", Len(B), 5);
+Verif("ArrayInsert au milieu", ArrayInsert(B, 1, 8), TRUE);
+Verif("contenu apres ArrayInsert", ArrayJoin(B, ","), "5,8,2,9,1,4");
+Verif("ArraySet", ArraySet(B, 0, 6), TRUE);
+Verif("ArrayGet", ArrayGet(B, 0), 6);
+Verif("ArrayRemoveAt valeur", ArrayRemoveAt(B, 2), 2);
+Verif("contenu apres ArrayRemoveAt", ArrayJoin(B, ","), "6,8,9,1,4");
+Verif("ArrayRemove present", ArrayRemove(B, 9), TRUE);
+Verif("ArrayRemove absent", ArrayRemove(B, 99), FALSE);
+Verif("contenu apres ArrayRemove", ArrayJoin(B, ","), "6,8,1,4");
+Verif("ArrayContains vrai", ArrayContains(B, 8), TRUE);
+Verif("ArrayContains faux", ArrayContains(B, 99), FALSE);
+Verif("ArrayIndexOf present", ArrayIndexOf(B, 1), 2);
+Verif("ArrayIndexOf absent", ArrayIndexOf(B, 99), -1);
+Verif("ArraySlice positif", ArrayJoin(ArraySlice(B, 1, 3), ","), "8,1");
+Verif("ArraySlice negatif", ArrayJoin(ArraySlice(B, -2, 4), ","), "1,4");
+
+C := ArrayCopy(B);
+Verif("ArrayReverse", ArrayJoin(ArrayReverse(C), ","), "4,1,8,6");
+Verif("copie independante", ArrayJoin(B, ","), "6,8,1,4");
+Verif("ArraySort croissant", ArrayJoin(ArraySort(B), ","), "1,4,6,8");
+Verif("ArraySort decroissant", ArrayJoin(ArraySort(B, "DESC"), ","), "8,6,4,1");
+Verif("ArrayJoin separateur", ArrayJoin(B, "-"), "8-6-4-1");
+
+Message("=== Decoupage et nettoyage ===");
+T := ArrayFromText("rouge,vert,bleu", ",");
+Verif("ArrayFromText taille", Len(T), 3);
+Verif("ArrayFromText contenu", ArrayJoin(T, "|"), "rouge|vert|bleu");
+Verif("Split alias", ArrayJoin(Split("a;b;c", ";"), "-"), "a-b-c");
+Verif("ArrayClear", ArrayClear(B), TRUE);
+Verif("taille apres ArrayClear", Len(B), 0);
+Verif("ArrayPop sur tableau vide", TypeOf(ArrayPop(B)), "UNKNOWN");
+Verif("ArrayPush apres vidage", ArrayPush(B, 10), 1);
+Verif("contenu apres vidage", ArrayJoin(B, ","), "10");
+
+Message("=== Tableaux imbriques ===");
+M := [[1, 2], [3, 4]];
+Verif("lecture imbriquee", M[1][0], 3);
+M[1][0] := 99;
+Verif("affectation imbriquee", ArrayJoin(M[1], ","), "99,4");
+
+RETURN ?;

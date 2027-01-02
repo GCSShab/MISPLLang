@@ -52,7 +52,18 @@ public final class RuntimeContract {
     public static final String SET_MEMBER = "mispl_set_member";
     public static final String CALL_METHOD = "mispl_call_method";
     public static final String INDEX = "mispl_index";
+    public static final String SET_INDEX = "mispl_set_index";
     public static final String CALL_BUILTIN = "mispl_call_builtin";
+
+    // ---- Collections natives -----------------------------------------------
+    public static final String MAKE_ARRAY = "mispl_make_array";
+    public static final String MAKE_DICT = "mispl_make_dict";
+
+    // ---- Erreurs structurées ------------------------------------------------
+    public static final String ERROR_ACTIVE = "mispl_error_active";
+    public static final String THROW = "mispl_throw";
+    public static final String CAPTURE_ERROR = "mispl_capture_error";
+    public static final String FATAL_ERROR = "mispl_fatal_error";
 
     /**
      * Déclarations LLVM IR de toutes les fonctions runtime utilisées.
@@ -83,7 +94,14 @@ public final class RuntimeContract {
                 "declare ptr @mispl_set_member(ptr, ptr, ptr)",
                 "declare ptr @mispl_call_method(ptr, ptr, i32, ptr)",
                 "declare ptr @mispl_index(ptr, ptr)",
-                "declare ptr @mispl_call_builtin(ptr, i32, ptr)"
+                "declare ptr @mispl_set_index(ptr, ptr, ptr)",
+                "declare ptr @mispl_call_builtin(ptr, i32, ptr)",
+                "declare ptr @mispl_make_array(i32, ptr)",
+                "declare ptr @mispl_make_dict(i32, ptr)",
+                "declare i32 @mispl_error_active()",
+                "declare ptr @mispl_throw(ptr)",
+                "declare ptr @mispl_capture_error()",
+                "declare ptr @mispl_fatal_error()"
         );
     }
 }

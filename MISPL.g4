@@ -11,7 +11,7 @@ options {
 // =============================================================================
 
 script
-    : statement* EOF
+    : (functionDeclaration | statement)* EOF
     ;
 
 statement
@@ -19,9 +19,19 @@ statement
     | assignmentStatement   # AssignStmt
     | ifStatement           # IfStmt
     | whileStatement        # WhileStmt
+    | tryStatement          # TryStmt
+    | throwStatement        # ThrowStmt
     | returnStatement       # ReturnStmt
     | expressionStatement   # ExprStmt
     | emptyStatement        # EmptyStmt
+    ;
+
+functionDeclaration
+    : FUNCTION IDENTIFIER LPAREN parameterList? RPAREN statement* ENDFUNCTION SEMI?
+    ;
+
+parameterList
+    : IDENTIFIER (COMMA IDENTIFIER)*
     ;
 
 varDeclaration
@@ -40,8 +50,27 @@ assignmentStatement
     ;
 
 assignableTarget
-    : IDENTIFIER (DOT IDENTIFIER)*
-    | DOT IDENTIFIER (DOT IDENTIFIER)*
+    : assignableBase assignSuffix*
+    ;
+
+assignableBase
+    : IDENTIFIER
+    | DOT memberName
+    | LPAREN expression RPAREN
+    ;
+
+assignSuffix
+    : DOT memberName
+    | LBRACK expression RBRACK
+    ;
+
+memberName
+    : IDENTIFIER
+    | FUNCTION
+    | TRY
+    | CATCH
+    | ENDTRY
+    | THROW
     ;
 
 ifStatement
@@ -50,6 +79,18 @@ ifStatement
 
 whileStatement
     : WHILE expression DO statement* DONE SEMI
+    ;
+
+tryStatement
+    : TRY statement* catchClause? ENDTRY SEMI
+    ;
+
+catchClause
+    : CATCH (LPAREN IDENTIFIER? RPAREN)? statement*
+    ;
+
+throwStatement
+    : THROW expression? SEMI
     ;
 
 returnStatement
@@ -78,7 +119,7 @@ ifExpression
 
 // Operator precedence from highest (top) to lowest (bottom).
 logicExpr
-    : logicExpr DOT IDENTIFIER (LPAREN argumentList? RPAREN)?               # MemberOrMethodExpr
+    : logicExpr DOT memberName (LPAREN argumentList? RPAREN)?               # MemberOrMethodExpr
     | logicExpr LBRACK expression RBRACK                                    # IndexExpr
     | op=(PLUS | MINUS) logicExpr                                           # UnaryExpr
     | logicExpr op=(STAR | SLASH) logicExpr                                 # MulDivExpr
@@ -92,14 +133,29 @@ logicExpr
 
 primary
     : literal                                                               # LiteralExpr
-    | IDENTIFIER LPAREN argumentList? RPAREN                                # FunctionCallExpr
+    | functionName LPAREN argumentList? RPAREN                              # FunctionCallExpr
     | IDENTIFIER                                                            # IdentifierExpr
-    | DOT IDENTIFIER (LPAREN argumentList? RPAREN)?                         # ContextMemberExpr
+    | DOT memberName (LPAREN argumentList? RPAREN)?                         # ContextMemberExpr
     | LPAREN expression RPAREN                                              # ParenExpr
+    | LBRACK argumentList? RBRACK                                           # ArrayLiteralExpr
+    | LBRACE dictEntryList? RBRACE                                          # DictLiteralExpr
+    ;
+
+functionName
+    : IDENTIFIER
+    | THROW
     ;
 
 argumentList
     : expression (COMMA expression)*
+    ;
+
+dictEntryList
+    : dictEntry (COMMA dictEntry)*
+    ;
+
+dictEntry
+    : expression COLON expression
     ;
 
 literal
@@ -129,6 +185,12 @@ WHILE       : 'while' ;
 DO          : 'do' ;
 DONE        : 'done' ;
 RETURN      : 'return' ;
+FUNCTION    : 'function' ;
+ENDFUNCTION : 'endfunction' ;
+TRY         : 'try' ;
+CATCH       : 'catch' ;
+ENDTRY      : 'endtry' ;
+THROW       : 'throw' ;
 AND         : 'and' ;
 OR          : 'or' ;
 NOT         : 'not' ;
@@ -158,6 +220,9 @@ LPAREN      : '(' ;
 RPAREN      : ')' ;
 LBRACK      : '[' ;
 RBRACK      : ']' ;
+LBRACE      : '{' ;
+RBRACE      : '}' ;
+COLON       : ':' ;
 
 // Literals
 // Double quotes are escaped by doubling (""). Backslashes are literal characters

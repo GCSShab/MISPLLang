@@ -1,0 +1,88 @@
+/* ============================================================================
+ * 10_fonctions_utilisateur.mispl — Cas unitaires des fonctions utilisateur.
+ *
+ * Paramètres, valeur de retour, récursion simple et croisée, portée locale,
+ * arguments manquants ou supplémentaires et partage des collections.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " | attendu=[" + Attendu + "] | obtenu=[" + Obtenu + "]");
+    ENDIF;
+ENDFUNCTION
+
+FUNCTION Carre(X)
+    RETURN X * X;
+ENDFUNCTION
+
+FUNCTION Addition(A, B)
+    RETURN A + B;
+ENDFUNCTION
+
+FUNCTION Factorielle(N)
+    IF N <= 1 THEN
+        RETURN 1;
+    ENDIF;
+    RETURN N * Factorielle(N - 1);
+ENDFUNCTION
+
+FUNCTION Fibonacci(N)
+    IF N <= 1 THEN
+        RETURN N;
+    ENDIF;
+    RETURN Fibonacci(N - 1) + Fibonacci(N - 2);
+ENDFUNCTION
+
+/* Récursion croisée : EstPair appelle EstImpair déclarée plus bas. */
+FUNCTION EstPair(N)
+    IF N = 0 THEN
+        RETURN TRUE;
+    ENDIF;
+    RETURN EstImpair(N - 1);
+ENDFUNCTION
+
+FUNCTION EstImpair(N)
+    IF N = 0 THEN
+        RETURN FALSE;
+    ENDIF;
+    RETURN EstPair(N - 1);
+ENDFUNCTION
+
+FUNCTION PorteeLocale()
+    X := 55;
+    RETURN X;
+ENDFUNCTION
+
+FUNCTION RetourImplicite()
+    TEMPORAIRE := 1;
+ENDFUNCTION
+
+FUNCTION AjouterElement(T, Valeur)
+    ArrayPush(T, Valeur);
+    RETURN Len(T);
+ENDFUNCTION
+
+FUNCTION TypeArgument(X)
+    RETURN TypeOf(X);
+ENDFUNCTION
+
+X := 10;
+Verif("parametres et retour", Addition(4, 5), 9);
+Verif("nom de fonction insensible a la casse", carre(7), 49);
+Verif("recursion factorielle", Factorielle(6), 720);
+Verif("recursion fibonacci", Fibonacci(10), 55);
+Verif("recursion croisee pair", EstPair(10), TRUE);
+Verif("recursion croisee impair", EstImpair(9), TRUE);
+Verif("portee locale valeur", PorteeLocale(), 55);
+Verif("portee locale isolee du script", X, 10);
+Verif("retour implicite inconnu", TypeOf(RetourImplicite()), "UNKNOWN");
+Verif("argument manquant inconnu", TypeArgument(), "UNKNOWN");
+Verif("arguments supplementaires ignores", Addition(2, 3, 999), 5);
+
+LISTE := [1, 2];
+Verif("tableau passe par reference", AjouterElement(LISTE, 3), 3);
+Verif("tableau modifie chez l'appelant", ArrayJoin(LISTE, ","), "1,2,3");
+
+RETURN ?;

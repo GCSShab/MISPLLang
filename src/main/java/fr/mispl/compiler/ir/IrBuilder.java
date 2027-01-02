@@ -31,12 +31,18 @@ public final class IrBuilder {
         }
     }
 
+    /** Pool de chaînes globales partagé par toutes les fonctions du module. */
+    public static final class StringPool {
+        private final Map<String, String> globals = new LinkedHashMap<>();
+        private final Map<String, String> definitions = new LinkedHashMap<>();
+        private int seq = 0;
+    }
+
     private final String sourceName;
     private final String targetTriple;
-
-    /** Globales chaînes, dans l'ordre de première rencontre, dédupliquées. */
-    private final Map<String, String> stringGlobals = new LinkedHashMap<>();
-    private int stringSeq = 0;
+    private final String functionName;
+    private final List<String> parameterNames;
+    private final StringPool stringPool;
 
     private final List<Block> blocks = new ArrayList<>();
     private final Block entry;
@@ -44,7 +50,7 @@ public final class IrBuilder {
 
     /** Instructions d'allocation remontées en tête du bloc d'entrée. */
     private final List<String> entryAllocas = new ArrayList<>();
-    /** Initialisations (valeur inconnue) des variables, après les allocas. */
+    /** Initialisations (paramètres ou valeur inconnue), après les allocas. */
     private final List<String> entryInitializers = new ArrayList<>();
 
     private int tempSeq = 0;
@@ -54,8 +60,17 @@ public final class IrBuilder {
     private final Map<String, String> variableAllocas = new LinkedHashMap<>();
 
     public IrBuilder(String sourceName, String targetTriple) {
+        this(sourceName, targetTriple, RuntimeContract.ENTRY_FUNCTION,
+                List.of(), new StringPool());
+    }
+
+    public IrBuilder(String sourceName, String targetTriple, String functionName,
+                     List<String> parameterNames, StringPool stringPool) {
         this.sourceName = sourceName == null ? "mispl-script" : sourceName;
         this.targetTriple = targetTriple == null ? "" : targetTriple;
+        this.functionName = functionName == null ? RuntimeContract.ENTRY_FUNCTION : functionName;
+        this.parameterNames = parameterNames == null ? List.of() : List.copyOf(parameterNames);
+        this.stringPool = stringPool == null ? new StringPool() : stringPool;
         this.entry = new Block("entry");
         this.blocks.add(entry);
         this.current = entry;
@@ -206,22 +221,19 @@ public final class IrBuilder {
      * référence (ex. {@code @.mispl.str.3}).
      */
     public String internString(String value) {
-        String existing = stringGlobals.get(value);
+        String existing = stringPool.globals.get(value);
         if (existing != null) {
             return existing;
         }
-        String name = "@.mispl.str." + (stringSeq++);
+        String name = "@.mispl.str." + (stringPool.seq++);
         int len = LlvmStrings.llvmByteLength(value);
         String escaped = LlvmStrings.toLlvmEscaped(value);
         String definition = name + " = private unnamed_addr constant [" + len + " x i8] c\""
                 + escaped + "\"";
-        stringGlobals.put(value, name);
-        // La définition complète est mémorisée via une map parallèle à l'ordre.
-        globalDefinitions.put(name, definition);
+        stringPool.globals.put(value, name);
+        stringPool.definitions.put(name, definition);
         return name;
     }
-
-    private final Map<String, String> globalDefinitions = new LinkedHashMap<>();
 
     // ------------------------------------------------------------------
     // Variables MISPL (portée fonction, typage dynamique)
@@ -248,6 +260,23 @@ public final class IrBuilder {
         String unknown = freshTemp();
         entryInitializers.add(unknown + " = call ptr @" + RuntimeContract.UNKNOWN + "()");
         entryInitializers.add("store ptr " + unknown + ", ptr " + ref);
+        return ref;
+    }
+
+    /**
+     * Déclare un paramètre de fonction MISPL : son alloca est initialisé avec
+     * la valeur SSA reçue en argument.
+     */
+    public String declareParameter(String misplIdentifier, String llvmArgRef) {
+        String key = normalize(misplIdentifier);
+        String existing = variableAllocas.get(key);
+        if (existing != null) {
+            return existing;
+        }
+        String ref = freshTemp();
+        variableAllocas.put(key, ref);
+        entryAllocas.add(ref + " = alloca ptr");
+        entryInitializers.add("store ptr " + llvmArgRef + ", ptr " + ref);
         return ref;
     }
 
@@ -302,19 +331,28 @@ public final class IrBuilder {
         }
     }
 
-    /** Construit le module LLVM IR complet sous forme de texte. */
+    /** Construit le module LLVM IR complet pour cette unique fonction. */
     public String render() {
+        return renderModule(sourceName, targetTriple, stringPool, List.of(this));
+    }
+
+    /** Construit le module complet (déclarations, chaînes globales, fonctions). */
+    public static String renderModule(String sourceName, String targetTriple,
+                                      StringPool pool, List<IrBuilder> functions) {
+        String safeSource = sourceName == null ? "mispl-script" : sourceName;
+        String safeTriple = targetTriple == null ? "" : targetTriple;
+        StringPool stringPool = pool == null ? new StringPool() : pool;
         StringBuilder out = new StringBuilder(16 * 1024);
 
         out.append("; ============================================================================\n");
         out.append("; MISPLLang compiler - LLVM IR genere automatiquement\n");
         out.append("; Tondeur Herve Copyright(c) 2027\n");
-        out.append("; Source : ").append(safeComment(sourceName)).append('\n');
+        out.append("; Source : ").append(safeComment(safeSource)).append('\n');
         out.append("; Modele : valeurs dynamiques MisplValue* (opaque ptr), runtime C associe\n");
         out.append("; ============================================================================\n");
-        out.append("source_filename = \"").append(escapeSourceName(sourceName)).append("\"\n");
-        if (!targetTriple.isEmpty()) {
-            out.append("target triple = \"").append(targetTriple).append("\"\n");
+        out.append("source_filename = \"").append(escapeSourceName(safeSource)).append("\"\n");
+        if (!safeTriple.isEmpty()) {
+            out.append("target triple = \"").append(safeTriple).append("\"\n");
         }
         out.append('\n');
 
@@ -323,14 +361,29 @@ public final class IrBuilder {
         }
         out.append('\n');
 
-        for (String name : stringGlobals.values()) {
-            out.append(globalDefinitions.get(name)).append('\n');
+        for (String name : stringPool.globals.values()) {
+            out.append(stringPool.definitions.get(name)).append('\n');
         }
-        if (!stringGlobals.isEmpty()) {
+        if (!stringPool.globals.isEmpty()) {
             out.append('\n');
         }
 
-        out.append("define ptr @").append(RuntimeContract.ENTRY_FUNCTION).append("() {\n");
+        for (IrBuilder function : functions) {
+            if (function != null) {
+                out.append(function.renderFunction());
+            }
+        }
+        return out.toString();
+    }
+
+    private String renderFunction() {
+        StringBuilder out = new StringBuilder(8 * 1024);
+        out.append("define ptr @").append(functionName).append('(');
+        for (int i = 0; i < parameterNames.size(); i++) {
+            if (i > 0) out.append(", ");
+            out.append("ptr %").append(parameterNames.get(i));
+        }
+        out.append(") {\n");
 
         // Bloc d'entrée : allocas + initialisations + instructions propres.
         out.append(entry.label).append(":\n");

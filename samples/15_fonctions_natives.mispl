@@ -1,0 +1,92 @@
+/* ============================================================================
+ * 15_fonctions_natives.mispl — Cas unitaires des fonctions natives.
+ *
+ * Texte, listes historiques stockées dans une chaîne, conversions et types,
+ * mathématiques, mise en page et comportement des domaines invalides.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " | attendu=[" + Attendu + "] | obtenu=[" + Obtenu + "]");
+    ENDIF;
+ENDFUNCTION
+
+Message("=== Texte ===");
+Verif("Len chaine", Len("Bonjour"), 7);
+Verif("Trim", Trim("  abc  "), "abc");
+Verif("Upper", Upper("Mispl"), "MISPL");
+Verif("Lower", Lower("MISPL"), "mispl");
+Verif("SubStr avec longueur", SubStr("Bonjour", 2, 4), "onjo");
+Verif("SubStr jusqu'a la fin", SubStr("Bonjour", 4), "jour");
+Verif("Index trouve", Index("Bonjour", "jour"), 4);
+Verif("Index absent", Index("Bonjour", "xyz"), 0);
+Verif("Replace", Replace("a-b-c", "-", ":"), "a:b:c");
+Verif("Chr", Chr(65), "A");
+Verif("IfKnownString inconnu", IfKnownString(?), "");
+Verif("IfKnownString connu", IfKnownString("ok"), "ok");
+
+Message("=== Conversions et types ===");
+Verif("StringToInteger", StringToInteger("42"), 42);
+Verif("StringToInteger invalide", TypeOf(StringToInteger("abc")), "UNKNOWN");
+Verif("StringToFractional", FormatNumber(StringToFractional("3.5"), 2), "3.50");
+Verif("IntegerToString", IntegerToString(17), "17");
+Verif("FractionalToString", FractionalToString(3.14159), "3.14");
+Verif("ToString entier", ToString(123), "123");
+Verif("ToString booleen", ToString(YES), "TRUE");
+Verif("TypeOf entier", TypeOf(1), "INTEGER");
+Verif("TypeOf fraction", TypeOf(1.5), "FRACTIONAL");
+Verif("TypeOf logique", TypeOf(TRUE), "LOGICAL");
+Verif("TypeOf chaine", TypeOf("x"), "STRING");
+Verif("TypeOf inconnu", TypeOf(?), "UNKNOWN");
+
+Message("=== Listes dans une chaine ===");
+Verif("NumEntries", NumEntries("a,b,c"), 3);
+Verif("NumEntries vide", NumEntries(""), 0);
+Verif("Entry", Entry(2, "a,b,c"), "b");
+Verif("Entry separateur", Entry(2, "a|b|c", "|"), "b");
+Verif("Entry hors limites", TypeOf(Entry(9, "a,b")), "UNKNOWN");
+Verif("Lookup present", Lookup("b", "a,b,c"), 2);
+Verif("Lookup absent", Lookup("z", "a,b,c"), 0);
+Verif("RemoveEntry plage", RemoveEntry("a,b,c,d", ",", 2, 2), "a,d");
+Verif("RemoveEntry defaut", RemoveEntry("a,b,c", ",", 2), "a,c");
+
+Message("=== Mathematiques ===");
+Verif("Abs entier", Abs(-5), 5);
+Verif("Abs fraction", FormatNumber(Abs(-2.5), 1), "2.5");
+Verif("Sign negatif", Sign(-4), -1);
+Verif("Sign zero", Sign(0), 0);
+Verif("Sign positif", Sign(4), 1);
+Verif("Min variadique", Min(3, 1, 7), 1);
+Verif("Max variadique", Max(3, 1, 7), 7);
+Verif("Clamp", Clamp(12, 0, 10), 10);
+Verif("Sqrt", FormatNumber(Sqrt(9), 2), "3.00");
+Verif("Cbrt", FormatNumber(Cbrt(27), 2), "3.00");
+Verif("Pow", FormatNumber(Pow(2, 10), 0), "1024");
+Verif("Round entier", Round(2.6), 3);
+Verif("Round decimales", FormatNumber(Round(3.14159, 2), 2), "3.14");
+Verif("Floor", Floor(2.9), 2);
+Verif("Ceil", Ceil(2.1), 3);
+Verif("Trunc negatif", Trunc(-2.9), -2);
+Verif("Mod positif", Mod(17, 5), 2);
+Verif("Mod negatif", Mod(-1, 5), 4);
+Verif("Gcd", Gcd(12, 18), 6);
+Verif("Lcm", Lcm(4, 6), 12);
+Verif("Factorial", Factorial(6), 720);
+Verif("Hypot", FormatNumber(Hypot(3, 4), 1), "5.0");
+Verif("Degrees", FormatNumber(Degrees(Pi()), 0), "180");
+Verif("IsFinite vrai", IsFinite(1), TRUE);
+Verif("Sqrt domaine invalide", TypeOf(Sqrt(-1)), "UNKNOWN");
+Verif("Log domaine invalide", TypeOf(Log(0)), "UNKNOWN");
+Verif("Mod division par zero", TypeOf(Mod(5, 0)), "UNKNOWN");
+
+Message("=== Mise en page ===");
+Verif("PadLeft", PadLeft("x", 3, "0"), "00x");
+Verif("PadRight", PadRight("x", 3, "."), "x..");
+Verif("Center", Center("x", 3, "-"), "-x-");
+Verif("Repeat", Repeat("ab", 3), "ababab");
+Verif("Rule", Rule(5, "="), "=====");
+Verif("FormatNumber defaut", FormatNumber(1.2345), "1.23");
+
+RETURN ?;
