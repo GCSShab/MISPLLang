@@ -11,7 +11,11 @@ options {
 // =============================================================================
 
 script
-    : (functionDeclaration | statement)* EOF
+    : (functionDeclaration | importStatement | statement)* EOF
+    ;
+
+importStatement
+    : IMPORT STRING_LITERAL SEMI
     ;
 
 statement
@@ -21,6 +25,9 @@ statement
     | whileStatement        # WhileStmt
     | tryStatement          # TryStmt
     | throwStatement        # ThrowStmt
+    | foreachStatement      # ForeachStmt
+    | breakStatement        # BreakStmt
+    | continueStatement     # ContinueStmt
     | returnStatement       # ReturnStmt
     | expressionStatement   # ExprStmt
     | emptyStatement        # EmptyStmt
@@ -71,6 +78,14 @@ memberName
     | CATCH
     | ENDTRY
     | THROW
+    | IMPORT
+    | FOREACH
+    | IN
+    | BREAK
+    | CONTINUE
+    | FINALLY
+    | WHEN
+    | NULL
     ;
 
 ifStatement
@@ -82,11 +97,31 @@ whileStatement
     ;
 
 tryStatement
-    : TRY statement* catchClause? ENDTRY SEMI
+    : TRY statement* catchClause* finallyClause? ENDTRY SEMI
     ;
 
 catchClause
-    : CATCH (LPAREN IDENTIFIER? RPAREN)? statement*
+    : CATCH (LPAREN IDENTIFIER? RPAREN)? (WHEN expression)? statement*
+    ;
+
+finallyClause
+    : FINALLY statement*
+    ;
+
+foreachStatement
+    : FOREACH loopVariables IN expression DO statement* DONE SEMI
+    ;
+
+loopVariables
+    : IDENTIFIER (COMMA IDENTIFIER)?
+    ;
+
+breakStatement
+    : BREAK SEMI
+    ;
+
+continueStatement
+    : CONTINUE SEMI
     ;
 
 throwStatement
@@ -139,6 +174,8 @@ primary
     | LPAREN expression RPAREN                                              # ParenExpr
     | LBRACK argumentList? RBRACK                                           # ArrayLiteralExpr
     | LBRACE dictEntryList? RBRACE                                          # DictLiteralExpr
+    | FUNCTION LPAREN parameterList? RPAREN statement* ENDFUNCTION          # LambdaExpr
+    | LPAREN expression RPAREN LPAREN argumentList? RPAREN                  # InvokeExpr
     ;
 
 functionName
@@ -163,6 +200,7 @@ literal
     | NUMBER_LITERAL                                                        # NumberLit
     | booleanLiteral                                                        # BoolLit
     | QUESTION                                                              # UnknownLit
+    | NULL                                                                  # NullLit
     ;
 
 booleanLiteral
@@ -191,6 +229,14 @@ TRY         : 'try' ;
 CATCH       : 'catch' ;
 ENDTRY      : 'endtry' ;
 THROW       : 'throw' ;
+IMPORT      : 'import' ;
+FOREACH     : 'foreach' ;
+IN          : 'in' ;
+BREAK       : 'break' ;
+CONTINUE    : 'continue' ;
+FINALLY     : 'finally' ;
+WHEN        : 'when' ;
+NULL        : 'null' ;
 AND         : 'and' ;
 OR          : 'or' ;
 NOT         : 'not' ;

@@ -20,13 +20,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Test de non-régression sur le corpus réel de 4 302 scripts MISPL :
+ * Test de non-régression sur le corpus réel de scripts MISPL :
  * chaque fichier doit être parsé puis abaissé en IR sans exception.
+ *
+ * <p>Le corpus fourni dans ce dépôt contient actuellement 3 800 fichiers ;
+ * le seuil historique de l'assertion de comptage reste à 4 000. L'assertion
+ * fonctionnelle parcourt ensuite tous les fichiers présents.</p>
  *
  * <p>La vérification optionnelle de validité LLVM (llvm-as sur la totalité
  * des IR) est activée avec {@code -Dmispl.verify.corpus=true} :</p>
  * <pre>{@code
- * mvn test -Dtest=CorpusCodegenTest -Dmispl.verify.corpus=true
+ * mvn test -Dtest=CorpusCodegenTest#everyGeneratedIrPassesLlvmAs -Dmispl.verify.corpus=true
  * }</pre>
  */
 class CorpusCodegenTest {

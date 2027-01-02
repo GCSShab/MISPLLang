@@ -181,7 +181,7 @@ Les noms de types conventionnels rencontrés dans les scripts sont :
 | `FRACTIONAL` | Nombre décimal | `3.14`, `.5` |
 | `STRING` | Chaîne de caractères | `"texte"` |
 | `LOGICAL` | Booléen | `YES`, `NO`, `TRUE`, `FALSE` |
-| `DATE`, `DATETIME` | Date ou horodatage (souvent texte ou entier) | `"2027-01-01"` |
+| `DATE`, `DATETIME` | Date ou horodatage natif (ISO-8601 en texte) | `Date("2027-01-01")` |
 | `ENUMERATED` | Valeur énumérée | `MailPriority["High"]` |
 | `ORDER`, `RESULT`, `SPECIMEN`, `PERSON`, `WARD`, ... | Objet métier ou chemin de contexte | `.Order`, `.Result` |
 
@@ -197,6 +197,7 @@ aussi bien `INTEGER x;` que `ORDER cOrder;` ou `MON_TYPE x;`.
 | Chaîne | Entre guillemets doubles | `"Bonjour"`, `""` |
 | Booléen | `YES`, `NO`, `TRUE`, `FALSE` (insensibles à la casse) | `YES`, `false` |
 | Inconnu | `?` | `?` |
+| Null | `NULL` (insensible à la casse) | `NULL` |
 
 Points à retenir :
 
@@ -204,6 +205,8 @@ Points à retenir :
 - `1.` n'est pas un nombre valide (il faut un chiffre après le point) ;
 - la notation exponentielle (`1e3`) n'existe pas ;
 - `YES` et `TRUE` sont équivalents, ainsi que `NO` et `FALSE` ;
+- `NULL` est une valeur explicite distincte de l'inconnu `?` ; utilisez
+  `IsNull(v)` pour la reconnaître ;
 - un signe `-` devant un nombre est un opérateur unaire : `-5` est l'expression
   « moins appliqué à 5 ».
 
@@ -263,6 +266,11 @@ Lorsqu'une valeur est affichée ou concaténée à une chaîne avec `+` :
 | Booléen | `TRUE` ou `FALSE` |
 | Chaîne | Son contenu, sans guillemets |
 | Inconnu `?` | Chaîne vide `""` |
+| `NULL` | `NULL` |
+| `DECIMAL` | Écriture décimale exacte, avec l'échelle conservée (`13.000`) |
+| `DATE` / `DATETIME` | ISO-8601 (`2027-01-02`, `2027-01-02T10:20:30Z`) |
+| `BINARY` | Texte brut si les octets sont imprimables ; `BytesText` pour un contrôle explicite |
+| `FUNCTION` | `<FUNCTION>` |
 | Objet de contexte | Chemin ou texte de l'objet |
 
 Pour un affichage contrôlé, utilisez `ToString`, `IntegerToString` ou
@@ -276,6 +284,7 @@ strict : toute valeur est interprétée selon sa « vérité ».
 | Valeur | Interprétation |
 |---|---|
 | `?` | Faux |
+| `NULL` | Faux |
 | `NO`, `FALSE` | Faux |
 | `0`, `0.0` | Faux |
 | `""` (chaîne vide) | Faux |
@@ -716,11 +725,10 @@ Tour n°3
 
 Points importants :
 
-- il n'existe **ni `FOR`, ni `BREAK`, ni `CONTINUE`** ;
-- `RETURN` à l'intérieur d'une boucle termine tout le script, pas seulement la
-  boucle ;
-- pour sortir d'une boucle sans terminer le script, ajoutez une condition au
-  `WHILE` ou un `IF` autour des instructions à ignorer ;
+- `BREAK;` sort de la boucle la plus proche ; `CONTINUE;` passe directement au
+  tour suivant ;
+- `RETURN` à l'intérieur d'une boucle termine la fonction ou le script, après
+  exécution des blocs `FINALLY` actifs ;
 - il n'y a pas d'opérateur modulo `%` ; pour un compteur cyclique, initialisez
   et réinitialisez le compteur manuellement ;
 - vérifiez que la condition finit par devenir fausse pour éviter une boucle
@@ -744,6 +752,65 @@ WHILE i <= 6 DO
     i := i + 1;
 DONE;
 ```
+
+### 7.3 Boucle `FOREACH`
+
+`FOREACH` parcourt directement les collections et les séquences :
+
+```text
+FOREACH variable IN expression DO
+    instructions
+DONE;
+
+FOREACH cle, valeur IN expression DO
+    instructions
+DONE;
+```
+
+Avec une seule variable, elle reçoit la valeur de chaque élément. Avec deux
+variables, elle reçoit la clé (ou l'index) puis la valeur. Les cibles prises en
+charge sont les tableaux, les dictionnaires, les chaînes (caractères) et les
+binaires (octets). L'ordre des dictionnaires est l'ordre d'insertion.
+
+```mispl
+Total := 0;
+FOREACH X IN [1, 2, 3, 4] DO
+    Total := Total + X;
+DONE;
+Message("Total = " + Total);          /* 10 */
+
+FOREACH Nom, Note IN {"Ada": 18, "Lin": 15} DO
+    Message(Nom + " : " + Note);
+DONE;
+
+FOREACH I, Lettre IN "MISPL" DO
+    Message(I + " -> " + Lettre);
+DONE;
+```
+
+`FOREACH` accepte les mêmes `BREAK;` et `CONTINUE;` que `WHILE`. L'index est
+toujours un entier à partir de `0` pour les tableaux, chaînes et binaires ;
+pour un dictionnaire, la première variable est la clé texte.
+
+### 7.4 `BREAK` et `CONTINUE`
+
+```mispl
+I := 0;
+WHILE I < 10 DO
+    I := I + 1;
+    IF I = 2 THEN
+        CONTINUE;                    /* ignore le reste du tour */
+    ENDIF;
+    IF I = 5 THEN
+        BREAK;                       /* quitte la boucle */
+    ENDIF;
+    Message("I=" + I);
+DONE;
+```
+
+Dans une boucle `FOREACH`, `CONTINUE` passe à l'élément suivant et `BREAK`
+termine le parcours. Si un `TRY ... FINALLY` est actif dans le corps, son bloc
+`FINALLY` est exécuté avant le saut.
 
 ---
 
@@ -968,7 +1035,10 @@ Message("Utilisateur : " + CurrentUser());
 ```
 
 `DateToString()` et `DateToString(Today(), ...)` dépendent de la date et du
-fuseau horaire de la machine : leur résultat n'est pas fixe.
+fuseau horaire de la machine : leur résultat n'est pas fixe. Les nouvelles
+valeurs natives `DATE`/`DATETIME` et les fonctions `Date(...)`, `DateTime(...)`,
+`DateAdd(...)`, `DateDiff(...)` et `DatePart(...)` sont décrites en section
+8.13.
 
 ### 8.6 Fonctions mathématiques
 
@@ -1268,8 +1338,10 @@ Règles de portée et de retour :
   qui modifie un tableau reçu en paramètre modifie le tableau de l'appelant ;
 - `RETURN expression;` renvoie la valeur et termine la fonction ; `RETURN;` ou
   l'absence de `RETURN` renvoie `?` ;
-- les fonctions doivent être déclarées au niveau supérieur du script (pas à
-  l'intérieur d'un `IF` ou d'une `WHILE`).
+- les fonctions nommées doivent être déclarées au niveau supérieur du script
+  (pas à l'intérieur d'un `IF` ou d'un `WHILE`) ; les fonctions anonymes
+  (`FUNCTION(...) ... ENDFUNCTION`) sont des expressions décrites en section
+  8.14.
 
 ### 8.11 Tableaux et dictionnaires natifs
 
@@ -1377,23 +1449,49 @@ ENDTRY;
 
 Affichage : `Erreur [E_AGE] : age negatif`.
 
-Syntaxe et fonctions d'erreur :
+Syntaxe complète :
+
+```text
+TRY
+    instructions
+[CATCH [(variable)] [WHEN condition] instructions]*
+[FINALLY instructions]
+ENDTRY;
+```
+
+Les clauses `CATCH` sont testées dans l'ordre. Un `CATCH` sans `WHEN` est
+généralement placé en dernier. La variable de réception est un dictionnaire
+contenant :
+
+| Champ | Contenu |
+|---|---|
+| `Message` | Texte de l'erreur. |
+| `Code` | Code court (`THROW`, `ERROR`, `E_METIER`, ...). |
+| `Type` | Catégorie (`Error`, `AssertionError`, ...). |
+| `Value` | Valeur payload libre. |
+| `Line` | Numéro de ligne MISPL au moment du lancer. |
+| `Function` | Nom de la dernière fonction MISPL ou `<lambda>`. |
+| `Stack` | Tableau de chaînes `Fonction:ligne`, de l'appel main jusqu'au lieu de l'erreur. |
+
+Fonctionnement :
 
 - `THROW expression;` (ou appel `Throw(expression)`) lève une erreur à partir
   d'une expression :
   - une chaîne devient le `Message` ;
-  - un dictionnaire peut fournir `Message`, `Code`, `Type` et `Value` ;
+  - un dictionnaire peut fournir `Message`, `Code`, `Type`, `Value`, `Line`,
+    `Function` et `Stack` ;
   - toute autre valeur est convertie en texte pour `Message` ;
 - `THROW;` lève une erreur générique ;
 - `Error(message [, code])` lève une erreur avec le code donné (`ERROR` par
   défaut) ;
 - `Assert(condition [, message])` lève une erreur de code `ASSERT` et de type
   `AssertionError` si la condition est fausse ;
-- `TRY corps CATCH [(variable)] corpsCatch ENDTRY;` : la variable optionnelle
-  reçoit un dictionnaire contenant `Message`, `Code`, `Type` et `Value` ; si
-  elle est omise, l'erreur est simplement considérée comme traitée ;
+- `CATCH (E) WHEN E.Code = "E_METIER"` ne traite que les erreurs vérifiant la
+  condition ; les clauses suivantes sont essayées si la condition est fausse ;
+- `FINALLY` est exécuté sur tous les chemins : fin normale du `TRY`, `CATCH`
+  réussi, `RETURN`, `BREAK`, `CONTINUE` ou erreur non capturée ;
 - un `THROW` ou un appel à une fonction qui lève une erreur interrompt
-  immédiatement l'exécution jusqu'au `CATCH` englobant le plus proche ; les
+  immédiatement l'exécution jusqu'au `CATCH` compatible le plus proche ; les
   blocs `TRY` peuvent être imbriqués et un `CATCH` peut relancer l'erreur
   (`THROW E;` ou `THROW "nouveau message";`) ;
 - une erreur levée dans une fonction utilisateur se propage à l'appelant ;
@@ -1402,11 +1500,249 @@ Syntaxe et fonctions d'erreur :
   `ErrorType([err])`, `ErrorValue([err])`, `HasError()`, `ClearError()`
   permettent d'inspecter ou de réinitialiser l'état d'erreur courant ;
 - une erreur **non capturée** en haut du script arrête le programme avec un
-  message sur la sortie d'erreur et un code de sortie non nul (`1`).
+  message sur la sortie d'erreur, la pile MISPL et un code de sortie non nul
+  (`1`).
+
+Exemple avec filtre, pile et `FINALLY` :
+
+```mispl
+FUNCTION Verifier(Montant)
+    IF Montant < 0 THEN
+        Error("montant negatif", "E_MONTANT");
+    ENDIF;
+    RETURN Montant;
+ENDFUNCTION;
+
+TRY
+    Verifier(-1);
+CATCH(E) WHEN E.Code = "E_AUTRE"
+    Message("Autre erreur");
+CATCH(E) WHEN E.Code = "E_MONTANT"
+    Message("Code=" + E.Code + " ligne=" + E.Line);
+    Message("Pile=" + ArrayJoin(E.Stack, " <- "));
+FINALLY
+    Message("Trace toujours ecrite");
+ENDTRY;
+```
 
 Les opérations qui ne lèvent pas d'erreur structurée conservent leur
 comportement historique : division par zéro, domaine mathématique invalide ou
 accès hors limites renvoient toujours `?`.
+
+### 8.13 Types backend étendus
+
+En plus des entiers, flottants, booléens, chaînes, tableaux et dictionnaires,
+le runtime possède des valeurs explicites `NULL`, des décimaux exacts, des
+dates, des binaires et des fonctions. `TypeOf` renvoie respectivement
+`NULL`, `DECIMAL`, `DATE`, `DATETIME`, `BINARY` ou `FUNCTION`.
+
+#### `NULL`
+
+`NULL` est une valeur nulle explicite, différente de `?` (valeur inconnue).
+
+```mispl
+Message(IsNull(NULL));       /* TRUE */
+Message(IsNull(?));          /* FALSE */
+Message(NULL);               /* NULL */
+```
+
+#### Décimaux exacts
+
+Les décimaux conservent une échelle (nombre de chiffres après la virgule) et
+évitent les erreurs d'arrondi binaires sur les montants.
+
+| Fonction | Description |
+|---|---|
+| `Decimal(v [, echelle])` | Convertit un texte, entier, flottant ou décimal en décimal exact. |
+| `DecimalRound(v, echelle)` | Arrondit à l'échelle demandée. |
+| `DecimalAbs(v)` | Valeur absolue décimale. |
+| `DecimalScale(v)` | Échelle actuelle. |
+| `DecimalString(v)` / `DecimalToString(v)` | Écriture texte avec zéros de l'échelle. |
+
+Les opérateurs `+`, `-`, `*`, `/` utilisent l'arithmétique décimale dès qu'un
+opérande est décimal ou entier compatible.
+
+```mispl
+Prix := Decimal("12.345");
+Taxe := Decimal("0.655");
+Total := Prix + Taxe;
+Message(DecimalToString(Total));                  /* 13.000 */
+Message(DecimalToString(DecimalRound("2.5", 0))); /* 3 */
+```
+
+#### Dates et heures
+
+Les dates sont stockées en interne en secondes epoch UTC et imprimées en
+ISO-8601.
+
+| Fonction | Description |
+|---|---|
+| `Date(texte)` / `Date(annee, mois, jour)` | Construit une date seule. |
+| `DateTime(texte)` / `DateTime(a, m, j, h, mi, s)` | Construit une date-heure. |
+| `DateAdd(d, quantite, unite)` | Ajoute `years`, `months`, `days`, `hours`, `minutes` ou `seconds`. |
+| `DateDiff(a, b [, unite])` | Différence `a - b` dans l'unité demandée (`days` par défaut). |
+| `DatePart(d, partie)` | Extrait `year`, `month`, `day`, `hour`, `minute`, `second`, `weekday`. |
+| `DateToString` / `DateTimeToString` | Formatage historique via `strftime`. |
+
+```mispl
+Jour := Date("2024-02-29");
+Message(Jour);                                  /* 2024-02-29 */
+Message(DateAdd(Jour, 1, "years"));             /* 2025-02-28 */
+Message(DateDiff(Date("2024-03-01"), Jour));    /* 1 */
+```
+
+#### Binaires et encodages
+
+Le type `BINARY` représente une suite d'octets.
+
+| Fonction | Description |
+|---|---|
+| `Bytes(v)` / `Binary(v)` / `BytesOf(v)` | Depuis un texte, un tableau d'octets ou un binaire. |
+| `BytesText(b)` / `BytesToString(b)` | Convertit les octets en texte. |
+| `ByteLen(b)` / `BytesLen(b)` / `ByteLength(b)` | Nombre d'octets. |
+| `BytesGet(b, i)` | Octet à l'index `i` (0..255). |
+| `BytesSlice(b, debut [, fin])` | Tranche binaire. |
+| `BytesConcat(...)` | Concatène binaires, textes et tableaux d'octets. |
+| `BytesBase64(b)` / `Base64Encode(b)` | Encode en Base64. |
+| `BytesHex(b)` / `HexEncode(b)` | Encode en hexadécimal. |
+| `BytesFromBase64(t)` / `Base64Decode(t)` | Décode du Base64. |
+| `BytesFromHex(t)` / `HexDecode(t)` | Décode de l'hexadécimal. |
+
+#### JSON
+
+`JSONParse(texte)` produit des dictionnaires/tableaux/valeurs MISPL ;
+`JSONStringify(v [, pretty])` effectue la sérialisation inverse. Les décimaux
+sont écrits comme des nombres JSON, les `NULL` en `null`.
+
+```mispl
+J := JSONParse("{""nom"": ""Ada"", ""notes"": [18, 15]}");
+Message(J.nom + " " + J.notes[0]);
+Message(JSONStringify({"ok": TRUE, "vide": NULL}));
+```
+
+### 8.14 Lambdas, closures et fonctions de tableau
+
+Une fonction anonyme est une expression :
+
+```text
+FUNCTION [(parametres)] instructions ENDFUNCTION
+```
+
+Elle peut être stockée dans une variable, passée en argument, renvoyée par
+une fonction ou appelée immédiatement. Les variables locales capturées sont
+partagées sous forme de boîtes mutables : une closure voit les modifications
+effectuées après sa création et ses propres modifications sont visibles des
+autres closures capturant la même variable.
+
+```mispl
+Adder := FUNCTION(N)
+    RETURN FUNCTION(X)
+        RETURN X + N;
+    ENDFUNCTION;
+ENDFUNCTION;
+
+Add10 := Adder(10);
+Message(Add10(32));                 /* 42 */
+
+Compteur := FUNCTION()
+    N := 0;
+    RETURN FUNCTION()
+        N := N + 1;
+        RETURN N;
+    ENDFUNCTION;
+ENDFUNCTION;
+C := Compteur();
+Message(C() + "," + C());           /* 1,2 */
+```
+
+L'appel d'une valeur fonction se fait avec `f(args)` lorsque `f` est une
+variable, ou avec `(expression)(args)` pour une expression parenthésée.
+`Apply(f, args...)` (alias `Call`) appelle une valeur fonction avec les
+arguments fournis.
+
+Les fonctions de collection acceptent des callbacks :
+
+| Fonction | Description |
+|---|---|
+| `ArrayMap(t, f)` | Renvoie un nouveau tableau avec `f(valeur, index)`. |
+| `ArrayFilter(t, f)` | Conserve les éléments pour lesquels `f(valeur, index)` est vrai. |
+| `ArrayReduce(t, f [, initial])` | Réduit le tableau avec `f(accumulateur, valeur, index)`. |
+| `Apply(f, ...)` / `Call(f, ...)` | Appelle une valeur fonction. |
+
+```mispl
+Carres := ArrayMap([1, 2, 3], FUNCTION(X) RETURN X * X; ENDFUNCTION);
+Message(ArrayJoin(Carres, ","));    /* 1,4,9 */
+
+Total := ArrayReduce([1, 2, 3, 4],
+    FUNCTION(A, B) RETURN A + B; ENDFUNCTION, 0);
+Message(Total);                     /* 10 */
+```
+
+### 8.15 Import de modules
+
+Un fichier peut en importer un autre avec :
+
+```mispl
+IMPORT "outils.mispl";
+IMPORT "sous/domaine.mispl";
+```
+
+Le chemin est relatif au fichier source qui contient l'`IMPORT`. Les fonctions
+du fichier importé sont ajoutées au module courant et peuvent être appelées
+normalement. Les instructions de niveau supérieur du fichier importé sont
+exécutées à l'endroit de la première importation. Un même fichier n'est importé
+qu'une seule fois par compilation ; les cycles d'import sont détectés et
+provoquent une erreur de compilation.
+
+```mispl
+/* outils.mispl */
+FUNCTION Double(X)
+    RETURN X * 2;
+ENDFUNCTION;
+
+/* programme.mispl */
+IMPORT "outils.mispl";
+Message(Double(21));                /* 42 */
+```
+
+Les chemins absolus et les chemins relatifs avec `..` sont acceptés. Les
+instructions et variables de niveau supérieur d'un module sont fusionnées dans
+le corps principal à l'emplacement du premier import ; elles restent donc
+visibles dans la suite du script principal. En revanche, chaque fonction nommée
+possède ses propres variables locales et ne lit pas les variables du corps
+principal : pour partager un état mutable entre fonctions, utilisez une closure
+lambda ou passez une collection en argument.
+
+### 8.16 Mémoire, GC et dispatch natif
+
+Le runtime C utilise un tas tracé avec un garbage collector mark-sweep et
+balayage conservateur de la pile/des registres. L'état du runtime (tas,
+fichiers ouverts, contexte, erreur, pile d'appels) est `_Thread_local` ;
+l'architecture est donc réentrante et isolée par thread côté C. Le `main`
+natif initialise la limite de pile du thread principal via
+`mispl_runtime_thread_init` ; un thread C qui appellerait directement l'API
+runtime devrait faire de même.
+
+Le GC se déclenche automatiquement lorsque le tas dépasse un seuil dynamique ;
+les boucles émettent également des points de sécurité. Deux fonctions
+d'observation sont disponibles :
+
+| Fonction | Description |
+|---|---|
+| `GC()` | Force une collecte et renvoie le nombre d'octets libérés. |
+| `MemoryStats()` | Dictionnaire `Allocated`, `Threshold`, `Collections`, `Blocks`. |
+
+```mispl
+GC();
+Stats := MemoryStats();
+Message("Collections=" + Stats.Collections + " blocs=" + Stats.Blocks);
+```
+
+Les dictionnaires MISPL utilisent une table de hachage FNV-1a avec résolution
+linéaire et conservent l'ordre d'insertion. Le dispatch des fonctions natives
+passe par une table de hachage ouverte (1024 alvéoles), évitant une longue
+série de comparaisons à chaque appel. Ces deux optimisations sont
+transparentes pour le programmeur.
 
 ---
 
@@ -2046,12 +2382,15 @@ Dossier conforme : 4 analyses, TTC=405.00
   chaque déclaration, affectation, `RETURN`, `THROW` et appel de fonction :
   `IF ... ENDIF;`, `WHILE ... DONE;`, `TRY ... ENDTRY;`.
 - L'affectation est `:=`, pas `=` ; l'égalité est `=`, l'inégalité `<>`.
-- Il n'y a pas de `ELSIF`, `ELSEIF`, `FOR`, `SWITCH`, `BREAK` ou `CONTINUE`.
+- Il n'y a pas de `ELSIF`, `ELSEIF`, `FOR` classique ou `SWITCH` ; utilisez
+  `FOREACH`, `IF/ELSE` et les `CATCH` ordonnés. `BREAK` et `CONTINUE` sont
+  disponibles dans les boucles `WHILE` et `FOREACH`.
 - Il n'y a pas de commentaire de ligne `//` ou `--`, seulement `/* ... */`.
 - Une déclaration n'accepte pas d'initialisation : `INTEGER x := 1;` est
   invalide ; écrivez `INTEGER x; x := 1;`.
-- Les mots-clés `FUNCTION`, `ENDFUNCTION`, `TRY`, `CATCH`, `ENDTRY` et `THROW`
-  sont réservés et ne peuvent pas servir de nom de variable. Ils restent
+- Les mots-clés (`FUNCTION`, `ENDFUNCTION`, `TRY`, `CATCH`, `WHEN`, `FINALLY`,
+  `ENDTRY`, `THROW`, `FOREACH`, `IN`, `BREAK`, `CONTINUE`, `IMPORT`, `NULL`,
+  etc.) sont réservés et ne peuvent pas servir de nom de variable. Ils restent
   acceptés comme nom de membre après un point (par exemple `.Function.Description`
   dans un script existant).
 - `IF` en début d'instruction ouvre un bloc terminé par `ENDIF;`. La
@@ -2095,12 +2434,13 @@ Dossier conforme : 4 analyses, TTC=405.00
   méthodes du moteur MISPL métier. Exécutés avec le seul runtime MISPLLang,
   ils se compilent, mais ces accès valent `?` tant qu'ils ne sont pas fournis
   par `--ctx`.
-- Les fonctions utilisateur sont déclarées au niveau supérieur avec
-  `FUNCTION ... ENDFUNCTION` ; leurs variables sont locales à la fonction. Le
-  script principal reste une suite d'instructions dont le résultat final est la
-  valeur de `RETURN`.
+- Les fonctions utilisateur nommées sont déclarées au niveau supérieur avec
+  `FUNCTION ... ENDFUNCTION` ; leurs variables sont locales à la fonction. Les
+  lambdas sont des valeurs anonymes et peuvent capturer des variables locales
+  sous forme de closures (section 8.14). Le script principal reste une suite
+  d'instructions dont le résultat final est la valeur de `RETURN`.
 - `RETURN` termine la fonction ou le script courant, y compris depuis
-  l'intérieur d'une boucle.
+  l'intérieur d'une boucle ; les blocs `FINALLY` actifs sont d'abord exécutés.
 - Un `THROW` ou une fonction d'erreur (`Error`, `Assert`) non capturé par un
   `TRY/CATCH` arrête le programme avec un code de sortie non nul. Les erreurs
   non structurées historiques (division par zéro, domaine invalide) continuent
@@ -2138,8 +2478,8 @@ Dossier conforme : 4 analyses, TTC=405.00
    `FRACTIONAL`, `LOGICAL`, `ORDER`, etc.).
 2. Initialisez les variables avant de les utiliser et testez `<> ?` lorsqu'une
    valeur provient du contexte.
-3. Utilisez `FractionalToString` pour les affichages financiers ou les résultats
-   à deux décimales.
+3. Utilisez `Decimal`/`DecimalToString` pour les montants et calculs financiers
+   exacts ; réservez `FractionalToString` aux anciens affichages de flottants.
 4. Préférez `IfKnownString` pour afficher une valeur potentiellement inconnue
    sans obtenir de texte vide inattendu.
 5. Parenthésez les conditions composées et les conditionnelles en ligne.
@@ -2168,20 +2508,27 @@ plusieurs fois », et `type` désigne n'importe quel identifiant utilisé comme
 nom de type.
 
 ```text
-script        : (fonction | instruction)* ;
+script        : (fonction | import | instruction)* ;
 
+import        : "IMPORT" STRING ";" ;
 fonction      : "FUNCTION" IDENT "(" [parametres] ")" instruction* "ENDFUNCTION" [";"] ;
+lambda        : "FUNCTION" "(" [parametres] ")" instruction* "ENDFUNCTION" ;
 parametres    : IDENT ("," IDENT)* ;
 
 instruction   : type IDENT ("," IDENT)* ";"
               | cible ":=" expression ";"
               | "IF" expression "THEN" instruction* ["ELSE" instruction*] "ENDIF" ";"
               | "WHILE" expression "DO" instruction* "DONE" ";"
-              | "TRY" instruction* ["CATCH" ["(" [IDENT] ")"] instruction*] "ENDTRY" ";"
+              | "FOREACH" IDENT ["," IDENT] "IN" expression "DO" instruction* "DONE" ";"
+              | "BREAK" ";"
+              | "CONTINUE" ";"
+              | "TRY" instruction* catch* ["FINALLY" instruction*] "ENDTRY" ";"
               | "THROW" [expression] ";"
               | "RETURN" [expression] ";"
               | logicExpr ";"
               | ";" ;
+
+catch         : "CATCH" ["(" [IDENT] ")"] ["WHEN" expression] instruction* ;
 
 cible         : baseSuffixe suffixe* ;
 baseSuffixe   : IDENT | "." membre | "(" expression ")" ;
@@ -2207,15 +2554,17 @@ primaire      : litteral
               | IDENT
               | "." membre ["(" [arguments] ")"]
               | "(" expression ")"
+              | "(" expression ")" "(" [arguments] ")"
               | "[" [arguments] "]"
-              | "{" [entreesDictionnaire] "}" ;
+              | "{" [entreesDictionnaire] "}"
+              | lambda ;
 
 entreesDictionnaire : entree ("," entree)* ;
 entree        : expression ":" expression ;
 
 arguments     : expression ("," expression)* ;
 
-litteral      : STRING | NOMBRE | "YES" | "NO" | "TRUE" | "FALSE" | "?" ;
+litteral      : STRING | NOMBRE | "YES" | "NO" | "TRUE" | "FALSE" | "?" | "NULL" ;
 ```
 
 Rappel des priorités, de la plus forte à la plus faible :
@@ -2233,9 +2582,11 @@ OR
 
 Rappel des éléments lexicaux :
 
-- mots-clés : `IF`, `THEN`, `ELSE`, `ENDIF`, `WHILE`, `DO`, `DONE`, `RETURN`,
-  `FUNCTION`, `ENDFUNCTION`, `TRY`, `CATCH`, `ENDTRY`, `THROW`, `AND`, `OR`,
-  `NOT`, `YES`, `NO`, `TRUE`, `FALSE` (insensibles à la casse) ;
+- mots-clés : `IMPORT`, `IF`, `THEN`, `ELSE`, `ENDIF`, `WHILE`, `FOREACH`,
+  `IN`, `DO`, `DONE`, `BREAK`, `CONTINUE`, `RETURN`, `FUNCTION`,
+  `ENDFUNCTION`, `TRY`, `CATCH`, `WHEN`, `FINALLY`, `ENDTRY`, `THROW`,
+  `NULL`, `AND`, `OR`, `NOT`, `YES`, `NO`, `TRUE`, `FALSE` (insensibles à la
+  casse) ;
 - opérateurs et ponctuation : `:=`, `<>`, `<=`, `>=`, `=`, `<`, `>`, `+`, `-`,
   `*`, `/`, `!`, `?`, `.`, `,`, `;`, `:`, `(`, `)`, `[`, `]`, `{`, `}` ;
 - chaîne : `"..."`, avec `""` pour un guillemet et `\` littéral ;

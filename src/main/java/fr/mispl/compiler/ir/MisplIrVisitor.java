@@ -1,6 +1,7 @@
 package fr.mispl.compiler.ir;
 
 import fr.mispl.compiler.CompilerException;
+import fr.mispl.compiler.parse.MisplParseService;
 import fr.mispl.parser.MISPLBaseVisitor;
 import fr.mispl.parser.MISPLParser;
 import fr.mispl.parser.MISPLParser.AddSubExprContext;
@@ -12,25 +13,34 @@ import fr.mispl.parser.MISPLParser.AssignableBaseContext;
 import fr.mispl.parser.MISPLParser.AssignableTargetContext;
 import fr.mispl.parser.MISPLParser.AssignmentStatementContext;
 import fr.mispl.parser.MISPLParser.BoolLitContext;
+import fr.mispl.parser.MISPLParser.BreakStatementContext;
 import fr.mispl.parser.MISPLParser.CatchClauseContext;
 import fr.mispl.parser.MISPLParser.ComparisonExprContext;
+import fr.mispl.parser.MISPLParser.ContinueStatementContext;
 import fr.mispl.parser.MISPLParser.ContextMemberExprContext;
 import fr.mispl.parser.MISPLParser.DictEntryContext;
 import fr.mispl.parser.MISPLParser.DictLiteralExprContext;
 import fr.mispl.parser.MISPLParser.ExpressionContext;
 import fr.mispl.parser.MISPLParser.ExpressionStatementContext;
+import fr.mispl.parser.MISPLParser.FinallyClauseContext;
+import fr.mispl.parser.MISPLParser.ForeachStatementContext;
 import fr.mispl.parser.MISPLParser.FunctionCallExprContext;
 import fr.mispl.parser.MISPLParser.FunctionDeclarationContext;
 import fr.mispl.parser.MISPLParser.IdentifierExprContext;
 import fr.mispl.parser.MISPLParser.IfExpressionContext;
 import fr.mispl.parser.MISPLParser.IfStatementContext;
+import fr.mispl.parser.MISPLParser.ImportStatementContext;
 import fr.mispl.parser.MISPLParser.IndexExprContext;
+import fr.mispl.parser.MISPLParser.InvokeExprContext;
+import fr.mispl.parser.MISPLParser.LambdaExprContext;
 import fr.mispl.parser.MISPLParser.LiteralExprContext;
 import fr.mispl.parser.MISPLParser.MemberOrMethodExprContext;
 import fr.mispl.parser.MISPLParser.MulDivExprContext;
 import fr.mispl.parser.MISPLParser.NotExprContext;
+import fr.mispl.parser.MISPLParser.NullLitContext;
 import fr.mispl.parser.MISPLParser.NumberLitContext;
 import fr.mispl.parser.MISPLParser.OrExprContext;
+import fr.mispl.parser.MISPLParser.ParameterListContext;
 import fr.mispl.parser.MISPLParser.ParenExprContext;
 import fr.mispl.parser.MISPLParser.PrimaryExprContext;
 import fr.mispl.parser.MISPLParser.ReturnStatementContext;
@@ -43,41 +53,62 @@ import fr.mispl.parser.MISPLParser.UnaryExprContext;
 import fr.mispl.parser.MISPLParser.UnknownLitContext;
 import fr.mispl.parser.MISPLParser.VarDeclarationContext;
 import fr.mispl.parser.MISPLParser.WhileStatementContext;
+import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import static fr.mispl.compiler.ir.RuntimeContract.ADD;
 import static fr.mispl.compiler.ir.RuntimeContract.BOOL;
+import static fr.mispl.compiler.ir.RuntimeContract.BOX_GET;
+import static fr.mispl.compiler.ir.RuntimeContract.BOX_SET;
 import static fr.mispl.compiler.ir.RuntimeContract.CALL_BUILTIN;
 import static fr.mispl.compiler.ir.RuntimeContract.CALL_METHOD;
+import static fr.mispl.compiler.ir.RuntimeContract.CALL_VALUE;
 import static fr.mispl.compiler.ir.RuntimeContract.CAPTURE_ERROR;
+import static fr.mispl.compiler.ir.RuntimeContract.CLOSURE_ARG;
 import static fr.mispl.compiler.ir.RuntimeContract.DIV;
 import static fr.mispl.compiler.ir.RuntimeContract.EQ;
 import static fr.mispl.compiler.ir.RuntimeContract.ERROR_ACTIVE;
 import static fr.mispl.compiler.ir.RuntimeContract.FATAL_ERROR;
 import static fr.mispl.compiler.ir.RuntimeContract.FLOAT;
+import static fr.mispl.compiler.ir.RuntimeContract.GC_SAFE_POINT;
+import static fr.mispl.compiler.ir.RuntimeContract.FRAME_POP;
+import static fr.mispl.compiler.ir.RuntimeContract.FRAME_PUSH;
 import static fr.mispl.compiler.ir.RuntimeContract.GE;
 import static fr.mispl.compiler.ir.RuntimeContract.GET_MEMBER;
 import static fr.mispl.compiler.ir.RuntimeContract.GT;
 import static fr.mispl.compiler.ir.RuntimeContract.INDEX;
 import static fr.mispl.compiler.ir.RuntimeContract.INT;
 import static fr.mispl.compiler.ir.RuntimeContract.IS_TRUE;
+import static fr.mispl.compiler.ir.RuntimeContract.ITER_COUNT;
+import static fr.mispl.compiler.ir.RuntimeContract.ITER_KEY;
+import static fr.mispl.compiler.ir.RuntimeContract.ITER_VALUE;
 import static fr.mispl.compiler.ir.RuntimeContract.LE;
 import static fr.mispl.compiler.ir.RuntimeContract.LT;
 import static fr.mispl.compiler.ir.RuntimeContract.MAKE_ARRAY;
 import static fr.mispl.compiler.ir.RuntimeContract.MAKE_DICT;
+import static fr.mispl.compiler.ir.RuntimeContract.MAKE_FUNCTION;
 import static fr.mispl.compiler.ir.RuntimeContract.MUL;
 import static fr.mispl.compiler.ir.RuntimeContract.NEQ;
 import static fr.mispl.compiler.ir.RuntimeContract.NEG;
 import static fr.mispl.compiler.ir.RuntimeContract.NOT;
+import static fr.mispl.compiler.ir.RuntimeContract.NULL;
 import static fr.mispl.compiler.ir.RuntimeContract.POS;
 import static fr.mispl.compiler.ir.RuntimeContract.SET_INDEX;
 import static fr.mispl.compiler.ir.RuntimeContract.SET_MEMBER;
+import static fr.mispl.compiler.ir.RuntimeContract.SET_LINE;
 import static fr.mispl.compiler.ir.RuntimeContract.STR;
 import static fr.mispl.compiler.ir.RuntimeContract.SUB;
 import static fr.mispl.compiler.ir.RuntimeContract.THROW;
@@ -93,10 +124,14 @@ import static fr.mispl.compiler.ir.RuntimeContract.UNKNOWN;
  *
  * <p>Le script principal devient {@code @mispl_main}, chaque fonction
  * utilisateur devient une fonction LLVM dédiée recevant ses paramètres en
- * {@code ptr}. Les erreurs structurées sont propagées via un drapeau du
- * runtime : chaque appel susceptible de lever une erreur est suivi d'un test
- * qui branche vers le bloc {@code CATCH} courant (ou vers le bloc de sortie
- * d'erreur de la fonction).</p>
+ * {@code ptr}. Les lambdas deviennent des fonctions {@code (args, env)} et
+ * les variables capturées sont partagées via des boîtes mutables.</p>
+ *
+ * <p>Les erreurs structurées sont propagées via un drapeau du runtime : chaque
+ * appel susceptible de lever une erreur est suivi d'un test qui branche vers le
+ * bloc {@code CATCH} courant (ou vers le bloc de sortie d'erreur de la
+ * fonction). Les clauses {@code FINALLY} sont exécutées sur tous les chemins de
+ * sortie.</p>
  */
 public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
 
@@ -104,25 +139,209 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
                                FunctionDeclarationContext context) {
     }
 
+    private static final class ExpandedScript {
+        final List<StatementContext> statements = new ArrayList<>();
+        final List<FunctionDeclarationContext> functions = new ArrayList<>();
+    }
+
+    private static final class LoopContext {
+        final IrBuilder.Block breakBlock;
+        final IrBuilder.Block continueBlock;
+        final int depth;
+
+        LoopContext(IrBuilder.Block breakBlock, IrBuilder.Block continueBlock, int depth) {
+            this.breakBlock = breakBlock;
+            this.continueBlock = continueBlock;
+            this.depth = depth;
+        }
+    }
+
+    private static final class FinallyContext {
+        final FinallyClauseContext clause;
+        final IrBuilder.Block outerHandler;
+        final int loopDepth;
+
+        FinallyContext(FinallyClauseContext clause, IrBuilder.Block outerHandler, int loopDepth) {
+            this.clause = clause;
+            this.outerHandler = outerHandler;
+            this.loopDepth = loopDepth;
+        }
+    }
+
+    private static final class Collected {
+        final Set<String> explicitLocals = new LinkedHashSet<>();
+        final Set<String> candidateAssigned = new LinkedHashSet<>();
+        final Set<String> references = new LinkedHashSet<>();
+        final List<LambdaExprContext> lambdas = new ArrayList<>();
+    }
+
+    private static final class Scope {
+        final Scope parent;
+        final boolean functionRoot;
+        final Set<String> explicitLocals = new LinkedHashSet<>();
+        final Set<String> candidateAssigned = new LinkedHashSet<>();
+        final Set<String> localNames = new LinkedHashSet<>();
+        final Set<String> freeNames = new LinkedHashSet<>();
+        final Set<String> boxedNames = new LinkedHashSet<>();
+        final Map<LambdaExprContext, Scope> children = new IdentityHashMap<>();
+
+        Scope(Scope parent, boolean functionRoot) {
+            this.parent = parent;
+            this.functionRoot = functionRoot;
+        }
+    }
+
+    private static final class ScopeCollector extends MISPLBaseVisitor<Void> {
+        final Collected out = new Collected();
+
+        private static String norm(String identifier) {
+            return identifier.toUpperCase(Locale.ROOT);
+        }
+
+        @Override
+        public Void visitIdentifierExpr(IdentifierExprContext ctx) {
+            out.references.add(norm(ctx.IDENTIFIER().getText()));
+            return null;
+        }
+
+        @Override
+        public Void visitVarDeclaration(VarDeclarationContext ctx) {
+            for (TerminalNode id : ctx.IDENTIFIER()) {
+                out.explicitLocals.add(norm(id.getText()));
+            }
+            return null;
+        }
+
+        @Override
+        public Void visitAssignmentStatement(AssignmentStatementContext ctx) {
+            AssignableTargetContext target = ctx.assignableTarget();
+            AssignableBaseContext base = target.assignableBase();
+            if (base.IDENTIFIER() != null) {
+                String name = norm(base.IDENTIFIER().getText());
+                out.references.add(name);
+                if (target.assignSuffix().isEmpty()) {
+                    out.candidateAssigned.add(name);
+                }
+            } else if (base.expression() != null) {
+                visit(base.expression());
+            }
+            for (AssignSuffixContext suffix : target.assignSuffix()) {
+                if (suffix.expression() != null) {
+                    visit(suffix.expression());
+                }
+            }
+            visit(ctx.expression());
+            return null;
+        }
+
+        @Override
+        public Void visitForeachStatement(ForeachStatementContext ctx) {
+            if (ctx.loopVariables() != null) {
+                for (TerminalNode id : ctx.loopVariables().IDENTIFIER()) {
+                    out.explicitLocals.add(norm(id.getText()));
+                }
+            }
+            if (ctx.expression() != null) {
+                visit(ctx.expression());
+            }
+            for (StatementContext st : ctx.statement()) {
+                visit(st);
+            }
+            return null;
+        }
+
+        @Override
+        public Void visitCatchClause(CatchClauseContext ctx) {
+            if (ctx.IDENTIFIER() != null) {
+                out.explicitLocals.add(norm(ctx.IDENTIFIER().getText()));
+            }
+            if (ctx.expression() != null) {
+                visit(ctx.expression());
+            }
+            for (StatementContext st : ctx.statement()) {
+                visit(st);
+            }
+            return null;
+        }
+
+        @Override
+        public Void visitFunctionCallExpr(FunctionCallExprContext ctx) {
+            if (ctx.argumentList() != null) {
+                visit(ctx.argumentList());
+            }
+            return null;
+        }
+
+        @Override
+        public Void visitMemberOrMethodExpr(MemberOrMethodExprContext ctx) {
+            visit(ctx.logicExpr());
+            if (ctx.argumentList() != null) {
+                visit(ctx.argumentList());
+            }
+            return null;
+        }
+
+        @Override
+        public Void visitContextMemberExpr(ContextMemberExprContext ctx) {
+            if (ctx.argumentList() != null) {
+                visit(ctx.argumentList());
+            }
+            return null;
+        }
+
+        @Override
+        public Void visitLambdaExpr(LambdaExprContext ctx) {
+            out.lambdas.add(ctx);
+            return null;
+        }
+    }
+
     private final String sourceName;
     private final String targetTriple;
+    private final Path sourcePath;
     private final IrBuilder.StringPool stringPool = new IrBuilder.StringPool();
     private final Map<String, FunctionDef> functions = new LinkedHashMap<>();
+    private final Map<FunctionDeclarationContext, Scope> functionScopes = new IdentityHashMap<>();
+    private final Map<LambdaExprContext, Scope> lambdaScopes = new IdentityHashMap<>();
+    private final Map<LambdaExprContext, String> lambdaSymbols = new IdentityHashMap<>();
+    private final List<LambdaExprContext> lambdaOrder = new ArrayList<>();
 
+    private Scope mainScope;
+    private Scope currentScope;
+    private String currentEnvRef;
     private IrBuilder ir;
     private IrBuilder.Block errorHandlerBlock;
+    private final List<LoopContext> loopStack = new ArrayList<>();
+    private final List<FinallyContext> finallyStack = new ArrayList<>();
+    private int lambdaSeq = 0;
 
     public MisplIrVisitor(String sourceName, String targetTriple) {
+        this(sourceName, targetTriple, null);
+    }
+
+    public MisplIrVisitor(String sourceName, String targetTriple, Path sourcePath) {
         this.sourceName = sourceName;
         this.targetTriple = targetTriple;
+        this.sourcePath = sourcePath;
     }
 
     /** Génère le module complet pour un script et retourne le texte .ll. */
     public String compile(ScriptContext script) {
         functions.clear();
+        functionScopes.clear();
+        lambdaScopes.clear();
+        lambdaSymbols.clear();
+        lambdaOrder.clear();
+        lambdaSeq = 0;
+        loopStack.clear();
+        finallyStack.clear();
+        currentScope = null;
+        currentEnvRef = null;
+
+        ExpandedScript expanded = expandRoot(script);
 
         // 1) Inventaire des fonctions utilisateur (indépendant de l'ordre).
-        for (FunctionDeclarationContext declaration : script.functionDeclaration()) {
+        for (FunctionDeclarationContext declaration : expanded.functions) {
             String name = declaration.IDENTIFIER().getText();
             String key = name.toUpperCase(Locale.ROOT);
             if (functions.containsKey(key)) {
@@ -143,41 +362,310 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
             functions.put(key, new FunctionDef(name, symbol, params, declaration));
         }
 
-        List<IrBuilder> builders = new ArrayList<>();
+        // 2) Analyse lexicale des variables et des lambdas.
+        mainScope = analyzeFunctionScope(expanded.statements, List.of());
+        for (FunctionDef def : functions.values()) {
+            Scope scope = analyzeFunctionScope(def.context().statement(), def.params());
+            functionScopes.put(def.context(), scope);
+        }
 
-        // 2) Corps principal (@mispl_main).
+        List<IrBuilder> builders = new ArrayList<>();
+        builders.add(compileMain(expanded));
+        for (FunctionDef def : functions.values()) {
+            builders.add(compileFunction(def));
+        }
+        for (LambdaExprContext lambda : lambdaOrder) {
+            builders.add(compileLambda(lambda));
+        }
+        return IrBuilder.renderModule(sourceName, targetTriple, stringPool, builders);
+    }
+
+    // ==================================================================
+    // Imports
+    // ==================================================================
+
+    private ExpandedScript expandRoot(ScriptContext script) {
+        ExpandedScript out = new ExpandedScript();
+        Set<Path> imported = new HashSet<>();
+        Set<Path> loading = new HashSet<>();
+        Path baseDir;
+        Path rootPath = null;
+        if (sourcePath != null) {
+            rootPath = sourcePath.toAbsolutePath().normalize();
+            baseDir = rootPath.getParent();
+            loading.add(rootPath);
+        } else {
+            baseDir = Paths.get("").toAbsolutePath();
+        }
+        expandScript(script, baseDir, out, imported, loading);
+        if (rootPath != null) {
+            loading.remove(rootPath);
+        }
+        return out;
+    }
+
+    private void expandScript(ScriptContext script, Path baseDir, ExpandedScript out,
+                              Set<Path> imported, Set<Path> loading) {
+        if (script.children == null) {
+            return;
+        }
+        for (ParseTree child : script.children) {
+            if (child instanceof FunctionDeclarationContext decl) {
+                out.functions.add(decl);
+            } else if (child instanceof StatementContext stmt) {
+                out.statements.add(stmt);
+            } else if (child instanceof ImportStatementContext imp) {
+                handleImport(imp, baseDir, out, imported, loading);
+            }
+        }
+    }
+
+    private void handleImport(ImportStatementContext imp, Path baseDir, ExpandedScript out,
+                              Set<Path> imported, Set<Path> loading) {
+        String raw = imp.STRING_LITERAL().getText();
+        String relative = LlvmStrings.decodeMispl(raw);
+        Path target;
+        try {
+            target = baseDir.resolve(relative).normalize().toAbsolutePath();
+        } catch (Exception e) {
+            throw new CompilerException("IMPORT", "Chemin d'import invalide : " + relative);
+        }
+        if (loading.contains(target)) {
+            throw new CompilerException("IMPORT", "Import cyclique détecté : " + target);
+        }
+        if (imported.contains(target)) {
+            return;
+        }
+        if (!Files.isRegularFile(target)) {
+            throw new CompilerException("IMPORT", "Fichier importé introuvable : " + target
+                    + " (depuis \"" + relative + "\")");
+        }
+        loading.add(target);
+        try {
+            MisplParseService parser = new MisplParseService();
+            MisplParseService.ParseResult parsed = parser.parseFile(target);
+            expandScript(parsed.script(), target.getParent(), out, imported, loading);
+        } finally {
+            loading.remove(target);
+        }
+        imported.add(target);
+    }
+
+    // ==================================================================
+    // Analyse des portées et lambdas
+    // ==================================================================
+
+    private static List<String> collectParameterNames(ParameterListContext list) {
+        List<String> names = new ArrayList<>();
+        if (list != null) {
+            for (TerminalNode id : list.IDENTIFIER()) {
+                names.add(id.getText().toUpperCase(Locale.ROOT));
+            }
+        }
+        return names;
+    }
+
+    private static Collected collectStatements(List<StatementContext> statements) {
+        ScopeCollector collector = new ScopeCollector();
+        for (StatementContext st : statements) {
+            collector.visit(st);
+        }
+        return collector.out;
+    }
+
+    private Scope analyzeFunctionScope(List<StatementContext> statements, List<String> params) {
+        Collected collected = collectStatements(statements);
+        Scope scope = new Scope(null, true);
+        scope.explicitLocals.addAll(params);
+        scope.explicitLocals.addAll(collected.explicitLocals);
+        scope.candidateAssigned.addAll(collected.candidateAssigned);
+        scope.localNames.addAll(scope.explicitLocals);
+        scope.localNames.addAll(scope.candidateAssigned);
+        for (LambdaExprContext lambda : collected.lambdas) {
+            Scope child = analyzeLambda(lambda, scope);
+            scope.children.put(lambda, child);
+        }
+        return scope;
+    }
+
+    private Scope analyzeLambda(LambdaExprContext ctx, Scope parent) {
+        List<String> params = collectParameterNames(ctx.parameterList());
+        Collected collected = collectStatements(ctx.statement());
+        Scope scope = new Scope(parent, false);
+        scope.explicitLocals.addAll(params);
+        scope.explicitLocals.addAll(collected.explicitLocals);
+        scope.candidateAssigned.addAll(collected.candidateAssigned);
+
+        Set<String> ancestors = new LinkedHashSet<>();
+        for (Scope p = parent; p != null; p = p.parent) {
+            ancestors.addAll(p.localNames);
+        }
+        scope.localNames.addAll(scope.explicitLocals);
+        for (String candidate : scope.candidateAssigned) {
+            if (!ancestors.contains(candidate)) {
+                scope.localNames.add(candidate);
+            }
+        }
+
+        for (LambdaExprContext lambda : collected.lambdas) {
+            Scope child = analyzeLambda(lambda, scope);
+            scope.children.put(lambda, child);
+        }
+
+        for (String ref : collected.references) {
+            if (!scope.localNames.contains(ref)) {
+                scope.freeNames.add(ref);
+            }
+        }
+        for (Scope child : scope.children.values()) {
+            for (String free : child.freeNames) {
+                if (!scope.localNames.contains(free)) {
+                    scope.freeNames.add(free);
+                }
+            }
+        }
+
+        for (String free : scope.freeNames) {
+            Scope owner = findOwner(parent, free);
+            if (owner == null) {
+                owner = findRoot(parent);
+                owner.localNames.add(free);
+            }
+            owner.boxedNames.add(free);
+        }
+
+        lambdaScopes.put(ctx, scope);
+        lambdaSymbols.put(ctx, "mispl_lambda_" + (lambdaSeq++));
+        lambdaOrder.add(ctx);
+        return scope;
+    }
+
+    private static Scope findOwner(Scope start, String name) {
+        for (Scope p = start; p != null; p = p.parent) {
+            if (p.localNames.contains(name)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private static Scope findRoot(Scope scope) {
+        Scope p = scope;
+        while (p.parent != null) {
+            p = p.parent;
+        }
+        return p;
+    }
+
+    private void markBoxed(Scope scope) {
+        for (String name : scope.boxedNames) {
+            ir.markVariableBoxed(name);
+        }
+    }
+
+    private void declareBoxedLocals(Scope scope, Set<String> params) {
+        for (String name : scope.boxedNames) {
+            if (!params.contains(name)) {
+                ir.declareVariable(name);
+            }
+        }
+    }
+
+    // ==================================================================
+    // Compilation des fonctions / lambdas
+    // ==================================================================
+
+    private IrBuilder compileMain(ExpandedScript expanded) {
         ir = new IrBuilder(sourceName, targetTriple, RuntimeContract.ENTRY_FUNCTION,
                 List.of(), stringPool);
+        currentScope = mainScope;
+        currentEnvRef = null;
+        loopStack.clear();
+        finallyStack.clear();
+
+        markBoxed(mainScope);
+        declareBoxedLocals(mainScope, Set.of());
+
         IrBuilder.Block mainErrorBlock = ir.createBlock();
         errorHandlerBlock = mainErrorBlock;
-        visitStatements(script.statement());
-        ir.finishFunction();
+        emitFramePush("main");
+        visitStatements(expanded.statements);
+        if (!ir.isTerminated()) {
+            emitFramePop();
+            String unknown = ir.callPtr(UNKNOWN, List.of());
+            ir.returnPtr(unknown);
+        }
         ir.position(mainErrorBlock);
         String fatal = ir.callPtr(FATAL_ERROR, List.of());
         ir.returnPtr(fatal);
-        builders.add(ir);
+        return ir;
+    }
 
-        // 3) Fonctions utilisateur.
-        for (FunctionDef def : functions.values()) {
-            List<String> llvmParams = new ArrayList<>();
-            for (int i = 0; i < def.params().size(); i++) {
-                llvmParams.add("arg" + i);
-            }
-            ir = new IrBuilder(sourceName, targetTriple, def.symbol(), llvmParams, stringPool);
-            for (int i = 0; i < def.params().size(); i++) {
-                ir.declareParameter(def.params().get(i), "%arg" + i);
-            }
-            IrBuilder.Block functionErrorBlock = ir.createBlock();
-            errorHandlerBlock = functionErrorBlock;
-            visitStatements(def.context().statement());
-            ir.finishFunction();
-            ir.position(functionErrorBlock);
+    private IrBuilder compileFunction(FunctionDef def) {
+        List<String> llvmParams = new ArrayList<>();
+        for (int i = 0; i < def.params().size(); i++) {
+            llvmParams.add("arg" + i);
+        }
+        ir = new IrBuilder(sourceName, targetTriple, def.symbol(), llvmParams, stringPool);
+        currentScope = functionScopes.get(def.context());
+        currentEnvRef = null;
+        loopStack.clear();
+        finallyStack.clear();
+
+        markBoxed(currentScope);
+        for (int i = 0; i < def.params().size(); i++) {
+            ir.declareParameter(def.params().get(i), "%arg" + i);
+        }
+        declareBoxedLocals(currentScope, new LinkedHashSet<>(def.params()));
+
+        IrBuilder.Block functionErrorBlock = ir.createBlock();
+        errorHandlerBlock = functionErrorBlock;
+        emitFramePush(def.name());
+        visitStatements(def.context().statement());
+        if (!ir.isTerminated()) {
+            emitFramePop();
             String unknown = ir.callPtr(UNKNOWN, List.of());
             ir.returnPtr(unknown);
-            builders.add(ir);
         }
+        ir.position(functionErrorBlock);
+        emitFramePop();
+        String unknown = ir.callPtr(UNKNOWN, List.of());
+        ir.returnPtr(unknown);
+        return ir;
+    }
 
-        return IrBuilder.renderModule(sourceName, targetTriple, stringPool, builders);
+    private IrBuilder compileLambda(LambdaExprContext ctx) {
+        Scope scope = lambdaScopes.get(ctx);
+        String symbol = lambdaSymbols.get(ctx);
+        ir = new IrBuilder(sourceName, targetTriple, symbol,
+                List.of("args", "env"), stringPool);
+        currentScope = scope;
+        currentEnvRef = "%env";
+        loopStack.clear();
+        finallyStack.clear();
+
+        markBoxed(scope);
+        List<String> params = collectParameterNames(ctx.parameterList());
+        for (int i = 0; i < params.size(); i++) {
+            String argValue = ir.callPtr(CLOSURE_ARG, List.of("ptr %args", "i32 " + i));
+            ir.storeVariable(params.get(i), argValue);
+        }
+        declareBoxedLocals(scope, new LinkedHashSet<>(params));
+
+        IrBuilder.Block lambdaErrorBlock = ir.createBlock();
+        errorHandlerBlock = lambdaErrorBlock;
+        emitFramePush("<lambda>");
+        visitStatements(ctx.statement());
+        if (!ir.isTerminated()) {
+            emitFramePop();
+            String unknown = ir.callPtr(UNKNOWN, List.of());
+            ir.returnPtr(unknown);
+        }
+        ir.position(lambdaErrorBlock);
+        emitFramePop();
+        String unknown = ir.callPtr(UNKNOWN, List.of());
+        ir.returnPtr(unknown);
+        return ir;
     }
 
     // ==================================================================
@@ -187,8 +675,22 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
     private void visitStatements(List<StatementContext> statements) {
         for (StatementContext statement : statements) {
             ir.ensureOpen();
+            emitLine(statement.getStart().getLine());
             visit(statement);
         }
+    }
+
+    private void emitLine(int line) {
+        ir.callVoid(SET_LINE, List.of("i32 " + line));
+    }
+
+    private void emitFramePush(String name) {
+        String global = ir.internString(name);
+        ir.callVoid(FRAME_PUSH, List.of("ptr " + global));
+    }
+
+    private void emitFramePop() {
+        ir.callVoid(FRAME_POP, List.of());
     }
 
     // ==================================================================
@@ -212,10 +714,10 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
 
         if (base.IDENTIFIER() != null) {
             if (suffixes.isEmpty()) {
-                ir.storeVariable(base.IDENTIFIER().getText(), value);
+                storeVariableValue(base.IDENTIFIER().getText(), value);
                 return null;
             }
-            String container = ir.loadVariable(base.IDENTIFIER().getText());
+            String container = loadVariableValue(base.IDENTIFIER().getText());
             assignThroughSuffixes(container, suffixes, value);
             return null;
         }
@@ -313,13 +815,17 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
         ir.branch(conditionBlock);
 
         ir.position(conditionBlock);
+        ir.callVoid(GC_SAFE_POINT, List.of());
         String condition = visit(ctx.expression());
         String conditionI32 = ir.callI32(IS_TRUE, List.of("ptr " + condition));
         String conditionI1 = ir.i1NonZero(conditionI32);
         ir.condBranch(conditionI1, bodyBlock, endBlock);
 
+        LoopContext loop = new LoopContext(endBlock, conditionBlock, loopStack.size());
+        loopStack.add(loop);
         ir.position(bodyBlock);
         visitStatements(ctx.statement());
+        loopStack.remove(loopStack.size() - 1);
         if (!ir.isTerminated()) {
             ir.branch(conditionBlock);
         }
@@ -329,39 +835,256 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
     }
 
     @Override
-    public String visitTryStatement(TryStatementContext ctx) {
-        IrBuilder.Block outerHandler = errorHandlerBlock;
-        CatchClauseContext catchClause = ctx.catchClause();
+    public String visitForeachStatement(ForeachStatementContext ctx) {
+        String containerValue = visit(ctx.expression());
+        String containerStorage = ir.allocatePtrStorage();
+        ir.storeTempPtr(containerStorage, containerValue);
 
+        List<TerminalNode> loopVariables = ctx.loopVariables().IDENTIFIER();
+        String firstVar = loopVariables.get(0).getText();
+        String secondVar = loopVariables.size() > 1 ? loopVariables.get(1).getText() : null;
+
+        IrBuilder.Block conditionBlock = ir.createBlock();
+        IrBuilder.Block bodyBlock = ir.createBlock();
+        IrBuilder.Block incrementBlock = ir.createBlock();
         IrBuilder.Block endBlock = ir.createBlock();
-        IrBuilder.Block catchBlock = catchClause != null ? ir.createBlock() : null;
+        String indexStorage = ir.allocateI64Storage("0");
 
-        // Le corps de TRY redirige ses erreurs vers CATCH s'il existe, sinon
-        // vers le gestionnaire englobant.
-        errorHandlerBlock = catchBlock != null ? catchBlock : outerHandler;
-        visitStatements(ctx.statement());
-        if (!ir.isTerminated()) {
-            ir.branch(endBlock);
+        ir.branch(conditionBlock);
+        ir.position(conditionBlock);
+        ir.callVoid(GC_SAFE_POINT, List.of());
+        String containerCond = ir.loadTempPtr(containerStorage);
+        String count = ir.callI64(ITER_COUNT, List.of("ptr " + containerCond));
+        String indexCond = ir.loadI64(indexStorage);
+        String cond = ir.i64Lt(indexCond, count);
+        ir.condBranch(cond, bodyBlock, endBlock);
+
+        ir.position(bodyBlock);
+        String containerBody = ir.loadTempPtr(containerStorage);
+        String indexBody = ir.loadI64(indexStorage);
+        if (secondVar != null) {
+            String key = ir.callPtr(ITER_KEY, List.of("ptr " + containerBody, "i64 " + indexBody));
+            storeVariableValue(firstVar, key);
+            String value = ir.callPtr(ITER_VALUE, List.of("ptr " + containerBody, "i64 " + indexBody));
+            storeVariableValue(secondVar, value);
+        } else {
+            String value = ir.callPtr(ITER_VALUE, List.of("ptr " + containerBody, "i64 " + indexBody));
+            storeVariableValue(firstVar, value);
         }
 
-        if (catchClause != null) {
-            ir.position(catchBlock);
-            // Une erreur survenue dans le CATCH lui-même remonte au gestionnaire
-            // englobant.
-            errorHandlerBlock = outerHandler;
-            String captured = ir.callPtr(CAPTURE_ERROR, List.of());
-            if (catchClause.IDENTIFIER() != null) {
-                ir.storeVariable(catchClause.IDENTIFIER().getText(), captured);
+        LoopContext loop = new LoopContext(endBlock, incrementBlock, loopStack.size());
+        loopStack.add(loop);
+        visitStatements(ctx.statement());
+        loopStack.remove(loopStack.size() - 1);
+        if (!ir.isTerminated()) {
+            ir.branch(incrementBlock);
+        }
+
+        ir.position(incrementBlock);
+        String nextIndex = ir.i64Add(ir.loadI64(indexStorage), "1");
+        ir.storeI64(indexStorage, nextIndex);
+        ir.branch(conditionBlock);
+
+        ir.position(endBlock);
+        return null;
+    }
+
+    @Override
+    public String visitBreakStatement(BreakStatementContext ctx) {
+        if (loopStack.isEmpty()) {
+            throw new CompilerException("IR", "BREAK utilisé en dehors d'une boucle");
+        }
+        LoopContext loop = loopStack.get(loopStack.size() - 1);
+        emitFinallysForLoop(loop);
+        if (!ir.isTerminated()) {
+            ir.branch(loop.breakBlock);
+        }
+        return null;
+    }
+
+    @Override
+    public String visitContinueStatement(ContinueStatementContext ctx) {
+        if (loopStack.isEmpty()) {
+            throw new CompilerException("IR", "CONTINUE utilisé en dehors d'une boucle");
+        }
+        LoopContext loop = loopStack.get(loopStack.size() - 1);
+        emitFinallysForLoop(loop);
+        if (!ir.isTerminated()) {
+            ir.branch(loop.continueBlock);
+        }
+        return null;
+    }
+
+    @Override
+    public String visitTryStatement(TryStatementContext ctx) {
+        IrBuilder.Block outerHandler = errorHandlerBlock;
+        List<CatchClauseContext> catches = ctx.catchClause();
+        FinallyClauseContext finallyClause = ctx.finallyClause();
+        IrBuilder.Block endBlock = ir.createBlock();
+        FinallyContext finallyCtx = finallyClause != null
+                ? new FinallyContext(finallyClause, outerHandler, loopStack.size())
+                : null;
+        if (finallyCtx != null) {
+            finallyStack.add(finallyCtx);
+        }
+
+        IrBuilder.Block tryErrorBlock;
+        if (!catches.isEmpty() || finallyCtx != null) {
+            tryErrorBlock = ir.createBlock();
+        } else {
+            tryErrorBlock = outerHandler;
+        }
+
+        errorHandlerBlock = tryErrorBlock;
+        visitStatements(ctx.statement());
+        if (!ir.isTerminated()) {
+            if (finallyCtx != null) {
+                runFinally(finallyCtx);
             }
-            visitStatements(catchClause.statement());
             if (!ir.isTerminated()) {
                 ir.branch(endBlock);
             }
         }
 
+        IrBuilder.Block catchErrorBlock = null;
+        if (finallyCtx != null && !catches.isEmpty()) {
+            catchErrorBlock = ir.createBlock();
+        }
+        IrBuilder.Block catchBodyErrorTarget = catchErrorBlock != null ? catchErrorBlock : outerHandler;
+
+        if (!catches.isEmpty()) {
+            IrBuilder.Block noMatchBlock = ir.createBlock();
+            boolean noMatchReachable = true;
+
+            ir.position(tryErrorBlock);
+            errorHandlerBlock = outerHandler;
+            String info = ir.callPtr(CAPTURE_ERROR, List.of());
+            boolean reachable = true;
+
+            for (int ci = 0; ci < catches.size() && reachable; ci++) {
+                CatchClauseContext catchClause = catches.get(ci);
+                boolean isLast = ci == catches.size() - 1;
+
+                if (catchClause.IDENTIFIER() != null) {
+                    storeVariableValue(catchClause.IDENTIFIER().getText(), info);
+                }
+                errorHandlerBlock = catchBodyErrorTarget;
+
+                if (catchClause.expression() != null) {
+                    String condition = visit(catchClause.expression());
+                    String conditionI1 = truthI1(condition);
+                    IrBuilder.Block bodyBlock = ir.createBlock();
+                    IrBuilder.Block nextBlock = isLast ? noMatchBlock : ir.createBlock();
+                    ir.condBranch(conditionI1, bodyBlock, nextBlock);
+
+                    ir.position(bodyBlock);
+                    errorHandlerBlock = catchBodyErrorTarget;
+                    visitStatements(catchClause.statement());
+                    if (!ir.isTerminated()) {
+                        if (finallyCtx != null) {
+                            runFinally(finallyCtx);
+                        }
+                        if (!ir.isTerminated()) {
+                            ir.branch(endBlock);
+                        }
+                    }
+                    if (!isLast) {
+                        ir.position(nextBlock);
+                        reachable = true;
+                    } else {
+                        reachable = false;
+                        noMatchReachable = true;
+                    }
+                } else {
+                    errorHandlerBlock = catchBodyErrorTarget;
+                    visitStatements(catchClause.statement());
+                    if (!ir.isTerminated()) {
+                        if (finallyCtx != null) {
+                            runFinally(finallyCtx);
+                        }
+                        if (!ir.isTerminated()) {
+                            ir.branch(endBlock);
+                        }
+                    }
+                    reachable = false;
+                    noMatchReachable = false;
+                    break;
+                }
+            }
+
+            if (noMatchReachable) {
+                ir.position(noMatchBlock);
+                errorHandlerBlock = outerHandler;
+                if (finallyCtx != null) {
+                    runFinally(finallyCtx);
+                }
+                if (!ir.isTerminated()) {
+                    ir.callPtr(THROW, List.of("ptr " + info));
+                    ir.branch(outerHandler);
+                }
+            }
+
+            if (catchErrorBlock != null) {
+                ir.position(catchErrorBlock);
+                errorHandlerBlock = outerHandler;
+                String errInfo = ir.callPtr(CAPTURE_ERROR, List.of());
+                runFinally(finallyCtx);
+                if (!ir.isTerminated()) {
+                    ir.callPtr(THROW, List.of("ptr " + errInfo));
+                    ir.branch(outerHandler);
+                }
+            }
+        } else if (finallyCtx != null) {
+            ir.position(tryErrorBlock);
+            errorHandlerBlock = outerHandler;
+            String info = ir.callPtr(CAPTURE_ERROR, List.of());
+            runFinally(finallyCtx);
+            if (!ir.isTerminated()) {
+                ir.callPtr(THROW, List.of("ptr " + info));
+                ir.branch(outerHandler);
+            }
+        }
+
         ir.position(endBlock);
         errorHandlerBlock = outerHandler;
+        if (finallyCtx != null) {
+            finallyStack.remove(finallyCtx);
+        }
         return null;
+    }
+
+    private void runFinally(FinallyContext finallyCtx) {
+        int index = finallyStack.lastIndexOf(finallyCtx);
+        if (index < 0) {
+            return;
+        }
+        List<FinallyContext> saved = new ArrayList<>(finallyStack);
+        finallyStack.subList(index, finallyStack.size()).clear();
+
+        IrBuilder.Block savedHandler = errorHandlerBlock;
+        errorHandlerBlock = finallyCtx.outerHandler;
+        visitStatements(finallyCtx.clause.statement());
+        errorHandlerBlock = savedHandler;
+
+        finallyStack.clear();
+        finallyStack.addAll(saved);
+    }
+
+    private void emitFinallysForReturn() {
+        List<FinallyContext> snapshot = new ArrayList<>(finallyStack);
+        for (int i = snapshot.size() - 1; i >= 0 && !ir.isTerminated(); i--) {
+            runFinally(snapshot.get(i));
+        }
+    }
+
+    private void emitFinallysForLoop(LoopContext loop) {
+        List<FinallyContext> snapshot = new ArrayList<>(finallyStack);
+        for (int i = snapshot.size() - 1; i >= 0 && !ir.isTerminated(); i--) {
+            FinallyContext finallyCtx = snapshot.get(i);
+            if (finallyCtx.loopDepth > loop.depth) {
+                runFinally(finallyCtx);
+            }
+        }
     }
 
     @Override
@@ -379,7 +1102,11 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
     public String visitReturnStatement(ReturnStatementContext ctx) {
         ExpressionContext expression = ctx.expression();
         String value = expression != null ? visit(expression) : unknownValue();
-        ir.returnPtr(value);
+        emitFinallysForReturn();
+        if (!ir.isTerminated()) {
+            emitFramePop();
+            ir.returnPtr(value);
+        }
         return null;
     }
 
@@ -584,6 +1311,16 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
             return afterPotentialError(result);
         }
 
+        if (isVariableInScope(name)) {
+            String callable = loadVariableValue(name);
+            String array = ir.buildArgumentArray(arguments);
+            String result = ir.callPtr(CALL_VALUE, List.of(
+                    "ptr " + callable,
+                    "i32 " + arguments.size(),
+                    "ptr " + array));
+            return afterPotentialError(result);
+        }
+
         String nameGlobal = ir.internString(name);
         String array = ir.buildArgumentArray(arguments);
         String result = ir.callPtr(CALL_BUILTIN, List.of(
@@ -594,8 +1331,20 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
     }
 
     @Override
+    public String visitInvokeExpr(InvokeExprContext ctx) {
+        String callable = visit(ctx.expression());
+        List<String> arguments = evaluateArguments(ctx.argumentList());
+        String array = ir.buildArgumentArray(arguments);
+        String result = ir.callPtr(CALL_VALUE, List.of(
+                "ptr " + callable,
+                "i32 " + arguments.size(),
+                "ptr " + array));
+        return afterPotentialError(result);
+    }
+
+    @Override
     public String visitIdentifierExpr(IdentifierExprContext ctx) {
-        return ir.loadVariable(ctx.IDENTIFIER().getText());
+        return loadVariableValue(ctx.IDENTIFIER().getText());
     }
 
     @Override
@@ -640,6 +1389,31 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
         return ir.callPtr(MAKE_DICT, List.of(
                 "i32 " + values.size(),
                 "ptr " + array));
+    }
+
+    @Override
+    public String visitLambdaExpr(LambdaExprContext ctx) {
+        Scope lambdaScope = lambdaScopes.get(ctx);
+        String symbol = lambdaSymbols.get(ctx);
+        if (lambdaScope == null || symbol == null) {
+            throw new CompilerException("IR", "Lambda non analysée (contexte inattendu)");
+        }
+        List<String> pairs = new ArrayList<>();
+        for (String freeName : lambdaScope.freeNames) {
+            String box = loadCaptureBox(freeName);
+            pairs.add(ir.internString(freeName));
+            pairs.add(box);
+        }
+        String env;
+        if (pairs.isEmpty()) {
+            env = "null";
+        } else {
+            String array = ir.buildArgumentArray(pairs);
+            env = ir.callPtr(MAKE_DICT, List.of(
+                    "i32 " + pairs.size(),
+                    "ptr " + array));
+        }
+        return ir.callPtr(MAKE_FUNCTION, List.of("ptr @" + symbol, "ptr " + env));
     }
 
     @Override
@@ -691,8 +1465,62 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
         return unknownValue();
     }
 
+    @Override
+    public String visitNullLit(NullLitContext ctx) {
+        return ir.callPtr(NULL, List.of());
+    }
+
     // ==================================================================
-    // Helpers
+    // Helpers variables / portée / lambdas
+    // ==================================================================
+
+    private static String normalize(String identifier) {
+        return identifier.toUpperCase(Locale.ROOT);
+    }
+
+    private boolean isFreeVariable(String identifier) {
+        return currentScope != null && currentScope.freeNames.contains(normalize(identifier));
+    }
+
+    private boolean isVariableInScope(String identifier) {
+        if (currentScope == null) {
+            return false;
+        }
+        String key = normalize(identifier);
+        return currentScope.localNames.contains(key) || currentScope.freeNames.contains(key);
+    }
+
+    private String loadCaptureBox(String identifier) {
+        String key = normalize(identifier);
+        if (currentEnvRef != null && currentScope != null
+                && currentScope.freeNames.contains(key)) {
+            String keyGlobal = ir.internString(key);
+            return ir.callPtr(INDEX, List.of(
+                    "ptr " + currentEnvRef,
+                    "ptr " + keyGlobal));
+        }
+        return ir.loadRawVariable(key);
+    }
+
+    private String loadVariableValue(String identifier) {
+        if (isFreeVariable(identifier)) {
+            String box = loadCaptureBox(identifier);
+            return ir.callPtr(BOX_GET, List.of("ptr " + box));
+        }
+        return ir.loadVariable(identifier);
+    }
+
+    private void storeVariableValue(String identifier, String value) {
+        if (isFreeVariable(identifier)) {
+            String box = loadCaptureBox(identifier);
+            ir.callPtr(BOX_SET, List.of("ptr " + box, "ptr " + value));
+            return;
+        }
+        ir.storeVariable(identifier, value);
+    }
+
+    // ==================================================================
+    // Helpers généraux
     // ==================================================================
 
     private String unknownValue() {

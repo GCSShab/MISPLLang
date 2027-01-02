@@ -41,6 +41,9 @@ for f in samples/*.mispl; do ./misplc -q -d build/samples "$f"; done
 | [`14_dictionnaires.mispl`](14_dictionnaires.mispl) | Cas unitaires des dictionnaires natifs : littéraux, accès clé/membre, ajout/mise à jour/suppression, `DictGet/Set/Has/Keys/Values/Clear`, collections imbriquées |
 | [`15_fonctions_natives.mispl`](15_fonctions_natives.mispl) | Cas unitaires des fonctions natives : texte, conversions et types, listes dans une chaîne, mathématiques, mise en page et domaines invalides |
 | [`16_erreurs_explicites.mispl`](16_erreurs_explicites.mispl) | Cas unitaires des erreurs structurées : `THROW`, `Error`, `Assert`, dictionnaires d'erreur, propagation, `TRY/CATCH` imbriqués, relance et état d'erreur |
+| [`17_types_avances.mispl`](17_types_avances.mispl) | `NULL`, décimaux exacts, `DATE`/`DATETIME`, binaires Base64/Hex et JSON |
+| [`18_boucles_foreach_lambdas.mispl`](18_boucles_foreach_lambdas.mispl) | `FOREACH` sur tableaux/dictionnaires/texte/binaires, `BREAK`/`CONTINUE`, lambdas, closures et callbacks |
+| [`19_erreurs_finally_pile.mispl`](19_erreurs_finally_pile.mispl) | Filtres `CATCH ... WHEN`, `FINALLY` sur retour/erreur/boucle, champs `Line`/`Function`/`Stack` |
 
 ## Sorties attendues
 
@@ -543,6 +546,104 @@ les suppriment à la fin de leur exécution.
 [OK] ClearError
 [OK] ErrorInfo dernier message
 [OK] ErrorInfo dernier code
+```
+
+#### 17_types_avances
+
+```text
+=== NULL ===
+[OK] type NULL
+[OK] IsNull(NULL)
+[OK] IsNull(?)
+[OK] NULL imprime
+=== DECIMAL ===
+[OK] addition exacte 0.1+0.2
+[OK] echelle conservee
+[OK] DecimalScale
+[OK] DecimalRound
+[OK] DecimalAbs
+[OK] TypeOf decimal
+=== DATE / DATETIME ===
+[OK] Date ISO
+[OK] DateTime ISO
+[OK] DateAdd annee bissextile
+[OK] DateDiff jours
+[OK] DatePart annee
+[OK] DatePart heure
+=== BINARY ===
+[OK] TypeOf binaire
+[OK] ByteLen
+[OK] BytesText
+[OK] BytesBase64
+[OK] BytesHex
+[OK] Base64 aller-retour
+[OK] Hex aller-retour
+[OK] BytesGet
+[OK] ByteLen slice
+=== JSON ===
+[OK] JSON texte
+[OK] JSON tableau
+[OK] JSON bool
+[OK] JSON null
+[OK] JSONStringify
+=== Termine ===
+```
+
+#### 18_boucles_foreach_lambdas
+
+```text
+=== FOREACH tableaux ===
+[OK] somme
+[OK] index + valeur
+=== FOREACH dictionnaires ===
+[OK] cles/valeurs en ordre d'insertion
+=== FOREACH texte et binaire ===
+[OK] caracteres
+[OK] octets
+=== BREAK et CONTINUE ===
+[OK] controle de boucle
+=== Lambdas et closures ===
+[OK] closure parametre
+[OK] Apply
+[OK] compteur 1
+[OK] compteur 2
+[OK] compteur 3
+[OK] appel immediat
+=== Callbacks de tableaux ===
+[OK] ArrayMap
+[OK] ArrayFilter
+[OK] ArrayReduce
+=== Capture de variable de boucle ===
+[OK] closure partagee
+=== Termine ===
+```
+
+#### 19_erreurs_finally_pile
+
+Les numéros de ligne de `Stack[...]` dépendent de la présentation exacte du
+source ; les noms de fonction et la structure de la pile sont stables.
+
+```text
+=== CATCH ... WHEN ===
+[OK] filtre de code
+=== FINALLY normal ===
+[OK] execute une fois
+=== FINALLY sur RETURN ===
+FIN:5
+[OK] retour positif
+FIN:-4
+[OK] retour negatif
+=== FINALLY sur erreur ===
+[OK] ordre erreur
+=== FINALLY sur BREAK/CONTINUE ===
+[OK] trace boucle
+=== Pile et localisation ===
+[OK] code erreur
+[OK] fonction
+[OK] pile non vide
+Stack[0]=main:91
+Stack[1]=Risque:16
+=== Termine ===
 ```
 
 ## Remarque sur les valeurs retournées

@@ -2,8 +2,10 @@ package fr.mispl.compiler.ir;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Constructeur de texte LLVM IR pour l'unique fonction {@code @mispl_main}.
@@ -58,6 +60,8 @@ public final class IrBuilder {
 
     /** Nom LLVM de l'alloca de chaque variable MISPL (clé en majuscules). */
     private final Map<String, String> variableAllocas = new LinkedHashMap<>();
+    /** Variables capturées par une lambda : leur alloca pointe vers une boîte mutable. */
+    private final Set<String> boxedVariables = new LinkedHashSet<>();
 
     public IrBuilder(String sourceName, String targetTriple) {
         this(sourceName, targetTriple, RuntimeContract.ENTRY_FUNCTION,
@@ -168,11 +172,77 @@ public final class IrBuilder {
         return call("i32", function, arguments);
     }
 
+    /** Appel runtime retournant un entier {@code i64}. */
+    public String callI64(String function, List<String> arguments) {
+        return call("i64", function, arguments);
+    }
+
+    /** Appel runtime sans valeur de retour. */
+    public void callVoid(String function, List<String> arguments) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("call void @").append(function).append('(');
+        for (int i = 0; i < arguments.size(); i++) {
+            if (i > 0) {
+                sb.append(", ");
+            }
+            sb.append(arguments.get(i));
+        }
+        sb.append(')');
+        emit(sb.toString());
+    }
+
     /** {@code %b = icmp ne i32 %c, 0} et retourne le nom du i1 résultat. */
     public String i1NonZero(String i32Value) {
         String b = freshTemp();
         emit(b + " = icmp ne i32 " + i32Value + ", 0");
         return b;
+    }
+
+    public String i64Add(String left, String right) {
+        String b = freshTemp();
+        emit(b + " = add i64 " + left + ", " + right);
+        return b;
+    }
+
+    public String i64Lt(String left, String right) {
+        String b = freshTemp();
+        emit(b + " = icmp slt i64 " + left + ", " + right);
+        return b;
+    }
+
+    public String allocateI64Storage(String initialValue) {
+        String ref = freshTemp();
+        entryAllocas.add(ref + " = alloca i64");
+        if (initialValue != null) {
+            entryInitializers.add("store i64 " + initialValue + ", ptr " + ref);
+        }
+        return ref;
+    }
+
+    public String loadI64(String ref) {
+        String value = freshTemp();
+        emit(value + " = load i64, ptr " + ref);
+        return value;
+    }
+
+    public void storeI64(String ref, String value) {
+        emit("store i64 " + value + ", ptr " + ref);
+    }
+
+    public String allocatePtrStorage() {
+        String ref = freshTemp();
+        entryAllocas.add(ref + " = alloca ptr");
+        return ref;
+    }
+
+    public String loadTempPtr(String ref) {
+        String value = freshTemp();
+        emit(value + " = load ptr, ptr " + ref);
+        return value;
+    }
+
+    public void storeTempPtr(String ref, String value) {
+        emit("store ptr " + value + ", ptr " + ref);
     }
 
     /** Branchement inconditionnel. */
@@ -243,10 +313,19 @@ public final class IrBuilder {
         return misplIdentifier.toUpperCase(java.util.Locale.ROOT);
     }
 
+    /** Marque une variable comme capturée (stockée dans une boîte mutable). */
+    public void markVariableBoxed(String misplIdentifier) {
+        boxedVariables.add(normalize(misplIdentifier));
+    }
+
+    public boolean isVariableBoxed(String misplIdentifier) {
+        return boxedVariables.contains(normalize(misplIdentifier));
+    }
+
     /**
      * Déclare (si nécessaire) la variable MISPL et retourne la référence de
      * son alloca LLVM. La variable est initialisée à la valeur {@code ?}
-     * (inconnue) du runtime.
+     * (inconnue) du runtime, ou à une boîte mutable si elle est capturée.
      */
     public String declareVariable(String misplIdentifier) {
         String key = normalize(misplIdentifier);
@@ -259,7 +338,14 @@ public final class IrBuilder {
         entryAllocas.add(ref + " = alloca ptr");
         String unknown = freshTemp();
         entryInitializers.add(unknown + " = call ptr @" + RuntimeContract.UNKNOWN + "()");
-        entryInitializers.add("store ptr " + unknown + ", ptr " + ref);
+        if (boxedVariables.contains(key)) {
+            String box = freshTemp();
+            entryInitializers.add(box + " = call ptr @" + RuntimeContract.BOX_NEW
+                    + "(ptr " + unknown + ")");
+            entryInitializers.add("store ptr " + box + ", ptr " + ref);
+        } else {
+            entryInitializers.add("store ptr " + unknown + ", ptr " + ref);
+        }
         return ref;
     }
 
@@ -276,18 +362,44 @@ public final class IrBuilder {
         String ref = freshTemp();
         variableAllocas.put(key, ref);
         entryAllocas.add(ref + " = alloca ptr");
-        entryInitializers.add("store ptr " + llvmArgRef + ", ptr " + ref);
+        if (boxedVariables.contains(key)) {
+            String box = freshTemp();
+            entryInitializers.add(box + " = call ptr @" + RuntimeContract.BOX_NEW
+                    + "(ptr " + llvmArgRef + ")");
+            entryInitializers.add("store ptr " + box + ", ptr " + ref);
+        } else {
+            entryInitializers.add("store ptr " + llvmArgRef + ", ptr " + ref);
+        }
         return ref;
+    }
+
+    /** Charge le contenu brut de l'alloca (sans déballer une boîte). */
+    public String loadRawVariable(String misplIdentifier) {
+        String ref = declareVariable(misplIdentifier);
+        String value = freshTemp();
+        emit(value + " = load ptr, ptr " + ref);
+        return value;
     }
 
     /** Stocke une valeur ptr dans la variable MISPL (la déclare au besoin). */
     public void storeVariable(String misplIdentifier, String valuePtr) {
+        String key = normalize(misplIdentifier);
+        if (boxedVariables.contains(key)) {
+            String box = loadRawVariable(misplIdentifier);
+            callPtr(RuntimeContract.BOX_SET, List.of("ptr " + box, "ptr " + valuePtr));
+            return;
+        }
         String ref = declareVariable(misplIdentifier);
         emit("store ptr " + valuePtr + ", ptr " + ref);
     }
 
     /** Charge la valeur ptr d'une variable MISPL (la déclare au besoin). */
     public String loadVariable(String misplIdentifier) {
+        String key = normalize(misplIdentifier);
+        if (boxedVariables.contains(key)) {
+            String box = loadRawVariable(misplIdentifier);
+            return callPtr(RuntimeContract.BOX_GET, List.of("ptr " + box));
+        }
         String ref = declareVariable(misplIdentifier);
         String value = freshTemp();
         emit(value + " = load ptr, ptr " + ref);

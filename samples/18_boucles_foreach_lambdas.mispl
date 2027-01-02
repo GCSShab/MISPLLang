@@ -1,0 +1,102 @@
+/* ============================================================================
+ * 18_boucles_foreach_lambdas.mispl — FOREACH, BREAK/CONTINUE, lambdas,
+ * closures et callbacks ArrayMap/Filter/Reduce.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " | attendu=[" + Attendu + "] obtenu=[" + Obtenu + "]");
+    ENDIF;
+ENDFUNCTION
+
+Message("=== FOREACH tableaux ===");
+Total := 0;
+FOREACH X IN [1, 2, 3, 4] DO
+    Total := Total + X;
+DONE;
+Verif("somme", Total, 10);
+
+Pairs := "";
+FOREACH I, X IN ["a", "b", "c"] DO
+    Pairs := Pairs + I + X;
+DONE;
+Verif("index + valeur", Pairs, "0a1b2c");
+
+Message("=== FOREACH dictionnaires ===");
+Texte := "";
+FOREACH K, V IN {"x": 1, "y": 2} DO
+    Texte := Texte + K + "=" + V + ";";
+DONE;
+Verif("cles/valeurs en ordre d'insertion", Texte, "x=1;y=2;");
+
+Message("=== FOREACH texte et binaire ===");
+Lettres := "";
+FOREACH C IN "MISPL" DO
+    Lettres := Lettres + C + ".";
+DONE;
+Verif("caracteres", Lettres, "M.I.S.P.L.");
+
+Octets := Bytes("AB");
+SommeOctets := 0;
+FOREACH B IN Octets DO
+    SommeOctets := SommeOctets + B;
+DONE;
+Verif("octets", SommeOctets, 131);
+
+Message("=== BREAK et CONTINUE ===");
+Score := 0;
+FOREACH X IN [1, 2, 3, 4, 5] DO
+    IF X = 2 THEN CONTINUE; ENDIF;
+    IF X = 5 THEN BREAK; ENDIF;
+    Score := Score + X;
+DONE;
+Verif("controle de boucle", Score, 8);
+
+Message("=== Lambdas et closures ===");
+Adder := FUNCTION(N)
+    RETURN FUNCTION(X)
+        RETURN X + N;
+    ENDFUNCTION;
+ENDFUNCTION;
+Add10 := Adder(10);
+Verif("closure parametre", Add10(32), 42);
+Verif("Apply", Apply(Add10, 30), 40);
+
+Counter := FUNCTION()
+    N := 0;
+    RETURN FUNCTION()
+        N := N + 1;
+        RETURN N;
+    ENDFUNCTION;
+ENDFUNCTION;
+C := Counter();
+Verif("compteur 1", C(), 1);
+Verif("compteur 2", C(), 2);
+Verif("compteur 3", C(), 3);
+
+Verif("appel immediat", (FUNCTION(A, B) RETURN A * B; ENDFUNCTION)(6, 7), 42);
+
+Message("=== Callbacks de tableaux ===");
+Carres := ArrayMap([1, 2, 3], FUNCTION(X) RETURN X * X; ENDFUNCTION);
+Verif("ArrayMap", ArrayJoin(Carres, ","), "1,4,9");
+
+Grands := ArrayFilter([1, 2, 3, 4], FUNCTION(X) RETURN X > 2; ENDFUNCTION);
+Verif("ArrayFilter", ArrayJoin(Grands, ","), "3,4");
+
+Sum := ArrayReduce([1, 2, 3, 4], FUNCTION(A, B) RETURN A + B; ENDFUNCTION, 0);
+Verif("ArrayReduce", Sum, 10);
+
+Message("=== Capture de variable de boucle ===");
+Fonctions := [];
+I := 0;
+WHILE I < 3 DO
+    ArrayPush(Fonctions, FUNCTION() RETURN I; ENDFUNCTION);
+    I := I + 1;
+DONE;
+Valeurs := Apply(Fonctions[0]) + "," + Apply(Fonctions[1]) + "," + Apply(Fonctions[2]);
+Verif("closure partagee", Valeurs, "3,3,3");
+
+Message("=== Termine ===");
+RETURN ?;

@@ -10,17 +10,20 @@ runtime C embarqué pour produire un **exécutable natif ELF** (Linux) ou **EXE*
 > Le projet est livré avec la grammaire [`MISPL.g4`](MISPL.g4), le parser ANTLR
 > généré dans `src/main/java/fr/mispl/parser/`, un runtime dynamique
 > [`mispl_runtime.c`](src/main/resources/runtime/mispl_runtime.c) et un corpus
-> réel de **4 302 scripts** dans [`examples/`](examples/).
+> réel de **3 800 scripts** dans [`examples/`](examples/).
 
 ---
 
 ## 1. Résultat obtenu
 
-- ✅ Les **4 302 scripts** du corpus sont parsés à 100 %.
-- ✅ Les **4 302 IR générés** passent le contrôle **`llvm-as`** (IR LLVM 18 valide).
-- ✅ Des programmes MISPL complets (boucles, conditions, logique, chaînes,
-  fonctions natives, contexte objet) sont compilés en **ELF x86-64 exécutables**
-  et testés automatiquement.
+- ✅ Les **3 800 scripts** actuellement présents dans `examples/` sont parsés
+  et abaissés en IR à 100 %.
+- ✅ Les **3 800 IR générés** vérifiés passent le contrôle **`llvm-as`**
+  (IR LLVM 18 valide).
+- ✅ Des programmes MISPL complets (boucles `WHILE`/`FOREACH`, conditions,
+  logique, chaînes, fonctions, lambdas/closures, imports, erreurs avec
+  `FINALLY`, types backend, contexte objet) sont compilés en **ELF x86-64
+  exécutables** et testés automatiquement.
 - ✅ Génération également en **assembleur `.s`**, **objet `.o`/`.obj`**,
   **bitcode `.bc`** et **IR `.ll`**.
 - ✅ Cible **Windows PE/COFF** (`.obj`/`.s`) et cross-cible (ex. AArch64) ;
@@ -209,8 +212,13 @@ Toutes les opérations sont des appels au runtime :
 
 | Besoin | Fonction runtime |
 |---|---|
-| Littéraux | `mispl_int`, `mispl_float`, `mispl_bool`, `mispl_str`, `mispl_unknown` |
-| Arithmétique | `mispl_add/sub/mul/div/neg/pos` |
+| Littéraux | `mispl_int`, `mispl_float`, `mispl_bool`, `mispl_str`, `mispl_unknown`, `mispl_null` |
+| Types avancés | décimaux exacts, dates/heures UTC, binaires, JSON, fonctions/closures |
+| Itération | `mispl_iter_count/value/key` pour `FOREACH` (tableaux, dictionnaires, texte, binaire) |
+| Appels de valeurs | `mispl_make_function`, `mispl_call_value`, `mispl_closure_arg`, boîtes de closure `mispl_box_*` |
+| Erreurs/pile | `mispl_frame_push/pop`, `mispl_set_line`, `mispl_capture_error`, `mispl_throw` |
+| Mémoire | GC mark-sweep conservateur, `mispl_gc_collect`, `mispl_gc_safe_point`, état `_Thread_local` |
+| Arithmétique | `mispl_add/sub/mul/div/neg/pos` (dont décimale) |
 | Logique | `mispl_not`, `mispl_is_true` (ET/OU court-circuités en IR avec blocs + `phi`) |
 | Comparaisons | `mispl_eq/neq/lt/le/gt/ge` |
 | Objets | `mispl_get_member`, `mispl_set_member`, `mispl_call_method`, `mispl_index` |
@@ -269,13 +277,23 @@ Toutes les règles de la grammaire sont abaissées :
   ainsi que l'affectation indexée `t[i] := expr;` / `d[cle] := expr;`.
 - `IF cond THEN ... [ELSE ...] ENDIF;` (imbricables).
 - `WHILE cond DO ... DONE;`.
+- `FOREACH [cle,] valeur IN collection DO ... DONE;`, avec `BREAK;` et
+  `CONTINUE;`.
 - `RETURN [expr];`.
 - Fonctions utilisateur `FUNCTION nom(params) ... ENDFUNCTION;` avec portée
-  locale, appels directs et récursion.
-- Gestion d'erreurs structurée : `TRY ... CATCH [(e)] ... ENDTRY;`,
-  `THROW [expr];`, `Error(message, code)`, `Assert(condition, message)`.
-- Collections natives : tableaux `[...]`, dictionnaires `{cle: valeur, ...}`,
-  accès `t[i]`, `d[cle]` et `d.cle`, affectation indexée.
+  locale, appels directs et récursion ; lambdas/closures
+  `FUNCTION(params) ... ENDFUNCTION`, appel de valeurs et callbacks
+  `ArrayMap/ArrayFilter/ArrayReduce/Apply`.
+- Imports de modules `IMPORT "chemin.mispl";` relatifs au source, dédupliqués
+  et avec détection de cycles.
+- Gestion d'erreurs structurée : `TRY ... CATCH [(e)] [WHEN cond] ...`
+  multiple, `FINALLY`, `THROW [expr];`, `Error(message, code)`,
+  `Assert(condition, message)`, champs `Line/Function/Stack`.
+- Collections natives : tableaux `[...]`, dictionnaires `{cle: valeur, ...}`
+  (table de hachage ordonnée), accès `t[i]`, `d[cle]` et `d.cle`, affectation
+  indexée.
+- Types backend : `NULL`, `DECIMAL` exact, `DATE`/`DATETIME` ISO-8601,
+  `BINARY` Base64/hex, JSON parse/stringify.
 - `IF` conditionnel inline `(IF c THEN e1 ELSE e2)`.
 - Opérateurs `+ - * /`, comparaisons `= <> < <= > >=`, `AND OR NOT !`,
   unaires `+ -`.
@@ -324,17 +342,27 @@ Extensions intégrées au runtime et au langage :
 - **Erreurs structurées** : `Throw`/`ThrowError`/`Raise`, `Error`/`Fail`,
   `Assert`, `ErrorInfo`, `ErrorMessage`, `ErrorCode`, `ErrorType`,
   `ErrorValue`, `HasError`, `ClearError` ; syntaxe `TRY`/`CATCH`/`THROW`.
+- **Types avancés** : `IsNull`, `Decimal`/`DecimalRound`/`DecimalAbs`/
+  `DecimalScale`/`DecimalString`, `Date`/`DateTime`/`DateAdd`/`DateDiff`/
+  `DatePart`, `Bytes`/`BytesText`/`ByteLen`/`BytesGet`/`BytesSlice`/
+  `BytesConcat`/`BytesBase64`/`BytesHex`/`BytesFromBase64`/`BytesFromHex`,
+  `JSONParse`/`JSONStringify`, `IsDecimal`/`IsDate`.
+- **Programmation fonctionnelle** : `ArrayMap`, `ArrayFilter`, `ArrayReduce`,
+  `Apply`/`Call`.
+- **Mémoire** : `GC`, `MemoryStats` ; GC mark-sweep conservateur, tables de
+  hachage FNV-1a pour les dictionnaires et le dispatch natif.
 
 La référence détaillée (paramètres, modes, exemples et sorties) se trouve dans
-le [`GUIDE_UTILISATEUR_MISPL.md`](GUIDE_UTILISATEUR_MISPL.md) (sections 8.6 à
-8.12), avec des exemples complets dans
+le [`GUIDE_UTILISATEUR_MISPL.md`](GUIDE_UTILISATEUR_MISPL.md) (sections 7 et
+8.6 à 8.16), avec des exemples complets dans
 [`samples/08_math_fichiers_formatage.mispl`](samples/08_math_fichiers_formatage.mispl)
 et
 [`samples/09_fonctions_collections_erreurs.mispl`](samples/09_fonctions_collections_erreurs.mispl).
 Le dossier [`samples/`](samples/README.md) contient également les cas unitaires
-`10_fonctions_utilisateur.mispl` à `16_erreurs_explicites.mispl` couvrant
-fonctions, fichiers, répertoires, tableaux, dictionnaires, fonctions natives
-et erreurs structurées, avec leurs sorties `[OK]` documentées.
+`10_fonctions_utilisateur.mispl` à `19_*.mispl` couvrant fonctions, fichiers,
+répertoires, tableaux, dictionnaires, fonctions natives, erreurs structurées,
+boucles `FOREACH`, lambdas/closures et types avancés, avec leurs sorties
+`[OK]` documentées.
 
 ---
 
@@ -362,12 +390,22 @@ La suite (JUnit 5) contient :
   récursion, portée locale), tableaux et dictionnaires natifs, erreurs
   structurées `TRY/CATCH/THROW` (propagation, imbrication, erreur non
   capturée).
-- `CorpusCodegenTest` : parse + génère l'IR des **4 302** scripts.
+- `AdvancedLanguageFeaturesTest` : types `NULL/DECIMAL/DATE/BINARY/JSON`,
+  `FOREACH/BREAK/CONTINUE`, lambdas/closures, callbacks de tableaux, imports
+  relatifs avec cycles, `CATCH WHEN`/`FINALLY`/pile d'erreur, GC et gros
+  dictionnaires hachés.
+- `CorpusCodegenTest` : parse + génère l'IR des scripts de `examples/`. Le
+  seuil historique du test est à 4 000 fichiers alors que le dépôt en contient
+  actuellement 3 800 ; ce test peut donc échouer uniquement sur ce comptage.
+  La génération IR et la validation `llvm-as` ont été vérifiées sur les
+  3 800 fichiers présents.
 
 Validation LLVM complète optionnelle du corpus via le test dédié :
 
 ```bash
-mvn -o test -Dtest=CorpusCodegenTest -Dmispl.verify.corpus=true
+mvn -o test \
+  -Dtest=CorpusCodegenTest#everyGeneratedIrPassesLlvmAs \
+  -Dmispl.verify.corpus=true
 ```
 
 Ou directement en ligne de commande :
@@ -376,8 +414,8 @@ Ou directement en ligne de commande :
 java -jar target/MISPLLang-1.0.0.jar --parse-all examples
 ```
 
-Le contrôle externe `llvm-as` a été appliqué aux 4 302 `.ll` générés :
-**4302/4302 valides**.
+Le contrôle externe `llvm-as` a été appliqué aux 3 800 `.ll` générés à partir
+du corpus courant : **3800/3800 valides**.
 
 ---
 
@@ -391,7 +429,7 @@ MISPLLang/
 ├── pom.xml                          # Build Maven + shade (fat-jar)
 ├── misplc                           # Wrapper compilateur
 ├── verifier-installation.sh         # Contrôle d'installation + démo
-├── examples/                        # 4302 scripts MISPL réels
+├── examples/                        # 3800 scripts MISPL réels (corpus fourni)
 ├── samples/                         # Exemples pédagogiques + README
 ├── generated/                       # Sources ANTLR de la génération initiale
 └── src/

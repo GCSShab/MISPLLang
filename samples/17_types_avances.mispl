@@ -1,0 +1,63 @@
+/* ============================================================================
+ * 17_types_avances.mispl — Types backend étendus.
+ *
+ * NULL, DECIMAL exact, DATE/DATETIME ISO-8601, BINARY/Base64/Hex et JSON.
+ * Aucune ressource externe ni contexte n'est nécessaire.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " | attendu=[" + Attendu + "] obtenu=[" + Obtenu + "]");
+    ENDIF;
+ENDFUNCTION
+
+Message("=== NULL ===");
+Verif("type NULL", TypeOf(NULL), "NULL");
+Verif("IsNull(NULL)", IsNull(NULL), TRUE);
+Verif("IsNull(?)", IsNull(?), FALSE);
+Verif("NULL imprime", "" + NULL, "NULL");
+
+Message("=== DECIMAL ===");
+D1 := Decimal("0.1") + Decimal("0.2");
+D2 := Decimal("12.345") + Decimal("0.655");
+Verif("addition exacte 0.1+0.2", DecimalToString(D1), "0.3");
+Verif("echelle conservee", DecimalToString(D2), "13.000");
+Verif("DecimalScale", DecimalScale(D2), 3);
+Verif("DecimalRound", DecimalToString(DecimalRound("2.5", 0)), "3");
+Verif("DecimalAbs", DecimalToString(DecimalAbs(Decimal("-4.25"))), "4.25");
+Verif("TypeOf decimal", TypeOf(D1), "DECIMAL");
+
+Message("=== DATE / DATETIME ===");
+Jour := Date("2024-02-29");
+Instant := DateTime("2024-02-29T12:30:45");
+Verif("Date ISO", "" + Jour, "2024-02-29");
+Verif("DateTime ISO", "" + Instant, "2024-02-29T12:30:45Z");
+Verif("DateAdd annee bissextile", "" + DateAdd(Jour, 1, "years"), "2025-02-28");
+Verif("DateDiff jours", DateDiff(Date("2024-03-01"), Jour, "days"), 1);
+Verif("DatePart annee", DatePart(Instant, "year"), 2024);
+Verif("DatePart heure", DatePart(Instant, "hour"), 12);
+
+Message("=== BINARY ===");
+Octets := Bytes("MISPL");
+Verif("TypeOf binaire", TypeOf(Octets), "BINARY");
+Verif("ByteLen", ByteLen(Octets), 5);
+Verif("BytesText", BytesText(Octets), "MISPL");
+Verif("BytesBase64", BytesBase64(Octets), "TUlTUEw=");
+Verif("BytesHex", BytesHex(Octets), "4d4953504c");
+Verif("Base64 aller-retour", BytesText(BytesFromBase64("TUlTUEw=")), "MISPL");
+Verif("Hex aller-retour", BytesText(BytesFromHex("4d4953504c")), "MISPL");
+Verif("BytesGet", BytesGet(Octets, 0), 77);
+Verif("ByteLen slice", ByteLen(BytesSlice(Octets, 1, 4)), 3);
+
+Message("=== JSON ===");
+J := JSONParse("{""nom"": ""Ada"", ""notes"": [18, 15], ""actif"": true, ""vide"": null}");
+Verif("JSON texte", J.nom, "Ada");
+Verif("JSON tableau", J.notes[0], 18);
+Verif("JSON bool", J.actif, TRUE);
+Verif("JSON null", IsNull(J.vide), TRUE);
+Verif("JSONStringify", JSONStringify({"a": 1, "b": NULL}), "{""a"":1,""b"":null}");
+
+Message("=== Termine ===");
+RETURN ?;

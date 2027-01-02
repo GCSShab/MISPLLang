@@ -7,7 +7,7 @@
 #   2. la construction du fat-jar Maven ;
 #   3. la chaîne complète sur un programme inline (IR -> llvm-as -> ELF -> exécution) ;
 #   4. la compilation/exécution des exemples samples/ ;
-#   5. optionnellement (--corpus) l'analyse des 4302 scripts d'examples/.
+#   5. optionnellement (--corpus) l'analyse des 3800 scripts d'examples/.
 #
 # Usage : ./verifier-installation.sh [--corpus]
 # =============================================================================
@@ -92,7 +92,7 @@ ok "05_contexte (--ctx) -> Id=42"
 if [[ "${1:-}" == "--corpus" ]]; then
   echo
   echo "=================================================================="
-  echo " Validation du corpus examples/ (4302 scripts)"
+  echo " Validation du corpus examples/ (3800 scripts)"
   echo "=================================================================="
   java -jar "$JAR" --parse-all examples || fail "Le corpus contient des erreurs."
   ok "Corpus entièrement parsé"

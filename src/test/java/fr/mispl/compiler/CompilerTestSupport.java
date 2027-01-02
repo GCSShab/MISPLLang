@@ -89,6 +89,19 @@ final class CompilerTestSupport {
         return new RunResult(run.exitCode(), run.output(), result.artifact(), result.irFile(), result);
     }
 
+    /** Exécute un artefact déjà compilé et capture sa sortie. */
+    static RunResult runArtifact(CompilationResult result, Path workDir, String... runArgs) {
+        assumeTools();
+        List<String> command = new ArrayList<>();
+        command.add(result.artifact().toAbsolutePath().toString());
+        for (String arg : runArgs) {
+            command.add(arg);
+        }
+        Toolchain toolchain = new Toolchain(null, null, null);
+        ProcessResult run = toolchain.run(command, workDir, 60);
+        return new RunResult(run.exitCode(), run.output(), result.artifact(), result.irFile(), result);
+    }
+
     /** Compile sans exécuter et retourne le résultat. */
     static CompilationResult compileOnly(String source, Path dir, String... extraCli) throws IOException {
         assumeTools();

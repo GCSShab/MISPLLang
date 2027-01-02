@@ -1,0 +1,101 @@
+/* ============================================================================
+ * 19_erreurs_finally_pile.mispl — CATCH ... WHEN, FINALLY, pile d'appels
+ * MISPL et propagation entre fonctions.
+ * ==========================================================================*/
+
+FUNCTION Verif(Nom, Obtenu, Attendu)
+    IF Obtenu = Attendu THEN
+        Message("[OK] " + Nom);
+    ELSE
+        Message("[KO] " + Nom + " | attendu=[" + Attendu + "] obtenu=[" + Obtenu + "]");
+    ENDIF;
+ENDFUNCTION
+
+FUNCTION Risque(N)
+    IF N = 1 THEN
+        Error("un", "E1");
+    ENDIF;
+    IF N = 2 THEN
+        THROW {"Message": "deux", "Code": "E2", "Type": "Metier"};
+    ENDIF;
+    RETURN N * 10;
+ENDFUNCTION
+
+Message("=== CATCH ... WHEN ===");
+Resultat := "";
+TRY
+    Risque(2);
+CATCH(E) WHEN E.Code = "E1"
+    Resultat := Resultat + "E1";
+CATCH(E) WHEN E.Code = "E2"
+    Resultat := Resultat + "E2:" + E.Message;
+CATCH(E)
+    Resultat := "AUTRE";
+ENDTRY;
+Verif("filtre de code", Resultat, "E2:deux");
+
+Message("=== FINALLY normal ===");
+Trace := "";
+TRY
+    Trace := Trace + "T";
+FINALLY
+    Trace := Trace + "F";
+ENDTRY;
+Verif("execute une fois", Trace, "TF");
+
+Message("=== FINALLY sur RETURN ===");
+FUNCTION Calc(X)
+    TRY
+        IF X < 0 THEN
+            RETURN -X;
+        ENDIF;
+        RETURN X * 2;
+    FINALLY
+        Message("FIN:" + X);
+    ENDTRY;
+ENDFUNCTION
+Verif("retour positif", Calc(5), 10);
+Verif("retour negatif", Calc(-4), 4);
+
+Message("=== FINALLY sur erreur ===");
+TraceErreur := "";
+TRY
+    TRY
+        Error("boom", "EB");
+    FINALLY
+        TraceErreur := TraceErreur + "F";
+    ENDTRY;
+CATCH(E)
+    TraceErreur := TraceErreur + "C:" + E.Code;
+ENDTRY;
+Verif("ordre erreur", TraceErreur, "FC:EB");
+
+Message("=== FINALLY sur BREAK/CONTINUE ===");
+I := 0;
+S := 0;
+TraceBoucle := "";
+WHILE I < 4 DO
+    I := I + 1;
+    TRY
+        IF I = 2 THEN CONTINUE; ENDIF;
+        IF I = 3 THEN BREAK; ENDIF;
+        S := S + I;
+    FINALLY
+        TraceBoucle := TraceBoucle + I;
+    ENDTRY;
+DONE;
+Verif("trace boucle", S + "/" + I + "/" + TraceBoucle, "1/3/123");
+
+Message("=== Pile et localisation ===");
+TRY
+    Risque(1);
+CATCH(E)
+    Verif("code erreur", E.Code, "E1");
+    Verif("fonction", E.Function, "Risque");
+    Verif("pile non vide", Len(E.Stack) >= 2, TRUE);
+    Message("Stack[0]=" + E.Stack[0]);
+    Message("Stack[1]=" + E.Stack[1]);
+ENDTRY;
+
+Message("=== Termine ===");
+RETURN ?;

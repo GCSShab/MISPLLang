@@ -64,7 +64,10 @@ public final class MisplCompiler {
                 + ", format=" + options.format()
                 + (options.targetTriple() != null ? " (triple explicite)" : ""));
 
-        MisplIrVisitor visitor = new MisplIrVisitor(source.getFileName().toString(), target.triple());
+        MisplIrVisitor visitor = new MisplIrVisitor(
+                source.getFileName().toString(),
+                target.triple(),
+                source.toAbsolutePath().normalize());
         String ir = visitor.compile(script);
 
         if (options.printIr()) {

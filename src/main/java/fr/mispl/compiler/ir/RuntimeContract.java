@@ -28,6 +28,20 @@ public final class RuntimeContract {
     public static final String FLOAT = "mispl_float";
     public static final String BOOL = "mispl_bool";
     public static final String STR = "mispl_str";
+    public static final String NULL = "mispl_null";
+    public static final String BOX_NEW = "mispl_box_new";
+    public static final String BOX_GET = "mispl_box_get";
+    public static final String BOX_SET = "mispl_box_set";
+    public static final String MAKE_FUNCTION = "mispl_make_function";
+    public static final String CALL_VALUE = "mispl_call_value";
+    public static final String CLOSURE_ARG = "mispl_closure_arg";
+    public static final String ITER_COUNT = "mispl_iter_count";
+    public static final String ITER_VALUE = "mispl_iter_value";
+    public static final String ITER_KEY = "mispl_iter_key";
+    public static final String FRAME_PUSH = "mispl_frame_push";
+    public static final String FRAME_POP = "mispl_frame_pop";
+    public static final String SET_LINE = "mispl_set_line";
+    public static final String GC_SAFE_POINT = "mispl_gc_safe_point";
 
     // ---- Opérateurs arithmétiques / logiques -------------------------------
     public static final String ADD = "mispl_add";
@@ -76,6 +90,20 @@ public final class RuntimeContract {
                 "declare ptr @mispl_float(double)",
                 "declare ptr @mispl_bool(i32)",
                 "declare ptr @mispl_str(ptr)",
+                "declare ptr @mispl_null()",
+                "declare ptr @mispl_box_new(ptr)",
+                "declare ptr @mispl_box_get(ptr)",
+                "declare ptr @mispl_box_set(ptr, ptr)",
+                "declare ptr @mispl_make_function(ptr, ptr)",
+                "declare ptr @mispl_call_value(ptr, i32, ptr)",
+                "declare ptr @mispl_closure_arg(ptr, i32)",
+                "declare i64 @mispl_iter_count(ptr)",
+                "declare ptr @mispl_iter_value(ptr, i64)",
+                "declare ptr @mispl_iter_key(ptr, i64)",
+                "declare void @mispl_frame_push(ptr)",
+                "declare void @mispl_frame_pop()",
+                "declare void @mispl_set_line(i32)",
+                "declare void @mispl_gc_safe_point()",
                 "declare ptr @mispl_add(ptr, ptr)",
                 "declare ptr @mispl_sub(ptr, ptr)",
                 "declare ptr @mispl_mul(ptr, ptr)",

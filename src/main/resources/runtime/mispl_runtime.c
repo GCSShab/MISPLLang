@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include <stdint.h>
+#include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,17 +26,42 @@
  * ============================================================================ */
 
 typedef enum {
-    MISPL_UNKNOWN = 0,
-    MISPL_INT     = 1,
-    MISPL_FLOAT   = 2,
-    MISPL_BOOL    = 3,
-    MISPL_STRING  = 4,
-    MISPL_OBJ     = 5,
-    MISPL_ARRAY   = 6,
-    MISPL_DICT    = 7
+    MISPL_UNKNOWN  = 0,
+    MISPL_INT      = 1,
+    MISPL_FLOAT    = 2,
+    MISPL_BOOL     = 3,
+    MISPL_STRING   = 4,
+    MISPL_OBJ      = 5,
+    MISPL_ARRAY    = 6,
+    MISPL_DICT     = 7,
+    MISPL_NULL     = 8,
+    MISPL_DECIMAL  = 9,
+    MISPL_DATE     = 10,
+    MISPL_DATETIME = 11,
+    MISPL_BINARY   = 12,
+    MISPL_FUNCTION = 13
 } MisplKind;
 
+typedef struct MisplValue MisplValue;
+
 typedef struct {
+    int64_t units;
+    int32_t scale;
+} MisplDecimal;
+
+typedef struct {
+    unsigned char* data;
+    size_t len;
+} MisplBytes;
+
+typedef MisplValue* (*MisplClosureFn)(MisplValue* args, MisplValue* env);
+
+typedef struct {
+    MisplClosureFn fn;
+    MisplValue* env;
+} MisplClosure;
+
+struct MisplValue {
     int32_t kind;
     union {
         int64_t i;
@@ -43,7 +69,7 @@ typedef struct {
         char*   s;
         void*   p;
     } v;
-} MisplValue;
+};
 
 typedef struct {
     MisplValue** items;
@@ -56,35 +82,163 @@ typedef struct {
     MisplValue** values;
     size_t len;
     size_t cap;
+    /* Open-addressing hash index: index+1 into keys/values, 0 = empty. */
+    size_t* buckets;
+    size_t bucket_cap;
 } MisplDict;
 
 /* Entry point emitted by the MISPL -> LLVM IR compiler */
 extern MisplValue* mispl_main(void);
 
 /* ============================================================================
- * Simple arena allocator (freed automatically at program exit)
+ * Garbage-collected runtime heap (mark/sweep + conservative stack scan)
+ *
+ * Toutes les allocations persistantes du runtime passent par mispl_malloc().
+ * Un collecteur mark-sweep récupère les blocs inaccessibles ; les racines
+ * locales du code compilé sont retrouvées par balayage conservateur de la
+ * pile et des registres, complété par les racines explicites du runtime
+ * (contexte, erreur, frames). L'état est thread-local : chaque thread possède
+ * son propre tas, ses fichiers ouverts et son état d'erreur.
  * ============================================================================ */
 
-typedef struct ArenaNode {
-    void* ptr;
-    struct ArenaNode* next;
-} ArenaNode;
+typedef struct GCBlock {
+    size_t size;
+    uint32_t magic;
+    uint8_t marked;
+    uint8_t trace; /* 1 = MisplValue (à tracer), 0 = bloc brut */
+    struct GCBlock* next;
+} GCBlock;
 
-static ArenaNode* g_arena = NULL;
+#define MISPL_GC_MAGIC 0x4d495350u
+#define MISPL_GC_HDR (((sizeof(GCBlock) + 15u) / 16u) * 16u)
 
-static void* mispl_malloc(size_t n) {
-    void* p = malloc(n == 0 ? 1 : n);
-    if (!p) {
+static _Thread_local GCBlock* g_gc_blocks = NULL;
+static _Thread_local size_t g_gc_bytes = 0;
+static _Thread_local size_t g_gc_threshold = 8u * 1024u * 1024u;
+static _Thread_local size_t g_gc_collections = 0;
+static _Thread_local GCBlock** g_gc_table = NULL;
+static _Thread_local size_t g_gc_table_cap = 0;
+static _Thread_local size_t g_gc_table_count = 0;
+static _Thread_local void* g_gc_stack_bottom = NULL;
+static _Thread_local int g_gc_in_collection = 0;
+
+static void gc_trace_value(MisplValue* v);
+static int val_to_int(MisplValue* v, int64_t* out);
+size_t mispl_gc_collect(void);
+MisplValue* mispl_call_value(MisplValue* callable, int32_t argc, MisplValue** argv);
+
+static size_t gc_ptr_hash(const void* ptr) {
+    uintptr_t x = (uintptr_t)ptr;
+    x ^= x >> 33;
+    x *= (uintptr_t)0xff51afd7ed558ccdULL;
+    x ^= x >> 33;
+    x *= (uintptr_t)0xc4ceb9fe1a85ec53ULL;
+    x ^= x >> 33;
+    return (size_t)x;
+}
+
+static void gc_table_insert_raw(GCBlock* b) {
+    if (!g_gc_table || g_gc_table_cap == 0) return;
+    void* key = (void*)((char*)b + MISPL_GC_HDR);
+    size_t mask = g_gc_table_cap - 1;
+    size_t slot = gc_ptr_hash(key) & mask;
+    while (g_gc_table[slot]) slot = (slot + 1) & mask;
+    g_gc_table[slot] = b;
+}
+
+static void gc_table_grow(size_t cap) {
+    if (cap < 64) cap = 64;
+    size_t p2 = 1;
+    while (p2 < cap) p2 <<= 1;
+    GCBlock** nt = (GCBlock**)calloc(p2, sizeof(GCBlock*));
+    if (!nt) {
         fprintf(stderr, "MISPL runtime: out of memory\n");
         exit(1);
     }
-    ArenaNode* node = (ArenaNode*)malloc(sizeof(ArenaNode));
-    if (node) {
-        node->ptr = p;
-        node->next = g_arena;
-        g_arena = node;
+    GCBlock** old = g_gc_table;
+    size_t oldcap = g_gc_table_cap;
+    g_gc_table = nt;
+    g_gc_table_cap = p2;
+    g_gc_table_count = 0;
+    if (old) {
+        for (size_t i = 0; i < oldcap; i++) {
+            GCBlock* b = old[i];
+            if (b) {
+                g_gc_table_count++;
+                gc_table_insert_raw(b);
+            }
+        }
+        free(old);
     }
-    return p;
+    for (GCBlock* b = g_gc_blocks; b; b = b->next) {
+        void* key = (void*)((char*)b + MISPL_GC_HDR);
+        if (!g_gc_table || g_gc_table_cap == 0) continue;
+        /* Ne réinsérer que les blocs absents de l'ancienne table. */
+        size_t mask = g_gc_table_cap - 1;
+        size_t slot = gc_ptr_hash(key) & mask;
+        int found = 0;
+        while (g_gc_table[slot]) {
+            if (g_gc_table[slot] == b) { found = 1; break; }
+            slot = (slot + 1) & mask;
+        }
+        if (!found) {
+            while (g_gc_table[slot]) slot = (slot + 1) & mask;
+            g_gc_table[slot] = b;
+            g_gc_table_count++;
+        }
+    }
+}
+
+static GCBlock* gc_find_block(const void* userptr) {
+    if (!g_gc_table || g_gc_table_cap == 0 || !userptr) return NULL;
+    size_t mask = g_gc_table_cap - 1;
+    size_t slot = gc_ptr_hash(userptr) & mask;
+    while (g_gc_table[slot]) {
+        GCBlock* b = g_gc_table[slot];
+        if ((void*)((char*)b + MISPL_GC_HDR) == userptr) return b;
+        slot = (slot + 1) & mask;
+    }
+    return NULL;
+}
+
+static void* gc_alloc(size_t n, uint8_t trace) {
+    if (n == 0) n = 1;
+    if (!g_gc_in_collection && g_gc_bytes + n + MISPL_GC_HDR > g_gc_threshold) {
+        (void)mispl_gc_collect();
+    }
+    GCBlock* b = (GCBlock*)malloc(MISPL_GC_HDR + n);
+    if (!b) {
+        fprintf(stderr, "MISPL runtime: out of memory\n");
+        exit(1);
+    }
+    b->size = n;
+    b->magic = MISPL_GC_MAGIC;
+    b->marked = 0;
+    b->trace = trace;
+    b->next = g_gc_blocks;
+    g_gc_blocks = b;
+    g_gc_bytes += n + MISPL_GC_HDR;
+    if (!g_gc_table || (g_gc_table_count + 1) * 2 >= g_gc_table_cap) {
+        gc_table_grow(g_gc_table_cap ? g_gc_table_cap * 2 : 256);
+    } else {
+        void* key = (void*)((char*)b + MISPL_GC_HDR);
+        size_t mask = g_gc_table_cap - 1;
+        size_t slot = gc_ptr_hash(key) & mask;
+        while (g_gc_table[slot]) slot = (slot + 1) & mask;
+        g_gc_table[slot] = b;
+        g_gc_table_count++;
+    }
+    void* user = (void*)((char*)b + MISPL_GC_HDR);
+    memset(user, 0, n);
+    return user;
+}
+
+static void* mispl_malloc(size_t n) {
+    return gc_alloc(n, 0);
+}
+
+static MisplValue* alloc_value(void) {
+    return (MisplValue*)gc_alloc(sizeof(MisplValue), 1);
 }
 
 static char* mispl_strdup(const char* s) {
@@ -102,23 +256,208 @@ static char* mispl_strndup(const char* s, size_t len) {
     return copy;
 }
 
-static FILE* g_open_files[MISPL_MAX_FILES];
+static _Thread_local FILE* g_open_files[MISPL_MAX_FILES];
 
-static void mispl_runtime_cleanup(void) {
+/* Racines runtime explicites, définies plus bas dans ce fichier. */
+static void gc_mark_runtime_roots(void);
+static void gc_mark_ptr(void* p);
+static void mispl_clear_ctx(void);
+static void mispl_runtime_reset_errors(void);
+
+static void gc_mark_value_safe(MisplValue* v) {
+    if (!v) return;
+    if (v == NULL) return;
+    /* Les constantes statiques ne sont pas dans le tas. */
+    if (!gc_find_block(v)) return;
+    gc_mark_ptr(v);
+}
+
+static void gc_scan_word(uintptr_t w) {
+    if (w < 4096) return;
+    void* p = (void*)w;
+    if (gc_find_block(p)) gc_mark_ptr(p);
+}
+
+static void gc_scan_stack(void) {
+    jmp_buf regs;
+    memset(&regs, 0, sizeof(regs));
+    if (setjmp(regs) == 0) {
+        const unsigned char* rp = (const unsigned char*)&regs;
+        for (size_t offset = 0; offset + sizeof(uintptr_t) <= sizeof(regs);
+             offset += sizeof(uintptr_t)) {
+            uintptr_t word = 0;
+            memcpy(&word, rp + offset, sizeof(word));
+            gc_scan_word(word);
+        }
+    }
+    volatile char here = 0;
+    uintptr_t cur = (uintptr_t)&here;
+    if (!g_gc_stack_bottom) {
+        g_gc_stack_bottom = (void*)&here;
+        return;
+    }
+    uintptr_t bottom = (uintptr_t)g_gc_stack_bottom;
+    uintptr_t lo = cur < bottom ? cur : bottom;
+    uintptr_t hi = cur < bottom ? bottom : cur;
+    lo &= ~(uintptr_t)(sizeof(uintptr_t) - 1);
+    for (uintptr_t p = lo; p + sizeof(uintptr_t) <= hi; p += sizeof(uintptr_t)) {
+        uintptr_t w = *(uintptr_t*)p;
+        gc_scan_word(w);
+    }
+}
+
+static void gc_mark_ptr(void* p) {
+    if (!p) return;
+    GCBlock* b = gc_find_block(p);
+    if (!b || b->marked) return;
+    b->marked = 1;
+    if (b->trace) gc_trace_value((MisplValue*)p);
+}
+
+static void gc_mark_array_container(MisplArray* a) {
+    if (!a) return;
+    gc_mark_ptr(a);
+    if (a->items) gc_mark_ptr(a->items);
+    for (size_t i = 0; i < a->len; i++) {
+        MisplValue* item = a->items[i];
+        if (item) gc_mark_value_safe(item);
+    }
+}
+
+static void gc_mark_dict_container(MisplDict* d) {
+    if (!d) return;
+    gc_mark_ptr(d);
+    if (d->keys) gc_mark_ptr(d->keys);
+    if (d->values) gc_mark_ptr(d->values);
+    if (d->buckets) gc_mark_ptr(d->buckets);
+    for (size_t i = 0; i < d->len; i++) {
+        if (d->keys && d->keys[i]) gc_mark_ptr(d->keys[i]);
+        if (d->values && d->values[i]) gc_mark_value_safe(d->values[i]);
+    }
+}
+
+static void gc_trace_value(MisplValue* v) {
+    if (!v) return;
+    switch (v->kind) {
+        case MISPL_STRING:
+        case MISPL_OBJ:
+            if (v->v.s) gc_mark_ptr(v->v.s);
+            break;
+        case MISPL_ARRAY:
+            gc_mark_array_container((MisplArray*)v->v.p);
+            break;
+        case MISPL_DICT:
+            gc_mark_dict_container((MisplDict*)v->v.p);
+            break;
+        case MISPL_DECIMAL:
+        case MISPL_BINARY:
+            if (v->v.p) {
+                gc_mark_ptr(v->v.p);
+                if (v->kind == MISPL_BINARY) {
+                    MisplBytes* b = (MisplBytes*)v->v.p;
+                    if (b->data) gc_mark_ptr(b->data);
+                }
+            }
+            break;
+        case MISPL_FUNCTION:
+            if (v->v.p) {
+                MisplClosure* c = (MisplClosure*)v->v.p;
+                gc_mark_ptr(c);
+                if (c->env) gc_mark_value_safe(c->env);
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+static void gc_rebuild_table(size_t count_hint) {
+    size_t cap = 64;
+    while (cap < count_hint * 4 + 16) cap <<= 1;
+    GCBlock** nt = (GCBlock**)calloc(cap, sizeof(GCBlock*));
+    if (!nt) {
+        fprintf(stderr, "MISPL runtime: out of memory\n");
+        exit(1);
+    }
+    free(g_gc_table);
+    g_gc_table = nt;
+    g_gc_table_cap = cap;
+    g_gc_table_count = 0;
+    for (GCBlock* b = g_gc_blocks; b; b = b->next) {
+        gc_table_insert_raw(b);
+        g_gc_table_count++;
+    }
+}
+
+size_t mispl_gc_collect(void) {
+    if (g_gc_in_collection) return 0;
+    g_gc_in_collection = 1;
+    size_t before = g_gc_bytes;
+
+    gc_mark_runtime_roots();
+    gc_scan_stack();
+
+    GCBlock** pp = &g_gc_blocks;
+    size_t remaining = 0;
+    size_t bytes = 0;
+    while (*pp) {
+        GCBlock* b = *pp;
+        if (!b->marked) {
+            *pp = b->next;
+            free(b);
+        } else {
+            b->marked = 0;
+            pp = &b->next;
+            remaining++;
+            bytes += b->size + MISPL_GC_HDR;
+        }
+    }
+    g_gc_bytes = bytes;
+    g_gc_collections++;
+    gc_rebuild_table(remaining);
+    size_t threshold = bytes * 2;
+    if (threshold < 1024u * 1024u) threshold = 1024u * 1024u;
+    g_gc_threshold = threshold >= 1024u * 1024u ? threshold : 1024u * 1024u;
+    g_gc_in_collection = 0;
+    return before > bytes ? before - bytes : 0;
+}
+
+void mispl_gc_safe_point(void) {
+    if (g_gc_bytes > g_gc_threshold) {
+        (void)mispl_gc_collect();
+    }
+}
+
+void mispl_runtime_thread_init(void* stack_marker) {
+    if (stack_marker) g_gc_stack_bottom = stack_marker;
+}
+
+void mispl_runtime_cleanup(void) {
     for (int i = 0; i < MISPL_MAX_FILES; i++) {
         if (g_open_files[i]) {
             fclose(g_open_files[i]);
             g_open_files[i] = NULL;
         }
     }
-    ArenaNode* cur = g_arena;
+    GCBlock* cur = g_gc_blocks;
     while (cur) {
-        ArenaNode* next = cur->next;
-        free(cur->ptr);
+        GCBlock* next = cur->next;
         free(cur);
         cur = next;
     }
-    g_arena = NULL;
+    g_gc_blocks = NULL;
+    g_gc_bytes = 0;
+    free(g_gc_table);
+    g_gc_table = NULL;
+    g_gc_table_cap = 0;
+    g_gc_table_count = 0;
+    g_gc_in_collection = 0;
+    g_gc_collections = 0;
+    g_gc_threshold = 8u * 1024u * 1024u;
+    g_gc_stack_bottom = NULL;
+    /* Les racines runtime sont remises à zéro par les fonctions dédiées. */
+    mispl_clear_ctx();
+    mispl_runtime_reset_errors();
 }
 
 /* ============================================================================
@@ -191,7 +530,7 @@ static char* mbuf_take(MisplBuf* b) {
     return data;
 }
 
-static char g_last_error[512] = "";
+static _Thread_local char g_last_error[512] = "";
 
 static void mispl_clear_last_error(void) {
     g_last_error[0] = '\0';
@@ -242,20 +581,21 @@ static int mispl_strnicmp(const char* a, const char* b, size_t n) {
 static MisplValue g_unknown = { MISPL_UNKNOWN, { .i = 0 } };
 static MisplValue g_true    = { MISPL_BOOL,    { .i = 1 } };
 static MisplValue g_false   = { MISPL_BOOL,    { .i = 0 } };
+static MisplValue g_null    = { MISPL_NULL,    { .i = 0 } };
 
 MisplValue* mispl_unknown(void) {
     return &g_unknown;
 }
 
 MisplValue* mispl_int(int64_t val) {
-    MisplValue* r = (MisplValue*)mispl_malloc(sizeof(MisplValue));
+    MisplValue* r = alloc_value();
     r->kind = MISPL_INT;
     r->v.i = val;
     return r;
 }
 
 MisplValue* mispl_float(double val) {
-    MisplValue* r = (MisplValue*)mispl_malloc(sizeof(MisplValue));
+    MisplValue* r = alloc_value();
     r->kind = MISPL_FLOAT;
     r->v.f = val;
     return r;
@@ -266,7 +606,7 @@ MisplValue* mispl_bool(int32_t val) {
 }
 
 MisplValue* mispl_str(const char* s) {
-    MisplValue* r = (MisplValue*)mispl_malloc(sizeof(MisplValue));
+    MisplValue* r = alloc_value();
     r->kind = MISPL_STRING;
     r->v.s = mispl_strdup(s ? s : "");
     return r;
@@ -280,7 +620,7 @@ static MisplValue* mbuf_to_value(MisplBuf* b) {
 }
 
 static MisplValue* mispl_obj(const char* path) {
-    MisplValue* r = (MisplValue*)mispl_malloc(sizeof(MisplValue));
+    MisplValue* r = alloc_value();
     r->kind = MISPL_OBJ;
     r->v.s = mispl_strdup(path ? path : "");
     return r;
@@ -296,7 +636,11 @@ typedef struct CtxEntry {
     struct CtxEntry* next;
 } CtxEntry;
 
-static CtxEntry* g_ctx = NULL;
+static _Thread_local CtxEntry* g_ctx = NULL;
+
+static void mispl_clear_ctx(void) {
+    g_ctx = NULL;
+}
 
 static MisplValue* parse_ctx_value(const char* raw) {
     if (!raw || strcmp(raw, "?") == 0) return mispl_unknown();
@@ -349,6 +693,333 @@ static int mispl_ctx_has_prefix(const char* prefix) {
 }
 
 /* ============================================================================
+ * Extended backend value types: NULL, DECIMAL, DATE/DATETIME, BINARY, FUNCTION
+ * ============================================================================ */
+
+MisplValue* mispl_null(void) {
+    return &g_null;
+}
+
+static int64_t pow10_i64(int32_t n) {
+    int64_t r = 1;
+    for (int32_t i = 0; i < n && i < 18; i++) r *= 10;
+    return r;
+}
+
+static __int128 pow10_i128(int32_t n) {
+    __int128 r = 1;
+    for (int32_t i = 0; i < n && i < 38; i++) r *= 10;
+    return r;
+}
+
+static MisplValue* dec_make(int64_t units, int32_t scale) {
+    if (scale < 0) scale = 0;
+    if (scale > 18) scale = 18;
+    MisplDecimal* d = (MisplDecimal*)mispl_malloc(sizeof(MisplDecimal));
+    d->units = units;
+    d->scale = scale;
+    MisplValue* v = alloc_value();
+    v->kind = MISPL_DECIMAL;
+    v->v.p = d;
+    return v;
+}
+
+static int dec_parse_str(const char* text, int64_t* units_out, int32_t* scale_out) {
+    if (!text) return 0;
+    while (*text && isspace((unsigned char)*text)) text++;
+    if (!*text) return 0;
+    int neg = 0;
+    if (*text == '+' || *text == '-') {
+        if (*text == '-') neg = 1;
+        text++;
+    }
+    __int128 units = 0;
+    int digits = 0;
+    int32_t scale = 0;
+    int seen_dot = 0;
+    int seen_exp = 0;
+    int exp_val = 0;
+    int exp_neg = 0;
+    while (*text) {
+        char c = *text;
+        if (c >= '0' && c <= '9') {
+            units = units * 10 + (c - '0');
+            if (seen_dot) scale++;
+            if (++digits > 30) return 0;
+            text++;
+        } else if (c == '.' && !seen_dot && !seen_exp) {
+            seen_dot = 1;
+            text++;
+        } else if ((c == 'e' || c == 'E') && !seen_exp) {
+            seen_exp = 1;
+            text++;
+            if (*text == '+' || *text == '-') {
+                exp_neg = (*text == '-');
+                text++;
+            }
+            if (!isdigit((unsigned char)*text)) return 0;
+            while (isdigit((unsigned char)*text)) {
+                if (exp_val < 1000) exp_val = exp_val * 10 + (*text - '0');
+                text++;
+            }
+        } else if (isspace((unsigned char)c)) {
+            text++;
+        } else {
+            return 0;
+        }
+    }
+    if (digits == 0) return 0;
+    int32_t final_scale = scale;
+    if (seen_exp) {
+        int e = exp_neg ? -exp_val : exp_val;
+        final_scale = scale - e;
+        if (final_scale < 0) {
+            units *= pow10_i128(-final_scale);
+            final_scale = 0;
+        }
+    }
+    while (final_scale > 18) {
+        __int128 d = pow10_i128(final_scale - 18);
+        __int128 q = units / d;
+        units = q;
+        final_scale = 18;
+    }
+    if (neg) units = -units;
+    if (units > (__int128)INT64_MAX || units < (__int128)INT64_MIN) return 0;
+    *units_out = (int64_t)units;
+    *scale_out = final_scale;
+    return 1;
+}
+
+static int64_t dec_rescale_units(int64_t units, int32_t from, int32_t to) {
+    if (to == from) return units;
+    if (to > from) {
+        __int128 r = (__int128)units * pow10_i128(to - from);
+        if (r > (__int128)INT64_MAX || r < (__int128)INT64_MIN) return units;
+        return (int64_t)r;
+    }
+    int64_t div = pow10_i64(from - to);
+    if (div <= 0) return units;
+    int64_t q = units / div;
+    int64_t rem = units % div;
+    int64_t absrem = rem < 0 ? -rem : rem;
+    if (absrem * 2 >= div) q += units < 0 ? -1 : 1;
+    return q;
+}
+
+static int dec_from_value(MisplValue* v, int64_t* units, int32_t* scale) {
+    if (!v) return 0;
+    if (v->kind == MISPL_DECIMAL) {
+        MisplDecimal* d = (MisplDecimal*)v->v.p;
+        if (!d) return 0;
+        *units = d->units;
+        *scale = d->scale;
+        return 1;
+    }
+    if (v->kind == MISPL_INT) {
+        *units = v->v.i;
+        *scale = 0;
+        return 1;
+    }
+    if (v->kind == MISPL_FLOAT) {
+        char buf[128];
+        snprintf(buf, sizeof(buf), "%.15g", v->v.f);
+        return dec_parse_str(buf, units, scale);
+    }
+    if (v->kind == MISPL_STRING && v->v.s) {
+        return dec_parse_str(v->v.s, units, scale);
+    }
+    return 0;
+}
+
+static char* dec_format_alloc(int64_t units, int32_t scale) {
+    if (scale < 0) scale = 0;
+    char buf[96];
+    int neg = units < 0;
+    uint64_t mag = neg ? (uint64_t)(-(units + 1)) + 1u : (uint64_t)units;
+    if (scale == 0) {
+        snprintf(buf, sizeof(buf), "%s%llu", neg ? "-" : "", (unsigned long long)mag);
+        return mispl_strdup(buf);
+    }
+    uint64_t div = (uint64_t)pow10_i64(scale);
+    uint64_t ip = mag / div;
+    uint64_t fp = mag % div;
+    if ((int64_t)mag < 0) { /* defensive */ }
+    snprintf(buf, sizeof(buf), "%s%llu.%0*llu", neg ? "-" : "",
+             (unsigned long long)ip, (int)scale, (unsigned long long)fp);
+    return mispl_strdup(buf);
+}
+
+/* ---- Dates / heures (epoch UTC, algorithmes civil <-> jours) ------------ */
+
+static int64_t days_from_civil(int y, unsigned m, unsigned d) {
+    int64_t yr = y;
+    yr -= m <= 2;
+    int64_t era = (yr >= 0 ? yr : yr - 399) / 400;
+    unsigned yoe = (unsigned)(yr - era * 400);
+    unsigned doy = (153u * (m + (m > 2 ? -3 : 9)) + 2u) / 5u + d - 1u;
+    unsigned doe = yoe * 365u + yoe / 4u - yoe / 100u + doy;
+    return era * 146097 + (int64_t)doe - 719468;
+}
+
+static void civil_from_days(int64_t z, int* y, unsigned* m, unsigned* d) {
+    z += 719468;
+    int64_t era = (z >= 0 ? z : z - 146096) / 146097;
+    unsigned doe = (unsigned)(z - era * 146097);
+    unsigned yoe = (doe - doe / 1460u + doe / 36524u - doe / 146096u) / 365u;
+    int64_t yr = (int64_t)yoe + era * 400;
+    unsigned doy = doe - (365u * yoe + yoe / 4u - yoe / 100u);
+    unsigned mp = (5u * doy + 2u) / 153u;
+    unsigned dd = doy - (153u * mp + 2u) / 5u + 1u;
+    unsigned mm = mp + (mp < 10 ? 3 : -9);
+    yr += (mm <= 2);
+    *y = (int)yr;
+    *m = mm;
+    *d = dd;
+}
+
+static int parse_date_text(const char* text, int64_t* epoch_out, int* has_time) {
+    if (!text) return 0;
+    while (*text && isspace((unsigned char)*text)) text++;
+    int y = 0, mo = 0, d = 0, hh = 0, mi = 0, ss = 0;
+    int consumed = 0;
+    if (sscanf(text, "%d-%d-%d%n", &y, &mo, &d, &consumed) < 3) return 0;
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return 0;
+    const char* p = text + consumed;
+    int ht = 0;
+    if (*p == 'T' || *p == 't' || *p == ' ') {
+        p++;
+        if (sscanf(p, "%d:%d:%d", &hh, &mi, &ss) >= 2) {
+            ht = 1;
+            if (hh < 0 || hh > 23 || mi < 0 || mi > 59 || ss < 0 || ss > 60) return 0;
+        }
+    } else if (strchr(text, ':')) {
+        return 0;
+    }
+    *epoch_out = days_from_civil(y, (unsigned)mo, (unsigned)d) * 86400LL
+                 + hh * 3600LL + mi * 60LL + ss;
+    if (has_time) *has_time = ht;
+    return 1;
+}
+
+static char* date_format_iso(int64_t epoch, int with_time) {
+    int64_t days = epoch / 86400;
+    int64_t secs = epoch % 86400;
+    if (secs < 0) { secs += 86400; days--; }
+    int y; unsigned m, d;
+    civil_from_days(days, &y, &m, &d);
+    char buf[64];
+    if (!with_time) {
+        snprintf(buf, sizeof(buf), "%04d-%02u-%02u", y, m, d);
+    } else {
+        int hh = (int)(secs / 3600);
+        int mi = (int)((secs % 3600) / 60);
+        int ss = (int)(secs % 60);
+        snprintf(buf, sizeof(buf), "%04d-%02u-%02uT%02d:%02d:%02dZ", y, m, d, hh, mi, ss);
+    }
+    return mispl_strdup(buf);
+}
+
+static MisplValue* make_date_value(int64_t epoch, int with_time) {
+    MisplValue* v = alloc_value();
+    v->kind = with_time ? MISPL_DATETIME : MISPL_DATE;
+    v->v.i = epoch;
+    return v;
+}
+
+/* ---- Binary values ------------------------------------------------------- */
+
+static MisplValue* make_bytes(const void* data, size_t len) {
+    MisplBytes* b = (MisplBytes*)mispl_malloc(sizeof(MisplBytes));
+    b->data = (unsigned char*)mispl_malloc(len + 1);
+    if (len > 0 && data) memcpy(b->data, data, len);
+    b->data[len] = 0;
+    b->len = len;
+    MisplValue* v = alloc_value();
+    v->kind = MISPL_BINARY;
+    v->v.p = b;
+    return v;
+}
+
+static char* bytes_text_alloc(const unsigned char* data, size_t len) {
+    char* out = (char*)mispl_malloc(len + 1);
+    if (len > 0 && data) memcpy(out, data, len);
+    out[len] = '\0';
+    return out;
+}
+
+static const char b64_table[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+static char* base64_encode_alloc(const unsigned char* data, size_t len) {
+    size_t out_len = ((len + 2) / 3) * 4;
+    char* out = (char*)mispl_malloc(out_len + 1);
+    size_t j = 0;
+    for (size_t i = 0; i < len; i += 3) {
+        uint32_t b0 = i < len ? data[i] : 0;
+        uint32_t b1 = i + 1 < len ? data[i + 1] : 0;
+        uint32_t b2 = i + 2 < len ? data[i + 2] : 0;
+        uint32_t triple = (b0 << 16) | (b1 << 8) | b2;
+        out[j++] = b64_table[(triple >> 18) & 0x3f];
+        out[j++] = b64_table[(triple >> 12) & 0x3f];
+        out[j++] = i + 1 < len ? b64_table[(triple >> 6) & 0x3f] : '=';
+        out[j++] = i + 2 < len ? b64_table[triple & 0x3f] : '=';
+    }
+    out[j] = '\0';
+    return out;
+}
+
+static int b64_value(int c) {
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+    if (c >= '0' && c <= '9') return c - '0' + 52;
+    if (c == '+') return 62;
+    if (c == '/') return 63;
+    return -1;
+}
+
+static unsigned char* base64_decode_alloc(const char* text, size_t* len_out) {
+    if (!text) { *len_out = 0; return (unsigned char*)mispl_malloc(1); }
+    size_t n = strlen(text);
+    unsigned char* out = (unsigned char*)mispl_malloc((n / 4 + 2) * 3 + 1);
+    size_t j = 0;
+    uint32_t buf = 0;
+    int bits = 0;
+    for (size_t i = 0; i < n; i++) {
+        int c = (unsigned char)text[i];
+        if (isspace(c)) continue;
+        if (c == '=') break;
+        int v = b64_value(c);
+        if (v < 0) { *len_out = 0; return out; }
+        buf = (buf << 6) | (uint32_t)v;
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            out[j++] = (unsigned char)((buf >> bits) & 0xff);
+        }
+    }
+    *len_out = j;
+    return out;
+}
+
+static char* hex_encode_alloc(const unsigned char* data, size_t len) {
+    static const char hex[] = "0123456789abcdef";
+    char* out = (char*)mispl_malloc(len * 2 + 1);
+    for (size_t i = 0; i < len; i++) {
+        out[i * 2] = hex[(data[i] >> 4) & 0xf];
+        out[i * 2 + 1] = hex[data[i] & 0xf];
+    }
+    out[len * 2] = '\0';
+    return out;
+}
+
+static int hex_nibble(int c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+/* ============================================================================
  * Conversion helpers
  * ============================================================================ */
 
@@ -356,6 +1027,7 @@ static void append_value_repr(MisplBuf* b, MisplValue* v, int depth);
 
 static const char* val_to_cstr(MisplValue* v) {
     if (!v || v->kind == MISPL_UNKNOWN) return "";
+    if (v->kind == MISPL_NULL) return "NULL";
     if (v->kind == MISPL_STRING || v->kind == MISPL_OBJ) return v->v.s ? v->v.s : "";
     if (v->kind == MISPL_BOOL) return v->v.i ? "TRUE" : "FALSE";
     char buf[128];
@@ -367,6 +1039,19 @@ static const char* val_to_cstr(MisplValue* v) {
         snprintf(buf, sizeof(buf), "%.15g", v->v.f);
         return mispl_strdup(buf);
     }
+    if (v->kind == MISPL_DECIMAL) {
+        MisplDecimal* d = (MisplDecimal*)v->v.p;
+        if (!d) return "";
+        return dec_format_alloc(d->units, d->scale);
+    }
+    if (v->kind == MISPL_DATE) return date_format_iso(v->v.i, 0);
+    if (v->kind == MISPL_DATETIME) return date_format_iso(v->v.i, 1);
+    if (v->kind == MISPL_BINARY) {
+        MisplBytes* b = (MisplBytes*)v->v.p;
+        if (!b) return "";
+        return bytes_text_alloc(b->data, b->len);
+    }
+    if (v->kind == MISPL_FUNCTION) return "<FUNCTION>";
     if (v->kind == MISPL_ARRAY || v->kind == MISPL_DICT) {
         MisplBuf b;
         mbuf_init(&b);
@@ -432,6 +1117,26 @@ static void append_value_repr(MisplBuf* b, MisplValue* v, int depth) {
             mbuf_putc(b, '}');
             break;
         }
+        case MISPL_NULL:
+            mbuf_append(b, "null");
+            break;
+        case MISPL_DECIMAL:
+            mbuf_append(b, val_to_cstr(v));
+            break;
+        case MISPL_DATE:
+        case MISPL_DATETIME:
+            append_quoted(b, val_to_cstr(v));
+            break;
+        case MISPL_BINARY: {
+            MisplBytes* bb = (MisplBytes*)v->v.p;
+            char* b64 = base64_encode_alloc(bb ? bb->data : NULL, bb ? bb->len : 0);
+            mbuf_append(b, "bytes:");
+            mbuf_append(b, b64);
+            break;
+        }
+        case MISPL_FUNCTION:
+            mbuf_append(b, "<FUNCTION>");
+            break;
         default:
             mbuf_append(b, val_to_cstr(v));
             break;
@@ -472,12 +1177,64 @@ static void dict_reserve(MisplDict* d, size_t need) {
     d->cap = cap;
 }
 
+static size_t dict_hash_key(const char* key) {
+    /* FNV-1a 64 bits, sensible à la casse comme l'ancien comportement. */
+    uint64_t h = 1469598103934665603ULL;
+    const unsigned char* p = (const unsigned char*)(key ? key : "");
+    while (*p) {
+        h ^= (uint64_t)*p++;
+        h *= 1099511628211ULL;
+    }
+    return (size_t)h;
+}
+
+static void dict_rebuild_buckets(MisplDict* d, size_t min_cap) {
+    if (!d) return;
+    size_t cap = 16;
+    while (cap < min_cap) cap <<= 1;
+    if (d->bucket_cap == cap && d->buckets) {
+        memset(d->buckets, 0, cap * sizeof(size_t));
+    } else {
+        d->buckets = (size_t*)mispl_malloc(cap * sizeof(size_t));
+        d->bucket_cap = cap;
+    }
+    size_t mask = cap - 1;
+    for (size_t i = 0; i < d->len; i++) {
+        size_t slot = dict_hash_key(d->keys[i]) & mask;
+        while (d->buckets[slot] != 0) slot = (slot + 1) & mask;
+        d->buckets[slot] = i + 1;
+    }
+}
+
+static void dict_bucket_insert(MisplDict* d, size_t idx) {
+    if (!d) return;
+    if (!d->buckets || (d->len + 1) * 10 >= d->bucket_cap * 7) {
+        dict_rebuild_buckets(d, (d->len + 2) * 2);
+        return;
+    }
+    size_t mask = d->bucket_cap - 1;
+    size_t slot = dict_hash_key(d->keys[idx]) & mask;
+    while (d->buckets[slot] != 0) slot = (slot + 1) & mask;
+    d->buckets[slot] = idx + 1;
+}
+
 static int dict_find(const MisplDict* d, const char* key) {
     if (!d || !key) return -1;
-    for (size_t i = 0; i < d->len; i++) {
-        if (strcmp(d->keys[i], key) == 0) return (int)i;
+    if (!d->buckets || d->bucket_cap == 0) {
+        for (size_t i = 0; i < d->len; i++) {
+            if (strcmp(d->keys[i], key) == 0) return (int)i;
+        }
+        return -1;
     }
-    return -1;
+    size_t mask = d->bucket_cap - 1;
+    size_t slot = dict_hash_key(key) & mask;
+    for (;;) {
+        size_t v = d->buckets[slot];
+        if (v == 0) return -1;
+        size_t idx = v - 1;
+        if (idx < d->len && strcmp(d->keys[idx], key) == 0) return (int)idx;
+        slot = (slot + 1) & mask;
+    }
 }
 
 static void dict_set_raw(MisplDict* d, const char* key, MisplValue* value) {
@@ -489,9 +1246,11 @@ static void dict_set_raw(MisplDict* d, const char* key, MisplValue* value) {
         return;
     }
     dict_reserve(d, d->len + 1);
-    d->keys[d->len] = mispl_strdup(key);
-    d->values[d->len] = value ? value : mispl_unknown();
+    size_t new_idx = d->len;
+    d->keys[new_idx] = mispl_strdup(key);
+    d->values[new_idx] = value ? value : mispl_unknown();
     d->len++;
+    dict_bucket_insert(d, new_idx);
 }
 
 static MisplValue* make_empty_array(void) {
@@ -499,7 +1258,7 @@ static MisplValue* make_empty_array(void) {
     a->items = NULL;
     a->len = 0;
     a->cap = 0;
-    MisplValue* v = (MisplValue*)mispl_malloc(sizeof(MisplValue));
+    MisplValue* v = alloc_value();
     v->kind = MISPL_ARRAY;
     v->v.p = a;
     return v;
@@ -511,7 +1270,9 @@ static MisplValue* make_empty_dict(void) {
     d->values = NULL;
     d->len = 0;
     d->cap = 0;
-    MisplValue* v = (MisplValue*)mispl_malloc(sizeof(MisplValue));
+    d->buckets = NULL;
+    d->bucket_cap = 0;
+    MisplValue* v = alloc_value();
     v->kind = MISPL_DICT;
     v->v.p = d;
     return v;
@@ -541,16 +1302,68 @@ MisplValue* mispl_make_dict(int32_t argc, MisplValue** argv) {
  * Structured error state (try / catch / throw)
  * ============================================================================ */
 
+#define MISPL_MAX_FRAMES 128
+#define MISPL_MAX_STACK 64
+
 typedef struct {
     int active;
     char message[512];
     char code[64];
     char type[64];
     MisplValue* value;
+    int line;
+    char function[128];
+    char stack[MISPL_MAX_STACK][160];
+    int stack_len;
 } MisplErrorState;
 
-static MisplErrorState g_error_state;
-static MisplValue* g_last_error_captured = NULL;
+typedef struct {
+    const char* name;
+    int line;
+} MisplFrame;
+
+static _Thread_local MisplErrorState g_error_state;
+static _Thread_local MisplValue* g_last_error_captured = NULL;
+static _Thread_local MisplFrame g_frames[MISPL_MAX_FRAMES];
+static _Thread_local int g_frame_count = 0;
+static _Thread_local int g_current_line = 0;
+
+void mispl_frame_push(const char* name) {
+    if (g_frame_count < MISPL_MAX_FRAMES) {
+        g_frames[g_frame_count].name = name ? name : "?";
+        g_frames[g_frame_count].line = 0;
+        g_frame_count++;
+    }
+}
+
+void mispl_frame_pop(void) {
+    if (g_frame_count > 0) g_frame_count--;
+}
+
+void mispl_set_line(int32_t line) {
+    g_current_line = line;
+    if (g_frame_count > 0) g_frames[g_frame_count - 1].line = line;
+}
+
+static void error_snapshot_location(void) {
+    g_error_state.line = g_current_line;
+    g_error_state.stack_len = 0;
+    g_error_state.function[0] = '\0';
+    for (int i = 0; i < g_frame_count && g_error_state.stack_len < MISPL_MAX_STACK; i++) {
+        const char* name = g_frames[i].name ? g_frames[i].name : "?";
+        if (i == g_frame_count - 1) {
+            snprintf(g_error_state.function, sizeof(g_error_state.function), "%s", name);
+        }
+        snprintf(g_error_state.stack[g_error_state.stack_len],
+                 sizeof(g_error_state.stack[g_error_state.stack_len]),
+                 "%s:%d", name, g_frames[i].line);
+        g_error_state.stack_len++;
+    }
+    if (g_error_state.function[0] == '\0' && g_error_state.stack_len > 0) {
+        snprintf(g_error_state.function, sizeof(g_error_state.function), "%s",
+                 g_frames[g_frame_count - 1].name ? g_frames[g_frame_count - 1].name : "?");
+    }
+}
 
 static void error_set_fields(const char* message, const char* code, const char* type, MisplValue* value) {
     g_error_state.active = 1;
@@ -558,6 +1371,24 @@ static void error_set_fields(const char* message, const char* code, const char* 
     snprintf(g_error_state.code, sizeof(g_error_state.code), "%s", code ? code : "ERROR");
     snprintf(g_error_state.type, sizeof(g_error_state.type), "%s", type ? type : "Error");
     g_error_state.value = value ? value : mispl_unknown();
+    error_snapshot_location();
+}
+
+static void mispl_runtime_reset_errors(void) {
+    memset(&g_error_state, 0, sizeof(g_error_state));
+    g_last_error_captured = NULL;
+    g_frame_count = 0;
+    g_current_line = 0;
+}
+
+static void gc_mark_runtime_roots(void) {
+    if (g_error_state.value) gc_mark_value_safe(g_error_state.value);
+    if (g_last_error_captured) gc_mark_value_safe(g_last_error_captured);
+    for (CtxEntry* e = g_ctx; e; e = e->next) {
+        gc_mark_ptr(e);
+        if (e->key) gc_mark_ptr(e->key);
+        if (e->val) gc_mark_value_safe(e->val);
+    }
 }
 
 int32_t mispl_error_active(void) {
@@ -584,6 +1415,27 @@ MisplValue* mispl_throw(MisplValue* value) {
         int vi = dict_find(d, "Value");
         MisplValue* payload = vi >= 0 ? d->values[vi] : value;
         error_set_fields(message, code, type, payload);
+        int li = dict_find(d, "Line");
+        if (li >= 0) {
+            int64_t lv = 0;
+            if (val_to_int(d->values[li], &lv)) g_error_state.line = (int)lv;
+        }
+        int fi = dict_find(d, "Function");
+        if (fi >= 0 && d->values[fi]) {
+            snprintf(g_error_state.function, sizeof(g_error_state.function), "%s",
+                     val_to_cstr(d->values[fi]));
+        }
+        int si = dict_find(d, "Stack");
+        if (si >= 0 && d->values[si] && d->values[si]->kind == MISPL_ARRAY) {
+            MisplArray* arr = as_array(d->values[si]);
+            g_error_state.stack_len = 0;
+            for (size_t k = 0; arr && k < arr->len && g_error_state.stack_len < MISPL_MAX_STACK; k++) {
+                snprintf(g_error_state.stack[g_error_state.stack_len],
+                         sizeof(g_error_state.stack[g_error_state.stack_len]),
+                         "%s", val_to_cstr(arr->items[k]));
+                g_error_state.stack_len++;
+            }
+        }
         return mispl_unknown();
     }
     if (value->kind == MISPL_STRING) {
@@ -594,13 +1446,29 @@ MisplValue* mispl_throw(MisplValue* value) {
     return mispl_unknown();
 }
 
-MisplValue* mispl_capture_error(void) {
-    MisplValue* info = make_empty_dict();
+static MisplValue* error_stack_array(void) {
+    MisplValue* arr = make_empty_array();
+    MisplArray* a = as_array(arr);
+    for (int i = 0; i < g_error_state.stack_len; i++) {
+        array_push_raw(a, mispl_str(g_error_state.stack[i]));
+    }
+    return arr;
+}
+
+static void error_dict_fill(MisplValue* info) {
     MisplDict* d = as_dict(info);
     dict_set_raw(d, "Message", mispl_str(g_error_state.message));
     dict_set_raw(d, "Code", mispl_str(g_error_state.code));
     dict_set_raw(d, "Type", mispl_str(g_error_state.type));
     dict_set_raw(d, "Value", g_error_state.value ? g_error_state.value : mispl_unknown());
+    dict_set_raw(d, "Line", mispl_int(g_error_state.line));
+    dict_set_raw(d, "Function", mispl_str(g_error_state.function));
+    dict_set_raw(d, "Stack", error_stack_array());
+}
+
+MisplValue* mispl_capture_error(void) {
+    MisplValue* info = make_empty_dict();
+    error_dict_fill(info);
     g_last_error_captured = info;
     g_error_state.active = 0;
     return info;
@@ -610,6 +1478,14 @@ MisplValue* mispl_fatal_error(void) {
     fprintf(stderr, "Erreur MISPL non geree [%s] : %s\n",
             g_error_state.code[0] ? g_error_state.code : "ERROR",
             g_error_state.message[0] ? g_error_state.message : "Erreur");
+    if (g_error_state.function[0] || g_error_state.line > 0) {
+        fprintf(stderr, "  a %s (ligne %d)\n",
+                g_error_state.function[0] ? g_error_state.function : "?",
+                g_error_state.line);
+    }
+    for (int i = g_error_state.stack_len - 1; i >= 0; i--) {
+        fprintf(stderr, "  pile : %s\n", g_error_state.stack[i]);
+    }
     fflush(stderr);
     exit(1);
     return mispl_unknown();
@@ -620,6 +1496,16 @@ static int val_to_double(MisplValue* v, double* out) {
     if (v->kind == MISPL_INT) { *out = (double)v->v.i; return 1; }
     if (v->kind == MISPL_FLOAT) { *out = v->v.f; return 1; }
     if (v->kind == MISPL_BOOL) { *out = v->v.i ? 1.0 : 0.0; return 1; }
+    if (v->kind == MISPL_DECIMAL) {
+        MisplDecimal* d = (MisplDecimal*)v->v.p;
+        if (!d) return 0;
+        *out = (double)d->units / (double)pow10_i64(d->scale);
+        return 1;
+    }
+    if ((v->kind == MISPL_DATE || v->kind == MISPL_DATETIME)) {
+        *out = (double)v->v.i;
+        return 1;
+    }
     if (v->kind == MISPL_STRING && v->v.s && *v->v.s) {
         char* end = NULL;
         double d = strtod(v->v.s, &end);
@@ -633,6 +1519,14 @@ static int val_to_int(MisplValue* v, int64_t* out) {
     if (v->kind == MISPL_INT) { *out = v->v.i; return 1; }
     if (v->kind == MISPL_FLOAT) { *out = (int64_t)v->v.f; return 1; }
     if (v->kind == MISPL_BOOL) { *out = v->v.i ? 1 : 0; return 1; }
+    if (v->kind == MISPL_DECIMAL) {
+        MisplDecimal* d = (MisplDecimal*)v->v.p;
+        if (!d) return 0;
+        int64_t div = pow10_i64(d->scale);
+        *out = div ? d->units / div : d->units;
+        return 1;
+    }
+    if (v->kind == MISPL_DATE || v->kind == MISPL_DATETIME) { *out = v->v.i; return 1; }
     if (v->kind == MISPL_STRING && v->v.s && *v->v.s) {
         char* end = NULL;
         long long x = strtoll(v->v.s, &end, 10);
@@ -645,6 +1539,7 @@ int32_t mispl_is_true(MisplValue* v) {
     if (!v) return 0;
     switch (v->kind) {
         case MISPL_UNKNOWN: return 0;
+        case MISPL_NULL:    return 0;
         case MISPL_BOOL:    return v->v.i != 0 ? 1 : 0;
         case MISPL_INT:     return v->v.i != 0 ? 1 : 0;
         case MISPL_FLOAT:   return v->v.f != 0.0 ? 1 : 0;
@@ -652,6 +1547,17 @@ int32_t mispl_is_true(MisplValue* v) {
         case MISPL_OBJ:     return 1;
         case MISPL_ARRAY:   return as_array(v) && as_array(v)->len > 0 ? 1 : 0;
         case MISPL_DICT:    return as_dict(v) && as_dict(v)->len > 0 ? 1 : 0;
+        case MISPL_DECIMAL: {
+            MisplDecimal* d = (MisplDecimal*)v->v.p;
+            return d && d->units != 0 ? 1 : 0;
+        }
+        case MISPL_DATE:
+        case MISPL_DATETIME: return v->v.i != 0 ? 1 : 0;
+        case MISPL_BINARY: {
+            MisplBytes* b = (MisplBytes*)v->v.p;
+            return b && b->len > 0 ? 1 : 0;
+        }
+        case MISPL_FUNCTION: return 1;
         default:            return 0;
     }
 }
@@ -660,10 +1566,65 @@ int32_t mispl_is_true(MisplValue* v) {
  * Arithmetic, string concatenation, unary & logical operators
  * ============================================================================ */
 
+static int is_decimal_operand(MisplValue* v) {
+    return v && (v->kind == MISPL_DECIMAL || v->kind == MISPL_INT);
+}
+
+static MisplValue* dec_binary(MisplValue* a, MisplValue* b, int op) {
+    int64_t au = 0, bu = 0;
+    int32_t as = 0, bs = 0;
+    if (!dec_from_value(a, &au, &as) || !dec_from_value(b, &bu, &bs)) return mispl_unknown();
+    if (op == 0 || op == 1) {
+        int32_t sc = as > bs ? as : bs;
+        int64_t ax = dec_rescale_units(au, as, sc);
+        int64_t bx = dec_rescale_units(bu, bs, sc);
+        __int128 r = (__int128)ax + (op == 0 ? (__int128)bx : -(__int128)bx);
+        if (r > (__int128)INT64_MAX || r < (__int128)INT64_MIN) return mispl_unknown();
+        if (op == 1 && a->kind != MISPL_DECIMAL && b->kind != MISPL_DECIMAL) return mispl_int((int64_t)r);
+        return dec_make((int64_t)r, sc);
+    }
+    if (op == 2) {
+        int32_t sc = as + bs;
+        __int128 r = (__int128)au * (__int128)bu;
+        if (r > (__int128)INT64_MAX || r < (__int128)INT64_MIN) return mispl_unknown();
+        if (sc <= 18) return dec_make((int64_t)r, sc);
+        return dec_make((int64_t)(r / pow10_i128(sc - 18)), 18);
+    }
+    if (bu == 0) return mispl_unknown();
+    int32_t sc = as > bs ? as : bs;
+    __int128 q = 0;
+    __int128 rem = 0;
+    for (; sc <= 12; sc++) {
+        __int128 num = (__int128)au * pow10_i128(sc + bs);
+        __int128 den = (__int128)bu * pow10_i128(as);
+        q = num / den;
+        rem = num % den;
+        if (rem == 0) break;
+    }
+    if (sc > 12) {
+        sc = 12;
+        __int128 num = (__int128)au * pow10_i128(sc + bs);
+        __int128 den = (__int128)bu * pow10_i128(as);
+        q = num / den;
+        rem = num % den;
+        if (rem < 0) rem = -rem;
+        __int128 den_abs = den < 0 ? -den : den;
+        if (rem * 2 >= den_abs) q += ((num < 0) != (den < 0)) ? -1 : 1;
+    }
+    if (q > (__int128)INT64_MAX || q < (__int128)INT64_MIN) return mispl_unknown();
+    return dec_make((int64_t)q, sc);
+}
+
 MisplValue* mispl_add(MisplValue* a, MisplValue* b) {
     if (!a) a = &g_unknown;
     if (!b) b = &g_unknown;
 
+    if (a->kind == MISPL_DECIMAL || b->kind == MISPL_DECIMAL) {
+        if ((a->kind == MISPL_DECIMAL || a->kind == MISPL_INT) &&
+            (b->kind == MISPL_DECIMAL || b->kind == MISPL_INT)) {
+            return dec_binary(a, b, 0);
+        }
+    }
     if (a->kind == MISPL_STRING || b->kind == MISPL_STRING) {
         const char* sa = val_to_cstr(a);
         const char* sb = val_to_cstr(b);
@@ -673,7 +1634,7 @@ MisplValue* mispl_add(MisplValue* a, MisplValue* b) {
         memcpy(buf, sa, la);
         memcpy(buf + la, sb, lb);
         buf[la + lb] = '\0';
-        MisplValue* r = (MisplValue*)mispl_malloc(sizeof(MisplValue));
+        MisplValue* r = alloc_value();
         r->kind = MISPL_STRING;
         r->v.s = buf;
         return r;
@@ -690,6 +1651,9 @@ MisplValue* mispl_add(MisplValue* a, MisplValue* b) {
 
 MisplValue* mispl_sub(MisplValue* a, MisplValue* b) {
     if (!a || !b) return mispl_unknown();
+    if (a->kind == MISPL_DECIMAL || b->kind == MISPL_DECIMAL) {
+        if (is_decimal_operand(a) && is_decimal_operand(b)) return dec_binary(a, b, 1);
+    }
     if (a->kind == MISPL_INT && b->kind == MISPL_INT) {
         return mispl_int(a->v.i - b->v.i);
     }
@@ -702,6 +1666,9 @@ MisplValue* mispl_sub(MisplValue* a, MisplValue* b) {
 
 MisplValue* mispl_mul(MisplValue* a, MisplValue* b) {
     if (!a || !b) return mispl_unknown();
+    if (a->kind == MISPL_DECIMAL || b->kind == MISPL_DECIMAL) {
+        if (is_decimal_operand(a) && is_decimal_operand(b)) return dec_binary(a, b, 2);
+    }
     if (a->kind == MISPL_INT && b->kind == MISPL_INT) {
         return mispl_int(a->v.i * b->v.i);
     }
@@ -714,6 +1681,9 @@ MisplValue* mispl_mul(MisplValue* a, MisplValue* b) {
 
 MisplValue* mispl_div(MisplValue* a, MisplValue* b) {
     if (!a || !b) return mispl_unknown();
+    if (a->kind == MISPL_DECIMAL || b->kind == MISPL_DECIMAL) {
+        if (is_decimal_operand(a) && is_decimal_operand(b)) return dec_binary(a, b, 3);
+    }
     double da = 0.0, db = 0.0;
     if (val_to_double(a, &da) && val_to_double(b, &db)) {
         if (db == 0.0) return mispl_unknown();
@@ -727,6 +1697,12 @@ MisplValue* mispl_div(MisplValue* a, MisplValue* b) {
 
 MisplValue* mispl_neg(MisplValue* a) {
     if (!a) return mispl_unknown();
+    if (a->kind == MISPL_DECIMAL) {
+        MisplDecimal* d = (MisplDecimal*)a->v.p;
+        if (!d) return mispl_unknown();
+        if (d->units == INT64_MIN) return mispl_unknown();
+        return dec_make(-d->units, d->scale);
+    }
     if (a->kind == MISPL_INT) return mispl_int(-a->v.i);
     if (a->kind == MISPL_FLOAT) return mispl_float(-a->v.f);
     double d = 0.0;
@@ -752,9 +1728,43 @@ static int mispl_compare(MisplValue* a, MisplValue* b, int* comparable) {
     if (!b) b = &g_unknown;
 
     if (a->kind == MISPL_UNKNOWN && b->kind == MISPL_UNKNOWN) return 0;
+    if (a->kind == MISPL_NULL && b->kind == MISPL_NULL) return 0;
+    if ((a->kind == MISPL_UNKNOWN && b->kind == MISPL_NULL) ||
+        (a->kind == MISPL_NULL && b->kind == MISPL_UNKNOWN)) {
+        return 0;
+    }
     if (a->kind == MISPL_UNKNOWN || b->kind == MISPL_UNKNOWN) {
         *comparable = 0;
         return 0;
+    }
+    if (a->kind == MISPL_NULL || b->kind == MISPL_NULL) {
+        *comparable = 0;
+        return 0;
+    }
+    if ((a->kind == MISPL_DECIMAL || b->kind == MISPL_DECIMAL) &&
+        (a->kind == MISPL_DECIMAL || a->kind == MISPL_INT) &&
+        (b->kind == MISPL_DECIMAL || b->kind == MISPL_INT)) {
+        int64_t au = 0, bu = 0;
+        int32_t as = 0, bs = 0;
+        if (dec_from_value(a, &au, &as) && dec_from_value(b, &bu, &bs)) {
+            int32_t sc = as > bs ? as : bs;
+            __int128 ax = (__int128)au * pow10_i128(sc - as);
+            __int128 bx = (__int128)bu * pow10_i128(sc - bs);
+            return (ax > bx) - (ax < bx);
+        }
+    }
+    if ((a->kind == MISPL_DATE || a->kind == MISPL_DATETIME) &&
+        (b->kind == MISPL_DATE || b->kind == MISPL_DATETIME)) {
+        return (a->v.i > b->v.i) - (a->v.i < b->v.i);
+    }
+    if (a->kind == MISPL_BINARY && b->kind == MISPL_BINARY) {
+        MisplBytes* ba = (MisplBytes*)a->v.p;
+        MisplBytes* bb = (MisplBytes*)b->v.p;
+        size_t la = ba ? ba->len : 0, lb = bb ? bb->len : 0;
+        size_t m = la < lb ? la : lb;
+        int c = m ? memcmp(ba ? ba->data : NULL, bb ? bb->data : NULL, m) : 0;
+        if (c != 0) return c < 0 ? -1 : 1;
+        return (la > lb) - (la < lb);
     }
     if (a->kind == MISPL_BOOL && b->kind == MISPL_BOOL) {
         return (a->v.i > b->v.i) - (a->v.i < b->v.i);
@@ -874,6 +1884,13 @@ MisplValue* mispl_set_member(MisplValue* obj, const char* name, MisplValue* val)
 }
 
 MisplValue* mispl_call_method(MisplValue* obj, const char* name, int32_t argc, MisplValue** argv) {
+    if (obj && obj->kind == MISPL_DICT) {
+        MisplDict* d = as_dict(obj);
+        int idx = dict_find(d, name ? name : "");
+        if (idx >= 0 && d->values[idx] && d->values[idx]->kind == MISPL_FUNCTION) {
+            return mispl_call_value(d->values[idx], argc, argv);
+        }
+    }
     const char* base = "";
     if (obj && obj->kind == MISPL_OBJ && obj->v.s) {
         base = obj->v.s;
@@ -2117,6 +3134,12 @@ static MisplValue* fn_type_of(int32_t argc, MisplValue** argv) {
         case MISPL_OBJ:    return mispl_str("OBJECT");
         case MISPL_ARRAY:  return mispl_str("ARRAY");
         case MISPL_DICT:   return mispl_str("DICT");
+        case MISPL_NULL:   return mispl_str("NULL");
+        case MISPL_DECIMAL:return mispl_str("DECIMAL");
+        case MISPL_DATE:   return mispl_str("DATE");
+        case MISPL_DATETIME: return mispl_str("DATETIME");
+        case MISPL_BINARY: return mispl_str("BINARY");
+        case MISPL_FUNCTION: return mispl_str("FUNCTION");
         default:           return mispl_str("UNKNOWN");
     }
 }
@@ -2377,12 +3400,15 @@ static MisplValue* fn_dict_remove(int32_t argc, MisplValue** argv) {
         d->values[i - 1] = d->values[i];
     }
     d->len--;
+    dict_rebuild_buckets(d, d->len * 2 + 8);
     return mispl_bool(1);
 }
 
 static MisplValue* fn_dict_clear(int32_t argc, MisplValue** argv) {
     if (argc < 1 || !argv[0] || argv[0]->kind != MISPL_DICT) return mispl_bool(0);
-    as_dict(argv[0])->len = 0;
+    MisplDict* d = as_dict(argv[0]);
+    d->len = 0;
+    dict_rebuild_buckets(d, 16);
     return mispl_bool(1);
 }
 
@@ -2429,11 +3455,7 @@ static MisplValue* fn_assert_builtin(int32_t argc, MisplValue** argv) {
 static MisplValue* error_info_snapshot(void) {
     if (g_error_state.active) {
         MisplValue* info = make_empty_dict();
-        MisplDict* d = as_dict(info);
-        dict_set_raw(d, "Message", mispl_str(g_error_state.message));
-        dict_set_raw(d, "Code", mispl_str(g_error_state.code));
-        dict_set_raw(d, "Type", mispl_str(g_error_state.type));
-        dict_set_raw(d, "Value", g_error_state.value ? g_error_state.value : mispl_unknown());
+        error_dict_fill(info);
         return info;
     }
     if (g_last_error_captured) return g_last_error_captured;
@@ -2463,6 +3485,806 @@ static MisplValue* fn_has_error(void) {
 static MisplValue* fn_clear_structured_error(void) {
     mispl_clear_error();
     return mispl_bool(1);
+}
+
+/* ============================================================================
+ * Extended backend types, JSON, closures, iterators and memory diagnostics
+ * ============================================================================ */
+
+/* ---- Callable values / closures ----------------------------------------- */
+
+MisplValue* mispl_make_function(void* fn, MisplValue* env) {
+    MisplClosure* c = (MisplClosure*)mispl_malloc(sizeof(MisplClosure));
+    c->fn = (MisplClosureFn)fn;
+    c->env = env ? env : make_empty_dict();
+    MisplValue* v = alloc_value();
+    v->kind = MISPL_FUNCTION;
+    v->v.p = c;
+    return v;
+}
+
+MisplValue* mispl_call_value(MisplValue* callable, int32_t argc, MisplValue** argv) {
+    if (!callable || callable->kind != MISPL_FUNCTION) return mispl_unknown();
+    MisplClosure* c = (MisplClosure*)callable->v.p;
+    if (!c || !c->fn) return mispl_unknown();
+    MisplValue* args = mispl_make_array(argc, argv);
+    return c->fn(args, c->env);
+}
+
+MisplValue* mispl_closure_arg(MisplValue* args, int32_t index) {
+    if (!args || args->kind != MISPL_ARRAY) return mispl_unknown();
+    MisplArray* a = as_array(args);
+    if (!a || index < 0 || (size_t)index >= a->len) return mispl_unknown();
+    return a->items[index];
+}
+
+/* Mutable single-slot box used for variables captured by closures. */
+MisplValue* mispl_box_new(MisplValue* initial) {
+    MisplValue* box = make_empty_array();
+    MisplArray* a = as_array(box);
+    array_push_raw(a, initial ? initial : mispl_unknown());
+    return box;
+}
+
+MisplValue* mispl_box_get(MisplValue* box) {
+    if (!box || box->kind != MISPL_ARRAY) return mispl_unknown();
+    MisplArray* a = as_array(box);
+    if (!a || a->len < 1) return mispl_unknown();
+    return a->items[0];
+}
+
+MisplValue* mispl_box_set(MisplValue* box, MisplValue* value) {
+    if (!box || box->kind != MISPL_ARRAY) return mispl_unknown();
+    MisplArray* a = as_array(box);
+    if (!a || a->len < 1) return mispl_unknown();
+    a->items[0] = value ? value : mispl_unknown();
+    return a->items[0];
+}
+
+/* ---- Iterators for FOREACH ---------------------------------------------- */
+
+int64_t mispl_iter_count(MisplValue* container) {
+    if (!container) return 0;
+    if (container->kind == MISPL_ARRAY) {
+        MisplArray* a = as_array(container);
+        return a ? (int64_t)a->len : 0;
+    }
+    if (container->kind == MISPL_DICT) {
+        MisplDict* d = as_dict(container);
+        return d ? (int64_t)d->len : 0;
+    }
+    if (container->kind == MISPL_STRING) {
+        return (int64_t)strlen(val_to_cstr(container));
+    }
+    if (container->kind == MISPL_BINARY) {
+        MisplBytes* b = (MisplBytes*)container->v.p;
+        return b ? (int64_t)b->len : 0;
+    }
+    return 0;
+}
+
+MisplValue* mispl_iter_value(MisplValue* container, int64_t index) {
+    if (!container || index < 0) return mispl_unknown();
+    if (container->kind == MISPL_ARRAY) {
+        MisplArray* a = as_array(container);
+        if (!a || (size_t)index >= a->len) return mispl_unknown();
+        return a->items[index];
+    }
+    if (container->kind == MISPL_DICT) {
+        MisplDict* d = as_dict(container);
+        if (!d || (size_t)index >= d->len) return mispl_unknown();
+        return d->values[index];
+    }
+    if (container->kind == MISPL_STRING) {
+        const char* str = val_to_cstr(container);
+        size_t len = strlen(str);
+        if ((size_t)index >= len) return mispl_unknown();
+        char buf[2] = { str[index], '\0' };
+        return mispl_str(buf);
+    }
+    if (container->kind == MISPL_BINARY) {
+        MisplBytes* b = (MisplBytes*)container->v.p;
+        if (!b || (size_t)index >= b->len) return mispl_unknown();
+        return mispl_int((int64_t)b->data[index]);
+    }
+    return mispl_unknown();
+}
+
+MisplValue* mispl_iter_key(MisplValue* container, int64_t index) {
+    if (!container || index < 0) return mispl_unknown();
+    if (container->kind == MISPL_ARRAY || container->kind == MISPL_STRING || container->kind == MISPL_BINARY) {
+        return mispl_int(index);
+    }
+    if (container->kind == MISPL_DICT) {
+        MisplDict* d = as_dict(container);
+        if (!d || (size_t)index >= d->len) return mispl_unknown();
+        return mispl_str(d->keys[index]);
+    }
+    return mispl_unknown();
+}
+
+/* ---- JSON ---------------------------------------------------------------- */
+
+typedef struct {
+    const char* p;
+    int ok;
+    int depth;
+} JsonParser;
+
+static void json_skip_ws(JsonParser* jp) {
+    while (*jp->p == ' ' || *jp->p == '\t' || *jp->p == '\r' || *jp->p == '\n') jp->p++;
+}
+
+static MisplValue* json_parse_value(JsonParser* jp);
+
+static char* json_parse_string_alloc(JsonParser* jp) {
+    if (*jp->p != '"') { jp->ok = 0; return NULL; }
+    jp->p++;
+    MisplBuf b;
+    mbuf_init(&b);
+    while (*jp->p && *jp->p != '"') {
+        unsigned char c = (unsigned char)*jp->p++;
+        if (c < 0x20) { jp->ok = 0; mbuf_free(&b); return NULL; }
+        if (c != '\\') { mbuf_putc(&b, (char)c); continue; }
+        char esc = *jp->p++;
+        switch (esc) {
+            case '"': mbuf_putc(&b, '"'); break;
+            case '\\': mbuf_putc(&b, '\\'); break;
+            case '/': mbuf_putc(&b, '/'); break;
+            case 'b': mbuf_putc(&b, '\b'); break;
+            case 'f': mbuf_putc(&b, '\f'); break;
+            case 'n': mbuf_putc(&b, '\n'); break;
+            case 'r': mbuf_putc(&b, '\r'); break;
+            case 't': mbuf_putc(&b, '\t'); break;
+            case 'u': {
+                unsigned cp = 0;
+                for (int i = 0; i < 4; i++) {
+                    int h = hex_nibble((unsigned char)*jp->p++);
+                    if (h < 0) { jp->ok = 0; mbuf_free(&b); return NULL; }
+                    cp = (cp << 4) | (unsigned)h;
+                }
+                if (cp >= 0xD800 && cp <= 0xDBFF && jp->p[0] == '\\' && jp->p[1] == 'u') {
+                    jp->p += 2;
+                    unsigned lo = 0;
+                    for (int i = 0; i < 4; i++) {
+                        int h = hex_nibble((unsigned char)*jp->p++);
+                        if (h < 0) { jp->ok = 0; mbuf_free(&b); return NULL; }
+                        lo = (lo << 4) | (unsigned)h;
+                    }
+                    if (lo >= 0xDC00 && lo <= 0xDFFF) {
+                        cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00);
+                    }
+                }
+                if (cp <= 0x7F) mbuf_putc(&b, (char)cp);
+                else if (cp <= 0x7FF) {
+                    mbuf_putc(&b, (char)(0xC0 | (cp >> 6)));
+                    mbuf_putc(&b, (char)(0x80 | (cp & 0x3F)));
+                } else if (cp <= 0xFFFF) {
+                    mbuf_putc(&b, (char)(0xE0 | (cp >> 12)));
+                    mbuf_putc(&b, (char)(0x80 | ((cp >> 6) & 0x3F)));
+                    mbuf_putc(&b, (char)(0x80 | (cp & 0x3F)));
+                } else {
+                    mbuf_putc(&b, (char)(0xF0 | (cp >> 18)));
+                    mbuf_putc(&b, (char)(0x80 | ((cp >> 12) & 0x3F)));
+                    mbuf_putc(&b, (char)(0x80 | ((cp >> 6) & 0x3F)));
+                    mbuf_putc(&b, (char)(0x80 | (cp & 0x3F)));
+                }
+                break;
+            }
+            default: jp->ok = 0; mbuf_free(&b); return NULL;
+        }
+    }
+    if (*jp->p != '"') { jp->ok = 0; mbuf_free(&b); return NULL; }
+    jp->p++;
+    char* out = mbuf_take(&b);
+    return out;
+}
+
+static MisplValue* json_parse_value(JsonParser* jp) {
+    if (++jp->depth > 256) { jp->ok = 0; return mispl_unknown(); }
+    json_skip_ws(jp);
+    char c = *jp->p;
+    MisplValue* result = mispl_unknown();
+    if (c == '"') {
+        char* text = json_parse_string_alloc(jp);
+        if (jp->ok) {
+            result = mispl_str(text);
+        }
+        free(text);
+    } else if (c == '{') {
+        jp->p++;
+        result = make_empty_dict();
+        json_skip_ws(jp);
+        if (*jp->p == '}') {
+            jp->p++;
+        } else {
+            for (;;) {
+                json_skip_ws(jp);
+                char* key = json_parse_string_alloc(jp);
+                if (!jp->ok) { free(key); break; }
+                json_skip_ws(jp);
+                if (*jp->p != ':') { jp->ok = 0; free(key); break; }
+                jp->p++;
+                MisplValue* val = json_parse_value(jp);
+                if (!jp->ok) { free(key); break; }
+                dict_set_raw(as_dict(result), key, val);
+                free(key);
+                json_skip_ws(jp);
+                if (*jp->p == ',') { jp->p++; continue; }
+                if (*jp->p == '}') { jp->p++; break; }
+                jp->ok = 0;
+                break;
+            }
+        }
+    } else if (c == '[') {
+        jp->p++;
+        result = make_empty_array();
+        MisplArray* a = as_array(result);
+        json_skip_ws(jp);
+        if (*jp->p == ']') {
+            jp->p++;
+        } else {
+            for (;;) {
+                MisplValue* val = json_parse_value(jp);
+                if (!jp->ok) break;
+                array_push_raw(a, val);
+                json_skip_ws(jp);
+                if (*jp->p == ',') { jp->p++; continue; }
+                if (*jp->p == ']') { jp->p++; break; }
+                jp->ok = 0;
+                break;
+            }
+        }
+    } else if (strncmp(jp->p, "true", 4) == 0) {
+        jp->p += 4;
+        result = mispl_bool(1);
+    } else if (strncmp(jp->p, "false", 5) == 0) {
+        jp->p += 5;
+        result = mispl_bool(0);
+    } else if (strncmp(jp->p, "null", 4) == 0) {
+        jp->p += 4;
+        result = mispl_null();
+    } else if (c == '-' || (c >= '0' && c <= '9')) {
+        const char* start = jp->p;
+        if (*jp->p == '-') jp->p++;
+        if (!isdigit((unsigned char)*jp->p)) { jp->ok = 0; jp->depth--; return mispl_unknown(); }
+        while (isdigit((unsigned char)*jp->p)) jp->p++;
+        int is_float = 0;
+        if (*jp->p == '.') {
+            is_float = 1;
+            jp->p++;
+            if (!isdigit((unsigned char)*jp->p)) { jp->ok = 0; jp->depth--; return mispl_unknown(); }
+            while (isdigit((unsigned char)*jp->p)) jp->p++;
+        }
+        if (*jp->p == 'e' || *jp->p == 'E') {
+            is_float = 1;
+            jp->p++;
+            if (*jp->p == '+' || *jp->p == '-') jp->p++;
+            if (!isdigit((unsigned char)*jp->p)) { jp->ok = 0; jp->depth--; return mispl_unknown(); }
+            while (isdigit((unsigned char)*jp->p)) jp->p++;
+        }
+        char* token = mispl_strndup(start, (size_t)(jp->p - start));
+        if (is_float) result = mispl_float(strtod(token, NULL));
+        else {
+            errno = 0;
+            char* end = NULL;
+            long long x = strtoll(token, &end, 10);
+            if (errno == ERANGE) result = mispl_float(strtod(token, NULL));
+            else result = mispl_int((int64_t)x);
+        }
+    } else {
+        jp->ok = 0;
+    }
+    jp->depth--;
+    return result;
+}
+
+static void json_escape(MisplBuf* b, const char* s) {
+    mbuf_putc(b, '"');
+    for (const unsigned char* p = (const unsigned char*)(s ? s : ""); *p; p++) {
+        switch (*p) {
+            case '"': mbuf_append(b, "\\\""); break;
+            case '\\': mbuf_append(b, "\\\\"); break;
+            case '\b': mbuf_append(b, "\\b"); break;
+            case '\f': mbuf_append(b, "\\f"); break;
+            case '\n': mbuf_append(b, "\\n"); break;
+            case '\r': mbuf_append(b, "\\r"); break;
+            case '\t': mbuf_append(b, "\\t"); break;
+            default:
+                if (*p < 0x20) {
+                    char buf[8];
+                    snprintf(buf, sizeof(buf), "\\u%04x", (unsigned)*p);
+                    mbuf_append(b, buf);
+                } else {
+                    mbuf_putc(b, (char)*p);
+                }
+                break;
+        }
+    }
+    mbuf_putc(b, '"');
+}
+
+static void json_write_indent(MisplBuf* b, int pretty, int depth) {
+    if (!pretty) return;
+    mbuf_putc(b, '\n');
+    for (int i = 0; i < depth; i++) mbuf_append(b, "  ");
+}
+
+static void json_write_value(MisplBuf* b, MisplValue* v, int pretty, int depth) {
+    if (!v || v->kind == MISPL_UNKNOWN || v->kind == MISPL_NULL) {
+        mbuf_append(b, "null");
+        return;
+    }
+    switch (v->kind) {
+        case MISPL_INT: {
+            char buf[64];
+            snprintf(buf, sizeof(buf), "%lld", (long long)v->v.i);
+            mbuf_append(b, buf);
+            break;
+        }
+        case MISPL_FLOAT: {
+            if (!isfinite(v->v.f)) { mbuf_append(b, "null"); break; }
+            char buf[128];
+            snprintf(buf, sizeof(buf), "%.15g", v->v.f);
+            mbuf_append(b, buf);
+            break;
+        }
+        case MISPL_BOOL:
+            mbuf_append(b, v->v.i ? "true" : "false");
+            break;
+        case MISPL_STRING:
+            json_escape(b, v->v.s ? v->v.s : "");
+            break;
+        case MISPL_DECIMAL:
+        case MISPL_DATE:
+        case MISPL_DATETIME:
+            if (v->kind == MISPL_DECIMAL) {
+                mbuf_append(b, val_to_cstr(v));
+            } else {
+                json_escape(b, val_to_cstr(v));
+            }
+            break;
+        case MISPL_BINARY: {
+            MisplBytes* by = (MisplBytes*)v->v.p;
+            char* b64 = base64_encode_alloc(by ? by->data : NULL, by ? by->len : 0);
+            json_escape(b, b64);
+            break;
+        }
+        case MISPL_ARRAY: {
+            MisplArray* a = as_array(v);
+            mbuf_putc(b, '[');
+            for (size_t i = 0; a && i < a->len; i++) {
+                if (i > 0) mbuf_putc(b, ',');
+                json_write_indent(b, pretty, depth + 1);
+                json_write_value(b, a->items[i], pretty, depth + 1);
+            }
+            if (pretty && a && a->len > 0) json_write_indent(b, pretty, depth);
+            mbuf_putc(b, ']');
+            break;
+        }
+        case MISPL_DICT: {
+            MisplDict* d = as_dict(v);
+            mbuf_putc(b, '{');
+            for (size_t i = 0; d && i < d->len; i++) {
+                if (i > 0) mbuf_putc(b, ',');
+                json_write_indent(b, pretty, depth + 1);
+                json_escape(b, d->keys[i]);
+                mbuf_append(b, pretty ? ": " : ":");
+                json_write_value(b, d->values[i], pretty, depth + 1);
+            }
+            if (pretty && d && d->len > 0) json_write_indent(b, pretty, depth);
+            mbuf_putc(b, '}');
+            break;
+        }
+        default:
+            mbuf_append(b, "null");
+            break;
+    }
+}
+
+static MisplValue* fn_json_parse(int32_t argc, MisplValue** argv) {
+    if (argc < 1 || !argv[0] || argv[0]->kind == MISPL_UNKNOWN) return mispl_unknown();
+    JsonParser jp;
+    jp.p = val_to_cstr(argv[0]);
+    jp.ok = 1;
+    jp.depth = 0;
+    MisplValue* v = json_parse_value(&jp);
+    if (!jp.ok) return mispl_unknown();
+    json_skip_ws(&jp);
+    if (*jp.p != '\0') return mispl_unknown();
+    return v;
+}
+
+static MisplValue* fn_json_stringify(int32_t argc, MisplValue** argv) {
+    if (argc < 1 || !argv[0]) return mispl_str("null");
+    int pretty = argc >= 2 && mispl_is_true(argv[1]);
+    MisplBuf b;
+    mbuf_init(&b);
+    json_write_value(&b, argv[0], pretty, 0);
+    return mbuf_to_value(&b);
+}
+
+/* ---- Decimal builtins ---------------------------------------------------- */
+
+static MisplValue* fn_decimal_ctor(int32_t argc, MisplValue** argv) {
+    if (argc < 1 || !argv[0]) return dec_make(0, 0);
+    int64_t units = 0;
+    int32_t scale = 0;
+    if (!dec_from_value(argv[0], &units, &scale)) return mispl_unknown();
+    if (argc >= 2 && argv[1] && argv[1]->kind != MISPL_UNKNOWN) {
+        int64_t target = 0;
+        if (!val_to_int(argv[1], &target) || target < 0 || target > 18) return mispl_unknown();
+        scale = (int32_t)target;
+        if (argv[0]->kind == MISPL_DECIMAL) {
+            MisplDecimal* d = (MisplDecimal*)argv[0]->v.p;
+            units = dec_rescale_units(d ? d->units : units, d ? d->scale : 0, scale);
+        } else if (argv[0]->kind == MISPL_INT) {
+            units = (int64_t)((__int128)units * pow10_i128(scale));
+        } else {
+            char buf[128];
+            double dv = 0.0;
+            if (val_to_double(argv[0], &dv)) {
+                snprintf(buf, sizeof(buf), "%.*f", (int)scale, dv);
+                if (!dec_parse_str(buf, &units, &scale)) return mispl_unknown();
+            }
+        }
+    }
+    return dec_make(units, scale);
+}
+
+static MisplValue* fn_decimal_round(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv[0]) return mispl_unknown();
+    int64_t target = 0;
+    if (!val_to_int(argv[1], &target) || target < 0 || target > 18) return mispl_unknown();
+    int64_t units = 0; int32_t scale = 0;
+    if (!dec_from_value(argv[0], &units, &scale)) return mispl_unknown();
+    return dec_make(dec_rescale_units(units, scale, (int32_t)target), (int32_t)target);
+}
+
+static MisplValue* fn_decimal_field(int32_t argc, MisplValue** argv, int which) {
+    if (argc < 1 || !argv[0]) return mispl_unknown();
+    int64_t units = 0; int32_t scale = 0;
+    if (!dec_from_value(argv[0], &units, &scale)) return mispl_unknown();
+    if (which == 0) return dec_make(units < 0 ? -units : units, scale);
+    if (which == 1) return mispl_int(scale);
+    return mispl_str(dec_format_alloc(units, scale));
+}
+
+/* ---- Date / DateTime builtins ------------------------------------------- */
+
+static MisplValue* fn_date_ctor(int32_t argc, MisplValue** argv, int want_time) {
+    int64_t epoch = 0;
+    int has_time = want_time;
+    if (argc >= 1 && argv[0] && argv[0]->kind != MISPL_UNKNOWN) {
+        if (argv[0]->kind == MISPL_DATE || argv[0]->kind == MISPL_DATETIME) {
+            epoch = argv[0]->v.i;
+            has_time = want_time ? 1 : 0;
+            if (!want_time) epoch -= (epoch % 86400 + 86400) % 86400;
+        } else if (argv[0]->kind == MISPL_STRING) {
+            if (!parse_date_text(val_to_cstr(argv[0]), &epoch, &has_time)) return mispl_unknown();
+            if (!want_time) {
+                has_time = 0;
+                epoch -= (epoch % 86400 + 86400) % 86400;
+            } else {
+                has_time = 1;
+            }
+        } else if (argv[0]->kind == MISPL_INT) {
+            if (argc >= 3) {
+                int y = (int)argv[0]->v.i;
+                int64_t mo = 1, d = 1;
+                if (!val_to_int(argv[1], &mo) || !val_to_int(argv[2], &d)) return mispl_unknown();
+                epoch = days_from_civil(y, (unsigned)mo, (unsigned)d) * 86400LL;
+                if (want_time && argc >= 6) {
+                    int64_t hh = 0, mi = 0, ss = 0;
+                    val_to_int(argv[3], &hh); val_to_int(argv[4], &mi); val_to_int(argv[5], &ss);
+                    epoch += hh * 3600 + mi * 60 + ss;
+                }
+            } else {
+                epoch = argv[0]->v.i;
+            }
+        } else {
+            return mispl_unknown();
+        }
+    } else {
+        epoch = (int64_t)time(NULL);
+        if (!want_time) epoch -= (epoch % 86400 + 86400) % 86400;
+    }
+    return make_date_value(epoch, has_time);
+}
+
+static int unit_seconds(const char* unit) {
+    if (mispl_stricmp(unit, "seconds") == 0 || mispl_stricmp(unit, "second") == 0 ||
+        mispl_stricmp(unit, "s") == 0 || strcmp(unit, "secondes") == 0) return 1;
+    if (mispl_stricmp(unit, "minutes") == 0 || mispl_stricmp(unit, "minute") == 0 ||
+        mispl_stricmp(unit, "m") == 0) return 60;
+    if (mispl_stricmp(unit, "hours") == 0 || mispl_stricmp(unit, "hour") == 0 ||
+        mispl_stricmp(unit, "h") == 0) return 3600;
+    if (mispl_stricmp(unit, "days") == 0 || mispl_stricmp(unit, "day") == 0 ||
+        mispl_stricmp(unit, "d") == 0) return 86400;
+    return 0;
+}
+
+static MisplValue* fn_date_add(int32_t argc, MisplValue** argv) {
+    if (argc < 3 || !argv[0] || !argv[1] || !argv[2]) return mispl_unknown();
+    int64_t epoch = 0;
+    int want_time = 0;
+    if (argv[0]->kind == MISPL_DATE) { epoch = argv[0]->v.i; want_time = 0; }
+    else if (argv[0]->kind == MISPL_DATETIME) { epoch = argv[0]->v.i; want_time = 1; }
+    else if (argv[0]->kind == MISPL_STRING) {
+        if (!parse_date_text(val_to_cstr(argv[0]), &epoch, &want_time)) return mispl_unknown();
+    } else return mispl_unknown();
+    int64_t amount = 0;
+    if (!val_to_int(argv[1], &amount)) return mispl_unknown();
+    const char* unit = val_to_cstr(argv[2]);
+    if (mispl_stricmp(unit, "years") == 0 || mispl_stricmp(unit, "year") == 0 ||
+        mispl_stricmp(unit, "months") == 0 || mispl_stricmp(unit, "month") == 0) {
+        int64_t days = epoch / 86400;
+        int64_t secs = epoch % 86400; if (secs < 0) { secs += 86400; days--; }
+        int y; unsigned m, d;
+        civil_from_days(days, &y, &m, &d);
+        int add_months = (int)amount * ((mispl_stricmp(unit, "years") == 0 || mispl_stricmp(unit, "year") == 0) ? 12 : 1);
+        int total = y * 12 + (int)m - 1 + add_months;
+        int ny = total >= 0 ? total / 12 : (total - 11) / 12;
+        int nm = total - ny * 12 + 1;
+        static const int mdays[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+        int maxd = mdays[nm - 1];
+        if (nm == 2 && ((ny % 4 == 0 && ny % 100 != 0) || ny % 400 == 0)) maxd = 29;
+        if ((int)d > maxd) d = (unsigned)maxd;
+        int64_t ne = days_from_civil(ny, (unsigned)nm, d) * 86400LL + secs;
+        return make_date_value(ne, want_time);
+    }
+    int us = unit_seconds(unit);
+    if (!us) return mispl_unknown();
+    epoch += amount * us;
+    if (!want_time) epoch -= (epoch % 86400 + 86400) % 86400;
+    return make_date_value(epoch, want_time);
+}
+
+static MisplValue* fn_date_diff(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv[0] || !argv[1]) return mispl_unknown();
+    int64_t ea = 0, eb = 0;
+    if (argv[0]->kind != MISPL_DATE && argv[0]->kind != MISPL_DATETIME && argv[0]->kind != MISPL_INT) return mispl_unknown();
+    if (argv[1]->kind != MISPL_DATE && argv[1]->kind != MISPL_DATETIME && argv[1]->kind != MISPL_INT) return mispl_unknown();
+    ea = argv[0]->v.i; eb = argv[1]->v.i;
+    int us = 86400;
+    if (argc >= 3 && argv[2]) us = unit_seconds(val_to_cstr(argv[2]));
+    if (!us) return mispl_unknown();
+    return mispl_int((ea - eb) / us);
+}
+
+static MisplValue* fn_date_part(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv[0] || !argv[1]) return mispl_unknown();
+    int64_t epoch = 0;
+    if (argv[0]->kind == MISPL_DATE || argv[0]->kind == MISPL_DATETIME) epoch = argv[0]->v.i;
+    else if (argv[0]->kind == MISPL_STRING) {
+        int ht = 0;
+        if (!parse_date_text(val_to_cstr(argv[0]), &epoch, &ht)) return mispl_unknown();
+    } else return mispl_unknown();
+    int64_t days = epoch / 86400;
+    int64_t secs = epoch % 86400;
+    if (secs < 0) { secs += 86400; days--; }
+    int y; unsigned m, d;
+    civil_from_days(days, &y, &m, &d);
+    const char* part = val_to_cstr(argv[1]);
+    if (mispl_stricmp(part, "year") == 0 || mispl_stricmp(part, "yyyy") == 0) return mispl_int(y);
+    if (mispl_stricmp(part, "month") == 0 || mispl_stricmp(part, "mm") == 0) return mispl_int(m);
+    if (mispl_stricmp(part, "day") == 0 || mispl_stricmp(part, "dd") == 0) return mispl_int(d);
+    if (mispl_stricmp(part, "hour") == 0 || mispl_stricmp(part, "hh") == 0) return mispl_int(secs / 3600);
+    if (mispl_stricmp(part, "minute") == 0 || mispl_stricmp(part, "mi") == 0) return mispl_int((secs % 3600) / 60);
+    if (mispl_stricmp(part, "second") == 0 || mispl_stricmp(part, "ss") == 0) return mispl_int(secs % 60);
+    if (mispl_stricmp(part, "weekday") == 0) return mispl_int((int)((days + 4) % 7 + 7) % 7);
+    return mispl_unknown();
+}
+
+/* ---- Binary / bytes builtins -------------------------------------------- */
+
+static MisplValue* fn_bytes_ctor(int32_t argc, MisplValue** argv) {
+    if (argc < 1 || !argv[0]) return make_bytes("", 0);
+    MisplValue* v = argv[0];
+    if (v->kind == MISPL_BINARY) {
+        MisplBytes* b = (MisplBytes*)v->v.p;
+        return make_bytes(b ? b->data : NULL, b ? b->len : 0);
+    }
+    if (v->kind == MISPL_STRING) {
+        const char* str = val_to_cstr(v);
+        return make_bytes(str, strlen(str));
+    }
+    if (v->kind == MISPL_ARRAY) {
+        MisplArray* a = as_array(v);
+        size_t len = a ? a->len : 0;
+        unsigned char* tmp = (unsigned char*)mispl_malloc(len + 1);
+        for (size_t i = 0; i < len; i++) {
+            int64_t x = 0;
+            if (!val_to_int(a->items[i], &x)) x = 0;
+            tmp[i] = (unsigned char)(x & 0xFF);
+        }
+        MisplValue* r = make_bytes(tmp, len);
+        return r;
+    }
+    return mispl_unknown();
+}
+
+static MisplValue* fn_bytes_convert(int32_t argc, MisplValue** argv, int which) {
+    if (argc < 1 || !argv[0]) return mispl_unknown();
+    if (which == 4 || which == 5) { /* encode arbitrary text/bytes as base64/hex */
+        if (argv[0]->kind == MISPL_STRING) {
+            const char* s = val_to_cstr(argv[0]);
+            if (which == 4) return mispl_str(base64_encode_alloc((const unsigned char*)s, strlen(s)));
+            return mispl_str(hex_encode_alloc((const unsigned char*)s, strlen(s)));
+        }
+        if (argv[0]->kind == MISPL_BINARY) {
+            MisplBytes* b = (MisplBytes*)argv[0]->v.p;
+            if (which == 4) return mispl_str(base64_encode_alloc(b ? b->data : NULL, b ? b->len : 0));
+            return mispl_str(hex_encode_alloc(b ? b->data : NULL, b ? b->len : 0));
+        }
+        return mispl_unknown();
+    }
+    if (argv[0]->kind != MISPL_BINARY) return mispl_unknown();
+    MisplBytes* b = (MisplBytes*)argv[0]->v.p;
+    if (which == 0) return mispl_str(bytes_text_alloc(b ? b->data : NULL, b ? b->len : 0));
+    if (which == 1) return mispl_int(b ? (int64_t)b->len : 0);
+    if (which == 2) { /* to array */
+        MisplValue* arr = make_empty_array();
+        MisplArray* a = as_array(arr);
+        for (size_t i = 0; b && i < b->len; i++) array_push_raw(a, mispl_int((int64_t)b->data[i]));
+        return arr;
+    }
+    if (which == 3) { /* clone */
+        return make_bytes(b ? b->data : NULL, b ? b->len : 0);
+    }
+    if (which == 6) { /* decode base64 -> bytes? handled separately */ return mispl_unknown(); }
+    return mispl_unknown();
+}
+
+static MisplValue* fn_bytes_decode_text(const char* text, int base64) {
+    if (base64) {
+        size_t len = 0;
+        unsigned char* data = base64_decode_alloc(text, &len);
+        return make_bytes(data, len);
+    }
+    size_t n = text ? strlen(text) : 0;
+    unsigned char* data = (unsigned char*)mispl_malloc(n / 2 + 1);
+    size_t j = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int hi = hex_nibble((unsigned char)text[i]);
+        int lo = hex_nibble((unsigned char)text[i + 1]);
+        if (hi < 0 || lo < 0) return mispl_unknown();
+        data[j++] = (unsigned char)((hi << 4) | lo);
+    }
+    return make_bytes(data, j);
+}
+
+static MisplValue* fn_bytes_get(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv[0] || !argv[1] || argv[0]->kind != MISPL_BINARY) return mispl_unknown();
+    MisplBytes* b = (MisplBytes*)argv[0]->v.p;
+    int64_t idx = 0;
+    if (!val_to_int(argv[1], &idx)) return mispl_unknown();
+    if (!b) return mispl_unknown();
+    if (idx < 0) idx += (int64_t)b->len;
+    if (idx < 0 || (size_t)idx >= b->len) return mispl_unknown();
+    return mispl_int((int64_t)b->data[idx]);
+}
+
+static MisplValue* fn_bytes_slice(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv[0] || argv[0]->kind != MISPL_BINARY) return mispl_unknown();
+    MisplBytes* b = (MisplBytes*)argv[0]->v.p;
+    if (!b) return mispl_unknown();
+    int64_t start = 0, end = (int64_t)b->len;
+    if (!val_to_int(argv[1], &start)) return mispl_unknown();
+    if (argc >= 3 && argv[2] && argv[2]->kind != MISPL_UNKNOWN && !val_to_int(argv[2], &end)) return mispl_unknown();
+    if (start < 0) start += (int64_t)b->len;
+    if (end < 0) end += (int64_t)b->len;
+    if (start < 0) start = 0;
+    if (end < 0) end = 0;
+    if ((size_t)start > b->len) start = (int64_t)b->len;
+    if ((size_t)end > b->len) end = (int64_t)b->len;
+    if (end < start) end = start;
+    return make_bytes(b->data + start, (size_t)(end - start));
+}
+
+static MisplValue* fn_bytes_concat(int32_t argc, MisplValue** argv) {
+    MisplBuf b;
+    mbuf_init(&b);
+    for (int32_t i = 0; i < argc; i++) {
+        if (!argv[i]) continue;
+        if (argv[i]->kind == MISPL_BINARY) {
+            MisplBytes* by = (MisplBytes*)argv[i]->v.p;
+            if (by && by->len) mbuf_append_n(&b, (const char*)by->data, by->len);
+        } else if (argv[i]->kind == MISPL_STRING) {
+            const char* s = val_to_cstr(argv[i]);
+            mbuf_append(&b, s);
+        } else if (argv[i]->kind == MISPL_ARRAY) {
+            MisplArray* a = as_array(argv[i]);
+            for (size_t k = 0; a && k < a->len; k++) {
+                int64_t x = 0;
+                if (val_to_int(a->items[k], &x)) {
+                    char c = (char)(x & 0xFF);
+                    mbuf_append_n(&b, &c, 1);
+                }
+            }
+        }
+    }
+    MisplValue* r = make_bytes(b.data, b.len);
+    mbuf_free(&b);
+    return r;
+}
+
+/* ---- Array callbacks ----------------------------------------------------- */
+
+static int is_callable_value(MisplValue* v) {
+    return v && v->kind == MISPL_FUNCTION;
+}
+
+static MisplValue* invoke_callback(MisplValue* fn, int32_t argc, MisplValue** argv) {
+    return mispl_call_value(fn, argc, argv);
+}
+
+static MisplValue* fn_array_map(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv[0] || argv[0]->kind != MISPL_ARRAY || !is_callable_value(argv[1])) {
+        return mispl_unknown();
+    }
+    MisplArray* a = as_array(argv[0]);
+    MisplValue* result = make_empty_array();
+    MisplArray* out = as_array(result);
+    for (size_t i = 0; i < a->len; i++) {
+        MisplValue* callArgs[2] = { a->items[i], mispl_int((int64_t)i) };
+        MisplValue* mapped = invoke_callback(argv[1], 2, callArgs);
+        array_push_raw(out, mapped);
+    }
+    return result;
+}
+
+static MisplValue* fn_array_filter(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv[0] || argv[0]->kind != MISPL_ARRAY || !is_callable_value(argv[1])) {
+        return mispl_unknown();
+    }
+    MisplArray* a = as_array(argv[0]);
+    MisplValue* result = make_empty_array();
+    MisplArray* out = as_array(result);
+    for (size_t i = 0; i < a->len; i++) {
+        MisplValue* callArgs[2] = { a->items[i], mispl_int((int64_t)i) };
+        MisplValue* keep = invoke_callback(argv[1], 2, callArgs);
+        if (mispl_is_true(keep)) array_push_raw(out, a->items[i]);
+    }
+    return result;
+}
+
+static MisplValue* fn_array_reduce(int32_t argc, MisplValue** argv) {
+    if (argc < 2 || !argv[0] || argv[0]->kind != MISPL_ARRAY || !is_callable_value(argv[1])) {
+        return mispl_unknown();
+    }
+    MisplArray* a = as_array(argv[0]);
+    MisplValue* acc = (argc >= 3 && argv[2]) ? argv[2] : mispl_unknown();
+    for (size_t i = 0; i < a->len; i++) {
+        MisplValue* callArgs[3] = { acc, a->items[i], mispl_int((int64_t)i) };
+        acc = invoke_callback(argv[1], 3, callArgs);
+    }
+    return acc;
+}
+
+static MisplValue* fn_apply(int32_t argc, MisplValue** argv) {
+    if (argc < 1 || !argv[0]) return mispl_unknown();
+    return mispl_call_value(argv[0], argc > 1 ? argc - 1 : 0, argc > 1 ? argv + 1 : NULL);
+}
+
+/* ---- Memory / GC diagnostics -------------------------------------------- */
+
+static MisplValue* fn_gc(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return mispl_int((int64_t)mispl_gc_collect());
+}
+
+static MisplValue* fn_memory_stats(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    MisplValue* info = make_empty_dict();
+    MisplDict* d = as_dict(info);
+    dict_set_raw(d, "Allocated", mispl_int((int64_t)g_gc_bytes));
+    dict_set_raw(d, "Threshold", mispl_int((int64_t)g_gc_threshold));
+    dict_set_raw(d, "Collections", mispl_int((int64_t)g_gc_collections));
+    size_t blocks = 0;
+    for (GCBlock* b = g_gc_blocks; b; b = b->next) blocks++;
+    dict_set_raw(d, "Blocks", mispl_int((int64_t)blocks));
+    return info;
 }
 
 /* ============================================================================
@@ -2671,16 +4493,27 @@ static MisplValue* fn_lower(int32_t argc, MisplValue** argv) {
 
 static MisplValue* fn_date_format(int32_t argc, MisplValue** argv) {
     time_t t = time(NULL);
+    int is_date_value = 0;
     if (argc >= 1 && argv[0]) {
-        int64_t ts = 0;
-        if (val_to_int(argv[0], &ts) && ts > 0) {
-            t = (time_t)ts;
+        if (argv[0]->kind == MISPL_DATE || argv[0]->kind == MISPL_DATETIME) {
+            t = (time_t)argv[0]->v.i;
+            is_date_value = 1;
+        } else {
+            int64_t ts = 0;
+            if (val_to_int(argv[0], &ts) && ts > 0) {
+                t = (time_t)ts;
+            }
         }
+    }
+    if (is_date_value && !(argc >= 2 && argv[1] && argv[1]->kind != MISPL_UNKNOWN)) {
+        return mispl_str(date_format_iso((int64_t)t, argv[0]->kind == MISPL_DATETIME));
     }
     const char* fmt = (argc >= 2 && argv[1] && argv[1]->kind != MISPL_UNKNOWN)
                       ? val_to_cstr(argv[1])
                       : "%Y-%m-%d";
-    struct tm* tm_info = localtime(&t);
+    /* Les types DATE/DATETIME natifs stockent un epoch UTC ; les anciens
+       timestamps numériques conservent l'interprétation locale historique. */
+    struct tm* tm_info = is_date_value ? gmtime(&t) : localtime(&t);
     char buf[256];
     if (!tm_info || strftime(buf, sizeof(buf), fmt, tm_info) == 0) {
         return mispl_str("");
@@ -2688,242 +4521,931 @@ static MisplValue* fn_date_format(int32_t argc, MisplValue** argv) {
     return mispl_str(buf);
 }
 
+static MisplValue* builtin_impl_0(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_lookup(argc, argv);
+}
+static MisplValue* builtin_impl_1(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_entry(argc, argv);
+}
+static MisplValue* builtin_impl_2(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_numentries(argc, argv);
+}
+static MisplValue* builtin_impl_3(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_removeentry(argc, argv);
+}
+static MisplValue* builtin_impl_4(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return (argc >= 1 && argv[0] && argv[0]->kind != MISPL_UNKNOWN) ? mispl_str(val_to_cstr(argv[0])) : mispl_str("");
+}
+static MisplValue* builtin_impl_5(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_chr(argc, argv);
+}
+static MisplValue* builtin_impl_6(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_substr(argc, argv);
+}
+static MisplValue* builtin_impl_7(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_index(argc, argv);
+}
+static MisplValue* builtin_impl_8(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_replace(argc, argv);
+}
+static MisplValue* builtin_impl_9(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trim(argc, argv);
+}
+static MisplValue* builtin_impl_10(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_upper(argc, argv);
+}
+static MisplValue* builtin_impl_11(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_lower(argc, argv);
+}
+static MisplValue* builtin_impl_12(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_len(argc, argv);
+}
+static MisplValue* builtin_impl_13(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_type_of(argc, argv);
+}
+static MisplValue* builtin_impl_14(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_message(argc, argv, 1);
+}
+static MisplValue* builtin_impl_15(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_message(argc, argv, 0);
+}
+static MisplValue* builtin_impl_16(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    int64_t x = 0;
+    return (argc >= 1 && val_to_int(argv[0], &x)) ? mispl_int(x) : mispl_unknown();
+}
+static MisplValue* builtin_impl_17(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    double d = 0.0;
+    return (argc >= 1 && val_to_double(argv[0], &d)) ? mispl_float(d) : mispl_unknown();
+}
+static MisplValue* builtin_impl_18(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return (argc >= 1) ? mispl_str(val_to_cstr(argv[0])) : mispl_str("");
+}
+static MisplValue* builtin_impl_19(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    double d = 0.0;
+    if (argc < 1 || !val_to_double(argv[0], &d)) return mispl_str("");
+    char buf[128];
+    snprintf(buf, sizeof(buf), "%.2f", d);
+    return mispl_str(buf);
+}
+static MisplValue* builtin_impl_20(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return mispl_int((int64_t)time(NULL));
+}
+static MisplValue* builtin_impl_21(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_date_format(argc, argv);
+}
+static MisplValue* builtin_impl_22(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return (argc >= 1 && argv[0]) ? argv[0] : mispl_unknown();
+}
+static MisplValue* builtin_impl_23(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return (argc >= 2 && argv[1]) ? mispl_str(val_to_cstr(argv[1])) : mispl_unknown();
+}
+static MisplValue* builtin_impl_24(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    MisplValue* u = mispl_ctx_get("CurrentUser");
+    return u ? u : mispl_str("mispl-user");
+}
+static MisplValue* builtin_impl_25(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    if (argc >= 3) {
+    MisplValue* a = mispl_ctx_get(val_to_cstr(argv[2]));
+    if (a) return a;
+    }
+    return mispl_unknown();
+}
+static MisplValue* builtin_impl_26(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return (argc >= 1 && argv[0]) ? argv[0] : mispl_unknown();
+}
+static MisplValue* builtin_impl_27(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_abs(argc, argv);
+}
+static MisplValue* builtin_impl_28(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_sign(argc, argv);
+}
+static MisplValue* builtin_impl_29(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_minmax(argc, argv, 0);
+}
+static MisplValue* builtin_impl_30(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_minmax(argc, argv, 1);
+}
+static MisplValue* builtin_impl_31(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_clamp(argc, argv);
+}
+static MisplValue* builtin_impl_32(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_sqrt(argc, argv, 0);
+}
+static MisplValue* builtin_impl_33(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_sqrt(argc, argv, 1);
+}
+static MisplValue* builtin_impl_34(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_pow(argc, argv);
+}
+static MisplValue* builtin_impl_35(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_exp(argc, argv);
+}
+static MisplValue* builtin_impl_36(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_log(argc, argv, 0);
+}
+static MisplValue* builtin_impl_37(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_log(argc, argv, 1);
+}
+static MisplValue* builtin_impl_38(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_log(argc, argv, 2);
+}
+static MisplValue* builtin_impl_39(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 0);
+}
+static MisplValue* builtin_impl_40(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 1);
+}
+static MisplValue* builtin_impl_41(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 2);
+}
+static MisplValue* builtin_impl_42(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 3);
+}
+static MisplValue* builtin_impl_43(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 4);
+}
+static MisplValue* builtin_impl_44(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 5);
+}
+static MisplValue* builtin_impl_45(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 6);
+}
+static MisplValue* builtin_impl_46(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 7);
+}
+static MisplValue* builtin_impl_47(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 8);
+}
+static MisplValue* builtin_impl_48(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 9);
+}
+static MisplValue* builtin_impl_49(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 10);
+}
+static MisplValue* builtin_impl_50(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_trig(argc, argv, 11);
+}
+static MisplValue* builtin_impl_51(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_atan2(argc, argv);
+}
+static MisplValue* builtin_impl_52(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_hypot(argc, argv);
+}
+static MisplValue* builtin_impl_53(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_degrees(argc, argv, 0);
+}
+static MisplValue* builtin_impl_54(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_degrees(argc, argv, 1);
+}
+static MisplValue* builtin_impl_55(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_rounding(argc, argv, 0);
+}
+static MisplValue* builtin_impl_56(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_rounding(argc, argv, 1);
+}
+static MisplValue* builtin_impl_57(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_rounding(argc, argv, 2);
+}
+static MisplValue* builtin_impl_58(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_round(argc, argv);
+}
+static MisplValue* builtin_impl_59(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_frac(argc, argv);
+}
+static MisplValue* builtin_impl_60(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_mod(argc, argv);
+}
+static MisplValue* builtin_impl_61(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return mispl_float(3.14159265358979323846);
+}
+static MisplValue* builtin_impl_62(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return mispl_float(2.71828182845904523536);
+}
+static MisplValue* builtin_impl_63(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_factorial(argc, argv);
+}
+static MisplValue* builtin_impl_64(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_gcd(argc, argv);
+}
+static MisplValue* builtin_impl_65(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_lcm(argc, argv);
+}
+static MisplValue* builtin_impl_66(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_is_finite(argc, argv);
+}
+static MisplValue* builtin_impl_67(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_open(argc, argv);
+}
+static MisplValue* builtin_impl_68(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_close(argc, argv);
+}
+static MisplValue* builtin_impl_69(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_close_all(argc, argv);
+}
+static MisplValue* builtin_impl_70(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_read(argc, argv);
+}
+static MisplValue* builtin_impl_71(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_read_line(argc, argv);
+}
+static MisplValue* builtin_impl_72(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_eof(argc, argv);
+}
+static MisplValue* builtin_impl_73(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_read_all(argc, argv);
+}
+static MisplValue* builtin_impl_74(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_write(argc, argv, 0);
+}
+static MisplValue* builtin_impl_75(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_write(argc, argv, 1);
+}
+static MisplValue* builtin_impl_76(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_write_all(argc, argv, 0);
+}
+static MisplValue* builtin_impl_77(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_write_all(argc, argv, 1);
+}
+static MisplValue* builtin_impl_78(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_exists(argc, argv, 0);
+}
+static MisplValue* builtin_impl_79(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_exists(argc, argv, 1);
+}
+static MisplValue* builtin_impl_80(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_exists(argc, argv, 2);
+}
+static MisplValue* builtin_impl_81(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_size(argc, argv);
+}
+static MisplValue* builtin_impl_82(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_delete(argc, argv);
+}
+static MisplValue* builtin_impl_83(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_rename(argc, argv);
+}
+static MisplValue* builtin_impl_84(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_copy(argc, argv);
+}
+static MisplValue* builtin_impl_85(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_move(argc, argv);
+}
+static MisplValue* builtin_impl_86(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_mkdir(argc, argv);
+}
+static MisplValue* builtin_impl_87(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_mkdirs(argc, argv);
+}
+static MisplValue* builtin_impl_88(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_rmdir(argc, argv);
+}
+static MisplValue* builtin_impl_89(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_list(argc, argv);
+}
+static MisplValue* builtin_impl_90(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_seek(argc, argv, 0);
+}
+static MisplValue* builtin_impl_91(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_seek(argc, argv, 1);
+}
+static MisplValue* builtin_impl_92(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_seek(argc, argv, 2);
+}
+static MisplValue* builtin_impl_93(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_seek(argc, argv, 3);
+}
+static MisplValue* builtin_impl_94(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_path(argc, argv, 0);
+}
+static MisplValue* builtin_impl_95(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_path(argc, argv, 1);
+}
+static MisplValue* builtin_impl_96(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_path(argc, argv, 2);
+}
+static MisplValue* builtin_impl_97(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_file_path(argc, argv, 3);
+}
+static MisplValue* builtin_impl_98(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return mispl_str(g_last_error);
+}
+static MisplValue* builtin_impl_99(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_pad(argc, argv, 1);
+}
+static MisplValue* builtin_impl_100(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_pad(argc, argv, 0);
+}
+static MisplValue* builtin_impl_101(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_pad(argc, argv, 2);
+}
+static MisplValue* builtin_impl_102(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_wrap_text(argc, argv);
+}
+static MisplValue* builtin_impl_103(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_repeat_text(argc, argv);
+}
+static MisplValue* builtin_impl_104(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_rule(argc, argv);
+}
+static MisplValue* builtin_impl_105(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_box(argc, argv);
+}
+static MisplValue* builtin_impl_106(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_format_number(argc, argv);
+}
+static MisplValue* builtin_impl_107(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_newline();
+}
+static MisplValue* builtin_impl_108(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_clear_screen();
+}
+static MisplValue* builtin_impl_109(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_read_line(argc, argv);
+}
+static MisplValue* builtin_impl_110(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return mispl_make_array(argc, argv);
+}
+static MisplValue* builtin_impl_111(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_push(argc, argv);
+}
+static MisplValue* builtin_impl_112(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_pop(argc, argv);
+}
+static MisplValue* builtin_impl_113(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_get(argc, argv);
+}
+static MisplValue* builtin_impl_114(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_set(argc, argv);
+}
+static MisplValue* builtin_impl_115(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_insert(argc, argv);
+}
+static MisplValue* builtin_impl_116(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_remove_at(argc, argv);
+}
+static MisplValue* builtin_impl_117(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_remove(argc, argv);
+}
+static MisplValue* builtin_impl_118(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_clear(argc, argv);
+}
+static MisplValue* builtin_impl_119(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_contains(argc, argv);
+}
+static MisplValue* builtin_impl_120(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_index_of(argc, argv);
+}
+static MisplValue* builtin_impl_121(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_slice(argc, argv);
+}
+static MisplValue* builtin_impl_122(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_reverse(argc, argv);
+}
+static MisplValue* builtin_impl_123(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_sort(argc, argv);
+}
+static MisplValue* builtin_impl_124(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_copy(argc, argv);
+}
+static MisplValue* builtin_impl_125(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_join(argc, argv);
+}
+static MisplValue* builtin_impl_126(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_array_from_text(argc, argv);
+}
+static MisplValue* builtin_impl_127(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_len(argc, argv);
+}
+static MisplValue* builtin_impl_128(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return mispl_bool(argc >= 1 && argv[0] && argv[0]->kind == MISPL_ARRAY ? 1 : 0);
+}
+static MisplValue* builtin_impl_129(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return mispl_make_dict(argc, argv);
+}
+static MisplValue* builtin_impl_130(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_dict_get(argc, argv);
+}
+static MisplValue* builtin_impl_131(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_dict_set(argc, argv);
+}
+static MisplValue* builtin_impl_132(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_dict_has(argc, argv);
+}
+static MisplValue* builtin_impl_133(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_dict_remove(argc, argv);
+}
+static MisplValue* builtin_impl_134(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_dict_clear(argc, argv);
+}
+static MisplValue* builtin_impl_135(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_dict_keys(argc, argv);
+}
+static MisplValue* builtin_impl_136(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_dict_values(argc, argv);
+}
+static MisplValue* builtin_impl_137(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_len(argc, argv);
+}
+static MisplValue* builtin_impl_138(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return mispl_bool(argc >= 1 && argv[0] && argv[0]->kind == MISPL_DICT ? 1 : 0);
+}
+static MisplValue* builtin_impl_139(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_throw_builtin(argc, argv);
+}
+static MisplValue* builtin_impl_140(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_fail_builtin(argc, argv);
+}
+static MisplValue* builtin_impl_141(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_assert_builtin(argc, argv);
+}
+static MisplValue* builtin_impl_142(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_error_info(argc, argv);
+}
+static MisplValue* builtin_impl_143(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_error_field(argc, argv, "Message");
+}
+static MisplValue* builtin_impl_144(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_error_field(argc, argv, "Code");
+}
+static MisplValue* builtin_impl_145(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_error_field(argc, argv, "Type");
+}
+static MisplValue* builtin_impl_146(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_error_field(argc, argv, "Value");
+}
+static MisplValue* builtin_impl_147(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_has_error();
+}
+static MisplValue* builtin_impl_148(int32_t argc, MisplValue** argv) {
+    (void)argc; (void)argv;
+    return fn_clear_structured_error();
+}
+
+static MisplValue* builtin_is_null(int32_t argc, MisplValue** argv) {
+    return mispl_bool(argc >= 1 && argv[0] && argv[0]->kind == MISPL_NULL ? 1 : 0);
+}
+static MisplValue* builtin_decimal_scale(int32_t argc, MisplValue** argv) { return fn_decimal_field(argc, argv, 1); }
+static MisplValue* builtin_decimal_abs(int32_t argc, MisplValue** argv) { return fn_decimal_field(argc, argv, 0); }
+static MisplValue* builtin_decimal_string(int32_t argc, MisplValue** argv) { return fn_decimal_field(argc, argv, 2); }
+static MisplValue* builtin_date(int32_t argc, MisplValue** argv) { return fn_date_ctor(argc, argv, 0); }
+static MisplValue* builtin_datetime(int32_t argc, MisplValue** argv) { return fn_date_ctor(argc, argv, 1); }
+static MisplValue* builtin_bytes_text(int32_t argc, MisplValue** argv) { return fn_bytes_convert(argc, argv, 0); }
+static MisplValue* builtin_bytes_len(int32_t argc, MisplValue** argv) { return fn_bytes_convert(argc, argv, 1); }
+static MisplValue* builtin_bytes_array(int32_t argc, MisplValue** argv) { return fn_bytes_convert(argc, argv, 2); }
+static MisplValue* builtin_bytes_copy(int32_t argc, MisplValue** argv) { return fn_bytes_convert(argc, argv, 3); }
+static MisplValue* builtin_bytes_base64(int32_t argc, MisplValue** argv) { return fn_bytes_convert(argc, argv, 4); }
+static MisplValue* builtin_bytes_hex(int32_t argc, MisplValue** argv) { return fn_bytes_convert(argc, argv, 5); }
+static MisplValue* builtin_base64_decode(int32_t argc, MisplValue** argv) {
+    if (argc < 1 || !argv[0]) return mispl_unknown();
+    return fn_bytes_decode_text(val_to_cstr(argv[0]), 1);
+}
+static MisplValue* builtin_hex_decode(int32_t argc, MisplValue** argv) {
+    if (argc < 1 || !argv[0]) return mispl_unknown();
+    return fn_bytes_decode_text(val_to_cstr(argv[0]), 0);
+}
+static MisplValue* builtin_is_decimal(int32_t argc, MisplValue** argv) {
+    return mispl_bool(argc >= 1 && argv[0] && argv[0]->kind == MISPL_DECIMAL ? 1 : 0);
+}
+static MisplValue* builtin_is_date(int32_t argc, MisplValue** argv) {
+    return mispl_bool(argc >= 1 && argv[0] && (argv[0]->kind == MISPL_DATE || argv[0]->kind == MISPL_DATETIME) ? 1 : 0);
+}
+/* ============================================================================
+ * Native builtin hash dispatch (case-insensitive)
+ * ============================================================================ */
+
+typedef MisplValue* (*MisplBuiltinFn)(int32_t, MisplValue**);
+
+typedef struct {
+    const char* name;
+    MisplBuiltinFn fn;
+} MisplBuiltinEntry;
+
+static const MisplBuiltinEntry g_builtin_entries[] = {
+    { "LOOKUP", builtin_impl_0 },
+    { "ENTRY", builtin_impl_1 },
+    { "NUMENTRIES", builtin_impl_2 },
+    { "REMOVEENTRY", builtin_impl_3 },
+    { "IFKNOWNSTRING", builtin_impl_4 },
+    { "CHR", builtin_impl_5 },
+    { "SUBSTR", builtin_impl_6 },
+    { "INDEX", builtin_impl_7 },
+    { "REPLACE", builtin_impl_8 },
+    { "TRIM", builtin_impl_9 },
+    { "UPPER", builtin_impl_10 },
+    { "LOWER", builtin_impl_11 },
+    { "LEN", builtin_impl_12 },
+    { "TYPEOF", builtin_impl_13 },
+    { "MESSAGE", builtin_impl_14 },
+    { "PRINT", builtin_impl_15 },
+    { "STRINGTOINTEGER", builtin_impl_16 },
+    { "STRINGTOFRACTIONAL", builtin_impl_17 },
+    { "INTEGERTOSTRING", builtin_impl_18 },
+    { "TOSTRING", builtin_impl_18 },
+    { "FRACTIONALTOSTRING", builtin_impl_19 },
+    { "TODAY", builtin_impl_20 },
+    { "NOW", builtin_impl_20 },
+    { "DATETOSTRING", builtin_impl_21 },
+    { "DATETIMETOSTRING", builtin_impl_21 },
+    { "DATETIMETODATE", builtin_impl_22 },
+    { "ENUMERATEDTOSTRING", builtin_impl_23 },
+    { "CURRENTUSER", builtin_impl_24 },
+    { "GETSITEATTRIBUTE", builtin_impl_25 },
+    { "STRINGTODATE", builtin_impl_26 },
+    { "ABS", builtin_impl_27 },
+    { "SIGN", builtin_impl_28 },
+    { "MIN", builtin_impl_29 },
+    { "MAX", builtin_impl_30 },
+    { "CLAMP", builtin_impl_31 },
+    { "SQRT", builtin_impl_32 },
+    { "CBRT", builtin_impl_33 },
+    { "POW", builtin_impl_34 },
+    { "EXP", builtin_impl_35 },
+    { "LOG", builtin_impl_36 },
+    { "LOG10", builtin_impl_37 },
+    { "LOG2", builtin_impl_38 },
+    { "SIN", builtin_impl_39 },
+    { "COS", builtin_impl_40 },
+    { "TAN", builtin_impl_41 },
+    { "ASIN", builtin_impl_42 },
+    { "ACOS", builtin_impl_43 },
+    { "ATAN", builtin_impl_44 },
+    { "SINH", builtin_impl_45 },
+    { "COSH", builtin_impl_46 },
+    { "TANH", builtin_impl_47 },
+    { "ASINH", builtin_impl_48 },
+    { "ACOSH", builtin_impl_49 },
+    { "ATANH", builtin_impl_50 },
+    { "ATAN2", builtin_impl_51 },
+    { "HYPOT", builtin_impl_52 },
+    { "DEGREES", builtin_impl_53 },
+    { "RADIANS", builtin_impl_54 },
+    { "FLOOR", builtin_impl_55 },
+    { "CEIL", builtin_impl_56 },
+    { "TRUNC", builtin_impl_57 },
+    { "ROUND", builtin_impl_58 },
+    { "FRAC", builtin_impl_59 },
+    { "MOD", builtin_impl_60 },
+    { "PI", builtin_impl_61 },
+    { "E", builtin_impl_62 },
+    { "FACTORIAL", builtin_impl_63 },
+    { "GCD", builtin_impl_64 },
+    { "LCM", builtin_impl_65 },
+    { "ISFINITE", builtin_impl_66 },
+    { "FILEOPEN", builtin_impl_67 },
+    { "FILECLOSE", builtin_impl_68 },
+    { "FILECLOSEALL", builtin_impl_69 },
+    { "FILEREAD", builtin_impl_70 },
+    { "FILEREADLINE", builtin_impl_71 },
+    { "FILEEOF", builtin_impl_72 },
+    { "FILEREADALL", builtin_impl_73 },
+    { "FILEWRITE", builtin_impl_74 },
+    { "FILEWRITELINE", builtin_impl_75 },
+    { "FILEWRITEALL", builtin_impl_76 },
+    { "FILEAPPENDALL", builtin_impl_77 },
+    { "FILEEXISTS", builtin_impl_78 },
+    { "FILEISFILE", builtin_impl_79 },
+    { "FILEISDIRECTORY", builtin_impl_80 },
+    { "FILESIZE", builtin_impl_81 },
+    { "FILEDELETE", builtin_impl_82 },
+    { "FILERENAME", builtin_impl_83 },
+    { "FILECOPY", builtin_impl_84 },
+    { "FILEMOVE", builtin_impl_85 },
+    { "FILEMKDIR", builtin_impl_86 },
+    { "FILEMKDIRS", builtin_impl_87 },
+    { "FILERMDIR", builtin_impl_88 },
+    { "FILELIST", builtin_impl_89 },
+    { "FILESEEK", builtin_impl_90 },
+    { "FILEREWIND", builtin_impl_91 },
+    { "FILETELL", builtin_impl_92 },
+    { "FILEFLUSH", builtin_impl_93 },
+    { "FILEPATHJOIN", builtin_impl_94 },
+    { "FILEPATHNAME", builtin_impl_95 },
+    { "FILEPATHDIR", builtin_impl_96 },
+    { "FILEPATHEXT", builtin_impl_97 },
+    { "FILELASTERROR", builtin_impl_98 },
+    { "LASTERROR", builtin_impl_98 },
+    { "PADLEFT", builtin_impl_99 },
+    { "PADRIGHT", builtin_impl_100 },
+    { "CENTER", builtin_impl_101 },
+    { "CENTERTEXT", builtin_impl_101 },
+    { "CENTER_TEXT", builtin_impl_101 },
+    { "WRAPTEXT", builtin_impl_102 },
+    { "WRAP_TEXT", builtin_impl_102 },
+    { "REPEAT", builtin_impl_103 },
+    { "REPEATTEXT", builtin_impl_103 },
+    { "RULE", builtin_impl_104 },
+    { "BOX", builtin_impl_105 },
+    { "FORMATNUMBER", builtin_impl_106 },
+    { "NEWLINE", builtin_impl_107 },
+    { "CLEARSCREEN", builtin_impl_108 },
+    { "READLINE", builtin_impl_109 },
+    { "ARRAY", builtin_impl_110 },
+    { "ARRAYNEW", builtin_impl_110 },
+    { "NEWARRAY", builtin_impl_110 },
+    { "MAKEARRAY", builtin_impl_110 },
+    { "ARRAYPUSH", builtin_impl_111 },
+    { "ARRAYAPPEND", builtin_impl_111 },
+    { "PUSH", builtin_impl_111 },
+    { "ARRAYPOP", builtin_impl_112 },
+    { "POP", builtin_impl_112 },
+    { "ARRAYGET", builtin_impl_113 },
+    { "ARRAYSET", builtin_impl_114 },
+    { "ARRAYINSERT", builtin_impl_115 },
+    { "ARRAYINSERTAT", builtin_impl_115 },
+    { "ARRAYREMOVEAT", builtin_impl_116 },
+    { "ARRAYREMOVE", builtin_impl_117 },
+    { "ARRAYCLEAR", builtin_impl_118 },
+    { "ARRAYCONTAINS", builtin_impl_119 },
+    { "ARRAYINDEXOF", builtin_impl_120 },
+    { "ARRAYSLICE", builtin_impl_121 },
+    { "ARRAYREVERSE", builtin_impl_122 },
+    { "ARRAYSORT", builtin_impl_123 },
+    { "ARRAYCOPY", builtin_impl_124 },
+    { "ARRAYJOIN", builtin_impl_125 },
+    { "JOIN", builtin_impl_125 },
+    { "ARRAYFROMTEXT", builtin_impl_126 },
+    { "SPLIT", builtin_impl_126 },
+    { "ARRAYLEN", builtin_impl_127 },
+    { "ARRAYSIZE", builtin_impl_127 },
+    { "ISARRAY", builtin_impl_128 },
+    { "DICT", builtin_impl_129 },
+    { "DICTNEW", builtin_impl_129 },
+    { "NEWDICT", builtin_impl_129 },
+    { "MAP", builtin_impl_129 },
+    { "MAPNEW", builtin_impl_129 },
+    { "DICTGET", builtin_impl_130 },
+    { "MAPGET", builtin_impl_130 },
+    { "DICTSET", builtin_impl_131 },
+    { "MAPSET", builtin_impl_131 },
+    { "DICTHAS", builtin_impl_132 },
+    { "DICTCONTAINS", builtin_impl_132 },
+    { "MAPHAS", builtin_impl_132 },
+    { "DICTREMOVE", builtin_impl_133 },
+    { "MAPREMOVE", builtin_impl_133 },
+    { "DICTCLEAR", builtin_impl_134 },
+    { "MAPCLEAR", builtin_impl_134 },
+    { "DICTKEYS", builtin_impl_135 },
+    { "MAPKEYS", builtin_impl_135 },
+    { "DICTVALUES", builtin_impl_136 },
+    { "MAPVALUES", builtin_impl_136 },
+    { "DICTLEN", builtin_impl_137 },
+    { "DICTSIZE", builtin_impl_137 },
+    { "MAPSIZE", builtin_impl_137 },
+    { "ISDICT", builtin_impl_138 },
+    { "ISMAP", builtin_impl_138 },
+    { "THROW", builtin_impl_139 },
+    { "THROWERROR", builtin_impl_139 },
+    { "RAISE", builtin_impl_139 },
+    { "ERROR", builtin_impl_140 },
+    { "FAIL", builtin_impl_140 },
+    { "ASSERT", builtin_impl_141 },
+    { "ERRORINFO", builtin_impl_142 },
+    { "ERRORMESSAGE", builtin_impl_143 },
+    { "ERRORCODE", builtin_impl_144 },
+    { "ERRORTYPE", builtin_impl_145 },
+    { "ERRORVALUE", builtin_impl_146 },
+    { "HASERROR", builtin_impl_147 },
+    { "CLEARERROR", builtin_impl_148 },
+    { "ISNULL", builtin_is_null },
+    { "JSONPARSE", fn_json_parse },
+    { "JSONSTRINGIFY", fn_json_stringify },
+    { "DECIMAL", fn_decimal_ctor },
+    { "DECIMALROUND", fn_decimal_round },
+    { "DECIMALABS", builtin_decimal_abs },
+    { "DECIMALSCALE", builtin_decimal_scale },
+    { "DECIMALSTRING", builtin_decimal_string },
+    { "DECIMALTOSTRING", builtin_decimal_string },
+    { "DATE", builtin_date },
+    { "DATETIME", builtin_datetime },
+    { "DATEADD", fn_date_add },
+    { "DATEDIFF", fn_date_diff },
+    { "DATEPART", fn_date_part },
+    { "BYTES", fn_bytes_ctor },
+    { "BINARY", fn_bytes_ctor },
+    { "BYTESOF", fn_bytes_ctor },
+    { "BYTESTEXT", builtin_bytes_text },
+    { "BYTESTOSTRING", builtin_bytes_text },
+    { "BYTESLEN", builtin_bytes_len },
+    { "BYTELEN", builtin_bytes_len },
+    { "BYTELENGTH", builtin_bytes_len },
+    { "BYTESTOARRAY", builtin_bytes_array },
+    { "BYTESCOPY", builtin_bytes_copy },
+    { "BYTESBASE64", builtin_bytes_base64 },
+    { "BASE64ENCODE", builtin_bytes_base64 },
+    { "BYTESHEX", builtin_bytes_hex },
+    { "HEXENCODE", builtin_bytes_hex },
+    { "BASE64DECODE", builtin_base64_decode },
+    { "BYTESFROMBASE64", builtin_base64_decode },
+    { "HEXDECODE", builtin_hex_decode },
+    { "BYTESFROMHEX", builtin_hex_decode },
+    { "BYTESGET", fn_bytes_get },
+    { "BYTESSLICE", fn_bytes_slice },
+    { "BYTESCONCAT", fn_bytes_concat },
+    { "ARRAYMAP", fn_array_map },
+    { "ARRAYFILTER", fn_array_filter },
+    { "ARRAYREDUCE", fn_array_reduce },
+    { "APPLY", fn_apply },
+    { "CALL", fn_apply },
+    { "GC", fn_gc },
+    { "MEMORYSTATS", fn_memory_stats },
+    { "ISDECIMAL", builtin_is_decimal },
+    { "ISDATE", builtin_is_date },
+};
+
+#define MISPL_BUILTIN_ENTRY_COUNT (sizeof(g_builtin_entries) / sizeof(g_builtin_entries[0]))
+#define MISPL_BUILTIN_BUCKET_CAP 1024
+
+static size_t builtin_hash_ci(const char* s) {
+    uint64_t h = 1469598103934665603ULL;
+    const unsigned char* p = (const unsigned char*)(s ? s : "");
+    while (*p) {
+        h ^= (uint64_t)tolower(*p++);
+        h *= 1099511628211ULL;
+    }
+    return (size_t)h;
+}
+
+static _Thread_local int g_builtin_buckets[MISPL_BUILTIN_BUCKET_CAP];
+static _Thread_local int g_builtin_ready = 0;
+
+static void builtin_hash_init(void) {
+    if (g_builtin_ready) return;
+    memset(g_builtin_buckets, 0, sizeof(g_builtin_buckets));
+    for (size_t i = 0; i < MISPL_BUILTIN_ENTRY_COUNT; i++) {
+        size_t mask = MISPL_BUILTIN_BUCKET_CAP - 1;
+        size_t slot = builtin_hash_ci(g_builtin_entries[i].name) & mask;
+        while (g_builtin_buckets[slot] != 0) slot = (slot + 1) & mask;
+        g_builtin_buckets[slot] = (int)i + 1;
+    }
+    g_builtin_ready = 1;
+}
+
+static MisplBuiltinFn builtin_lookup(const char* name) {
+    if (!name) return NULL;
+    builtin_hash_init();
+    size_t mask = MISPL_BUILTIN_BUCKET_CAP - 1;
+    size_t slot = builtin_hash_ci(name) & mask;
+    for (;;) {
+        int v = g_builtin_buckets[slot];
+        if (v == 0) return NULL;
+        const MisplBuiltinEntry* e = &g_builtin_entries[v - 1];
+        if (mispl_stricmp(e->name, name) == 0) return e->fn;
+        slot = (slot + 1) & mask;
+    }
+}
+
 MisplValue* mispl_call_builtin(const char* name, int32_t argc, MisplValue** argv) {
     if (!name) return mispl_unknown();
-
-    if (mispl_stricmp(name, "LOOKUP") == 0)             return fn_lookup(argc, argv);
-    if (mispl_stricmp(name, "ENTRY") == 0)              return fn_entry(argc, argv);
-    if (mispl_stricmp(name, "NUMENTRIES") == 0)         return fn_numentries(argc, argv);
-    if (mispl_stricmp(name, "REMOVEENTRY") == 0)        return fn_removeentry(argc, argv);
-    if (mispl_stricmp(name, "IFKNOWNSTRING") == 0)      return (argc >= 1 && argv[0] && argv[0]->kind != MISPL_UNKNOWN) ? mispl_str(val_to_cstr(argv[0])) : mispl_str("");
-    if (mispl_stricmp(name, "CHR") == 0)                return fn_chr(argc, argv);
-    if (mispl_stricmp(name, "SUBSTR") == 0)             return fn_substr(argc, argv);
-    if (mispl_stricmp(name, "INDEX") == 0)              return fn_index(argc, argv);
-    if (mispl_stricmp(name, "REPLACE") == 0)            return fn_replace(argc, argv);
-    if (mispl_stricmp(name, "TRIM") == 0)               return fn_trim(argc, argv);
-    if (mispl_stricmp(name, "UPPER") == 0)              return fn_upper(argc, argv);
-    if (mispl_stricmp(name, "LOWER") == 0)              return fn_lower(argc, argv);
-    if (mispl_stricmp(name, "LEN") == 0)                return fn_len(argc, argv);
-    if (mispl_stricmp(name, "TYPEOF") == 0)             return fn_type_of(argc, argv);
-    if (mispl_stricmp(name, "MESSAGE") == 0)            return fn_message(argc, argv, 1);
-    if (mispl_stricmp(name, "PRINT") == 0)              return fn_message(argc, argv, 0);
-    if (mispl_stricmp(name, "STRINGTOINTEGER") == 0) {
-        int64_t x = 0;
-        return (argc >= 1 && val_to_int(argv[0], &x)) ? mispl_int(x) : mispl_unknown();
-    }
-    if (mispl_stricmp(name, "STRINGTOFRACTIONAL") == 0) {
-        double d = 0.0;
-        return (argc >= 1 && val_to_double(argv[0], &d)) ? mispl_float(d) : mispl_unknown();
-    }
-    if (mispl_stricmp(name, "INTEGERTOSTRING") == 0 ||
-        mispl_stricmp(name, "TOSTRING") == 0) {
-        return (argc >= 1) ? mispl_str(val_to_cstr(argv[0])) : mispl_str("");
-    }
-    if (mispl_stricmp(name, "FRACTIONALTOSTRING") == 0) {
-        double d = 0.0;
-        if (argc < 1 || !val_to_double(argv[0], &d)) return mispl_str("");
-        char buf[128];
-        snprintf(buf, sizeof(buf), "%.2f", d);
-        return mispl_str(buf);
-    }
-    if (mispl_stricmp(name, "TODAY") == 0 || mispl_stricmp(name, "NOW") == 0) {
-        return mispl_int((int64_t)time(NULL));
-    }
-    if (mispl_stricmp(name, "DATETOSTRING") == 0 ||
-        mispl_stricmp(name, "DATETIMETOSTRING") == 0) {
-        return fn_date_format(argc, argv);
-    }
-    if (mispl_stricmp(name, "DATETIMETODATE") == 0) {
-        return (argc >= 1 && argv[0]) ? argv[0] : mispl_unknown();
-    }
-    if (mispl_stricmp(name, "ENUMERATEDTOSTRING") == 0) {
-        return (argc >= 2 && argv[1]) ? mispl_str(val_to_cstr(argv[1])) : mispl_unknown();
-    }
-    if (mispl_stricmp(name, "CURRENTUSER") == 0) {
-        MisplValue* u = mispl_ctx_get("CurrentUser");
-        return u ? u : mispl_str("mispl-user");
-    }
-    if (mispl_stricmp(name, "GETSITEATTRIBUTE") == 0) {
-        if (argc >= 3) {
-            MisplValue* a = mispl_ctx_get(val_to_cstr(argv[2]));
-            if (a) return a;
-        }
-        return mispl_unknown();
-    }
-    if (mispl_stricmp(name, "STRINGTODATE") == 0) {
-        return (argc >= 1 && argv[0]) ? argv[0] : mispl_unknown();
-    }
-
-    /* ---- Math library ------------------------------------------------ */
-    if (mispl_stricmp(name, "ABS") == 0)                return fn_abs(argc, argv);
-    if (mispl_stricmp(name, "SIGN") == 0)               return fn_sign(argc, argv);
-    if (mispl_stricmp(name, "MIN") == 0)                return fn_minmax(argc, argv, 0);
-    if (mispl_stricmp(name, "MAX") == 0)                return fn_minmax(argc, argv, 1);
-    if (mispl_stricmp(name, "CLAMP") == 0)              return fn_clamp(argc, argv);
-    if (mispl_stricmp(name, "SQRT") == 0)               return fn_sqrt(argc, argv, 0);
-    if (mispl_stricmp(name, "CBRT") == 0)               return fn_sqrt(argc, argv, 1);
-    if (mispl_stricmp(name, "POW") == 0)                return fn_pow(argc, argv);
-    if (mispl_stricmp(name, "EXP") == 0)                return fn_exp(argc, argv);
-    if (mispl_stricmp(name, "LOG") == 0)                return fn_log(argc, argv, 0);
-    if (mispl_stricmp(name, "LOG10") == 0)              return fn_log(argc, argv, 1);
-    if (mispl_stricmp(name, "LOG2") == 0)               return fn_log(argc, argv, 2);
-    if (mispl_stricmp(name, "SIN") == 0)                return fn_trig(argc, argv, 0);
-    if (mispl_stricmp(name, "COS") == 0)                return fn_trig(argc, argv, 1);
-    if (mispl_stricmp(name, "TAN") == 0)                return fn_trig(argc, argv, 2);
-    if (mispl_stricmp(name, "ASIN") == 0)               return fn_trig(argc, argv, 3);
-    if (mispl_stricmp(name, "ACOS") == 0)               return fn_trig(argc, argv, 4);
-    if (mispl_stricmp(name, "ATAN") == 0)               return fn_trig(argc, argv, 5);
-    if (mispl_stricmp(name, "SINH") == 0)               return fn_trig(argc, argv, 6);
-    if (mispl_stricmp(name, "COSH") == 0)               return fn_trig(argc, argv, 7);
-    if (mispl_stricmp(name, "TANH") == 0)               return fn_trig(argc, argv, 8);
-    if (mispl_stricmp(name, "ASINH") == 0)              return fn_trig(argc, argv, 9);
-    if (mispl_stricmp(name, "ACOSH") == 0)              return fn_trig(argc, argv, 10);
-    if (mispl_stricmp(name, "ATANH") == 0)              return fn_trig(argc, argv, 11);
-    if (mispl_stricmp(name, "ATAN2") == 0)              return fn_atan2(argc, argv);
-    if (mispl_stricmp(name, "HYPOT") == 0)              return fn_hypot(argc, argv);
-    if (mispl_stricmp(name, "DEGREES") == 0)            return fn_degrees(argc, argv, 0);
-    if (mispl_stricmp(name, "RADIANS") == 0)            return fn_degrees(argc, argv, 1);
-    if (mispl_stricmp(name, "FLOOR") == 0)              return fn_rounding(argc, argv, 0);
-    if (mispl_stricmp(name, "CEIL") == 0)               return fn_rounding(argc, argv, 1);
-    if (mispl_stricmp(name, "TRUNC") == 0)              return fn_rounding(argc, argv, 2);
-    if (mispl_stricmp(name, "ROUND") == 0)              return fn_round(argc, argv);
-    if (mispl_stricmp(name, "FRAC") == 0)               return fn_frac(argc, argv);
-    if (mispl_stricmp(name, "MOD") == 0)                return fn_mod(argc, argv);
-    if (mispl_stricmp(name, "PI") == 0)                 return mispl_float(3.14159265358979323846);
-    if (mispl_stricmp(name, "E") == 0)                  return mispl_float(2.71828182845904523536);
-    if (mispl_stricmp(name, "FACTORIAL") == 0)          return fn_factorial(argc, argv);
-    if (mispl_stricmp(name, "GCD") == 0)                return fn_gcd(argc, argv);
-    if (mispl_stricmp(name, "LCM") == 0)                return fn_lcm(argc, argv);
-    if (mispl_stricmp(name, "ISFINITE") == 0)           return fn_is_finite(argc, argv);
-
-    /* ---- File system I/O --------------------------------------------- */
-    if (mispl_stricmp(name, "FILEOPEN") == 0)           return fn_file_open(argc, argv);
-    if (mispl_stricmp(name, "FILECLOSE") == 0)          return fn_file_close(argc, argv);
-    if (mispl_stricmp(name, "FILECLOSEALL") == 0)       return fn_file_close_all(argc, argv);
-    if (mispl_stricmp(name, "FILEREAD") == 0)           return fn_file_read(argc, argv);
-    if (mispl_stricmp(name, "FILEREADLINE") == 0)       return fn_file_read_line(argc, argv);
-    if (mispl_stricmp(name, "FILEEOF") == 0)            return fn_file_eof(argc, argv);
-    if (mispl_stricmp(name, "FILEREADALL") == 0)        return fn_file_read_all(argc, argv);
-    if (mispl_stricmp(name, "FILEWRITE") == 0)          return fn_file_write(argc, argv, 0);
-    if (mispl_stricmp(name, "FILEWRITELINE") == 0)      return fn_file_write(argc, argv, 1);
-    if (mispl_stricmp(name, "FILEWRITEALL") == 0)       return fn_file_write_all(argc, argv, 0);
-    if (mispl_stricmp(name, "FILEAPPENDALL") == 0)      return fn_file_write_all(argc, argv, 1);
-    if (mispl_stricmp(name, "FILEEXISTS") == 0)         return fn_file_exists(argc, argv, 0);
-    if (mispl_stricmp(name, "FILEISFILE") == 0)         return fn_file_exists(argc, argv, 1);
-    if (mispl_stricmp(name, "FILEISDIRECTORY") == 0)    return fn_file_exists(argc, argv, 2);
-    if (mispl_stricmp(name, "FILESIZE") == 0)           return fn_file_size(argc, argv);
-    if (mispl_stricmp(name, "FILEDELETE") == 0)         return fn_file_delete(argc, argv);
-    if (mispl_stricmp(name, "FILERENAME") == 0)         return fn_file_rename(argc, argv);
-    if (mispl_stricmp(name, "FILECOPY") == 0)           return fn_file_copy(argc, argv);
-    if (mispl_stricmp(name, "FILEMOVE") == 0)           return fn_file_move(argc, argv);
-    if (mispl_stricmp(name, "FILEMKDIR") == 0)          return fn_file_mkdir(argc, argv);
-    if (mispl_stricmp(name, "FILEMKDIRS") == 0)         return fn_file_mkdirs(argc, argv);
-    if (mispl_stricmp(name, "FILERMDIR") == 0)          return fn_file_rmdir(argc, argv);
-    if (mispl_stricmp(name, "FILELIST") == 0)           return fn_file_list(argc, argv);
-    if (mispl_stricmp(name, "FILESEEK") == 0)           return fn_file_seek(argc, argv, 0);
-    if (mispl_stricmp(name, "FILEREWIND") == 0)         return fn_file_seek(argc, argv, 1);
-    if (mispl_stricmp(name, "FILETELL") == 0)           return fn_file_seek(argc, argv, 2);
-    if (mispl_stricmp(name, "FILEFLUSH") == 0)          return fn_file_seek(argc, argv, 3);
-    if (mispl_stricmp(name, "FILEPATHJOIN") == 0)       return fn_file_path(argc, argv, 0);
-    if (mispl_stricmp(name, "FILEPATHNAME") == 0)       return fn_file_path(argc, argv, 1);
-    if (mispl_stricmp(name, "FILEPATHDIR") == 0)        return fn_file_path(argc, argv, 2);
-    if (mispl_stricmp(name, "FILEPATHEXT") == 0)        return fn_file_path(argc, argv, 3);
-    if (mispl_stricmp(name, "FILELASTERROR") == 0 ||
-        mispl_stricmp(name, "LASTERROR") == 0)          return mispl_str(g_last_error);
-
-    /* ---- Console layout and text formatting -------------------------- */
-    if (mispl_stricmp(name, "PADLEFT") == 0)            return fn_pad(argc, argv, 1);
-    if (mispl_stricmp(name, "PADRIGHT") == 0)           return fn_pad(argc, argv, 0);
-    if (mispl_stricmp(name, "CENTER") == 0 ||
-        mispl_stricmp(name, "CENTERTEXT") == 0 ||
-        mispl_stricmp(name, "CENTER_TEXT") == 0)        return fn_pad(argc, argv, 2);
-    if (mispl_stricmp(name, "WRAPTEXT") == 0 ||
-        mispl_stricmp(name, "WRAP_TEXT") == 0)          return fn_wrap_text(argc, argv);
-    if (mispl_stricmp(name, "REPEAT") == 0 ||
-        mispl_stricmp(name, "REPEATTEXT") == 0)         return fn_repeat_text(argc, argv);
-    if (mispl_stricmp(name, "RULE") == 0)               return fn_rule(argc, argv);
-    if (mispl_stricmp(name, "BOX") == 0)                return fn_box(argc, argv);
-    if (mispl_stricmp(name, "FORMATNUMBER") == 0)       return fn_format_number(argc, argv);
-    if (mispl_stricmp(name, "NEWLINE") == 0)            return fn_newline();
-    if (mispl_stricmp(name, "CLEARSCREEN") == 0)        return fn_clear_screen();
-    if (mispl_stricmp(name, "READLINE") == 0)           return fn_read_line(argc, argv);
-
-    /* ---- Native arrays ----------------------------------------------- */
-    if (mispl_stricmp(name, "ARRAY") == 0 ||
-        mispl_stricmp(name, "ARRAYNEW") == 0 ||
-        mispl_stricmp(name, "NEWARRAY") == 0 ||
-        mispl_stricmp(name, "MAKEARRAY") == 0)          return mispl_make_array(argc, argv);
-    if (mispl_stricmp(name, "ARRAYPUSH") == 0 ||
-        mispl_stricmp(name, "ARRAYAPPEND") == 0 ||
-        mispl_stricmp(name, "PUSH") == 0)               return fn_array_push(argc, argv);
-    if (mispl_stricmp(name, "ARRAYPOP") == 0 ||
-        mispl_stricmp(name, "POP") == 0)                return fn_array_pop(argc, argv);
-    if (mispl_stricmp(name, "ARRAYGET") == 0)           return fn_array_get(argc, argv);
-    if (mispl_stricmp(name, "ARRAYSET") == 0)           return fn_array_set(argc, argv);
-    if (mispl_stricmp(name, "ARRAYINSERT") == 0 ||
-        mispl_stricmp(name, "ARRAYINSERTAT") == 0)      return fn_array_insert(argc, argv);
-    if (mispl_stricmp(name, "ARRAYREMOVEAT") == 0)      return fn_array_remove_at(argc, argv);
-    if (mispl_stricmp(name, "ARRAYREMOVE") == 0)        return fn_array_remove(argc, argv);
-    if (mispl_stricmp(name, "ARRAYCLEAR") == 0)         return fn_array_clear(argc, argv);
-    if (mispl_stricmp(name, "ARRAYCONTAINS") == 0)      return fn_array_contains(argc, argv);
-    if (mispl_stricmp(name, "ARRAYINDEXOF") == 0)       return fn_array_index_of(argc, argv);
-    if (mispl_stricmp(name, "ARRAYSLICE") == 0)         return fn_array_slice(argc, argv);
-    if (mispl_stricmp(name, "ARRAYREVERSE") == 0)       return fn_array_reverse(argc, argv);
-    if (mispl_stricmp(name, "ARRAYSORT") == 0)          return fn_array_sort(argc, argv);
-    if (mispl_stricmp(name, "ARRAYCOPY") == 0)          return fn_array_copy(argc, argv);
-    if (mispl_stricmp(name, "ARRAYJOIN") == 0 ||
-        mispl_stricmp(name, "JOIN") == 0)               return fn_array_join(argc, argv);
-    if (mispl_stricmp(name, "ARRAYFROMTEXT") == 0 ||
-        mispl_stricmp(name, "SPLIT") == 0)              return fn_array_from_text(argc, argv);
-    if (mispl_stricmp(name, "ARRAYLEN") == 0 ||
-        mispl_stricmp(name, "ARRAYSIZE") == 0)          return fn_len(argc, argv);
-    if (mispl_stricmp(name, "ISARRAY") == 0) {
-        return mispl_bool(argc >= 1 && argv[0] && argv[0]->kind == MISPL_ARRAY ? 1 : 0);
-    }
-
-    /* ---- Native dictionaries ----------------------------------------- */
-    if (mispl_stricmp(name, "DICT") == 0 ||
-        mispl_stricmp(name, "DICTNEW") == 0 ||
-        mispl_stricmp(name, "NEWDICT") == 0 ||
-        mispl_stricmp(name, "MAP") == 0 ||
-        mispl_stricmp(name, "MAPNEW") == 0)             return mispl_make_dict(argc, argv);
-    if (mispl_stricmp(name, "DICTGET") == 0 ||
-        mispl_stricmp(name, "MAPGET") == 0)             return fn_dict_get(argc, argv);
-    if (mispl_stricmp(name, "DICTSET") == 0 ||
-        mispl_stricmp(name, "MAPSET") == 0)             return fn_dict_set(argc, argv);
-    if (mispl_stricmp(name, "DICTHAS") == 0 ||
-        mispl_stricmp(name, "DICTCONTAINS") == 0 ||
-        mispl_stricmp(name, "MAPHAS") == 0)             return fn_dict_has(argc, argv);
-    if (mispl_stricmp(name, "DICTREMOVE") == 0 ||
-        mispl_stricmp(name, "MAPREMOVE") == 0)          return fn_dict_remove(argc, argv);
-    if (mispl_stricmp(name, "DICTCLEAR") == 0 ||
-        mispl_stricmp(name, "MAPCLEAR") == 0)           return fn_dict_clear(argc, argv);
-    if (mispl_stricmp(name, "DICTKEYS") == 0 ||
-        mispl_stricmp(name, "MAPKEYS") == 0)            return fn_dict_keys(argc, argv);
-    if (mispl_stricmp(name, "DICTVALUES") == 0 ||
-        mispl_stricmp(name, "MAPVALUES") == 0)          return fn_dict_values(argc, argv);
-    if (mispl_stricmp(name, "DICTLEN") == 0 ||
-        mispl_stricmp(name, "DICTSIZE") == 0 ||
-        mispl_stricmp(name, "MAPSIZE") == 0)            return fn_len(argc, argv);
-    if (mispl_stricmp(name, "ISDICT") == 0 ||
-        mispl_stricmp(name, "ISMAP") == 0) {
-        return mispl_bool(argc >= 1 && argv[0] && argv[0]->kind == MISPL_DICT ? 1 : 0);
-    }
-
-    /* ---- Structured errors ------------------------------------------- */
-    if (mispl_stricmp(name, "THROW") == 0 ||
-        mispl_stricmp(name, "THROWERROR") == 0 ||
-        mispl_stricmp(name, "RAISE") == 0)              return fn_throw_builtin(argc, argv);
-    if (mispl_stricmp(name, "ERROR") == 0 ||
-        mispl_stricmp(name, "FAIL") == 0)               return fn_fail_builtin(argc, argv);
-    if (mispl_stricmp(name, "ASSERT") == 0)             return fn_assert_builtin(argc, argv);
-    if (mispl_stricmp(name, "ERRORINFO") == 0)          return fn_error_info(argc, argv);
-    if (mispl_stricmp(name, "ERRORMESSAGE") == 0)       return fn_error_field(argc, argv, "Message");
-    if (mispl_stricmp(name, "ERRORCODE") == 0)          return fn_error_field(argc, argv, "Code");
-    if (mispl_stricmp(name, "ERRORTYPE") == 0)          return fn_error_field(argc, argv, "Type");
-    if (mispl_stricmp(name, "ERRORVALUE") == 0)         return fn_error_field(argc, argv, "Value");
-    if (mispl_stricmp(name, "HASERROR") == 0)           return fn_has_error();
-    if (mispl_stricmp(name, "CLEARERROR") == 0)         return fn_clear_structured_error();
+    MisplBuiltinFn fn = builtin_lookup(name);
+    if (fn) return fn(argc, argv);
 
     /* Fallback: allow overriding any external function via --ctx funcName=val */
     MisplValue* override = mispl_ctx_get(name);
@@ -2948,6 +5470,8 @@ static void print_value(MisplValue* v) {
 }
 
 int main(int argc, char** argv) {
+    char stack_marker = 0;
+    mispl_runtime_thread_init(&stack_marker);
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--ctx") == 0 && i + 1 < argc) {
             const char* kv = argv[++i];
