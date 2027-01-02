@@ -1,2 +1,0 @@
-/* ID: 9232 | Context: Order | Name: TEST_FG_PATIENT */
-RETURN "SpouseLastName  =" + .Object.Person().SpouseLastName + CHR(10) + "LastName =" + .Object.Person().LastName + CHR(10) +.Object.Person().DisplayLastName;

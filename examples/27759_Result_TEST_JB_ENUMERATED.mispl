@@ -1,2 +1,0 @@
-/* ID: 27759 | Context: Result | Name: TEST_JB_ENUMERATED */
-RETURN .Action().Order().Result("HH_EDTA_VS_QT", ?, ?).Urgency;

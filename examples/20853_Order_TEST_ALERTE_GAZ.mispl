@@ -1,2 +1,0 @@
-/* ID: 20853 | Context: Order | Name: TEST ALERTE GAZ */
-RETURN .ReceiptTime - .LowestObjectTime;

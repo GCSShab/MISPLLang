@@ -1,6 +1,0 @@
-/* ID: 22752 | Context: Result | Name: TEST PTR Logical */
-RETURN DateTimeToDate(.Order.CreationTime) > StringToDate("02/11/2025");
-
-RETURN .Order.CreationUser.Initials = "v_mpl" OR .Order.CreationUser.Initials = "mv_mpl";
-
-RETURN .Order.Agent.IsGroupMember("HPRIM_NET_MED") ;

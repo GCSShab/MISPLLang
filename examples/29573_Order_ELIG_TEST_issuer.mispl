@@ -1,2 +1,0 @@
-/* ID: 29573 | Context: Order | Name: ELIG_TEST_issuer */
-RETURN .Issuer.Type = 4 and .Issuer.IsGroupMember("TEST_PTR");

@@ -1,6 +1,0 @@
-/* ID: 9176 | Context: Result | Name: Test Sex */
-/*Return .Action().Order().Object.GetData("Sex");*/
-
-Return EnumeratedToString("sex",.Object.Person().Sex);
-
-

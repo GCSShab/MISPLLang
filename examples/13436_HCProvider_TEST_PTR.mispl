@@ -1,2 +1,0 @@
-/* ID: 13436 | Context: HCProvider | Name: TEST PTR */
-RETURN Substr(.Correspondent.Municipality.PostalCode,1,1) = "8";

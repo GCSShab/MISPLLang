@@ -1,2 +1,0 @@
-/* ID: 6791 | Context: Result | Name: TEST Discipline nom */
-RETURN .Order.Department.Lab.Correspondent.Name;

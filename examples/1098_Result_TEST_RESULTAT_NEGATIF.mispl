@@ -1,2 +1,0 @@
-/* ID: 1098 | Context: Result | Name: TEST RESULTAT NEGATIF */
-RETURN Substr(.Attribute("value"),1,1) = "-";

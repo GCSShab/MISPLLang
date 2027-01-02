@@ -1,2 +1,0 @@
-/* ID: 8936 | Context: Order | Name: test_gl */
-RETURN .Encounter.FindStay(?).Ward.Mnemonic;

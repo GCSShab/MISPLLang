@@ -1,6 +1,0 @@
-/* ID: 390 | Context: Order | Name: TEST EMAIL */
-String MailContent;
-MailContent := "<HTML><H1>Hello Herve</H1></HTML>";
-SendMail("glmis@gcsshab.fr", "tondeur-h@ch-valenciennes.fr", "test mail", MailContent, MailPriority["Normal"]);
-
-return "GO";

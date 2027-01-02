@@ -1,6 +1,0 @@
-/* ID: 5170 | Context: Isolation | Name: Test_CLM */
-STRING sStock;
-
-sStock	:=.GetStorageList();
-
-RETURN sStock;

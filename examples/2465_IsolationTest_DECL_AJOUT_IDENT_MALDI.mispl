@@ -1,3 +1,0 @@
-/* ID: 2465 | Context: IsolationTest | Name: DECL_AJOUT_IDENT_MALDI */
-.AddSubtest("IDENT_MALDI");
-RETURN yes;

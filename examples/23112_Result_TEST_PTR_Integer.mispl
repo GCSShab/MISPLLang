@@ -1,3 +1,0 @@
-/* ID: 23112 | Context: Result | Name: TEST PTR Integer */
-RETURN .Origin;
-RETURN StringToInteger(.RawValue);

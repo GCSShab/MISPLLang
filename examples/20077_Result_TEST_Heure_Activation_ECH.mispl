@@ -1,2 +1,0 @@
-/* ID: 20077 | Context: Result | Name: TEST Heure Activation ECH */
-RETURN .Specimen.ReceiptTime;

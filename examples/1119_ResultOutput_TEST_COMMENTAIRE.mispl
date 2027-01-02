@@ -1,4 +1,0 @@
-/* ID: 1119 | Context: ResultOutput | Name: TEST COMMENTAIRE */
-.Result.AddExternalComment("commentaire annulé", ?);
-
-RETURN yes;

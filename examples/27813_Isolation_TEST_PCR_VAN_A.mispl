@@ -1,2 +1,0 @@
-/* ID: 27813 | Context: Isolation | Name: TEST PCR_VAN_A */
-RETURN .Test("PCR_VAN_A").Value;

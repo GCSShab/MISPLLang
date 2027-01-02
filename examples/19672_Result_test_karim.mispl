@@ -1,2 +1,0 @@
-/* ID: 19672 | Context: Result | Name: test karim */
-RETURN .Action().Procedure.Department.Mnemonic ;

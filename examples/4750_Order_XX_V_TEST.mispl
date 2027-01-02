@@ -1,6 +1,0 @@
-/* ID: 4750 | Context: Order | Name: XX_V_TEST */
-String sV;
-
-sV   := .GetSpecimen(?, ?).Variable("XX_EDTA_01").Choice.Mnemonic;
-
-RETURN sV ;

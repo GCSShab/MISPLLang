@@ -1,2 +1,0 @@
-/* ID: 30172 | Context: gp_Sequence | Name: Test PTR */
-RETURN Substr(.Mnemonic, 1, 11) = "OrderDIVION";

@@ -1,2 +1,0 @@
-/* ID: 433 | Context: Order | Name: Guillaume Test lookup */
-Return .Result("MG_IOA_AE_SIGNAL_QL", ?, ?).Status;

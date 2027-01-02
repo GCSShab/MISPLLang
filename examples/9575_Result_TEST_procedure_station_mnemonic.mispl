@@ -1,2 +1,0 @@
-/* ID: 9575 | Context: Result | Name: TEST procedure.station.mnemonic */
-RETURN .Action().Procedure.Station.Mnemonic;

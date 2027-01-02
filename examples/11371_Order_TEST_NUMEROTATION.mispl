@@ -1,2 +1,0 @@
-/* ID: 11371 | Context: Order | Name: TEST_NUMEROTATION */
-RETURN IntegerToString(2140000001, "%d");

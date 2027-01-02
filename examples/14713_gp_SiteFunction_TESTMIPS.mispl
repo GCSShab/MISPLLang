@@ -1,5 +1,0 @@
-/* ID: 14713 | Context: gp_SiteFunction | Name: TESTMIPS */
-if .LastUpdateUser.LastUpdateTime >3 then
-RETURN YES;
-ELSE RETURN NO;
-ENDIF;

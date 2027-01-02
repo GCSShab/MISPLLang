@@ -1,8 +1,0 @@
-/* ID: 22992 | Context: Order | Name: ELIG_HPRIM_MED_agent_TEST_STR */
-LOGICAL lReturn;
-PERSON oPerson;
-
-lReturn := NO;
-oPerson := .Object.Person();
-
-RETURN .Agent.InternalId + "|" + IfKnownString(oPerson.LastName) + "|" + oPerson.FirstName + "|" + DateToString(oPerson.BirthDate,"%d/%m/%Y") ;

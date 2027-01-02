@@ -1,8 +1,0 @@
-/* ID: 3666 | Context: Order | Name: TEST_CURRENT_DPT_V */
-String sDpt;
-
-sDpt := .Department.Mnemonic;
-
-message(sDpt);
-
-Return sDpt;

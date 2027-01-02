@@ -1,2 +1,0 @@
-/* ID: 26316 | Context: Result | Name: TEST_LAME_RES */
-RETURN .Action().Order().Result("HH_EDTA_LAME_QT", ?, ?).Attribute("Value");

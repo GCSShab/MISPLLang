@@ -1,2 +1,0 @@
-/* ID: 9790 | Context: Order | Name: TEST STATIONWARDMNEMONIQUE */
-RETURN .Result("MV_RESPI_COV2R_RC", ?, ?).Attribute("stationcodelist");

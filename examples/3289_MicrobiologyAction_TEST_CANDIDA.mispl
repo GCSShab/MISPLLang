@@ -1,7 +1,0 @@
-/* ID: 3289 | Context: MicrobiologyAction | Name: TEST CANDIDA */
-IF .IsolationCount(?, ?, "CAN", ?, ?, ?)  = 0 THEN
-
-RETURN 1;
-ELSE
-RETURN 0;
-ENDIF;

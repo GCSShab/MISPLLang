@@ -1,2 +1,0 @@
-/* ID: 5231 | Context: Order | Name: test_fg_dep */
-RETURN .Department.Mnemonic;

@@ -1,9 +1,0 @@
-/* ID: 11632 | Context: Request | Name: ELIG_TEST_LIAISON_XL_IS */
-String sSAISIE, sName;
-sSAISIE :=  .Order.Department.Mnemonic;
-sName := .Order.Object.Person().LastName;
-IF (sSAISIE = "D_VALENCIENNES") AND (sName = "TEST" OR sName="USAGEDSI")  then
-  return yes;
-else
-  return no;
-endif;

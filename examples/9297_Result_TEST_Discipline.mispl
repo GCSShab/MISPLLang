@@ -1,2 +1,0 @@
-/* ID: 9297 | Context: Result | Name: TEST Discipline */
-RETURN Substr(.Action().Procedure.Department.Mnemonic, 1, -1);

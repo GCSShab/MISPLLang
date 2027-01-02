@@ -1,2 +1,0 @@
-/* ID: 1376 | Context: Order | Name: HRE_TEST_DEPARTEMENT */
-RETURN .Department.Mnemonic;

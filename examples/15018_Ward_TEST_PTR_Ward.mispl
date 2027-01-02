@@ -1,2 +1,0 @@
-/* ID: 15018 | Context: Ward | Name: TEST PTR Ward */
-RETURN Lookup(.Institution.Mnemonic,"I_VALENCIENNES,I_DENAIN,I_MAUBEUGE,I_GCS",",") >0 ;

@@ -1,2 +1,0 @@
-/* ID: 13817 | Context: Result | Name: TEST ATCD date en jours */
-RETURN .CreationTime - .GetPriorResult(1, ?).CreationTime;

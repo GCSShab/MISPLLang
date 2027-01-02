@@ -38,4 +38,4 @@ target/
 # OS
 .DS_Store
 /miscellaneous/
-/examples/
+!/src/main/java/fr/mispl/compiler/target/

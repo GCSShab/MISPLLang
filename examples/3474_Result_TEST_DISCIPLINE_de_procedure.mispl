@@ -1,2 +1,0 @@
-/* ID: 3474 | Context: Result | Name: TEST DISCIPLINE de procedure */
-Return .Action().Procedure.Department.Mnemonic;

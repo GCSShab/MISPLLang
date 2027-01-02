@@ -1,6 +1,0 @@
-/* ID: 3301 | Context: Order | Name: TEST AGE */
-/*RETURN .Object.Age(today());*/
-String sDept;
-sDept := .Attribute("DepartmentMnemonicList");
-Message (sDept);
-

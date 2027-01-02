@@ -1,3 +1,0 @@
-/* ID: 8433 | Context: Specimen | Name: TEST_HRE_ECH2 */
-message(.InternalId);
-RETURN StringtoFractional(.InternalId) + 50;

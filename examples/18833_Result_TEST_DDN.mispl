@@ -1,2 +1,0 @@
-/* ID: 18833 | Context: Result | Name: TEST DDN */
-RETURN /*.Order.Object.Person().BirthDate;*/StringToDate(DateTimeToString(.Order.CreationTime,"%d/%m/%Y"));

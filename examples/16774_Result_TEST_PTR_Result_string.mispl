@@ -1,8 +1,0 @@
-/* ID: 16774 | Context: Result | Name: TEST PTR Result string */
-RETURN .ConfirmationUser.LastName + " " + .ConfirmationUser.FirstName;
-
-RETURN GetSiteAttribute("Result",.Id,"FlagAcc");
-
-RETURN IfKnownString(GetCode("Property", .Property , .Department.Correspondent.CodingSystem.Mnemonic));
-
-RETURN IfKnownString(ToString(.ConfirmationTime,"%x/%X "));

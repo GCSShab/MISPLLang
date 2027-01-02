@@ -1,2 +1,0 @@
-/* ID: 11874 | Context: Person | Name: TEST PTR */
-RETURN .LastUpdateUser.LoginName = "vpresco" and  .LastName = .DisplayLastName;

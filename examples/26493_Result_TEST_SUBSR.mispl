@@ -1,2 +1,0 @@
-/* ID: 26493 | Context: Result | Name: TEST SUBSR */
-Return Substr(.Attribute("Value"),1,2);

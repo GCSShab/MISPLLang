@@ -1,2 +1,0 @@
-/* ID: 13973 | Context: Result | Name: test date */
-RETURN .GetPriorResult(1, ?).AvailabilityTime;

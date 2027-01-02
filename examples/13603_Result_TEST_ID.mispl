@@ -1,6 +1,0 @@
-/* ID: 13603 | Context: Result | Name: TEST_ID */
-RETURN Substr(.Order.InternalId,6,1);;
-
-
-
-

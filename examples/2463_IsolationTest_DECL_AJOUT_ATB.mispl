@@ -1,3 +1,0 @@
-/* ID: 2463 | Context: IsolationTest | Name: DECL_AJOUT_ATB */
-.AddSubtest("ATB");
-RETURN yes;

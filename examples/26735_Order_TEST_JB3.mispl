@@ -1,4 +1,0 @@
-/* ID: 26735 | Context: Order | Name: TEST_JB3 */
-/*RETURN NumEntries(.PropertyList(1, 5, "?", "CLASSIFICATION GENERALE", YES),"IA_") ;*/
-
-return .Urgency;

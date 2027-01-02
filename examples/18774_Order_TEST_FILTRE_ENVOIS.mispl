@@ -1,6 +1,0 @@
-/* ID: 18774 | Context: Order | Name: TEST_FILTRE_ENVOIS */
-IF .PropertyList(1, 2, "shortname", "V_MG_MICROBIOLOGIE", YES) <> "" THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

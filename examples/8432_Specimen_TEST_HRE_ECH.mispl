@@ -1,3 +1,0 @@
-/* ID: 8432 | Context: Specimen | Name: TEST_HRE_ECH */
-message(.InternalId);
-RETURN StringtoInteger(.InternalId) + 50;

@@ -1,2 +1,0 @@
-/* ID: 18496 | Context: SpecimenInput | Name: TEST Logical */
-RETURN IfKnownString(GetSiteAttribute("SpecimenInput",.Id,"_SpecificLabelPrinted")) = "YES";

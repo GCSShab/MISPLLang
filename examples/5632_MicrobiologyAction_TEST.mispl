@@ -1,2 +1,0 @@
-/* ID: 5632 | Context: MicrobiologyAction | Name: TEST */
-Return .Order.CreationUser.LoginName;

@@ -1,2 +1,0 @@
-/* ID: 5330 | Context: Result | Name: test_CLM */
-RETURN Substr(GetSiteAttribute("Result",.Order.Result("NC_MOTIF_TX_01", ?, ?).Id,"DEROGATION"),1,3);;

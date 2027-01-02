@@ -1,3 +1,0 @@
-/* ID: 12013 | Context: Ward | Name: TestFiness */
-/*RETURN .Institution;*/
-RETURN .Institution.Correspondent.Identification("FINESS");

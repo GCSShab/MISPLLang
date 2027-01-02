@@ -1,2 +1,0 @@
-/* ID: 9750 | Context: MicrobiologyAction | Name: TEST Guillaume */
-Return .Order.Result("MG_HEMOC_AE_SIGNAL_QL", ?, ?).Action().Procedure.Station.Code="BACTAM";

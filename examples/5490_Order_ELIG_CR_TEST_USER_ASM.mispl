@@ -1,9 +1,0 @@
-/* ID: 5490 | Context: Order | Name: ELIG_CR_TEST_USER_ASM */
-STRING sliste ;
-sliste := "VTRUPHI,VTONHERI";
-
-If lookup(CurrentUser(),sliste,",")>0 Then
-	RETURN yes;
-Else
-	RETURN no;
-ENDIF;

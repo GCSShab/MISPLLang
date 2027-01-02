@@ -1,2 +1,0 @@
-/* ID: 386 | Context: Order | Name: KARIM RECUP AGE FRACTIONAL */
-RETURN .Object.AgeInYears(Today()) ;

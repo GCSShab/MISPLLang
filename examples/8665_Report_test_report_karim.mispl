@@ -1,6 +1,0 @@
-/* ID: 8665 | Context: Report | Name: test report karim */
-IF .NeedsChecking = YES THEN
-RETURN YES;
-ELSE
-RETURN NO;
-ENDIF;

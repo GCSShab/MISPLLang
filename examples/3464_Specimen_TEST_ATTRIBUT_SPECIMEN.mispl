@@ -1,2 +1,0 @@
-/* ID: 3464 | Context: Specimen | Name: TEST ATTRIBUT SPECIMEN */
-RETURN .SpecimenOutput().Action.Procedure.Name;

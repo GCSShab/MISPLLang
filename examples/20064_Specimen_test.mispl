@@ -1,4 +1,0 @@
-/* ID: 20064 | Context: Specimen | Name: test */
-RETURN .ReceiptTime;
-
-/*return .LastUpdateTime;*/

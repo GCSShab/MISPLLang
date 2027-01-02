@@ -1,5 +1,0 @@
-/* ID: 3500 | Context: MicrobiologyAction | Name: TEST_REPONSE_NEG */
-STRING sRepNeg;
-
-sRepNeg:=.ExplicitNegAnswer.Mnemonic;
-Return .Specimen.Result("MG_HEMOC_AE_SIGNAL_QL", ?, ?, .Order).Attribute("Value");

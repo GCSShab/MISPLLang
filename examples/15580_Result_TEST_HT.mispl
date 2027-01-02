@@ -1,6 +1,0 @@
-/* ID: 15580 | Context: Result | Name: TEST_HT */
-STRING resAn;
-
-ResAn  := .Attribute("ExpandedValue");
-
-RETURN ResAn;

@@ -1,6 +1,0 @@
-/* ID: 23569 | Context: Result | Name: Test Guillaume_2 */
-IF .Action().Order().Result("MG_SELLES_PCR_CAMCT_QT", ?, ?).Attribute("Value") <> ? THEN
-return yes;
-else
-return no;
-endif;

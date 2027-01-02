@@ -1,2 +1,0 @@
-/* ID: 440 | Context: Order | Name: karim index */
-RETURN Index(".Attribute(PropertyList)","BX_ROUG_125OH2D");

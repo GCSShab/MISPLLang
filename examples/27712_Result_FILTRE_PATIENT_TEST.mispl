@@ -1,8 +1,0 @@
-/* ID: 27712 | Context: Result | Name: FILTRE_PATIENT_TEST */
-IF .Action().Order().Object.Person().LastName = "JBTEST" THEN
-
-RETURN yes;
-else
-RETURN no;
-
-Endif;

@@ -1,2 +1,0 @@
-/* ID: 3330 | Context: Specimen | Name: TEST LISTENA */
-RETURN .LastRequest(?).order.PropertyList(1, 4, "ShortName", "C_CLASSIFICATION_B1", YES);

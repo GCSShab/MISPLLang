@@ -1,9 +1,0 @@
-/* ID: 29055 | Context: Order | Name: V_TEST_INTEGER_INDEX */
-Integer iIndexenvoi;
-String     sListeAna;
-
-iIndexenvoi := index (sListeAna,"XX_PDF_"); 
-
- If iIndexenvoi > 0 then
-RETURN iIndexenvoi;
-Endif;

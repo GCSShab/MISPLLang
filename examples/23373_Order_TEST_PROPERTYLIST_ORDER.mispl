@@ -1,5 +1,0 @@
-/* ID: 23373 | Context: Order | Name: TEST_PROPERTYLIST_ORDER */
-/*RETURN  .PropertyList(1, 5, "mnemonic", "F_ANALYSES_REALISEES", NO) ;*/
-
-RETURN  .PropertyList(1, 5, "mnemonic", "CLASSIFICATION GENERALE", NO) ;
-

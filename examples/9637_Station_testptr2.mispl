@@ -1,2 +1,0 @@
-/* ID: 9637 | Context: Station | Name: testptr2 */
-RETURN Index(.Code, "CAP1") >0;

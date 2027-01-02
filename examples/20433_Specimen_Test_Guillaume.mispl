@@ -1,4 +1,0 @@
-/* ID: 20433 | Context: Specimen | Name: Test Guillaume */
-IF .LastRequest(?).Order.CreationUser.LoginName = "VRENGUI" then
-return no;
-endif;

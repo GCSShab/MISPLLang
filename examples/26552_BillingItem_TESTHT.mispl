@@ -1,2 +1,0 @@
-/* ID: 26552 | Context: BillingItem | Name: TESTHT */
-RETURN .Order.ExternalId+"|"+.Tariff.PriceCode.BaseValueCode;

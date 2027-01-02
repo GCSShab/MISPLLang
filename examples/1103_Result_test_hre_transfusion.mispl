@@ -1,2 +1,0 @@
-/* ID: 1103 | Context: Result | Name: test_hre_transfusion */
-RETURN .Object.Person().GetMedicalRecord().DeterminationDate1;

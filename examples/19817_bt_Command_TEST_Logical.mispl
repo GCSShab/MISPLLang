@@ -1,2 +1,0 @@
-/* ID: 19817 | Context: bt_Command | Name: TEST Logical */
-RETURN INDEX(.Description, "VAFC") > 0;

@@ -1,2 +1,0 @@
-/* ID: 3321 | Context: Order | Name: TEST CALCUL */
-RETURN .Result("EN_AIR_FLORE_F_QT", ?, ?).Attribute("value");

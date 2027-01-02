@@ -1,2 +1,0 @@
-/* ID: 6550 | Context: Specimen | Name: TEST DISCIPLIE */
-RETURN .MaterialOutput.ProcedureOutput.Procedure.Department.Mnemonic;

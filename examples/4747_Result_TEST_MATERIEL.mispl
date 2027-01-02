@@ -1,3 +1,0 @@
-/* ID: 4747 | Context: Result | Name: TEST_MATERIEL */
-Return .Specimen.Material.Description();
-

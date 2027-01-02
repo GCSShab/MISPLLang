@@ -1,2 +1,0 @@
-/* ID: 425 | Context: Order | Name: karim lookup */
-RETURN Lookup("BG_MIX_CSS_QT",.Attribute("PropertyList"),",");

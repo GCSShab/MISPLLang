@@ -1,2 +1,0 @@
-/* ID: 16274 | Context: Identification | Name: TEST PTR IPP String */
-RETURN .Source.name;

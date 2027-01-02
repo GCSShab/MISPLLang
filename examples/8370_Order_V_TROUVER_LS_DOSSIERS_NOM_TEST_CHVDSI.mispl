@@ -1,2 +1,0 @@
-/* ID: 8370 | Context: Order | Name: V_TROUVER_LS_DOSSIERS_NOM_TEST_CHVDSI */
-RETURN  Substr(.Object.Person().LastName,1,4) = "TEST" or Substr(.Object.Person().LastName,1,6) = "CHVDSI"  or Substr(.Object.Person().LastName,3,4) = "TEST" or Substr(.Object.Person().LastName,1,5) = "USAGE" ;

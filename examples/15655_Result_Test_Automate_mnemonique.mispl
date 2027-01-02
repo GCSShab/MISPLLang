@@ -1,5 +1,0 @@
-/* ID: 15655 | Context: Result | Name: Test_Automate_mnémonique */
-RETURN .Action().Procedure.Station.Mnemonic;
-
-
-

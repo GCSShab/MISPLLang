@@ -1,2 +1,0 @@
-/* ID: 9524 | Context: Order | Name: test_hre_scl */
-RETURN .Attribute("SamplingCOdeList");

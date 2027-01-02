@@ -1,2 +1,0 @@
-/* ID: 388 | Context: Order | Name: Test age patient */
-RETURN.Object.AgeInYears(Today());

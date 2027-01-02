@@ -1,2 +1,0 @@
-/* ID: 14155 | Context: Report | Name: TEST Destinataire */
-RETURN .Target.Type = 1 OR .Target.Type = 4 AND .Target.IsGroupMember("F_ORDO_RENOUV_POUR_UF") AND .Medium = 1;

@@ -1,2 +1,0 @@
-/* ID: 439 | Context: Order | Name: testlu */
-RETURN Lookup("BG_MIX_FER_QT",.Attribute("Propertylist"),",") ;

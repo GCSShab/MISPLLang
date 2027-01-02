@@ -1,5 +1,0 @@
-/* ID: 22717 | Context: Order | Name: Test Guillaume date */
-/*Return /*.GetSpecimen(?, ?).LastUpdateTime;*/.GetSpecimen(?, ?).CreationTime;*/
-
-
-Return .Object.AgeInYears(Today());

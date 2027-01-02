@@ -1,3 +1,0 @@
-/* ID: 18198 | Context: Isolation | Name: TEST_IDENT_MALDI_Conf */
-/*Récupère la date et heure de confirmation du test ident MALDI*/
-RETURN IfKnownString(ToString(.Test("IDENT_MALDI").ConfirmationTime, "%d/%m/%Y %H:%M"));

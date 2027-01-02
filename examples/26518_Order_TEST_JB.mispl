@@ -1,8 +1,0 @@
-/* ID: 26518 | Context: Order | Name: TEST_JB */
-/*RETURN .Object.Person().Department.Mnemonic;*/
-/*Return .Department.Mnemonic;*/
-/*return .Result("HH_EDTA_VS_QT", ?, ?).LastRequest(?).Order.Object.Person().Department.Mnemonic;*/
-/*return .Attribute("UrgencyString");*/
-
-
-Return .CreationUser.LoginName ;

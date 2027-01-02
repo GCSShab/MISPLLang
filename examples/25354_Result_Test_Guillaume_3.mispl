@@ -1,2 +1,0 @@
-/* ID: 25354 | Context: Result | Name: Test Guillaume 3 */
-Return Substr(.Action().Order().Issuer.Name,1,11);

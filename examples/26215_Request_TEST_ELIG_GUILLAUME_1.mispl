@@ -1,6 +1,0 @@
-/* ID: 26215 | Context: Request | Name: TEST_ELIG_GUILLAUME_1 */
-IF .Order.Object.Person().LastName = "ICCATEST" THEN
-Return no;
-Else
-Return Yes;
-ENDIF;

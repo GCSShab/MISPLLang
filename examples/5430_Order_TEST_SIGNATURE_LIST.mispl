@@ -1,2 +1,0 @@
-/* ID: 5430 | Context: Order | Name: TEST SIGNATURE LIST */
-RETURN .Attribute("ValidatorSignatureList");

@@ -1,2 +1,0 @@
-/* ID: 13102 | Context: Property | Name: test */
-RETURN INDEX(.Mnemonic,"GUICHET") > 0;

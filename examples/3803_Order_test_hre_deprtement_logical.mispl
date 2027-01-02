@@ -1,5 +1,0 @@
-/* ID: 3803 | Context: Order | Name: test_hre_deprtement_logical */
-
-IF .Department.Mnemonic  = "D_VALENCIENNES" THEN return yes;
- else return NO;
-ENDIF;

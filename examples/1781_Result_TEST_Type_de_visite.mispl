@@ -1,4 +1,0 @@
-/* ID: 1781 | Context: Result | Name: TEST Type de visite */
-RETURN . Order.Encounter.Type.Mnemonic ;
-
-
