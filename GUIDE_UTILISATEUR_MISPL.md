@@ -1741,8 +1741,120 @@ Message("Collections=" + Stats.Collections + " blocs=" + Stats.Blocks);
 Les dictionnaires MISPL utilisent une table de hachage FNV-1a avec résolution
 linéaire et conservent l'ordre d'insertion. Le dispatch des fonctions natives
 passe par une table de hachage ouverte (1024 alvéoles), évitant une longue
-série de comparaisons à chaque appel. Ces deux optimisations sont
+série de comparaisons à chaque appel. Les extensions natives utilisent en
+complément un registre dynamique (section 8.17). Ces optimisations sont
 transparentes pour le programmeur.
+
+### 8.17 API native et module sockets
+
+#### SDK C public
+
+Le runtime expose une ABI C stable dans
+[`mispl_sdk.h`](src/main/resources/runtime/mispl_sdk.h). Les modules natifs
+reçoivent et renvoient des `MisplValue*` opaques et utilisent les fonctions
+publiques :
+
+- constructeurs : `mispl_int`, `mispl_float`, `mispl_bool`, `mispl_str`,
+  `mispl_string_new_len`, `mispl_bytes_new`, `mispl_null`, `mispl_make_array`,
+  `mispl_make_dict` ;
+- lecture : `mispl_value_type`, `mispl_value_to_int`,
+  `mispl_value_to_double`, `mispl_value_get_string`, `mispl_bytes_data`,
+  `mispl_bytes_length` ;
+- collections : `mispl_array_length/get/push`,
+  `mispl_dict_length/key/value/get/set` ;
+- erreurs et mémoire : `mispl_throw`, `mispl_error_active`,
+  `mispl_gc_collect` ;
+- registre : `mispl_register_native(nom, fonction)` et
+  `mispl_native_lookup(nom)`.
+
+Une fonction native a la même signature que les builtins du runtime :
+
+```c
+#include "mispl_sdk.h"
+
+static MisplValue* ma_fonction(int32_t argc, MisplValue** argv) {
+    int64_t x = 0;
+    if (argc < 1 || !mispl_value_to_int(argv[0], &x)) return mispl_unknown();
+    return mispl_int(x * 2);
+}
+
+__attribute__((constructor))
+static void mon_module_init(void) {
+    mispl_register_native("MADUBLE", ma_fonction);
+}
+```
+
+Les modules placés dans `src/main/resources/runtime/modules/` sont extraits et
+compilés automatiquement avec le runtime. Un module peut aussi être compilé
+séparément et chargé dynamiquement ; le registre accepte déjà les nouvelles
+fonctions sans modifier la grammaire ni le visiteur MISPL.
+
+#### Fonctions sockets
+
+Le module `mispl_socket.c` est compilé et lié par défaut. Il fournit des
+sockets TCP/UDP bloquantes avec timeouts, DNS et un serveur séquentiel. Les
+handles sont des entiers MISPL ; il faut les fermer avec `SocketClose`.
+
+| Fonction | Description |
+|---|---|
+| `SocketResolve(host)` | Résout un nom ou une IP et renvoie un tableau d'adresses. |
+| `SocketConnect(host, port [, timeout])` | Connexion TCP ; timeout de connexion et d'E/S en secondes. |
+| `SocketListen(host, port [, backlog])` | Crée un socket d'écoute TCP. |
+| `SocketAccept(listen [, timeout])` | Accepte une connexion ; renvoie un handle client ou `?` en cas de timeout/erreur. |
+| `SocketUdp()` | Crée un socket UDP IPv4. |
+| `SocketSend(s, texteOuBytes)` | Envoie toutes les données TCP ; renvoie le nombre d'octets. |
+| `SocketSendTo(u, host, port, data)` | Envoie un datagramme UDP. |
+| `SocketRecv(s [, max [, timeout]])` | Reçoit des octets en `BINARY`. |
+| `SocketRecvText(s [, max [, timeout]])` | Reçoit des octets convertis en chaîne. |
+| `SocketRecvFrom(u [, max [, timeout]])` | Reçoit un datagramme et renvoie `{Data, Host, Port}`. |
+| `SocketSetTimeout(s, secondes)` | Positionne les timeouts d'envoi/réception. |
+| `SocketClose(s)` | Ferme le socket. |
+| `SocketLastError()` | Dernier message d'erreur native du thread courant. |
+
+Client TCP :
+
+```mispl
+S := SocketConnect("127.0.0.1", 8080, 5);
+IF S > 0 THEN
+    SocketSend(S, "PING" + Chr(10));
+    Reponse := SocketRecvText(S, 4096, 5);
+    Message(Trim(Reponse));
+    SocketClose(S);
+ENDIF;
+```
+
+Serveur séquentiel (une connexion à la fois) :
+
+```mispl
+Ecoute := SocketListen("127.0.0.1", 8080, 16);
+Client := SocketAccept(Ecoute, 30);
+IF Client > 0 THEN
+    Requete := SocketRecvText(Client, 8192, 10);
+    Message("Reçu : " + Requete);
+    SocketSend(Client, "HTTP/1.1 200 OK" + Chr(13) + Chr(10)
+        + "Content-Length: 2" + Chr(13) + Chr(10) + Chr(13) + Chr(10)
+        + "OK");
+    SocketClose(Client);
+ENDIF;
+SocketClose(Ecoute);
+```
+
+UDP :
+
+```mispl
+U := SocketUdp();
+SocketSendTo(U, "127.0.0.1", 9090, "ping");
+Reponse := SocketRecvFrom(U, 4096, 2);
+Message(Reponse.Host + ":" + Reponse.Port + " -> " + BytesText(Reponse.Data));
+SocketClose(U);
+```
+
+Ces sockets sont bloquants. Ils conviennent aux scripts, clients CLI, petits
+services internes et tests. Un serveur à forte concurrence nécessitera plus
+tard un event loop, des threads ou un module HTTP serveur dédié. HTTPS,
+PostgreSQL et les protocoles à authentification complexe se placent
+naturellement dans des modules C adaptateurs (`libcurl`, `libpq`, ...)
+utilisant la même ABI.
 
 ---
 
@@ -2608,3 +2720,15 @@ Rappel des éléments lexicaux :
 - [`REFERENCE_GRAMMAIRE_ANTLR4.md`](REFERENCE_GRAMMAIRE_ANTLR4.md) : référence
   technique sur ANTLR 4 et la grammaire.
 - `examples/` : corpus de scripts MISPL réels.
+
+---
+
+## Licence
+
+TONDEUR, Hervé, copyleft (c) 2027
+
+Ce projet est distribué sous licence **Apache License, Version 2.0**.
+Voir le fichier [LICENSE](LICENSE) pour le texte complet de la licence.
+
+Vous ne pouvez utiliser ce fichier que conformément aux termes de la licence :
+<http://www.apache.org/licenses/LICENSE-2.0>

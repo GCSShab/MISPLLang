@@ -13,7 +13,7 @@ MISPLLang/
 ├── antlr4                        # Script wrapper vers org.antlr.v4.Tool
 ├── grun                          # Script wrapper vers org.antlr.v4.gui.TestRig
 ├── generated/                    # Sources Java générées (lexer, parser, listener, visitor)
-├── examples/                     # 4 302 scripts MISPL extraits (.mispl)
+├── examples/                     # 3 800 scripts MISPL extraits (.mispl)
 ├── export_mispl_no_return.txt    # Fichier source d'export
 └── GUIDE_ANTLR4.md               # Ce document
 ```
@@ -422,7 +422,7 @@ java -cp antlr-4.13.0-complete.jar:classes ComplexityVisitor examples/131_Person
 
 ### 6.4 Patron recommandé en production : SLL rapide + repli LL + erreurs propres
 
-En production, le mode `PredictionMode.SLL` est nettement plus rapide que `LL` (sur les 4 302 scripts MISPL, **100 %** passent en pur `SLL`). Le schéma recommandé :
+En production, le mode `PredictionMode.SLL` est nettement plus rapide que `LL` (sur les 3 800 scripts MISPL, **100 %** passent en pur `SLL`). Le schéma recommandé :
 
 ```java
 import org.antlr.v4.runtime.*;
@@ -515,3 +515,15 @@ CLASSPATH=classes ./grun MISPL script -diagnostics examples/1360_ResultOutput_V_
 # Tester un bout de code depuis stdin
 echo 'RETURN .Order.InternalId;' | CLASSPATH=classes ./grun MISPL script -tree
 ```
+
+---
+
+## Licence
+
+TONDEUR, Hervé, copyleft (c) 2027
+
+Ce projet est distribué sous licence **Apache License, Version 2.0**.
+Voir le fichier [LICENSE](LICENSE) pour le texte complet de la licence.
+
+Vous ne pouvez utiliser ce fichier que conformément aux termes de la licence :
+<http://www.apache.org/licenses/LICENSE-2.0>

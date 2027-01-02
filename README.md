@@ -115,6 +115,12 @@ java -jar target/MISPLLang-1.0.0.jar -r samples/01_hello.mispl
 
 # Vérifier toute l'installation (outils, tests, échantillons)
 ./verifier-installation.sh
+
+# Installer automatiquement les prérequis manquants (JDK 21, Maven, clang, LLVM)
+./verifier-installation.sh --install
+
+# Sous Windows (PowerShell / invite de commandes)
+verifier-installation.bat --install
 ```
 
 Exemple de sortie d'exécution :
@@ -218,6 +224,7 @@ Toutes les opérations sont des appels au runtime :
 | Appels de valeurs | `mispl_make_function`, `mispl_call_value`, `mispl_closure_arg`, boîtes de closure `mispl_box_*` |
 | Erreurs/pile | `mispl_frame_push/pop`, `mispl_set_line`, `mispl_capture_error`, `mispl_throw` |
 | Mémoire | GC mark-sweep conservateur, `mispl_gc_collect`, `mispl_gc_safe_point`, état `_Thread_local` |
+| Extensions natives | SDK opaque `mispl_sdk.h`, registre `mispl_register_native`, module sockets TCP/UDP |
 | Arithmétique | `mispl_add/sub/mul/div/neg/pos` (dont décimale) |
 | Logique | `mispl_not`, `mispl_is_true` (ET/OU court-circuités en IR avec blocs + `phi`) |
 | Comparaisons | `mispl_eq/neq/lt/le/gt/ge` |
@@ -294,6 +301,11 @@ Toutes les règles de la grammaire sont abaissées :
   indexée.
 - Types backend : `NULL`, `DECIMAL` exact, `DATE`/`DATETIME` ISO-8601,
   `BINARY` Base64/hex, JSON parse/stringify.
+- Module natif sockets : DNS, TCP client/serveur séquentiel, UDP, timeouts,
+  handles et messages d'erreur (`SocketConnect/Listen/Accept/Send/Recv...`).
+- SDK C public (`mispl_sdk.h`) et registre dynamique
+  `mispl_register_native` pour ajouter des modules C sans modifier le
+  compilateur MISPL.
 - `IF` conditionnel inline `(IF c THEN e1 ELSE e2)`.
 - Opérateurs `+ - * /`, comparaisons `= <> < <= > >=`, `AND OR NOT !`,
   unaires `+ -`.
@@ -394,6 +406,11 @@ La suite (JUnit 5) contient :
   `FOREACH/BREAK/CONTINUE`, lambdas/closures, callbacks de tableaux, imports
   relatifs avec cycles, `CATCH WHEN`/`FINALLY`/pile d'erreur, GC et gros
   dictionnaires hachés.
+- `SocketModuleTest` : DNS numérique, client TCP avec serveur Java, UDP
+  requête/réponse, serveur MISPL séquentiel avec client Java et timeout
+  d'`Accept`.
+- `RuntimeNativeConcurrencyTest` : compile un harness C et exécute 4 threads
+  utilisant le runtime thread-local, le GC et les erreurs.
 - `CorpusCodegenTest` : parse + génère l'IR des scripts de `examples/`. Le
   seuil historique du test est à 4 000 fichiers alors que le dépôt en contient
   actuellement 3 800 ; ce test peut donc échouer uniquement sur ce comptage.
@@ -428,7 +445,9 @@ MISPLLang/
 ├── antlr4, grun                     # Wrappers ANTLR/TestRig
 ├── pom.xml                          # Build Maven + shade (fat-jar)
 ├── misplc                           # Wrapper compilateur
-├── verifier-installation.sh         # Contrôle d'installation + démo
+├── verifier-installation.sh         # Installation & contrôle Linux/macOS (--install)
+├── verifier-installation.ps1        # Installation & contrôle Windows (PowerShell)
+├── verifier-installation.bat        # Lanceur Windows pour le script PowerShell
 ├── examples/                        # 3800 scripts MISPL réels (corpus fourni)
 ├── samples/                         # Exemples pédagogiques + README
 ├── generated/                       # Sources ANTLR de la génération initiale
@@ -449,7 +468,10 @@ MISPLLang/
     │   │       ├── parse/                   # Service ANTLR + corpus
     │   │       ├── target/                  # Cibles ELF/EXE/triples
     │   │       └── toolchain/               # clang/llvm-as + runtime C
-    │   └── resources/runtime/mispl_runtime.c
+    │   └── resources/runtime/
+    │       ├── mispl_runtime.c             # Runtime principal + GC + builtins
+    │       ├── mispl_sdk.h                 # ABI native publique
+    │       └── modules/mispl_socket.c      # Module sockets TCP/UDP
     └── test/java/fr/mispl/compiler/        # Tests JUnit 5
 ```
 
@@ -474,3 +496,15 @@ MISPLLang/
 - [`GUIDE_ANTLR4.md`](GUIDE_ANTLR4.md) : prise en main d'ANTLR4 et TestRig sur MISPL.
 - [`REFERENCE_GRAMMAIRE_ANTLR4.md`](REFERENCE_GRAMMAIRE_ANTLR4.md) : référence ANTLR et détail de la grammaire.
 - [`samples/README.md`](samples/README.md) : exemples commentés et sorties attendues.
+
+---
+
+## Licence
+
+TONDEUR, Hervé, copyleft (c) 2027
+
+Ce projet est distribué sous licence **Apache License, Version 2.0**.
+Voir le fichier [LICENSE](LICENSE) pour le texte complet de la licence.
+
+Vous ne pouvez utiliser ce fichier que conformément aux termes de la licence :
+<http://www.apache.org/licenses/LICENSE-2.0>

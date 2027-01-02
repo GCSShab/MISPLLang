@@ -1,3 +1,19 @@
+/*
+ * TONDEUR, Hervé, copyleft (c) 2027
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 #include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
@@ -11,6 +27,8 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <time.h>
+
+#include "mispl_sdk.h"
 
 #ifdef _WIN32
 #include <direct.h>
@@ -3603,6 +3621,159 @@ MisplValue* mispl_iter_key(MisplValue* container, int64_t index) {
     return mispl_unknown();
 }
 
+/* ============================================================================
+ * API native publique (mispl_sdk.h) + registre dynamique
+ * ============================================================================ */
+
+int mispl_sdk_abi_version(void) {
+    return MISPL_SDK_ABI_VERSION;
+}
+
+int mispl_value_type(const MisplValue* value) {
+    return value ? value->kind : MISPL_VALUE_UNKNOWN;
+}
+
+int mispl_value_is_kind(const MisplValue* value, int type) {
+    return value && value->kind == type;
+}
+
+int64_t mispl_value_get_int(const MisplValue* value) {
+    return (value && value->kind == MISPL_INT) ? value->v.i : 0;
+}
+
+double mispl_value_get_float(const MisplValue* value) {
+    return (value && value->kind == MISPL_FLOAT) ? value->v.f : 0.0;
+}
+
+int32_t mispl_value_get_bool(const MisplValue* value) {
+    return value ? (value->kind == MISPL_BOOL ? (value->v.i ? 1 : 0) : 0) : 0;
+}
+
+const char* mispl_value_get_string(const MisplValue* value) {
+    return value ? val_to_cstr((MisplValue*)value) : "";
+}
+
+int mispl_value_to_int(const MisplValue* value, int64_t* out) {
+    if (!out) return 0;
+    *out = 0;
+    return value ? val_to_int((MisplValue*)value, out) : 0;
+}
+
+int mispl_value_to_double(const MisplValue* value, double* out) {
+    if (!out) return 0;
+    *out = 0.0;
+    return value ? val_to_double((MisplValue*)value, out) : 0;
+}
+
+MisplValue* mispl_string_new_len(const char* value, size_t length) {
+    MisplValue* result = alloc_value();
+    result->kind = MISPL_STRING;
+    result->v.s = mispl_strndup(value ? value : "", length);
+    return result;
+}
+
+MisplValue* mispl_bytes_new(const void* data, size_t length) {
+    return make_bytes(data, length);
+}
+
+const void* mispl_bytes_data(const MisplValue* value) {
+    if (!value || value->kind != MISPL_BINARY || !value->v.p) return NULL;
+    const MisplBytes* bytes = (const MisplBytes*)value->v.p;
+    return bytes->data;
+}
+
+size_t mispl_bytes_length(const MisplValue* value) {
+    if (!value || value->kind != MISPL_BINARY || !value->v.p) return 0;
+    const MisplBytes* bytes = (const MisplBytes*)value->v.p;
+    return bytes->len;
+}
+
+size_t mispl_array_length(const MisplValue* value) {
+    const MisplArray* array = as_array((MisplValue*)value);
+    return array ? array->len : 0;
+}
+
+MisplValue* mispl_array_get(const MisplValue* value, size_t index) {
+    const MisplArray* array = as_array((MisplValue*)value);
+    if (!array || index >= array->len) return NULL;
+    return array->items[index];
+}
+
+int mispl_array_push(MisplValue* arrayValue, MisplValue* item) {
+    MisplArray* array = as_array(arrayValue);
+    if (!array) return 0;
+    array_push_raw(array, item);
+    return 1;
+}
+
+size_t mispl_dict_length(const MisplValue* value) {
+    const MisplDict* dict = as_dict((MisplValue*)value);
+    return dict ? dict->len : 0;
+}
+
+const char* mispl_dict_key(const MisplValue* value, size_t index) {
+    const MisplDict* dict = as_dict((MisplValue*)value);
+    if (!dict || index >= dict->len) return NULL;
+    return dict->keys[index];
+}
+
+MisplValue* mispl_dict_value(const MisplValue* value, size_t index) {
+    const MisplDict* dict = as_dict((MisplValue*)value);
+    if (!dict || index >= dict->len) return NULL;
+    return dict->values[index];
+}
+
+MisplValue* mispl_dict_get(const MisplValue* dictValue, const char* key) {
+    MisplDict* dict = as_dict((MisplValue*)dictValue);
+    if (!dict) return NULL;
+    int index = dict_find(dict, key ? key : "");
+    return index >= 0 ? dict->values[index] : NULL;
+}
+
+int mispl_dict_set(MisplValue* dictValue, const char* key, MisplValue* value) {
+    MisplDict* dict = as_dict(dictValue);
+    if (!dict) return 0;
+    dict_set_raw(dict, key ? key : "", value ? value : mispl_unknown());
+    return 1;
+}
+
+#define MISPL_MAX_NATIVE_FUNCTIONS 256
+
+typedef struct {
+    char name[64];
+    MisplNativeFn fn;
+} MisplNativeEntry;
+
+/* Registre global de code : les pointeurs de fonctions ne sont pas des
+   valeurs MISPL et n'ont pas à être collectés par le GC. */
+static MisplNativeEntry g_native_registry[MISPL_MAX_NATIVE_FUNCTIONS];
+static int g_native_count = 0;
+
+int mispl_register_native(const char* name, MisplNativeFn fn) {
+    if (!name || !fn || name[0] == '\0') return -1;
+    for (int i = 0; i < g_native_count; i++) {
+        if (mispl_stricmp(g_native_registry[i].name, name) == 0) return -2;
+    }
+    if (g_native_count >= MISPL_MAX_NATIVE_FUNCTIONS) return -3;
+    size_t len = strlen(name);
+    if (len >= sizeof(g_native_registry[g_native_count].name)) len = sizeof(g_native_registry[0].name) - 1;
+    memcpy(g_native_registry[g_native_count].name, name, len);
+    g_native_registry[g_native_count].name[len] = '\0';
+    g_native_registry[g_native_count].fn = fn;
+    g_native_count++;
+    return 0;
+}
+
+MisplNativeFn mispl_native_lookup(const char* name) {
+    if (!name) return NULL;
+    for (int i = 0; i < g_native_count; i++) {
+        if (mispl_stricmp(g_native_registry[i].name, name) == 0) {
+            return g_native_registry[i].fn;
+        }
+    }
+    return NULL;
+}
+
 /* ---- JSON ---------------------------------------------------------------- */
 
 typedef struct {
@@ -5445,12 +5616,21 @@ static MisplBuiltinFn builtin_lookup(const char* name) {
 MisplValue* mispl_call_builtin(const char* name, int32_t argc, MisplValue** argv) {
     if (!name) return mispl_unknown();
     MisplBuiltinFn fn = builtin_lookup(name);
+    if (!fn) fn = (MisplBuiltinFn)mispl_native_lookup(name);
     if (fn) return fn(argc, argv);
 
     /* Fallback: allow overriding any external function via --ctx funcName=val */
     MisplValue* override = mispl_ctx_get(name);
     if (override) return override;
     return mispl_unknown();
+}
+
+MisplValue* mispl_call_value_or_builtin(MisplValue* callable, const char* name,
+                                        int32_t argc, MisplValue** argv) {
+    if (callable && callable->kind == MISPL_FUNCTION) {
+        return mispl_call_value(callable, argc, argv);
+    }
+    return mispl_call_builtin(name, argc, argv);
 }
 
 /* ============================================================================

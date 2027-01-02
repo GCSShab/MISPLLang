@@ -1,3 +1,21 @@
+/**
+ * TONDEUR, Hervé, copyleft (c) 2027
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @author TONDEUR, Hervé
+ */
+
 package fr.mispl.compiler.ir;
 
 import fr.mispl.compiler.CompilerException;
@@ -68,6 +86,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import static fr.mispl.compiler.ir.RuntimeContract.ADD;
 import static fr.mispl.compiler.ir.RuntimeContract.BOOL;
@@ -76,6 +95,7 @@ import static fr.mispl.compiler.ir.RuntimeContract.BOX_SET;
 import static fr.mispl.compiler.ir.RuntimeContract.CALL_BUILTIN;
 import static fr.mispl.compiler.ir.RuntimeContract.CALL_METHOD;
 import static fr.mispl.compiler.ir.RuntimeContract.CALL_VALUE;
+import static fr.mispl.compiler.ir.RuntimeContract.CALL_VALUE_OR_BUILTIN;
 import static fr.mispl.compiler.ir.RuntimeContract.CAPTURE_ERROR;
 import static fr.mispl.compiler.ir.RuntimeContract.CLOSURE_ARG;
 import static fr.mispl.compiler.ir.RuntimeContract.DIV;
@@ -314,6 +334,7 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
     private final List<LoopContext> loopStack = new ArrayList<>();
     private final List<FinallyContext> finallyStack = new ArrayList<>();
     private int lambdaSeq = 0;
+    private Consumer<String> warningListener;
 
     public MisplIrVisitor(String sourceName, String targetTriple) {
         this(sourceName, targetTriple, null);
@@ -323,6 +344,17 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
         this.sourceName = sourceName;
         this.targetTriple = targetTriple;
         this.sourcePath = sourcePath;
+    }
+
+    /** Enregistre un écouteur pour les avertissements de compilation. */
+    public void setWarningListener(Consumer<String> warningListener) {
+        this.warningListener = warningListener;
+    }
+
+    private void warn(String message) {
+        if (warningListener != null) {
+            warningListener.accept(message);
+        }
     }
 
     /** Génère le module complet pour un script et retourne le texte .ll. */
@@ -734,10 +766,13 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
         }
 
         // Base parenthésée : (expression)[index] := valeur, etc.
-        String container = visit(base.expression());
-        if (!suffixes.isEmpty()) {
-            assignThroughSuffixes(container, suffixes, value);
+        if (suffixes.isEmpty()) {
+            throw new CompilerException("IR",
+                    "Affectation invalide : une expression parenthésée sans accès membre ou index "
+                            + "ne peut pas être assignée (ligne " + ctx.getStart().getLine() + ")");
         }
+        String container = visit(base.expression());
+        assignThroughSuffixes(container, suffixes, value);
         return null;
     }
 
@@ -1008,6 +1043,11 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
                     }
                     reachable = false;
                     noMatchReachable = false;
+                    if (!isLast) {
+                        CatchClauseContext ignored = catches.get(ci + 1);
+                        warn("Clause CATCH inatteignable après un CATCH sans condition WHEN (ligne "
+                                + ignored.getStart().getLine() + ")");
+                    }
                     break;
                 }
             }
@@ -1313,9 +1353,11 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
 
         if (isVariableInScope(name)) {
             String callable = loadVariableValue(name);
+            String nameGlobal = ir.internString(name);
             String array = ir.buildArgumentArray(arguments);
-            String result = ir.callPtr(CALL_VALUE, List.of(
+            String result = ir.callPtr(CALL_VALUE_OR_BUILTIN, List.of(
                     "ptr " + callable,
+                    "ptr " + nameGlobal,
                     "i32 " + arguments.size(),
                     "ptr " + array));
             return afterPotentialError(result);
@@ -1401,7 +1443,9 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
         List<String> pairs = new ArrayList<>();
         for (String freeName : lambdaScope.freeNames) {
             String box = loadCaptureBox(freeName);
-            pairs.add(ir.internString(freeName));
+            String keyGlobal = ir.internString(freeName);
+            String keyVal = ir.callPtr(STR, List.of("ptr " + keyGlobal));
+            pairs.add(keyVal);
             pairs.add(box);
         }
         String env;
@@ -1495,9 +1539,10 @@ public final class MisplIrVisitor extends MISPLBaseVisitor<String> {
         if (currentEnvRef != null && currentScope != null
                 && currentScope.freeNames.contains(key)) {
             String keyGlobal = ir.internString(key);
+            String keyVal = ir.callPtr(STR, List.of("ptr " + keyGlobal));
             return ir.callPtr(INDEX, List.of(
                     "ptr " + currentEnvRef,
-                    "ptr " + keyGlobal));
+                    "ptr " + keyVal));
         }
         return ir.loadRawVariable(key);
     }

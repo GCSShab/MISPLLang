@@ -1,3 +1,21 @@
+/**
+ * TONDEUR, Hervé, copyleft (c) 2027
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @author TONDEUR, Hervé
+ */
+
 package fr.mispl.compiler.parse;
 
 import fr.mispl.compiler.BuildReporter;
@@ -14,7 +32,7 @@ import java.util.stream.Stream;
 /**
  * Mode maintenance : analyse syntaxiquement tous les fichiers {@code .mispl}
  * d'un dossier (récursivement) et produit un bilan. Utile pour vérifier la
- * conformité de la grammaire sur un corpus réel (les 4 302 scripts du projet).
+ * conformité de la grammaire sur un corpus réel (les 3 800 scripts du projet).
  */
 public final class CorpusValidator {
 

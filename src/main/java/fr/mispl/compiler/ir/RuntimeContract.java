@@ -1,3 +1,21 @@
+/**
+ * TONDEUR, Hervé, copyleft (c) 2027
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @author TONDEUR, Hervé
+ */
+
 package fr.mispl.compiler.ir;
 
 import java.util.List;
@@ -34,6 +52,7 @@ public final class RuntimeContract {
     public static final String BOX_SET = "mispl_box_set";
     public static final String MAKE_FUNCTION = "mispl_make_function";
     public static final String CALL_VALUE = "mispl_call_value";
+    public static final String CALL_VALUE_OR_BUILTIN = "mispl_call_value_or_builtin";
     public static final String CLOSURE_ARG = "mispl_closure_arg";
     public static final String ITER_COUNT = "mispl_iter_count";
     public static final String ITER_VALUE = "mispl_iter_value";
@@ -96,6 +115,7 @@ public final class RuntimeContract {
                 "declare ptr @mispl_box_set(ptr, ptr)",
                 "declare ptr @mispl_make_function(ptr, ptr)",
                 "declare ptr @mispl_call_value(ptr, i32, ptr)",
+                "declare ptr @mispl_call_value_or_builtin(ptr, ptr, i32, ptr)",
                 "declare ptr @mispl_closure_arg(ptr, i32)",
                 "declare i64 @mispl_iter_count(ptr)",
                 "declare ptr @mispl_iter_value(ptr, i64)",

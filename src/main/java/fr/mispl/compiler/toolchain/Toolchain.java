@@ -1,3 +1,21 @@
+/**
+ * TONDEUR, Hervé, copyleft (c) 2027
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @author TONDEUR, Hervé
+ */
+
 package fr.mispl.compiler.toolchain;
 
 import fr.mispl.compiler.CompilerException;
@@ -115,10 +133,22 @@ public final class Toolchain {
     public ProcessResult linkExecutable(Path irFile, Path runtimeC, Path executable,
                                         String optLevel, TargetInfo target,
                                         List<String> extraArgs) {
+        return linkExecutable(irFile, runtimeC, List.of(), executable,
+                optLevel, target, extraArgs);
+    }
+
+    /** Compile le .ll, le runtime et les modules natifs puis édite les liens. */
+    public ProcessResult linkExecutable(Path irFile, Path runtimeC,
+                                        List<Path> nativeSources, Path executable,
+                                        String optLevel, TargetInfo target,
+                                        List<String> extraArgs) {
         List<String> command = new ArrayList<>();
         command.add(clang);
         command.add(irFile.toAbsolutePath().toString());
         command.add(runtimeC.toAbsolutePath().toString());
+        for (Path nativeSource : nativeSources) {
+            command.add(nativeSource.toAbsolutePath().toString());
+        }
         command.add(optFlag(optLevel));
         command.add("-std=c11");
         command.add("--target=" + target.triple());
@@ -129,6 +159,9 @@ public final class Toolchain {
         command.add("-Wno-unused-but-set-variable");
         if (target.linkLibm()) {
             command.add("-lm");
+        }
+        if (target.windows()) {
+            command.add("-lws2_32");
         }
         command.add("-o");
         command.add(executable.toAbsolutePath().toString());

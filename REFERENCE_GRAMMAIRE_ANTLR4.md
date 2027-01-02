@@ -86,7 +86,7 @@ Les anciens parseurs LL(k) bouclaient à l'infini sur cette forme. **ANTLR4 ré�
 
 ANTLR4 repose sur un algorithme appelé **ALL(*)** (*Adaptive LL(*)*) qui utilise des automates appelés **ATN** (*Augmented Transition Networks*) :
 
-- **SLL** (*Strong LL*) : mode prédictif très rapide qui ne regarde pas la pile d'appels de règles. Suffit dans la grande majorité des cas (**100 % des 4 302 scripts MISPL** passent en `SLL`).
+- **SLL** (*Strong LL*) : mode prédictif très rapide qui ne regarde pas la pile d'appels de règles. Suffit dans la grande majorité des cas (**100 % des 3 800 scripts MISPL** passent en `SLL`).
 - **LL complet** : mode exact qui prend en compte tout le contexte d'appels, plus lent mais capable de résoudre des ambiguïtés que `SLL` ne distingue pas.
 - **Stratégie optimale** : tenter `SLL` d'abord, et ne basculer en `LL` qu'en cas d'erreur.
 
@@ -403,7 +403,7 @@ expr
 
 ### 4.6 Règles de réutilisation de mots-clés comme identifiants
 
-Certains langages autorisent des mots-clés comme noms de propriétés (ex. `.order.select`). Ce n'est pas nécessaire dans MISPL (aucun mot-clé n'apparaît après `.` sur les 4 302 scripts), mais voici la technique standard ANTLR4 si besoin :
+Certains langages autorisent des mots-clés comme noms de propriétés (ex. `.order.select`). Ce n'est pas nécessaire dans MISPL (aucun mot-clé n'apparaît après `.` sur les 3 800 scripts), mais voici la technique standard ANTLR4 si besoin :
 
 ```antlr
 identifier
@@ -992,5 +992,17 @@ ANTLR4 produit **10 fichiers** dans [generated](generated). Voici le rôle exact
 
 - Tester et lancer les commandes au quotidien : [GUIDE_ANTLR4.md](GUIDE_ANTLR4.md)
 - Consulter la grammaire complète commentée : [MISPL.g4](MISPL.g4)
-- Explorer les 4 302 scripts réels : dossier [examples](examples)
+- Explorer les 3 800 scripts réels : dossier [examples](examples)
 - Inspecter les sources générées : dossier [generated](generated)
+
+---
+
+## Licence
+
+TONDEUR, Hervé, copyleft (c) 2027
+
+Ce projet est distribué sous licence **Apache License, Version 2.0**.
+Voir le fichier [LICENSE](LICENSE) pour le texte complet de la licence.
+
+Vous ne pouvez utiliser ce fichier que conformément aux termes de la licence :
+<http://www.apache.org/licenses/LICENSE-2.0>

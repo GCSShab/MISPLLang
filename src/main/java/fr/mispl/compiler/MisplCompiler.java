@@ -1,3 +1,21 @@
+/**
+ * TONDEUR, Hervé, copyleft (c) 2027
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @author TONDEUR, Hervé
+ */
+
 package fr.mispl.compiler;
 
 import fr.mispl.compiler.ir.MisplIrVisitor;
@@ -68,6 +86,7 @@ public final class MisplCompiler {
                 source.getFileName().toString(),
                 target.triple(),
                 source.toAbsolutePath().normalize());
+        visitor.setWarningListener(reporter::warn);
         String ir = visitor.compile(script);
 
         if (options.printIr()) {
@@ -125,12 +144,13 @@ public final class MisplCompiler {
             case EXE -> {
                 verifyIfEnabled(options, reporter, paths.irFile());
                 ensureParent(artifact);
-                Path runtimeC = RuntimeResources.extractRuntimeC();
-                reporter.verbose("Runtime C extrait : " + runtimeC);
+                RuntimeResources.NativeBundle nativeBundle = RuntimeResources.extractBundle();
+                reporter.verbose("Runtime C extrait : " + nativeBundle.runtimeC()
+                        + " (modules : " + nativeBundle.moduleSources().size() + ")");
                 try {
                     ProcessResult result = toolchain.linkExecutable(
-                            paths.irFile(), runtimeC, artifact,
-                            options.optLevel(), target, options.clangArgs());
+                            paths.irFile(), nativeBundle.runtimeC(), nativeBundle.moduleSources(),
+                            artifact, options.optLevel(), target, options.clangArgs());
                     reporter.command(result.command());
                     if (!result.success()) {
                         String hint = target.windows()
@@ -142,7 +162,7 @@ public final class MisplCompiler {
                         throw clangFailure("l'édition de liens", paths.irFile(), result, hint);
                     }
                 } finally {
-                    deleteQuietly(runtimeC);
+                    nativeBundle.close();
                 }
                 reporter.verbose("Exécutable lié avec clang " + opt(options) + " + runtime MISPL.");
             }

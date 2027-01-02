@@ -1,3 +1,21 @@
+/**
+ * TONDEUR, Hervé, copyleft (c) 2027
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * @author TONDEUR, Hervé
+ */
+
 package fr.mispl.compiler;
 
 import org.junit.jupiter.api.Test;
@@ -395,6 +413,106 @@ class AdvancedLanguageFeaturesTest {
                 "DICT_SUM:8997000")) {
             assertTrue(out.contains(expected), "Attendu '" + expected + "' dans:\n" + out);
         }
+    }
+
+    @Test
+    void multiVariableClosuresAndNestedCapturesPreserveDistinctKeys() throws Exception {
+        CompilerTestSupport.RunResult r = CompilerTestSupport.compileAndRun("""
+                FUNCTION MakePair(A, B)
+                    RETURN FUNCTION()
+                        RETURN A + ":" + B;
+                    ENDFUNCTION;
+                ENDFUNCTION;
+                P := MakePair("ALPHA", "BETA");
+                Message("pair=" + P());
+
+                FUNCTION MakeCounter(Start, Step)
+                    Val := Start;
+                    RETURN FUNCTION()
+                        Val := Val + Step;
+                        RETURN Val;
+                    ENDFUNCTION;
+                ENDFUNCTION;
+                C := MakeCounter(10, 5);
+                Message("counter=" + C() + "," + C() + "," + C());
+
+                FUNCTION Outer(X, Y)
+                    RETURN FUNCTION(Z)
+                        RETURN FUNCTION()
+                            RETURN X + "-" + Y + "-" + Z;
+                        ENDFUNCTION;
+                    ENDFUNCTION;
+                ENDFUNCTION;
+                F1 := Outer("one", "two");
+                F2 := F1("three");
+                Message("nested=" + F2());
+                RETURN ?;
+                """);
+
+        String out = r.output();
+        assertEquals(0, r.exitCode(), out);
+        for (String expected : List.of(
+                "pair=ALPHA:BETA",
+                "counter=15,20,25",
+                "nested=one-two-three")) {
+            assertTrue(out.contains(expected), "Attendu '" + expected + "' dans:\n" + out);
+        }
+    }
+
+    @Test
+    void nonCallableVariableDoesNotShadowBuiltin() throws Exception {
+        CompilerTestSupport.RunResult r = CompilerTestSupport.compileAndRun("""
+                TRY
+                    TRY
+                        Error("premiere", "E1");
+                    CATCH(Error)
+                        Message("inner=" + Error.Code);
+                        Error("seconde", "E2");
+                    ENDTRY;
+                CATCH(E)
+                    Message("outer=" + E.Code + ":" + E.Message);
+                ENDTRY;
+
+                Len := 42;
+                Message("len=" + Len("abc"));
+                RETURN ?;
+                """);
+
+        String out = r.output();
+        assertEquals(0, r.exitCode(), out);
+        for (String expected : List.of(
+                "inner=E1",
+                "outer=E2:seconde",
+                "len=3")) {
+            assertTrue(out.contains(expected), "Attendu '" + expected + "' dans:\n" + out);
+        }
+    }
+
+    @Test
+    void invalidParenAssignmentThrowsAndUnreachableCatchWarns() {
+        var parseService = new fr.mispl.compiler.parse.MisplParseService();
+
+        var badAssign = parseService.parse("(X) := 1;", "bad.mispl").script();
+        var assignErr = assertThrows(CompilerException.class, () ->
+                new fr.mispl.compiler.ir.MisplIrVisitor("bad.mispl", "x86_64-pc-linux-gnu")
+                        .compile(badAssign));
+        assertEquals("IR", assignErr.getStage());
+
+        var unreachable = parseService.parse("""
+                TRY
+                    THROW "boom";
+                CATCH(E)
+                    Message(E.Message);
+                CATCH(E2)
+                    Message("jamais");
+                ENDTRY;
+                """, "warn.mispl").script();
+        java.util.List<String> warnings = new java.util.ArrayList<>();
+        var visitor = new fr.mispl.compiler.ir.MisplIrVisitor("warn.mispl", "x86_64-pc-linux-gnu");
+        visitor.setWarningListener(warnings::add);
+        visitor.compile(unreachable);
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("inatteignable")),
+                "Avertissement attendu pour CATCH inatteignable, reçu : " + warnings);
     }
 
     private static long countOccurrences(String text, String fragment) {

@@ -658,3 +658,15 @@ Le runtime C imprime automatiquement la valeur renvoyée par `RETURN` :
 
 Les appels `Message(...)` affichent leurs propres lignes indépendamment de la
 valeur de retour.
+
+---
+
+## Licence
+
+TONDEUR, Hervé, copyleft (c) 2027
+
+Ce projet est distribué sous licence **Apache License, Version 2.0**.
+Voir le fichier [LICENSE](../LICENSE) pour le texte complet de la licence.
+
+Vous ne pouvez utiliser ce fichier que conformément aux termes de la licence :
+<http://www.apache.org/licenses/LICENSE-2.0>
